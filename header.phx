@@ -1,0 +1,11 @@
+struct PHX1_Header {
+    u32 magic;          // 0x50485831 ("PHX1")
+    u32 version;        // 0x00010000
+    u64 entry_point;    // Adresse du main()
+    u64 text_offset;    // Début de la zone code
+    u64 seg_text_size;  // Taille du code
+    u64 data_offset;    // Début de la zone données
+    u64 seg_data_size;  // Taille des données
+    u8  reserved[184];  // Padding pour alignement et extensions futures
+    u8  signature[256]; // Signature RSA-2048 pour le Protocole SIGN
+};
