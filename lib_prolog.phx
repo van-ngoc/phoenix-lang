@@ -1,0 +1,232 @@
+// ============================================================================
+// NOM DU FICHIER : lib_prolog.phx
+// DESCRIPTION    : Moteur d'unification et de raisonnement logique natif
+//                  Phoenix depasse Prolog : compile, rapide, GPU-ready
+// ============================================================================
+import "std.phx";
+
+module Prolog {
+
+    // =========================================================================
+    // SECTION 1 : MEMOIRE LOGIQUE
+    // Base de faits et regles stockee directement en memoire
+    // =========================================================================
+
+    // Table des faits : | id | nom_predicat | arg1 | arg2 |
+    let table_faits    : *u8 = 0x4000;
+    let nb_faits       : u32 = 0;
+
+    // Table des regles : | id | tete | corps_ptr |
+    let table_regles   : *u8 = 0x5000;
+    let nb_regles      : u32 = 0;
+
+    // Table des variables logiques : | nom | valeur | est_lie |
+    let table_vars     : *u8 = 0x6000;
+    let nb_vars        : u32 = 0;
+
+    // Constantes
+    let VRAI           : u32 = 1;
+    let FAUX           : u32 = 0;
+    let VAR_LIBRE      : u32 = 0;
+    let VAR_LIE        : u32 = 1;
+
+    // =========================================================================
+    // SECTION 2 : GESTION DES VARIABLES LOGIQUES
+    // =========================================================================
+
+    fn var_creer(nom : *u8) {
+        let slot : *u8 = table_vars + (nb_vars * 512);
+        Std.str_copy(slot, nom);           // nom
+        *(slot + 256) = 0;                 // valeur = 0
+        *(slot + 257) = VAR_LIBRE;         // non liee
+        nb_vars = nb_vars + 1;
+        return nb_vars - 1;                // retourne id
+    }
+
+    fn var_lier(id : u32, valeur : u32) {
+        let slot : *u8 = table_vars + (id * 512);
+        *(slot + 256) = valeur;
+        *(slot + 257) = VAR_LIE;
+        return VRAI;
+    }
+
+    fn var_est_libre(id : u32) {
+        let slot : *u8 = table_vars + (id * 512);
+        if *(slot + 257) == VAR_LIBRE {
+            return VRAI;
+        }
+        return FAUX;
+    }
+
+    fn var_valeur(id : u32) {
+        let slot : *u8 = table_vars + (id * 512);
+        return *(slot + 256);
+    }
+
+    fn var_reset(id : u32) {
+        let slot : *u8 = table_vars + (id * 512);
+        *(slot + 256) = 0;
+        *(slot + 257) = VAR_LIBRE;
+        return VRAI;
+    }
+
+    // =========================================================================
+    // SECTION 3 : UNIFICATION
+    // Coeur du moteur logique Phoenix
+    // =========================================================================
+
+    fn unify(a : u32, b : u32) {
+        // Cas 1 : egal directement
+        if a == b {
+            return VRAI;
+        }
+
+        // Cas 2 : a est une variable libre → lier a b
+        if var_est_libre(a) {
+            var_lier(a, b);
+            return VRAI;
+        }
+
+        // Cas 3 : b est une variable libre → lier b a
+        if var_est_libre(b) {
+            var_lier(b, a);
+            return VRAI;
+        }
+
+        // Cas 4 : les deux sont lies → comparer valeurs
+        let val_a : u32 = var_valeur(a);
+        let val_b : u32 = var_valeur(b);
+        if val_a == val_b {
+            return VRAI;
+        }
+
+        return FAUX;
+    }
+
+    fn unify_str(a : *u8, b : *u8) {
+        return Std.str_compare(a, b);
+    }
+
+    // =========================================================================
+    // SECTION 4 : BASE DE FAITS
+    // =========================================================================
+
+    fn fact_ajouter(predicat : *u8, arg1 : *u8, arg2 : *u8) {
+        let slot : *u8 = table_faits + (nb_faits * 768);
+        Std.str_copy(slot,       predicat);  // offset 0   : predicat
+        Std.str_copy(slot + 256, arg1);      // offset 256 : arg1
+        Std.str_copy(slot + 512, arg2);      // offset 512 : arg2
+        nb_faits = nb_faits + 1;
+        return nb_faits - 1;
+    }
+
+    fn fact_chercher(predicat : *u8, arg : *u8) {
+        let i : u32 = 0;
+        while i < nb_faits {
+            let slot      : *u8 = table_faits + (i * 768);
+            let pred_slot : *u8 = slot;
+            let arg_slot  : *u8 = slot + 256;
+            if Std.str_compare(pred_slot, predicat) {
+                if Std.str_compare(arg_slot, arg) {
+                    return VRAI;
+                }
+            }
+            i = i + 1;
+        }
+        return FAUX;
+    }
+
+    fn fact_compter(predicat : *u8) {
+        let i     : u32 = 0;
+        let count : u32 = 0;
+        while i < nb_faits {
+            let slot : *u8 = table_faits + (i * 768);
+            if Std.str_compare(slot, predicat) {
+                count = count + 1;
+            }
+            i = i + 1;
+        }
+        return count;
+    }
+
+    // =========================================================================
+    // SECTION 5 : MOTEUR DE REQUETES
+    // Backward chaining — comme Prolog
+    // =========================================================================
+
+    fn query(predicat : *u8, arg : *u8) {
+        // 1. Chercher dans les faits directs
+        if fact_chercher(predicat, arg) {
+            return VRAI;
+        }
+
+        // 2. Chercher via les regles (backward chaining)
+        let i : u32 = 0;
+        while i < nb_regles {
+            let slot      : *u8 = table_regles + (i * 512);
+            let tete      : *u8 = slot;
+            let corps_ptr : u32 = *(slot + 256);
+
+            if Std.str_compare(tete, predicat) {
+                // Appel recursif sur le corps de la regle
+                if resoudre_corps(corps_ptr, arg) {
+                    return VRAI;
+                }
+            }
+            i = i + 1;
+        }
+
+        return FAUX;
+    }
+
+    fn resoudre_corps(corps_ptr : u32, arg : *u8) {
+        // Resoudre chaque sous-but du corps
+        let but     : *u8 = corps_ptr;
+        let resultat : u32 = VRAI;
+
+        while *(but) != 0 {
+            if query(but, arg) == FAUX {
+                resultat = FAUX;
+            }
+            but = but + 256;
+        }
+
+        return resultat;
+    }
+
+    // =========================================================================
+    // SECTION 6 : FAITS PREDEFINIS — BASE DE CONNAISSANCE INITIALE
+    // =========================================================================
+
+    fn init_base_connaissance() {
+        // Faits humains — exemple classique Prolog
+        fact_ajouter("humain",  "socrate",   "");
+        fact_ajouter("humain",  "platon",    "");
+        fact_ajouter("humain",  "aristote",  "");
+
+        // Faits metier — stocks
+        fact_ajouter("critique",  "produit_A", "stock_zero");
+        fact_ajouter("critique",  "produit_B", "stock_zero");
+        fact_ajouter("disponible","produit_C", "stock_ok");
+
+        Std.Log("Base de connaissance initialisee");
+        return VRAI;
+    }
+
+    // =========================================================================
+    // SECTION 7 : INTERFACE HAUT NIVEAU
+    // Style Phoenix — lisible comme COBOL, puissant comme Prolog
+    // =========================================================================
+
+    fn est_mortel(nom : *u8) {
+        return query("humain", nom);
+    }
+
+    fn est_critique(produit : *u8) {
+        return query("critique", produit);
+    }
+
+    fn est_disponible(produit : *u8) {
+        return query("disponible", produit);
+    }
+}
