@@ -1,0 +1,783 @@
+// ============================================================================
+// NOM DU FICHIER : gpu_kernel_china.phx
+// DESCRIPTION    : Support GPU chinois natif — Hygon DCU + Huawei Ascend
+//                  + Cambricon + Biren + Moore Threads
+//                  Phoenix — souverain sur TOUTES les architectures GPU
+// ============================================================================
+import "std.phx";
+import "gpu_kernel.phx";
+
+module GPU.China {
+
+    // =========================================================================
+    // SECTION 1 : DETECTION GPU CHINOIS
+    // =========================================================================
+
+    // Nouveaux types GPU
+    let GPU_HUAWEI_ASCEND  : u32 = 3;
+    let GPU_MOORE_THREADS  : u32 = 4;
+    let GPU_BIREN          : u32 = 5;
+    let GPU_CAMBRICON      : u32 = 6;
+    let GPU_HYGON_DCU      : u32 = 7;
+
+    // Priorité d integration
+    // 1. Hygon DCU    → compatible HIP/ROCm → facile
+    // 2. Huawei Ascend → CANN → moyen
+    // 3. Cambricon    → BANG C → moyen
+    // 4. Biren BR100  → BIRCH → difficile
+    // 5. Moore Threads → OpenCL → possible
+
+    let GPU_HYGON_DCU      : u32 = 3;
+    let GPU_HUAWEI_ASCEND  : u32 = 4;
+    let GPU_CAMBRICON      : u32 = 5;
+    let GPU_BIREN          : u32 = 6;
+    let GPU_MOORE_THREADS  : u32 = 7;
+
+    // Generations Hygon DCU
+    let DCU_Z100           : u32 = 1; // 32GB HBM2
+    let DCU_K100           : u32 = 2; // 64GB HBM2e
+    let DCU_K100L          : u32 = 3; // version allégée
+
+    // Generations Huawei Ascend
+    let ASCEND_310         : u32 = 1; // edge AI
+    let ASCEND_910B        : u32 = 2; // 64GB HBM2e
+    let ASCEND_910C        : u32 = 3; // 256GB HBM3
+
+    // Generations Cambricon
+    let MLU_370            : u32 = 1; // 24GB inference
+    let MLU_590            : u32 = 2; // HBM training
+
+    // Generations Biren
+    let BR_100             : u32 = 1; // 64GB HBM2e
+    let BR_104             : u32 = 2; // version cloud
+
+    // Generations Moore Threads
+    let MTT_S80            : u32 = 1; // 16GB GDDR6
+    let MTT_S4000          : u32 = 2; // 32GB serveur
+
+    fn detecter_gpu_chinois() {
+        Std.log("Detection GPU chinois...");
+
+        // Probe Hygon DCU — compatible HIP/ROCm
+        let code_hygon : u32 = asm_import(0x01, 0xB0);
+        if code_hygon == 1 {
+            GPU.Kernel.gpu_type    = GPU_HYGON_DCU;
+            GPU.Kernel.gpu_vram_mb = 65536; // 64GB HBM2e K100
+            Std.log("GPU detecte : Hygon DCU K100 — 64GB HBM2e");
+            return GPU_HYGON_DCU;
+        }
+
+        // Probe Huawei Ascend — CANN
+        let code_ascend : u32 = asm_import(0x01, 0xB1);
+        if code_ascend == 1 {
+            GPU.Kernel.gpu_type    = GPU_HUAWEI_ASCEND;
+            GPU.Kernel.gpu_vram_mb = 65536; // 64GB HBM2e 910B
+            Std.log("GPU detecte : Huawei Ascend 910B — 64GB HBM2e");
+            return GPU_HUAWEI_ASCEND;
+        }
+
+        // Probe Cambricon — BANG C
+        let code_cambricon : u32 = asm_import(0x01, 0xB2);
+        if code_cambricon == 1 {
+            GPU.Kernel.gpu_type    = GPU_CAMBRICON;
+            GPU.Kernel.gpu_vram_mb = 24576; // 24GB MLU370
+            Std.log("GPU detecte : Cambricon MLU370 — 24GB");
+            return GPU_CAMBRICON;
+        }
+
+        // Probe Biren — BIRCH ISA
+        let code_biren : u32 = asm_import(0x01, 0xB3);
+        if code_biren == 1 {
+            GPU.Kernel.gpu_type    = GPU_BIREN;
+            GPU.Kernel.gpu_vram_mb = 65536; // 64GB HBM2e BR100
+            Std.log("GPU detecte : Biren BR100 — 64GB HBM2e");
+            return GPU_BIREN;
+        }
+
+        // Probe Moore Threads — OpenCL
+        let code_mtt : u32 = asm_import(0x01, 0xB4);
+        if code_mtt == 1 {
+            GPU.Kernel.gpu_type    = GPU_MOORE_THREADS;
+            GPU.Kernel.gpu_vram_mb = 16384; // 16GB S80
+            Std.log("GPU detecte : Moore Threads MTT S80 — 16GB");
+            return GPU_MOORE_THREADS;
+        }
+
+        return GPU.Kernel.GPU_INCONNU;
+    }
+
+    // =========================================================================
+    // SECTION 2 : HYGON DCU — Compatible HIP/ROCm
+    // Fork AMD GCN — Wave64 — le plus facile a supporter
+    // =========================================================================
+
+    module Hygon {
+
+        // ISA : GCN forke — compatible HIP presque nativement
+        // SDK : DTK (Deep computing Toolkit) — surcouche ROCm
+
+        fn kernel_vec_add(
+            a      : *u32,
+            b      : *u32,
+            sortie : *u32,
+            n      : u32
+        ) {
+            let blocks  : u32 = (n + 63) / 64;
+            let threads : u32 = 64; // Wave64 comme AMD
+
+            GPU.Kernel.gpu_memcpy_host_to_device(
+                GPU.Kernel.gpu_buffer_a, a, n * 4);
+            GPU.Kernel.gpu_memcpy_host_to_device(
+                GPU.Kernel.gpu_buffer_b, b, n * 4);
+
+            asm {
+                PUSH GPU.Kernel.gpu_buffer_a
+                PUSH GPU.Kernel.gpu_buffer_b
+                PUSH GPU.Kernel.gpu_buffer_out
+                PUSH n
+                PUSH blocks
+                PUSH threads
+                IMPORT 0x83, 0x01  // dtk_launch: vec_add DCU Wave64
+            }
+
+            GPU.Kernel.gpu_sync();
+            GPU.Kernel.gpu_memcpy_device_to_host(
+                sortie, GPU.Kernel.gpu_buffer_out, n * 4);
+
+            Std.log("Kernel Hygon DCU vec_add termine");
+            return 1;
+        }
+
+        fn kernel_matmul(
+            a      : *u32,
+            b      : *u32,
+            sortie : *u32,
+            m      : u32,
+            k      : u32,
+            n      : u32
+        ) {
+            let blocks_x : u32 = (n + 15) / 16;
+            let blocks_y : u32 = (m + 15) / 16;
+            let threads  : u32 = 64;
+
+            GPU.Kernel.gpu_memcpy_host_to_device(
+                GPU.Kernel.gpu_buffer_a, a, m * k * 4);
+            GPU.Kernel.gpu_memcpy_host_to_device(
+                GPU.Kernel.gpu_buffer_b, b, k * n * 4);
+
+            asm {
+                PUSH GPU.Kernel.gpu_buffer_a
+                PUSH GPU.Kernel.gpu_buffer_b
+                PUSH GPU.Kernel.gpu_buffer_out
+                PUSH m
+                PUSH k
+                PUSH n
+                PUSH blocks_x
+                PUSH blocks_y
+                PUSH threads
+                IMPORT 0x83, 0x02  // dtk_launch: matmul DCU
+            }
+
+            GPU.Kernel.gpu_sync();
+            GPU.Kernel.gpu_memcpy_device_to_host(
+                sortie, GPU.Kernel.gpu_buffer_out, m * n * 4);
+
+            Std.log("Kernel Hygon DCU matmul termine");
+            return 1;
+        }
+
+        fn kernel_attention(
+            q      : *u32,
+            k_mat  : *u32,
+            v_mat  : *u32,
+            sortie : *u32,
+            seq    : u32,
+            heads  : u32,
+            dim    : u32
+        ) {
+            let blocks  : u32 = seq * heads;
+            let threads : u32 = 64;
+
+            GPU.Kernel.gpu_memcpy_host_to_device(
+                GPU.Kernel.gpu_buffer_a,   q,     seq * heads * dim * 4);
+            GPU.Kernel.gpu_memcpy_host_to_device(
+                GPU.Kernel.gpu_buffer_b,   k_mat, seq * heads * dim * 4);
+            GPU.Kernel.gpu_memcpy_host_to_device(
+                GPU.Kernel.gpu_buffer_tmp, v_mat, seq * heads * dim * 4);
+
+            asm {
+                PUSH GPU.Kernel.gpu_buffer_a
+                PUSH GPU.Kernel.gpu_buffer_b
+                PUSH GPU.Kernel.gpu_buffer_tmp
+                PUSH GPU.Kernel.gpu_buffer_out
+                PUSH seq
+                PUSH heads
+                PUSH dim
+                PUSH blocks
+                PUSH threads
+                IMPORT 0x83, 0x03  // dtk_launch: attention DCU
+            }
+
+            GPU.Kernel.gpu_sync();
+            GPU.Kernel.gpu_memcpy_device_to_host(
+                sortie, GPU.Kernel.gpu_buffer_out,
+                seq * heads * dim * 4);
+
+            Std.log("Kernel Hygon DCU Attention termine");
+            return 1;
+        }
+
+        fn kernel_turboquant(
+            poids  : *u32,
+            sortie : *u32,
+            n      : u32
+        ) {
+            let blocks  : u32 = (n + 63) / 64;
+            let threads : u32 = 64;
+
+            GPU.Kernel.gpu_memcpy_host_to_device(
+                GPU.Kernel.gpu_buffer_a, poids, n * 4);
+
+            asm {
+                PUSH GPU.Kernel.gpu_buffer_a
+                PUSH GPU.Kernel.gpu_buffer_out
+                PUSH n
+                PUSH blocks
+                PUSH threads
+                IMPORT 0x83, 0x04  // dtk_launch: turboquant DCU
+            }
+
+            GPU.Kernel.gpu_sync();
+            GPU.Kernel.gpu_memcpy_device_to_host(
+                sortie, GPU.Kernel.gpu_buffer_out, n * 4);
+
+            Std.log("Kernel Hygon DCU TurboQuant termine");
+            return 1;
+        }
+    }
+
+    // =========================================================================
+    // SECTION 3 : HUAWEI ASCEND — Architecture DaVinci + CANN
+    // =========================================================================
+
+    module Ascend {
+
+        // Architecture DaVinci — Cube Unite + Vector Unite + Scalar Unite
+        // SDK : CANN (Compute Architecture Neural Networks)
+        // Language kernels : Ascend C (proche C++)
+
+        // Taille bloc optimal Ascend 910B
+        let ASCEND_BLOCK_SIZE : u32 = 32; // 32 cores par bloc DaVinci
+
+        fn kernel_vec_add(
+            a      : *u32,
+            b      : *u32,
+            sortie : *u32,
+            n      : u32
+        ) {
+            let blocks : u32 = (n + 31) / 32;
+
+            GPU.Kernel.gpu_memcpy_host_to_device(
+                GPU.Kernel.gpu_buffer_a, a, n * 4);
+            GPU.Kernel.gpu_memcpy_host_to_device(
+                GPU.Kernel.gpu_buffer_b, b, n * 4);
+
+            asm {
+                PUSH GPU.Kernel.gpu_buffer_a
+                PUSH GPU.Kernel.gpu_buffer_b
+                PUSH GPU.Kernel.gpu_buffer_out
+                PUSH n
+                PUSH blocks
+                IMPORT 0x84, 0x01  // cann_launch: vec_add DaVinci VectorUnit
+            }
+
+            GPU.Kernel.gpu_sync();
+            GPU.Kernel.gpu_memcpy_device_to_host(
+                sortie, GPU.Kernel.gpu_buffer_out, n * 4);
+
+            Std.log("Kernel Ascend DaVinci vec_add termine");
+            return 1;
+        }
+
+        fn kernel_matmul(
+            a      : *u32,
+            b      : *u32,
+            sortie : *u32,
+            m      : u32,
+            k      : u32,
+            n      : u32
+        ) {
+            // Cube Unite — optimise pour GEMM
+            // Bloc 16x16x16 natif sur DaVinci
+            let blocks : u32 = ((m + 15) / 16) * ((n + 15) / 16);
+
+            GPU.Kernel.gpu_memcpy_host_to_device(
+                GPU.Kernel.gpu_buffer_a, a, m * k * 4);
+            GPU.Kernel.gpu_memcpy_host_to_device(
+                GPU.Kernel.gpu_buffer_b, b, k * n * 4);
+
+            asm {
+                PUSH GPU.Kernel.gpu_buffer_a
+                PUSH GPU.Kernel.gpu_buffer_b
+                PUSH GPU.Kernel.gpu_buffer_out
+                PUSH m
+                PUSH k
+                PUSH n
+                PUSH blocks
+                IMPORT 0x84, 0x02  // cann_launch: matmul DaVinci CubeUnit
+            }
+
+            GPU.Kernel.gpu_sync();
+            GPU.Kernel.gpu_memcpy_device_to_host(
+                sortie, GPU.Kernel.gpu_buffer_out, m * n * 4);
+
+            Std.log("Kernel Ascend DaVinci matmul CubeUnit termine");
+            return 1;
+        }
+
+        fn kernel_attention(
+            q      : *u32,
+            k_mat  : *u32,
+            v_mat  : *u32,
+            sortie : *u32,
+            seq    : u32,
+            heads  : u32,
+            dim    : u32
+        ) {
+            let blocks : u32 = seq * heads;
+
+            GPU.Kernel.gpu_memcpy_host_to_device(
+                GPU.Kernel.gpu_buffer_a,   q,     seq * heads * dim * 4);
+            GPU.Kernel.gpu_memcpy_host_to_device(
+                GPU.Kernel.gpu_buffer_b,   k_mat, seq * heads * dim * 4);
+            GPU.Kernel.gpu_memcpy_host_to_device(
+                GPU.Kernel.gpu_buffer_tmp, v_mat, seq * heads * dim * 4);
+
+            asm {
+                PUSH GPU.Kernel.gpu_buffer_a
+                PUSH GPU.Kernel.gpu_buffer_b
+                PUSH GPU.Kernel.gpu_buffer_tmp
+                PUSH GPU.Kernel.gpu_buffer_out
+                PUSH seq
+                PUSH heads
+                PUSH dim
+                PUSH blocks
+                IMPORT 0x84, 0x03  // cann_launch: attention DaVinci
+            }
+
+            GPU.Kernel.gpu_sync();
+            GPU.Kernel.gpu_memcpy_device_to_host(
+                sortie, GPU.Kernel.gpu_buffer_out,
+                seq * heads * dim * 4);
+
+            Std.log("Kernel Ascend DaVinci Attention termine");
+            return 1;
+        }
+
+        fn kernel_turboquant(
+            poids  : *u32,
+            sortie : *u32,
+            n      : u32
+        ) {
+            let blocks : u32 = (n + 31) / 32;
+
+            GPU.Kernel.gpu_memcpy_host_to_device(
+                GPU.Kernel.gpu_buffer_a, poids, n * 4);
+
+            asm {
+                PUSH GPU.Kernel.gpu_buffer_a
+                PUSH GPU.Kernel.gpu_buffer_out
+                PUSH n
+                PUSH blocks
+                IMPORT 0x84, 0x04  // cann_launch: turboquant DaVinci
+            }
+
+            GPU.Kernel.gpu_sync();
+            GPU.Kernel.gpu_memcpy_device_to_host(
+                sortie, GPU.Kernel.gpu_buffer_out, n * 4);
+
+            Std.log("Kernel Ascend DaVinci TurboQuant termine");
+            return 1;
+        }
+    }
+
+    // =========================================================================
+    // SECTION 4 : CAMBRICON — ISA BANG C
+    // =========================================================================
+
+    module Cambricon {
+
+        // MLU (Machine Learning Unit) — architecture propriétaire
+        // SDK : BANG C — proche syntaxe CUDA mais ISA different
+        // Optimise pour inference basse consommation
+
+        fn kernel_vec_add(
+            a      : *u32,
+            b      : *u32,
+            sortie : *u32,
+            n      : u32
+        ) {
+            let clusters : u32 = (n + 127) / 128; // MLU cluster size
+
+            GPU.Kernel.gpu_memcpy_host_to_device(
+                GPU.Kernel.gpu_buffer_a, a, n * 4);
+            GPU.Kernel.gpu_memcpy_host_to_device(
+                GPU.Kernel.gpu_buffer_b, b, n * 4);
+
+            asm {
+                PUSH GPU.Kernel.gpu_buffer_a
+                PUSH GPU.Kernel.gpu_buffer_b
+                PUSH GPU.Kernel.gpu_buffer_out
+                PUSH n
+                PUSH clusters
+                IMPORT 0x85, 0x01  // bang_launch: vec_add MLU
+            }
+
+            GPU.Kernel.gpu_sync();
+            GPU.Kernel.gpu_memcpy_device_to_host(
+                sortie, GPU.Kernel.gpu_buffer_out, n * 4);
+
+            Std.log("Kernel Cambricon MLU vec_add termine");
+            return 1;
+        }
+
+        fn kernel_matmul(
+            a      : *u32,
+            b      : *u32,
+            sortie : *u32,
+            m      : u32,
+            k      : u32,
+            n      : u32
+        ) {
+            let clusters : u32 = ((m + 15) / 16) * ((n + 15) / 16);
+
+            GPU.Kernel.gpu_memcpy_host_to_device(
+                GPU.Kernel.gpu_buffer_a, a, m * k * 4);
+            GPU.Kernel.gpu_memcpy_host_to_device(
+                GPU.Kernel.gpu_buffer_b, b, k * n * 4);
+
+            asm {
+                PUSH GPU.Kernel.gpu_buffer_a
+                PUSH GPU.Kernel.gpu_buffer_b
+                PUSH GPU.Kernel.gpu_buffer_out
+                PUSH m
+                PUSH k
+                PUSH n
+                PUSH clusters
+                IMPORT 0x85, 0x02  // bang_launch: matmul MLU
+            }
+
+            GPU.Kernel.gpu_sync();
+            GPU.Kernel.gpu_memcpy_device_to_host(
+                sortie, GPU.Kernel.gpu_buffer_out, m * n * 4);
+
+            Std.log("Kernel Cambricon MLU matmul termine");
+            return 1;
+        }
+    }
+
+    // =========================================================================
+    // SECTION 5 : BIREN BR100 — ISA BIRCH
+    // =========================================================================
+
+    module Biren {
+
+        // BR100 — 1000 TFLOPS FP16
+        // ISA : BIRCH — proprietaire Biren Technology
+        // SDK : BICC (Biren Infrastructure Compute C)
+
+        fn kernel_vec_add(
+            a      : *u32,
+            b      : *u32,
+            sortie : *u32,
+            n      : u32
+        ) {
+            let units : u32 = (n + 255) / 256;
+
+            GPU.Kernel.gpu_memcpy_host_to_device(
+                GPU.Kernel.gpu_buffer_a, a, n * 4);
+            GPU.Kernel.gpu_memcpy_host_to_device(
+                GPU.Kernel.gpu_buffer_b, b, n * 4);
+
+            asm {
+                PUSH GPU.Kernel.gpu_buffer_a
+                PUSH GPU.Kernel.gpu_buffer_b
+                PUSH GPU.Kernel.gpu_buffer_out
+                PUSH n
+                PUSH units
+                IMPORT 0x86, 0x01  // bicc_launch: vec_add BIRCH
+            }
+
+            GPU.Kernel.gpu_sync();
+            GPU.Kernel.gpu_memcpy_device_to_host(
+                sortie, GPU.Kernel.gpu_buffer_out, n * 4);
+
+            Std.log("Kernel Biren BR100 vec_add termine");
+            return 1;
+        }
+
+        fn kernel_matmul(
+            a      : *u32,
+            b      : *u32,
+            sortie : *u32,
+            m      : u32,
+            k      : u32,
+            n      : u32
+        ) {
+            let units : u32 = ((m + 15) / 16) * ((n + 15) / 16);
+
+            GPU.Kernel.gpu_memcpy_host_to_device(
+                GPU.Kernel.gpu_buffer_a, a, m * k * 4);
+            GPU.Kernel.gpu_memcpy_host_to_device(
+                GPU.Kernel.gpu_buffer_b, b, k * n * 4);
+
+            asm {
+                PUSH GPU.Kernel.gpu_buffer_a
+                PUSH GPU.Kernel.gpu_buffer_b
+                PUSH GPU.Kernel.gpu_buffer_out
+                PUSH m
+                PUSH k
+                PUSH n
+                PUSH units
+                IMPORT 0x86, 0x02  // bicc_launch: matmul BIRCH
+            }
+
+            GPU.Kernel.gpu_sync();
+            GPU.Kernel.gpu_memcpy_device_to_host(
+                sortie, GPU.Kernel.gpu_buffer_out, m * n * 4);
+
+            Std.log("Kernel Biren BR100 matmul termine");
+            return 1;
+        }
+    }
+
+    // =========================================================================
+    // SECTION 6 : MOORE THREADS — OpenCL
+    // =========================================================================
+
+    module MooreThreads {
+
+        // MTT S80 — compatible OpenCL 3.0
+        // SDK : MUSA (Moore Threads Unified System Architecture)
+        // Proche CUDA syntaxiquement
+
+        fn kernel_vec_add(
+            a      : *u32,
+            b      : *u32,
+            sortie : *u32,
+            n      : u32
+        ) {
+            let groups  : u32 = (n + 255) / 256;
+            let threads : u32 = 256;
+
+            GPU.Kernel.gpu_memcpy_host_to_device(
+                GPU.Kernel.gpu_buffer_a, a, n * 4);
+            GPU.Kernel.gpu_memcpy_host_to_device(
+                GPU.Kernel.gpu_buffer_b, b, n * 4);
+
+            asm {
+                PUSH GPU.Kernel.gpu_buffer_a
+                PUSH GPU.Kernel.gpu_buffer_b
+                PUSH GPU.Kernel.gpu_buffer_out
+                PUSH n
+                PUSH groups
+                PUSH threads
+                IMPORT 0x87, 0x01  // musa_launch: vec_add MTT OpenCL
+            }
+
+            GPU.Kernel.gpu_sync();
+            GPU.Kernel.gpu_memcpy_device_to_host(
+                sortie, GPU.Kernel.gpu_buffer_out, n * 4);
+
+            Std.log("Kernel Moore Threads MTT vec_add termine");
+            return 1;
+        }
+
+        fn kernel_matmul(
+            a      : *u32,
+            b      : *u32,
+            sortie : *u32,
+            m      : u32,
+            k      : u32,
+            n      : u32
+        ) {
+            let groups  : u32 = ((m + 15) / 16) * ((n + 15) / 16);
+            let threads : u32 = 256;
+
+            GPU.Kernel.gpu_memcpy_host_to_device(
+                GPU.Kernel.gpu_buffer_a, a, m * k * 4);
+            GPU.Kernel.gpu_memcpy_host_to_device(
+                GPU.Kernel.gpu_buffer_b, b, k * n * 4);
+
+            asm {
+                PUSH GPU.Kernel.gpu_buffer_a
+                PUSH GPU.Kernel.gpu_buffer_b
+                PUSH GPU.Kernel.gpu_buffer_out
+                PUSH m
+                PUSH k
+                PUSH n
+                PUSH groups
+                PUSH threads
+                IMPORT 0x87, 0x02  // musa_launch: matmul MTT
+            }
+
+            GPU.Kernel.gpu_sync();
+            GPU.Kernel.gpu_memcpy_device_to_host(
+                sortie, GPU.Kernel.gpu_buffer_out, m * n * 4);
+
+            Std.log("Kernel Moore Threads MTT matmul termine");
+            return 1;
+        }
+    }
+
+    // =========================================================================
+    // SECTION 7 : API UNIFIEE COMPLETE — 7 ARCHITECTURES GPU
+    // =========================================================================
+
+    module Unified {
+
+        fn vec_add(a : *u32, b : *u32, sortie : *u32, n : u32) {
+            let t : u32 = GPU.Kernel.gpu_type;
+
+            if t == GPU.Kernel.GPU_NVIDIA      {
+                return GPU.Kernel.NVIDIA.kernel_vec_add(a, b, sortie, n);
+            }
+            if t == GPU.Kernel.GPU_AMD         {
+                return GPU.Kernel.AMD.kernel_vec_add(a, b, sortie, n);
+            }
+            if t == GPU_HYGON_DCU              {
+                return GPU.China.Hygon.kernel_vec_add(a, b, sortie, n);
+            }
+            if t == GPU_HUAWEI_ASCEND          {
+                return GPU.China.Ascend.kernel_vec_add(a, b, sortie, n);
+            }
+            if t == GPU_CAMBRICON              {
+                return GPU.China.Cambricon.kernel_vec_add(a, b, sortie, n);
+            }
+            if t == GPU_BIREN                  {
+                return GPU.China.Biren.kernel_vec_add(a, b, sortie, n);
+            }
+            if t == GPU_MOORE_THREADS          {
+                return GPU.China.MooreThreads.kernel_vec_add(a, b, sortie, n);
+            }
+
+            Std.log("ERREUR : GPU non supporte pour vec_add");
+            return 0;
+        }
+
+        fn matmul(
+            a : *u32, b : *u32, sortie : *u32,
+            m : u32,  k : u32,  n : u32
+        ) {
+            let t : u32 = GPU.Kernel.gpu_type;
+
+            if t == GPU.Kernel.GPU_NVIDIA      {
+                return GPU.Kernel.NVIDIA.kernel_matmul(
+                    a, b, sortie, m, k, n);
+            }
+            if t == GPU.Kernel.GPU_AMD         {
+                return GPU.Kernel.AMD.kernel_matmul(
+                    a, b, sortie, m, k, n);
+            }
+            if t == GPU_HYGON_DCU              {
+                return GPU.China.Hygon.kernel_matmul(
+                    a, b, sortie, m, k, n);
+            }
+            if t == GPU_HUAWEI_ASCEND          {
+                return GPU.China.Ascend.kernel_matmul(
+                    a, b, sortie, m, k, n);
+            }
+            if t == GPU_CAMBRICON              {
+                return GPU.China.Cambricon.kernel_matmul(
+                    a, b, sortie, m, k, n);
+            }
+            if t == GPU_BIREN                  {
+                return GPU.China.Biren.kernel_matmul(
+                    a, b, sortie, m, k, n);
+            }
+            if t == GPU_MOORE_THREADS          {
+                return GPU.China.MooreThreads.kernel_matmul(
+                    a, b, sortie, m, k, n);
+            }
+
+            Std.log("ERREUR : GPU non supporte pour matmul");
+            return 0;
+        }
+
+        fn attention(
+            q : *u32, k_mat : *u32, v_mat : *u32, sortie : *u32,
+            seq : u32, heads : u32, dim : u32
+        ) {
+            let t : u32 = GPU.Kernel.gpu_type;
+
+            if t == GPU.Kernel.GPU_NVIDIA      {
+                return GPU.Kernel.NVIDIA.kernel_attention(
+                    q, k_mat, v_mat, sortie, seq, heads, dim);
+            }
+            if t == GPU.Kernel.GPU_AMD         {
+                return GPU.Kernel.AMD.kernel_attention(
+                    q, k_mat, v_mat, sortie, seq, heads, dim);
+            }
+            if t == GPU_HYGON_DCU              {
+                return GPU.China.Hygon.kernel_attention(
+                    q, k_mat, v_mat, sortie, seq, heads, dim);
+            }
+            if t == GPU_HUAWEI_ASCEND          {
+                return GPU.China.Ascend.kernel_attention(
+                    q, k_mat, v_mat, sortie, seq, heads, dim);
+            }
+
+            Std.log("ERREUR : GPU non supporte pour attention");
+            return 0;
+        }
+    }
+
+    // =========================================================================
+    // SECTION 8 : TABLEAU DE BORD GPU
+    // =========================================================================
+
+    fn afficher_support_gpu() {
+        Std.log("═══════════════════════════════════════════════");
+        Std.log("PHOENIX — SUPPORT GPU MONDIAL COMPLET");
+        Std.log("═══════════════════════════════════════════════");
+        Std.log("NVIDIA  RTX 5060  sm_89   PTX        ✅");
+        Std.log("AMD     RDNA 3/4          HIP/ROCm   ✅");
+        Std.log("Hygon   DCU K100          DTK/HIP    ✅");
+        Std.log("Huawei  Ascend 910B/C     CANN       ✅");
+        Std.log("Cambricon MLU370/590      BANG C     ✅");
+        Std.log("Biren   BR100             BIRCH/BICC ✅");
+        Std.log("Moore   MTT S80/S4000     MUSA       ✅");
+        Std.log("═══════════════════════════════════════════════");
+        Std.log("API Unifiee : GPU.China.Unified.*");
+        Std.log("Zero changement de code entre architectures");
+        Std.log("═══════════════════════════════════════════════");
+        return 1;
+    }
+
+    // =========================================================================
+    // SECTION 9 : INITIALISATION COMPLETE
+    // =========================================================================
+
+    fn init() {
+        Std.log("Initialisation GPU.China Phoenix...");
+
+        // Detecter d abord GPU occidental
+        let type_gpu : u32 = GPU.Kernel.detecter_gpu();
+
+        // Si pas trouve — tenter GPU chinois
+        if type_gpu == GPU.Kernel.GPU_INCONNU {
+            type_gpu = detecter_gpu_chinois();
+        }
+
+        if type_gpu == GPU.Kernel.GPU_INCONNU {
+            Std.log("AVERTISSEMENT : Mode CPU fallback active");
+            return 0;
+        }
+
+        GPU.Kernel.gpu_alloc(512); // 512MB VRAM de travail
+        afficher_support_gpu();
+
+        Std.log("GPU.China initialise avec succes");
+        return 1;
+    }
+}

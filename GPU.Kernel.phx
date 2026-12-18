@@ -1,0 +1,11 @@
+// Exemple d'abstraction pour la nouvelle architecture
+module GPU.Factory {
+    struct Backend {
+        fn dispatch_vec_add(*u32, *u32, *u32, u32);
+        fn dispatch_matmul(*u32, *u32, *u32, u32, u32, u32);
+        fn init();
+    }
+    
+    // Vous mappez chaque type à sa structure VTable
+    let current_backend : Backend = ...;
+}
