@@ -1,0 +1,8 @@
+// Exemple : Définition d'une primitive de rendu pour votre moteur
+module Phoenix.Web.Engine {
+    fn draw_element(type : u32, x : u32, y : u32, width : u32, height : u32) {
+        // Appelle directement le driver d'affichage souverain
+        Display.Driver.draw_rect(x, y, width, height, 0xFFFFFF);
+        return 1;
+    }
+}
