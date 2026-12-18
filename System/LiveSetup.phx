@@ -1,0 +1,29 @@
+module System.LiveSetup {
+    import Engine.UI;
+    import PHXC.Vault;
+
+    // État de la configuration utilisateur
+    struct SetupState {
+        user_id      : u32;
+        security_lvl : u8; // Standard, High (Biométrique), Quantum
+        hardware_sync: bool;
+    }
+
+    // Lance l'assistant de configuration interactive
+    pub fn start_assistant() -> Result<SetupState, i32> {
+        // 1. Initialisation de l'UI : Le moteur UI affiche une interface 
+        // fluide avec rendu temps réel (Glassmorphism).
+        let ui = Engine.UI.init_context(MODE_SETUP);
+
+        // 2. Calibrage : Interaction sécurisée pour l'établissement 
+        // de la Master Key liée au matériel.
+        let state = Syscalls.invoke(SYS_SETUP_INTERACTIVE_CALIBRATION, ui);
+
+        // 3. Verrouillage : Une fois configuré, le Vault scelle le système.
+        if (Syscalls.invoke(SYS_VAULT_LOCK, state) == SUCCESS) {
+            return Ok(state);
+        }
+
+        return Err(ERR_SETUP_FAILED);
+    }
+}

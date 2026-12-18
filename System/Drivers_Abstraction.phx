@@ -1,0 +1,31 @@
+module System.Drivers_Abstraction {
+    import Engine.Kernel;
+    import PHXC.Neuro.Core;
+
+    // Représente une interface matérielle standardisée
+    struct RawDevice {
+        bus_address : u64;
+        vendor_id   : u32;
+        capabilities: u64;
+    }
+
+    // Le moteur traduit les signaux matériels bruts en "Events" 
+    // certifiés que le système peut comprendre sans risque.
+    pub fn interpret_input(dev: RawDevice, raw_data: *u8) -> Result<Event, i32> {
+        // 1. Isolation : Le périphérique ne communique jamais directement 
+        // avec la mémoire centrale. Il est enfermé dans une sandbox.
+        let sandbox_data = Syscalls.invoke(SYS_DEVICE_SANDBOX, raw_data);
+
+        // 2. Normalisation : Traduction du langage propriétaire 
+        // vers le protocole Phoenix (ex: souris propriétaire -> Event.Pointer).
+        let event = Syscalls.invoke(SYS_TRANSLATE_PROTOCOL, sandbox_data);
+
+        // 3. Audit : Neuro.Core vérifie que l'événement ne dissimule pas 
+        // une commande d'injection de code.
+        if (!Neuro.Core.verify_event_intent(event)) {
+            return Err(ERR_HARDWARE_MALICIOUS);
+        }
+
+        return Ok(event);
+    }
+}

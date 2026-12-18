@@ -1,0 +1,25 @@
+module System.Recovery {
+    import PHXC.Vault;
+    import Engine.DiskManager;
+
+    // État de santé du système
+    struct SystemSnapshot {
+        timestamp : u64;
+        hash_root : [u8; 32];
+    }
+
+    // Reconstruction de l'intégrité du système
+    pub fn perform_emergency_restore() -> Result<bool, i32> {
+        // 1. Validation de la signature : Le Recovery Kernel vérifie 
+        // le hash du noyau principal via la clé matérielle.
+        if (Vault.verify_integrity(ROOT_KERNEL_PATH)) {
+            return Ok(true); // Système intègre
+        }
+
+        // 2. Rollback : Si le noyau est corrompu, le module réinjecte 
+        // le dernier état sain depuis le snapshot sécurisé du Vault.
+        let last_good_state = Vault.get_last_snapshot();
+        
+        return Syscalls.invoke(SYS_RECOVERY_RESTORE, last_good_state);
+    }
+}
