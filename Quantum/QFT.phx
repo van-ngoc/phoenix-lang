@@ -1,0 +1,31 @@
+module Quantum.QFT {
+    import PHXC.TurboQuant.Mux32;
+    import Engine.Quantum;
+
+    // Routine de rotation de phase optimisée pour le multiplexage
+    // La QFT divise le registre en 32 flux pour les appliquer simultanément
+    pub fn qft_kernel(reg: &mut Register, n: u64) -> Result<bool, i32> {
+        let mux = Mux32.init(32);
+
+        for i in 0..n {
+            // Appliquer Hadamard sur le qubit i
+            reg.apply(Hadamard, i);
+
+            // Appliquer les rotations de phase contrôlées (C-Phase)
+            // Le Mux32 parallélise les rotations sur les qubits j > i
+            let rotation_tasks = Mux32.schedule_range(i + 1..n, fn(j) => {
+                let angle = PI / 2^(j - i);
+                reg.apply_controlled(Phase(angle), i, j);
+                return true;
+            });
+            
+            Mux32.wait_all(rotation_tasks);
+        }
+
+        // Échange des qubits (Swap) en fin de processus
+        // Cette étape est aussi parallélisée par le Mux32
+        apply_final_swaps(reg);
+
+        return Ok(true);
+    }
+}
