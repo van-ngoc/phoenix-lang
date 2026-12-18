@@ -1,0 +1,6 @@
+//hello.phx
+fn main() {
+    let message : *u32 = "Bienvenue dans Phoenix";
+    printf("%s : le nouveau langage de programmation\n", message);
+    return 0;
+}
