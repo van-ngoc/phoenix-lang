@@ -1,0 +1,12 @@
+import StdLib.File;
+
+fn main() {
+    let res = File.open("data.db", 1);
+    match res {
+        Ok(handle) => { /* traiter */ },
+        Err(code) => { 
+            // On logue l'erreur avec le code spécifique (ex: 2 pour NOT_FOUND)
+            StdLib.IO.log(code, "Erreur lors de l'ouverture");
+        }
+    }
+}
