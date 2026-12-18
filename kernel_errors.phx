@@ -1,0 +1,18 @@
+// kernel_errors.phx
+module Kernel.Errors {
+    pub const SUCCESS : u32 = 0;
+    pub const ERR_QUANTIZATION : u32 = 6;
+    pub const ERR_DIM_MISMATCH : u32 = 7;
+    // ... etc
+    
+    // Fonction utilitaire pour le bridge Prolog
+    pub fn get_error_desc(code : u32) -> *u8 {
+        match code {
+            0 => return "SUCCESS",
+            6 => return "QUANTIZATION_ERROR",
+            7 => return "TENSOR_DIM_MISMATCH",
+            // ...
+            default => return "UNKNOWN_ERROR"
+        }
+    }
+}
