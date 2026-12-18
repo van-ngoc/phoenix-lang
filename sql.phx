@@ -1,0 +1,17 @@
+// Phoenix native SQL integration
+fn query_db(db_path : *u32, request : *u32) {
+    // Connexion directe via pointeur mémoire (FFI)
+    let db_handle : u32 = mariadb_connect(db_path);
+    
+    // Exécution directe sans passer par un serveur web
+    let result : *u32 = mariadb_execute(db_handle, request);
+    
+    return result;
+}
+
+// Structure normalisée pour le résultat SQL
+struct ResultSet {
+    columns : u32;      // Nombre de colonnes
+    rows    : u32;      // Nombre de lignes
+    data    : *u64;     // Pointeur vers la mémoire des résultats
+}
