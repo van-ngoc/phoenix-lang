@@ -1,0 +1,8 @@
+fn main() {
+    let arr = [10, 20, 30];
+    printf("First element: %d\n", arr[0]);
+    printf("Second element: %d\n", arr[1]);
+    arr[2] = 42;
+    printf("Third element updated: %d\n", arr[2]);
+    return 0;
+}
