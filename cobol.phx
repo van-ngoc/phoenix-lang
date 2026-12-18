@@ -1,0 +1,7 @@
+// Dans cobol.phx (procédural)
+let client_id : u32 = 1;
+let resultat : u32 = Logic.query("verifier_solvabilite", client_id);
+
+if (resultat == 1) { 
+    // Exécution de la transaction métier 
+}

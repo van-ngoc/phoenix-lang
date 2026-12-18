@@ -1,0 +1,22 @@
+const VAR_WILDCARD : i32 = -1;
+
+fn unify(fait : *Fact, query : *Query) -> u32 {
+    if (fait.hash != query.hash) { return 0; }
+    
+    // Comparaison des arguments
+    for (let i = 0; i < fait.n; i++) {
+        if (fait.args[i] != query.args[i] && query.args[i] != VAR_WILDCARD) {
+            return 0; // Échec
+        }
+    }
+    return 1; // Succès
+}
+
+// Dans le bridge Prolog
+fn inject_facts(rs : *ResultSet) {
+    // Conversion de chaque ligne en un fait Prolog : row(col1, col2, col3)
+    for (let i = 0; i < rs.rows; i++) {
+        let fait : Fact = convert_to_fact(rs.data[i]);
+        Logic.push_to_kernel_space(fait);
+    }
+}
