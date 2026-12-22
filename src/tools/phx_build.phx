@@ -1,0 +1,18 @@
+
+// src/tools/phx_build.phx
+// Moteur de compilation auto-hébergé
+
+fn build_project(project_name : str) {
+    let source_files = file.list_dir("./src");
+    
+    // Compilation itérative de chaque module
+    for (let file in source_files) {
+        let ast = Parser.parse(file);
+        let obj = Compiler.generate_object(ast);
+        Linker.add_object(obj);
+    }
+    
+    // Génération finale du noyau
+    Linker.finalize("phoenix_os.bin");
+    print("Build réussi : Phoenix OS est prêt.");
+}
