@@ -1,0 +1,15 @@
+
+// src/lib/ai/diffusers.phx​
+module Diffusers {​
+    struct UNet {​
+        layers : Layer[];​
+        ​
+        fn denoise(sample : Tensor, timestep : int) -> Tensor {​
+        // Applique les couches de convolution du U-Net​
+            for layer in self.layers {​
+                sample = layer.forward(sample, timestep);​
+            }​
+            return sample;​
+        }​
+    }​
+}​

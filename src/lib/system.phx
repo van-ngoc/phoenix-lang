@@ -1,0 +1,44 @@
+
+// src/lib/system.phx​
+
+
+// Interface matérielle : Le seul endroit où le C est toléré en bas niveau​
+​
+fn sys.file_open(path : str) -> int {​
+    // Appel direct au syscall via FFI natif​
+    return ffi_call_syscall(SYS_OPEN, path);​
+}​
+​
+fn sys.mem_alloc(size : int) -> ptr {​
+    // Zero-GC : Gestion manuelle via pointeurs natifs​
+    return ffi_call_malloc(size);​
+}​
+
+module System {​
+    // Remplacement des entrées/sorties C​
+    fn open(path : str, flags : int) -> int {​
+        return @asm("syscall_open", path, flags);​
+    }​
+    ​
+    // Gestion mémoire Zero-GC​
+    fn alloc(size : int) -> ptr {​
+        return @asm("syscall_brk", size);​
+    }​
+    ​
+    fn release(p : ptr) {​
+        @asm("syscall_munmap", p);​
+    }​
+
+    // Si une allocation échoue ou dépasse un seuil de sécurité​
+    fn secure_alloc(size : int) -> ptr {​
+        let p = @asm("syscall_brk", size);​
+        if (p == NULL) {​
+        // Déclenchement de l'auto-correction​
+        print("Mémoire critique : tentative de défragmentation...");​
+        defragment_heap();​
+        return retry_alloc(size);​
+        }​
+        return p;​
+    }​
+}​
+

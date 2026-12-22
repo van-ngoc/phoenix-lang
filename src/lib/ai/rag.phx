@@ -1,0 +1,16 @@
+
+// src/lib/ai/rag.phx​
+
+module RAG {​
+    struct VectorStore {​
+        // Stockage contigu des embeddings​
+        embeddings : Tensor; ​
+        metadata : u64[]; // Pointeur vers le texte source​​
+
+        // Recherche des k voisins les plus proches (Cosine Similarity)​
+        fn search(query : Tensor, k : int) -> u64[] {​
+            let scores = Torch.matmul(query, self.embeddings.transpose());​
+            return scores.top_k(k);​
+        }​
+    }​
+}​

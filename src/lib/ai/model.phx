@@ -1,0 +1,23 @@
+
+// src/lib/ai/model.phx​
+export struct Layer {​
+    weights : Tensor;​
+    bias : Tensor;​
+    ​
+    fn forward(input : Tensor) -> Tensor {​
+        // Appelle l'optimisation AVX-512 définie dans AsmBackend​
+        return AIRuntime.fast_matmul(input, self.weights).add(self.bias);​
+    }​
+}​
+
+
+export struct Model {​
+    layers : Layer[];​
+    fn predict(input : Tensor) -> Tensor {​
+        let current = input;​
+        for layer in self.layers {​
+            current = layer.forward(current);​
+        }​
+        return current;​
+    }​
+}​

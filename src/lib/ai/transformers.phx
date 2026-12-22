@@ -1,0 +1,33 @@
+// src/lib/ai/transformers.phx
+
+module Transformers {
+    struct Attention {
+        query : Tensor;
+        key : Tensor;
+        value : Tensor;
+
+        fn forward(input : Tensor) -> Tensor {
+            // Implémentation du Scaled Dot-Product Attention en PHX
+            let dk = self.key.dim();
+            return softmax(matmul(input, self.query) / sqrt(dk));
+        }
+    }
+
+    struct SelfAttention {
+        query : Tensor;
+        key : Tensor;
+        value : Tensor;
+
+        fn compute(input : Tensor) -> Tensor {
+            // Calcul du score d'attention (QK^T / sqrt(dk))
+            let scores = Torch.matmul(input, self.key.transpose());
+            return Torch.matmul(softmax(scores), self.value);
+        }
+    }
+
+    fn generate_with_rag(prompt : str, store : VectorStore) -> str {
+        let context = store.search(embed(prompt), 3);
+        let input = concat(context, prompt); // Injection du contexte
+        return Model.predict(input);
+    }
+}

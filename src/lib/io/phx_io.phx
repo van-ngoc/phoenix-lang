@@ -1,0 +1,10 @@
+
+// src/lib/io/phx_io.phx​
+
+module PHXIO {​
+    export fn mmap_dataset(path : str) -> TensorStream {​
+        // Accès direct au disque sans passer par le buffer utilisateur​
+        let fd = sys.open(path);​
+        return Sys.mmap(fd, PROT_READ, MAP_PRIVATE);​
+    }​
+}​

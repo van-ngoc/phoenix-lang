@@ -1,0 +1,17 @@
+// src/lib/ai/torch.phx
+
+module Torch {
+    // Tensor : wrapper sur la mémoire brute gérée par PHX-SILICON
+    export struct Tensor {
+        data : f32*;
+        shape : int[];
+
+        // Opérations natives accélérées via le backend Asm (AVX/SIMD)
+        fn add(a : Tensor, b : Tensor) -> Tensor {
+            return AsmBackend.add_avx(a, b);
+        }
+        fn matmul(a : Tensor, b : Tensor) -> Tensor {
+            return AsmBackend.matmul_avx(a, b);
+        }
+    }
+}
