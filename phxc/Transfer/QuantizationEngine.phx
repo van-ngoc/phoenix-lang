@@ -1,0 +1,16 @@
+// Fichier : PHXC/Transfer/QuantizationEngine.phx
+module PHXC.Transfer.Quantization {
+    
+    pub enum Precision {
+        Q4_K_M, Q6_K, Q8_0, FP16, FP32
+    }
+
+    pub fn apply_quantization(data: Shard, mode: Precision) -> QuantizedShard {
+        // Le Multiplexeur ajuste la profondeur de bit selon le mode choisi
+        return match mode {
+            Precision::Q4_K_M => Quantizer.compress_4bit(data),
+            Precision::FP32    => data, // Flux natif sans perte
+            _                  => Quantizer.standard_quant(data, mode)
+        };
+    }
+}

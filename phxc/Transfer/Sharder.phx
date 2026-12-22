@@ -1,0 +1,24 @@
+// Fichier : PHXC/Transfer/Sharder.phx
+module PHXC.Transfer.Sharder {
+    
+    pub fn calculate_shards(file_size: u64) -> u32 {
+        match file_size {
+            s if s < 1024       => 2,
+            s if s < 65536      => 4,
+            s if s < 524288     => 8,
+            s if s < 4294967296 => 16,
+            s if s < 10737418240 => 32,
+            _                   => 64, // >= 10 GB
+        }
+    }
+
+    pub fn pack_shard(data: ByteChunk, index: u32) -> TurboShard {
+        let hash = TurboQuant.sign(data);
+        return TurboShard {
+            header: Header::new(index),
+            payload: data,
+            quantum_hash: hash,
+            parity: ErrorCorrection.generate(data)
+        };
+    }
+}

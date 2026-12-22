@@ -1,0 +1,13 @@
+// Fichier : PHXC/Transfer/Config.phx
+module PHXC.Transfer.Config {
+    // Optimisation pour flux >= 100 Go
+    const CHUNK_SIZE = 2 * 1024 * 1024 * 1024; // 2 Go
+    const PARALLEL_STREAMS = 8; // Nombre de flux simultanés
+    
+    // Initialisation du pipeline TurboStream
+    pub fn init_transfer_pipeline() {
+        TurboStream.set_chunk_size(CHUNK_SIZE);
+        TurboStream.set_parallelism(PARALLEL_STREAMS);
+        log("TurboStream prêt pour transfert haute capacité.");
+    }
+}
