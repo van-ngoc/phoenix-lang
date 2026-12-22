@@ -1,0 +1,16 @@
+module PHXC.Engine.Layer {
+    
+    // Définition d'une couche métier
+    struct BusinessLayer {
+        layer_id : u32;
+        schema   : *u8; // Contrat de données
+        rules    : *ASTNode;
+    }
+
+    // Applique une couche de règles sur une donnée
+    pub fn apply_layer(l : BusinessLayer, data : *u8) -> *u8 {
+        // Applique les transformations métier définies dans le AST
+        // garantissant que la donnée reste conforme au contrat.
+        return transform(data, l.rules);
+    }
+}

@@ -1,0 +1,25 @@
+module PHXC.Doc {
+    import PHXC.Test;
+    import PHXC.Audit;
+
+    // La documentation est générée à partir des métadonnées de l'AST
+    struct DocEntry {
+        module_name : *u8;
+        invariants  : []*u8; // Liste des propriétés formelles prouvées
+        complexity  : u64;   // Cycles CPU (via PHXC.Profile)
+        security_lvl: u8;    // Niveau de signature quantique
+    }
+
+    // Extrait la documentation directement du binaire PHX1
+    // La documentation est donc mathématiquement liée au code exécuté.
+    pub fn generate_manifest(module_id : u32) -> DocEntry {
+        let ast = VM.get_ast_by_id(module_id);
+        
+        return DocEntry {
+            module_name : ast.name,
+            invariants  : ast.get_invariants(), // Extrait les tests de PHXC.Test
+            complexity  : ast.get_cycle_count(), // Extrait via PHXC.Profile
+            security_lvl: ast.signature_strength,
+        };
+    }
+}

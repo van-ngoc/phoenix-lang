@@ -1,0 +1,18 @@
+module PHXC.Engine.RAG {
+    import PHXC.Logic.Core;
+
+    // Représentation d'un "Chunk" de savoir certifié
+    struct KnowledgeChunk {
+        data      : *u8;
+        embedding : *f32; // Vecteur de compréhension sémantique
+        trust     : f32;  // Indice de fiabilité (vérifié par le noyau)
+    }
+
+    // Récupération augmentée : le moteur cherche des preuves dans l'historique
+    pub fn augment_context(intent : *ASTNode) -> *KnowledgeChunk {
+        // 1. Recherche vectorielle dans les archives PHX1
+        // 2. Filtrage par niveau de confiance (Trust Score)
+        // 3. Fusion avec le Logic.Core pour renforcer l'inférence
+        return fetch_certified_knowledge(intent);
+    }
+}

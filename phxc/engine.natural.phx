@@ -1,0 +1,73 @@
+// ============================================================================
+// phxc/engine.natural.phx — Moteur Conversationnel Humain -> Phoenix-Lang (EBNF.md)
+// Pointeurs 8 octets (64-bit) + Arènes + Traduction IA/RRA + Audit Merkle AFX
+// ============================================================================
+import PHXC.AST;
+import Std.String;
+
+module PHXC.Engine.Natural {
+
+    // Définition des Intentions Système (EBNF.md)
+    pub enum IntentType {
+        INTENT_READ    = 1,
+        INTENT_WRITE   = 2,
+        INTENT_COMPUTE = 3,
+        INTENT_MEMORY  = 4,
+        INTENT_SEAL    = 5,
+        INTENT_LOGIC   = 6,
+        INTENT_UNKNOWN = 0
+    }
+
+    // Structure de résolution alignée 8 octets (4 x 8 = 32 octets)
+    pub struct NaturalIntent {
+        action     : IntentType;
+        code_bytes : u64;
+        executed   : u64;
+        ptr_size   : u64;
+    }
+
+    // Traduction d'une phrase humaine -> code Phoenix-Lang 64-bit
+    pub fn translate(input : String) -> String {
+        let code : String = NATURAL.TRANSLATE(input);
+        return code;
+    }
+
+    // Traduction + Compilation + Exécution isolée + Scellage Merkle AFX
+    pub fn execute_prompt(arena_id : u64, intent_id : u64, prompt : String) -> u32 {
+        let slot : *NaturalIntent = ARENA.ALLOC(arena_id, SIZEOF(NaturalIntent));
+        let code : String = translate(prompt);
+        let ok : u32 = NATURAL.RUN(prompt);
+        let merkle : String = AFX.COMMIT(960, prompt);
+
+        seq {
+            PTR.WRITE64(slot, OFFSET(NaturalIntent, action), intent_id);
+            PTR.WRITE64(slot, OFFSET(NaturalIntent, code_bytes), STR.LEN(code));
+            PTR.WRITE64(slot, OFFSET(NaturalIntent, executed), ok);
+            PTR.WRITE64(slot, OFFSET(NaturalIntent, ptr_size), PTR.SIZE());
+        }
+
+        let sz : u64 = PTR.READ64(slot, OFFSET(NaturalIntent, code_bytes));
+        printf("[Engine.Natural #%d] %s\n", intent_id, prompt);
+        printf("  -> Code=%d octets | Exec=%d | PTR64=%s | Merkle=%s\n", sz, ok, PTR.ADDR(slot), merkle);
+        return ok;
+    }
+
+    // Point d'entrée exécutable : phxc phxc/engine.natural.phx
+    pub fn main() -> u32 {
+        printf("=== PHXC.Engine.Natural (EBNF.md v2.0 | Pointeur %d octets) ===\n", PTR.SIZE());
+        let arena : u64 = ARENA.CREATE(8192);
+
+        let r1 : u32 = execute_prompt(arena, INTENT_COMPUTE, "Calcule la somme de 1 à 100");
+        let r2 : u32 = execute_prompt(arena, INTENT_MEMORY,  "Alloue 64 octets en mémoire et écris 2026");
+        let r3 : u32 = execute_prompt(arena, INTENT_SEAL,    "Scelle et vérifie l'intégrité du projet \"phoenix-code-ide-21\"");
+        let r4 : u32 = execute_prompt(arena, INTENT_LOGIC,   "Vérifie si socrate est humain en logique prolog");
+
+        mut total : u32 = r1 + r2 + r3 + r4;
+        if (total == 4) {
+            printf("STATUT PHXC.Engine.Natural : OPERATIONNEL (4/4 | Arena=%d octets)\n", ARENA.USED(arena));
+            return 0;
+        }
+        panic "Echec execution PHXC.Engine.Natural";
+        return 17;
+    }
+}
