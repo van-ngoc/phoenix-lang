@@ -47,7 +47,8 @@ phxc hello.phx hello
 
   hexdump -C hello.bin
 
-   hexdump -C hello.bin
+       hexdump -C hello.bin
+  
 00000000  41 41 41 41 41 41 41 41  41 41 41 41 41 41 41 41  |AAAAAAAAAAAAAAAA|
 *
 00000110  41 41 41 41 04 00 00 00  02 00 00 00 0b 00 00 00  |AAAA............|
