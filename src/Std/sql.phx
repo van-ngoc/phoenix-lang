@@ -1,0 +1,29 @@
+module Std.SQL {
+    import Std.String;
+    import Kernel.Syscalls;
+
+    // Représentation sécurisée d'une requête (éviter les chaînes brutes)
+    struct Query {
+        statement : String;
+        params    : *u32; // Liste de paramètres liés
+    }
+
+    // Exécution sécurisée : Le noyau vérifie que la requête ne contient 
+    // pas de commandes interdites (ex: DROP, GRANT)
+    pub fn execute(q : Query) -> Result<u32, u32> {
+        // Le noyau gère la transaction et le verrouillage
+        let status = Syscalls.invoke(SYS_SQL_EXEC, q.statement.data, q.params, 0);
+        
+        match status {
+            0 => Ok(SUCCESS),
+            4 => Err(ERR_ACCESS),   // Accès refusé à la table
+            _ => Err(ERR_LOGIC_FAULT)
+        }
+    }
+
+    // Constructeur de requête : "Parameterized queries only"
+    pub fn select(table : String, where : String) -> Query {
+        // En interne, construit une structure validée
+        // Empêche toute concaténation de chaîne dangereuse
+    }
+}

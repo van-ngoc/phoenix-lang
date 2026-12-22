@@ -1,0 +1,31 @@
+module Std.String {
+    
+    // Structure immuable : la longueur est portée avec la donnée
+    struct String {
+        data : *u8;
+        len  : u32;
+    }
+
+    // Calcul de longueur avec vérification de borne
+    pub fn length(s : *u8) -> u32 {
+        let n : u32 = 0;
+        // La boucle s'arrête impérativement après 65535 octets
+        // pour prévenir les attaques par déni de service
+        while (s[n] != '\0' && n < 65535) {
+            n++;
+        }
+        return n;
+    }
+
+    // Comparaison sécurisée (évite les injections par débordement)
+    pub fn equals(a : String, b : String) -> bool {
+        if (a.len != b.len) return false;
+        
+        let i : u32 = 0;
+        while (i < a.len) {
+            if (a.data[i] != b.data[i]) return false;
+            i++;
+        }
+        return true;
+    }
+}

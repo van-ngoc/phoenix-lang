@@ -1,0 +1,14 @@
+
+// std/compiler_internal.phx : Interface nécessaire pour l'auto-compilation
+struct ASTNode {
+    type : int;
+    value : str;
+    children : ASTNode*;
+}
+
+// Le compilateur doit pouvoir manipuler des fichiers et la mémoire native
+fn compile_source(source : str) -> bool {
+    let tokens = lexer.tokenize(source);
+    let ast = parser.parse(tokens);
+    return generator.emit_binary(ast);
+}

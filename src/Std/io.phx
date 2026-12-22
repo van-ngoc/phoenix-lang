@@ -1,0 +1,27 @@
+module Std.IO {
+    import Kernel.Syscalls;
+
+    // Constantes d'accès aux flux standard
+    const STDIN  : u32 = 0;
+    const STDOUT : u32 = 1;
+    const STDERR : u32 = 2;
+
+    // Structure de tampon pour la lecture/écriture sécurisée
+    struct Buffer {
+        data : *u8;
+        len  : u32;
+    }
+
+    // Écriture typée et vérifiée
+    pub fn print(str : *u8) -> u32 {
+        let len = Std.String.length(str);
+        // Appel sécurisé au noyau via le wrapper syscall
+        return Syscalls.invoke(SYS_WRITE, STDOUT, str, len);
+    }
+
+    // Lecture protégée contre les buffer overflows
+    pub fn read_line(dest : *u8, max_len : u32) -> u32 {
+        // Le noyau ne lira jamais au-delà de 'max_len'
+        return Syscalls.invoke(SYS_READ, STDIN, dest, max_len);
+    }
+}

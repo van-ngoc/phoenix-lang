@@ -1,0 +1,39 @@
+
+// src/std/lib_sys.phx
+// Interface matérielle bas niveau
+
+struct SysCall {
+    id : int;
+    args : ptr;
+}
+
+struct RawBuffer {
+    addr : ptr;
+    size : int;
+}
+
+// Remplacement des appels système C par des primitives PHX
+//fn sys.write(fd : int, buffer : str) -> int {
+//    return native_call(1, fd, buffer); // 1 = ID syscall write
+//}
+
+// Primitives d'accès bas niveau​
+fn sys.write(fd : int, buf : RawBuffer) -> int {​
+    // Appel système direct (syscall write: 1)​
+    return native_syscall(1, fd, buf.addr, buf.size);​
+}​
+
+fn sys.exit(code : int) {
+    native_call(60, code); // 60 = ID syscall exit
+}
+
+// Primitives d'accès bas niveau
+fn sys.write(fd : int, buf : RawBuffer) -> int {
+    // Appel système direct (syscall write: 1)
+    return native_syscall(1, fd, buf.addr, buf.size);
+}
+
+fn sys.exit(code : int) {
+    // Appel système direct (syscall exit: 60)
+    native_syscall(60, code);
+}

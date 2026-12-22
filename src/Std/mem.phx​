@@ -1,0 +1,9 @@
+
+// std/mem.phx​
+fn mem.safe_alloc(size : int) -> ptr {​
+    let p = mem.alloc(size);​
+    if (p == NULL) {​
+        system.exit(1);​
+    }​
+    return p;​
+}​

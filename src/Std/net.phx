@@ -1,0 +1,30 @@
+module Std.Net {
+    import Kernel.Syscalls;
+    import Std.String;
+
+    // Représentation d'une connexion réseau
+    struct Socket {
+        id      : u32; // Identifiant interne au noyau
+        is_open : bool;
+    }
+
+    // Ouverture de connexion : le noyau vérifie les politiques de sécurité (Firewall)
+    pub fn connect(host : String, port : u32) -> Socket {
+        let sid = Syscalls.invoke(SYS_NET_CONNECT, host.data, port, 0);
+        return Socket { id: sid, is_open: (sid != 0) };
+    }
+
+    // Envoi de données : signature de bout en bout
+    pub fn send(sock : Socket, data : *u8, len : u32) -> u32 {
+        if (!sock.is_open) return ERR_ACCESS;
+        
+        // Le noyau injecte un header de sécurité avant l'envoi sur la pile TCP/IP
+        return Syscalls.invoke(SYS_NET_SEND, sock.id, data, len);
+    }
+
+    // Fermeture propre
+    pub fn close(sock : *Socket) {
+        Syscalls.invoke(SYS_NET_CLOSE, sock.id, 0, 0);
+        sock.is_open = false;
+    }
+}

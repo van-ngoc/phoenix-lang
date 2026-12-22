@@ -1,0 +1,30 @@
+module Std.Memory {
+    import Kernel.Syscalls;
+
+    // Métadonnées d'un bloc alloué (pour le GC incrémental)
+    struct BlockHeader {
+        size    : u32;
+        is_free : bool;
+    }
+
+    // Allocation sécurisée : retourne un pointeur et garantit le succès ou erreur
+    pub fn alloc(size : u32) -> *u8 {
+        // Demande au noyau l'allocation d'un segment via SYS_ALLOC
+        let ptr = Syscalls.invoke(SYS_ALLOC, size, 0, 0);
+        
+        if (ptr == 0) {
+            // Signalement critique : ERR_OOM (5)
+            System.panic(5); 
+        }
+        return (ptr as *u8);
+    }
+
+    // Libération explicite : le développeur libère, le noyau valide
+    pub fn free(ptr : *u8) {
+        if (ptr == null) return;
+        
+        // Vérification de sécurité : le noyau valide que le pointeur
+        // appartient bien au segment alloué au processus
+        Syscalls.invoke(SYS_FREE, ptr, 0, 0);
+    }
+}
