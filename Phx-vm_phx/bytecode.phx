@@ -1,0 +1,31 @@
+// Phx-vm_phx/bytecode.phx
+// Migré depuis Phx-vm/bytecode.h — OpCodes et SysCalls de la VM Phoenix
+
+module PhxVM.Bytecode {
+    pub const VM_ERR_INVALID_OPCODE : u32 = 8;
+    pub const VM_ERR_STACK_OVERFLOW : u32 = 2;
+
+    pub enum OpCode {
+        OP_HALT          = 0x00,
+        OP_CONST         = 0x01,
+        OP_PUSH          = 0x01,
+        OP_MOV           = 0x03,
+        OP_ADD           = 0x10,
+        OP_SUB           = 0x11,
+        OP_MUL           = 0x12,
+        OP_DIV           = 0x13,
+        OP_EQ            = 0x14,
+        OP_CREATE_WINDOW = 0x20,
+        OP_CREATE_PANEL  = 0x21,
+        OP_CREATE_BUTTON = 0x22,
+        OP_AI_PROCESS    = 0x30,
+        OP_SYSCALL       = 0x30,
+        OP_HALT_FF       = 0xFF
+    }
+
+    pub enum SysCallCode {
+        SYS_WRITE = 0x01,
+        SYS_ALLOC = 0x02,
+        SYS_EXIT  = 0x03
+    }
+}

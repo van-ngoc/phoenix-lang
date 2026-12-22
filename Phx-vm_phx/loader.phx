@@ -1,0 +1,65 @@
+// Phx-vm_phx/loader.phx
+// Migré depuis Phx-vm/loader.c — Chargeur de binaires souverains PHX
+
+module PhxVM.Loader {
+    import PhxVM.Compiler;
+    import PhxVM.Types;
+
+    const HEADER_SIZE : u32 = 276;
+
+    pub fn load_program(f : *File) {
+        if (f == null) {
+            return;
+        }
+        // Se positionner exactement après le header souverain (276 octets)
+        if (File.seek(f, HEADER_SIZE, SEEK_SET) != 0) {
+            printf("Erreur lors du fseek\n");
+            return;
+        }
+
+        let instructions = File.read_bytes(f, 4);
+        if (instructions.len() == 4) {
+            printf("DEBUG: Bytecode lu avec succès : %02x %02x %02x %02x\n",
+                   instructions[0], instructions[1], instructions[2], instructions[3]);
+        }
+    }
+
+    pub fn vm_load_binary(vm : &mut VMState, filename : String) -> bool {
+        if (vm == null || filename == null) {
+            return false;
+        }
+        let f = File.open(filename, "rb");
+        if (f == null) {
+            return false;
+        }
+
+        // Déplacement précis après le header souverain
+        if (File.seek(f, HEADER_SIZE, SEEK_SET) != 0) {
+            printf("Erreur seek\n");
+            File.close(f);
+            return false;
+        }
+
+        let bytes = File.read_bytes(f, 4);
+        let bytes_read : u32 = bytes.len();
+        File.close(f);
+
+        if (bytes_read != 4) {
+            printf("Erreur : impossible de lire 4 octets.\n");
+            return false;
+        }
+
+        for (let i : u32 = 0; i < 4; i++) {
+            vm.memory[i] = bytes[i];
+        }
+
+        printf("DEBUG: Header ignoré (%u octets). Bytecode lu: %u octets.\n",
+               HEADER_SIZE, bytes_read);
+        printf("DEBUG : Instructions lues depuis le fichier : [%02x] [%02x] [%02x] [%02x]\n",
+               vm.memory[0], vm.memory[1], vm.memory[2], vm.memory[3]);
+
+        vm.pc = 0;
+        vm.ip = 0;
+        return true;
+    }
+}

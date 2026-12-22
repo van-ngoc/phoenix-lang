@@ -1,0 +1,92 @@
+// Phx-vm_phx/vm.phx
+// Migré depuis Phx-vm/vm.c — Boucle d'exécution principale de la VM Phoenix
+
+module PhxVM.Core {
+    import PhxVM.Bytecode;
+    import PhxVM.Types;
+
+    const MAX_MEMORY    : u32 = 8192;
+    const VM_STACK_SIZE : u32 = 256;
+    const INSTR_SIZE    : u32 = 8;
+
+    fn ai_process(text : String) {
+        if (text != null) {
+            printf("VM: AI process -> %s\n", text);
+        }
+    }
+
+    pub fn fetch_int32(vm : &mut VMState) -> i32 {
+        if (vm == null || vm.ip + 4 > MAX_MEMORY) {
+            return 0;
+        }
+        // Lecture Big-Endian 32 bits
+        let b0 : u32 = vm.memory[vm.ip] as u32;
+        let b1 : u32 = vm.memory[vm.ip + 1] as u32;
+        let b2 : u32 = vm.memory[vm.ip + 2] as u32;
+        let b3 : u32 = vm.memory[vm.ip + 3] as u32;
+        let val : u32 = (b0 << 24) | (b1 << 16) | (b2 << 8) | b3;
+        vm.ip = vm.ip + 4;
+        return val as i32;
+    }
+
+    pub fn vm_run(vm : &mut VMState) {
+        if (vm == null) {
+            return;
+        }
+        let max_instrs : u32 = MAX_MEMORY / INSTR_SIZE;
+        let mut ip : u32 = 0;
+        vm.running = true;
+
+        while (vm.running && ip < max_instrs) {
+            let offset : u32 = ip * INSTR_SIZE;
+            let opcode : u32 = Memory.read_u32(vm.memory, offset);
+            let arg    : i32 = Memory.read_i32(vm.memory, offset + 4);
+            ip = ip + 1;
+
+            match opcode {
+                0x01 => {
+                    // OP_CONST
+                    if (vm.sp < VM_STACK_SIZE) {
+                        vm.stack[vm.sp] = arg as i64;
+                        vm.sp = vm.sp + 1;
+                    }
+                },
+                0x20 => {
+                    // create_window
+                    if (vm.sp >= 2) {
+                        vm.sp = vm.sp - 1;
+                        let height : i32 = vm.stack[vm.sp] as i32;
+                        vm.sp = vm.sp - 1;
+                        let width : i32 = vm.stack[vm.sp] as i32;
+                        printf("VM: Création fenêtre %dx%d\n", width, height);
+                    }
+                },
+                0x21 => {
+                    // create_panel
+                    printf("VM: Création du panneau\n");
+                },
+                0x22 => {
+                    // create_button
+                    printf("VM: Bouton créé\n");
+                },
+                0x30 => {
+                    // OP_AI_PROCESS
+                    if (arg >= 0 && (arg as u32) < MAX_MEMORY) {
+                        let text_ptr = Memory.read_cstring(vm.memory, arg as u32);
+                        ai_process(text_ptr);
+                    }
+                },
+                0x00 => {
+                    // OP_HALT
+                    vm.running = false;
+                    return;
+                },
+                _ => {
+                    printf("ERREUR: Opcode inconnu 0x%X\n", opcode);
+                    vm.running = false;
+                    return;
+                }
+            }
+        }
+    }
+}

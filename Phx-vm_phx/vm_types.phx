@@ -1,0 +1,60 @@
+// Phx-vm_phx/vm_types.phx
+// Migré depuis Phx-vm/vm.h — Structures Instruction et VMState
+
+module PhxVM.Types {
+    import PhxVM.Compiler;
+
+    pub const MAX_MEMORY    : u32 = 8192;
+    pub const VM_STACK_SIZE : u32 = 256;
+    pub const VM_REG_COUNT  : u32 = 8;
+    pub const INSTR_SIZE    : u32 = 8;
+
+    // Instruction 8 octets (opcode u32 + arg i32)
+    pub struct Instruction {
+        opcode : u32;
+        arg    : i32;
+    }
+
+    // État complet de la Machine Virtuelle Phoenix
+    pub struct VMState {
+        memory       : [u8; 8192];
+        registers    : [u32; 8];
+        stack        : [i64; 256];
+        pc           : u32;
+        rip          : u32;
+        code_len     : u32;
+        code_size    : u32;
+        code_seg     : *u32;
+        code_segment : *u32;
+        last_error   : u32;
+        err_code     : u32;
+        sp           : u32;
+        ip           : u32;
+        file         : *File;
+        halt         : bool;
+        running      : bool;
+        header       : SovereignHeader;
+    }
+
+    pub fn vm_state_init() -> VMState {
+        let vm = VMState {
+            memory       : [0; 8192],
+            registers    : [0; 8],
+            stack        : [0; 256],
+            pc           : 0,
+            rip          : 0,
+            code_len     : 0,
+            code_size    : 0,
+            code_seg     : null,
+            code_segment : null,
+            last_error   : 0,
+            err_code     : 0,
+            sp           : 0,
+            ip           : 0,
+            file         : null,
+            halt         : false,
+            running      : false
+        };
+        return vm;
+    }
+}

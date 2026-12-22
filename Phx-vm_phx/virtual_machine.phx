@@ -1,0 +1,210 @@
+// Phx-vm_phx/virtual_machine.phx
+// Migré depuis Phx-vm/virtual_machine.c — PHOENIX VIRTUAL MACHINE (VM) V2
+
+module PhxVM.V2 {
+    pub const RAM_SIZE   : u32 = 8192;
+    pub const REG_SIZE   : u32 = 1024;
+    pub const STACK_SIZE : u32 = 256;
+
+    pub struct VirtualMachine {
+        code         : *u8;
+        code_size    : u32;
+        ip           : u32;
+        stack        : [u32; 256];
+        sp           : u32;
+        registers    : [u32; 1024];
+        call_stack   : [u32; 256];
+        csp          : u32;
+        ram          : [u32; 8192];
+        arena_offset : u32;
+    }
+
+    // Lecture d'un entier 32 bits Big-Endian depuis le bytecode
+    pub fn read_u32(vm : &mut VirtualMachine) -> u32 {
+        let b0 : u32 = vm.code[vm.ip] as u32;
+        let b1 : u32 = vm.code[vm.ip + 1] as u32;
+        let b2 : u32 = vm.code[vm.ip + 2] as u32;
+        let b3 : u32 = vm.code[vm.ip + 3] as u32;
+        vm.ip = vm.ip + 4;
+        return (b0 << 24) | (b1 << 16) | (b2 << 8) | b3;
+    }
+
+    pub fn run_binary(path : String) -> i32 {
+        // 1. Chargement du fichier binaire Phoenix (.bin)
+        let f = File.open(path, "rb");
+        if (f == null) {
+            printf("Erreur : Impossible d'ouvrir le fichier %s\n", path);
+            return 1;
+        }
+        let binary_code = File.read_all_bytes(f);
+        let file_size : u32 = binary_code.len();
+        File.close(f);
+
+        // 2. Initialisation de la Machine Virtuelle V2
+        let mut vm = VirtualMachine {
+            code         : binary_code,
+            code_size    : file_size,
+            ip           : 0,
+            stack        : [0; 256],
+            sp           : 0,
+            registers    : [0; 1024],
+            call_stack   : [0; 256],
+            csp          : 0,
+            ram          : [0; 8192],
+            arena_offset : 1000
+        };
+
+        let mut running : bool = true;
+        let mut ret_val : u32 = 0;
+
+        printf("[Phoenix VM] Lancement du moteur Phoenix-Lang V2...\n");
+
+        // 3. Boucle Fetch-Decode-Execute
+        while (running && vm.ip < vm.code_size) {
+            let op : u32 = vm.code[vm.ip] as u32;
+            vm.ip = vm.ip + 1;
+
+            match op {
+                0x00 => {
+                    // OP_HALT
+                    running = false;
+                },
+                0x01 => {
+                    // OP_CONST
+                    vm.stack[vm.sp] = read_u32(&mut vm);
+                    vm.sp = vm.sp + 1;
+                },
+                0x10 => {
+                    // OP_ADD
+                    vm.stack[vm.sp - 2] = vm.stack[vm.sp - 2] + vm.stack[vm.sp - 1];
+                    vm.sp = vm.sp - 1;
+                },
+                0x11 => {
+                    // OP_SUB
+                    vm.stack[vm.sp - 2] = vm.stack[vm.sp - 2] - vm.stack[vm.sp - 1];
+                    vm.sp = vm.sp - 1;
+                },
+                0x12 => {
+                    // OP_MUL
+                    vm.stack[vm.sp - 2] = vm.stack[vm.sp - 2] * vm.stack[vm.sp - 1];
+                    vm.sp = vm.sp - 1;
+                },
+                0x13 => {
+                    // OP_DIV
+                    vm.stack[vm.sp - 2] = vm.stack[vm.sp - 2] / vm.stack[vm.sp - 1];
+                    vm.sp = vm.sp - 1;
+                },
+                0x14 => {
+                    // OP_EQ
+                    let eq_val : u32 = (vm.stack[vm.sp - 2] == vm.stack[vm.sp - 1]) ? 1 : 0;
+                    vm.stack[vm.sp - 2] = eq_val;
+                    vm.sp = vm.sp - 1;
+                },
+                0x20 => {
+                    // OP_STORE
+                    let reg_idx : u32 = vm.code[vm.ip] as u32;
+                    vm.ip = vm.ip + 1;
+                    vm.sp = vm.sp - 1;
+                    vm.registers[reg_idx] = vm.stack[vm.sp];
+                },
+                0x21 => {
+                    // OP_LOAD
+                    let reg_idx : u32 = vm.code[vm.ip] as u32;
+                    vm.ip = vm.ip + 1;
+                    vm.stack[vm.sp] = vm.registers[reg_idx];
+                    vm.sp = vm.sp + 1;
+                },
+                0x40 => {
+                    // OP_JIF_F
+                    let tgt : u32 = read_u32(&mut vm);
+                    vm.sp = vm.sp - 1;
+                    if (vm.stack[vm.sp] == 0) {
+                        vm.ip = tgt;
+                    }
+                },
+                0x41 => {
+                    // OP_JUMP
+                    vm.ip = read_u32(&mut vm);
+                },
+                0x50 => {
+                    // OP_CALL
+                    let tgt : u32 = read_u32(&mut vm);
+                    vm.call_stack[vm.csp] = vm.ip;
+                    vm.csp = vm.csp + 1;
+                    vm.ip = tgt;
+                },
+                0x60 => {
+                    // OP_LOAD_IND
+                    let addr : u32 = vm.stack[vm.sp - 1];
+                    vm.stack[vm.sp - 1] = vm.ram[addr];
+                },
+                0x61 => {
+                    // OP_STORE_IND
+                    vm.sp = vm.sp - 1;
+                    let addr : u32 = vm.stack[vm.sp];
+                    vm.sp = vm.sp - 1;
+                    vm.ram[addr] = vm.stack[vm.sp];
+                },
+                0x62 => {
+                    // OP_ALLOC (Arène)
+                    let size : u32 = vm.stack[vm.sp - 1];
+                    vm.stack[vm.sp - 1] = vm.arena_offset;
+                    vm.arena_offset = vm.arena_offset + size;
+                    if (vm.arena_offset > RAM_SIZE) {
+                        printf("[Erreur] RAM Out of Memory dans l'arène.\n");
+                        return 2;
+                    }
+                },
+                0x30 => {
+                    // OP_RET
+                    ret_val = (vm.sp > 0) ? vm.stack[vm.sp - 1] : 0;
+                    if (vm.csp > 0) {
+                        vm.csp = vm.csp - 1;
+                        vm.ip = vm.call_stack[vm.csp];
+                    } else {
+                        running = false;
+                    }
+                },
+                0x70 => {
+                    // OP_PRINT_CHAR
+                    vm.sp = vm.sp - 1;
+                    let ascii_code : u32 = vm.stack[vm.sp];
+                    printf("%c", ascii_code);
+                },
+                0x71 => {
+                    // OP_WRITE_FILE
+                    vm.sp = vm.sp - 1;
+                    let taille : u32 = vm.stack[vm.sp];
+                    vm.sp = vm.sp - 1;
+                    let adresse_tampon : u32 = vm.stack[vm.sp];
+                    let out = File.open("projet_phoenix.bin", "wb");
+                    if (out != null) {
+                        for (let i : u32 = 0; i < taille; i++) {
+                            let byte_val : u32 = vm.ram[adresse_tampon + i] & 0xFF;
+                            File.write_byte(out, byte_val);
+                        }
+                        File.close(out);
+                    }
+                    vm.stack[vm.sp] = 1;
+                    vm.sp = vm.sp + 1;
+                },
+                _ => {
+                    printf("Opcode inconnu rencontré : 0x%02X à l'adresse 0x%04X\n", op, vm.ip - 1);
+                    running = false;
+                }
+            }
+        }
+
+        printf("--> [Phoenix VM] Machine virtuelle arrêtée nativement.\n");
+        printf("--> Registre de sortie global (EAX) = %u\n", ret_val);
+        return 0;
+    }
+
+    pub fn main(argc : i32, argv : *String) -> i32 {
+        if (argc < 2) {
+            printf("Usage: virtual_machine <fichier.bin>\n");
+            return 1;
+        }
+        return run_binary(argv[1]);
+    }
+}

@@ -1,0 +1,36 @@
+// Phx-vm_phx/compiler.phx
+// Migré depuis Phx-vm/compiler.h — En-tête souverain PHX (276 octets)
+
+module PhxVM.Compiler {
+    pub const HEADER_SIZE : u32 = 276;
+
+    pub struct SovereignHeader {
+        magic       : [u8; 4];
+        timestamp   : u64;
+        signature   : [u8; 256];
+        entry_point : u64;
+    }
+
+    pub fn write_sovereign_header(out : *File) -> bool {
+        if (out == null) {
+            return false;
+        }
+        let header = SovereignHeader {
+            magic       : "PHNX",
+            timestamp   : OS.time(),
+            signature   : [0; 256],
+            entry_point : 0
+        };
+        File.write_struct(out, header, HEADER_SIZE);
+        return true;
+    }
+
+    pub fn emit_bytecode(out : *File) -> bool {
+        if (out == null) {
+            return false;
+        }
+        let instructions = [0x01, 0x41, 0x02, 0xFF];
+        File.write_bytes(out, instructions, 4);
+        return true;
+    }
+}
