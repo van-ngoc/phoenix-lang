@@ -1,0 +1,14 @@
+// fs/phoenixfs.phx
+module PhoenixFS {
+
+    struct FileEntry {
+        name        : [16]u32; // Nom du fichier (64 octets)
+        start_block : u32;     // Secteur de début
+        size_blocks : u32;     // Taille en blocs (4 Ko)
+        permissions : u32;     // Read-only par défaut
+        checksum    : u32;     // Pour vérifier l'intégrité (Code 11)
+    };
+
+    // Table globale stockée en mémoire vive au démarrage
+    static fs_table : *FileEntry; 
+}
