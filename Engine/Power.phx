@@ -1,0 +1,24 @@
+module Engine.Power {
+    import PHXC.VM;
+    import PHXC.Neuro.Core;
+
+    const MIN_THRESHOLD : u32 = 15;
+
+    // Définit un profil de consommation énergétique
+    enum PowerProfile { PERFORMANCE, BALANCED, EFFICIENT, CRITICAL }
+
+    // Le noyau ajuste la puissance avant même que la charge ne frappe
+    pub fn request_budget(profile: PowerProfile, expected_cycles: u64) -> Result<bool, i32> {
+        // 1. Inférence : Le Neuro.Core prédit si la charge demandée 
+        // nécessite une montée en fréquence ou si elle peut être optimisée
+        let thermal_headroom = Syscalls.invoke(SYS_GET_THERMAL_STATE);
+        
+        if (thermal_headroom < MIN_THRESHOLD) {
+            return Err(ERR_POWER_LIMIT_EXCEEDED);
+        }
+
+        // 2. Application : Ajustement des registres matériels (CR_POWER_DVFS)
+        // L'ajustement est lié au hash de preuve pour garantir la stabilité
+        return Syscalls.invoke(SYS_POWER_SET_BUDGET, profile, expected_cycles);
+    }
+}

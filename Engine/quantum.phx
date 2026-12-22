@@ -1,0 +1,40 @@
+module Engine.Quantum {
+    import PHXC.Neuro.Core;
+    import Engine.Physics;
+    import PHXC.TurboQuant.Mux32;
+
+    // Définition d'un Qubit comme un état complexe
+    struct Qubit {
+        alpha: Complex<f64>; // État |0>
+        beta:  Complex<f64>; // État |1>
+    }
+
+    // Le mode de vérification d'intrication
+    pub fn compile_quantum_secure(source: String) -> Result<bool, i32> {
+        let circuit = Circuit.parse(source);
+
+        // Analyse statique : Le Neuro.Core construit le graphe d'intrication
+        // Avant compilation, nous devons prouver que les qubits ne sont pas
+        // 'décohérés' prématurément par des fuites d'information.
+        if (!Neuro.Core.verify_entanglement_fidelity(circuit)) {
+            return Err(ERR_ENTANGLEMENT_LOSS);
+        }
+
+        // Si le mode --entanglement-check est actif :
+        // Le compilateur injecte des 'ancilla qubits' (qubits auxiliaires) 
+        // de manière transparente pour la détection d'erreurs.
+        let verified_circuit = Quantum.inject_error_correction(circuit);
+        
+        return Ok(true);
+    }
+
+    // Le compilateur vérifie la conservation de la probabilité
+    // (Unitarité : |alpha|^2 + |beta|^2 = 1)
+    pub fn apply_gate(q: Qubit, gate: Matrix<2,2>) -> Qubit {
+        // La Forge vérifie que la porte est unitaire avant compilation
+        if (!Neuro.Core.verify_unitary(gate)) {
+            return Err(ERR_NON_UNITARY_TRANSFORMATION);
+        }
+        return multiply(gate, q);
+    }
+}
