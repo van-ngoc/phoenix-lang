@@ -1,0 +1,54 @@
+// Fichier : PHXC/Compiler/Core.phx
+module PHXC.Compiler {
+    import PHXC.Neuro.Core;
+    import PHXC.Vault;
+    import PHXC.Physics.Renormalization;
+    import PHXC.Physics.Correction;
+    import PHXC.Verification;
+    import PHXC.Compiler.Semantic;
+
+    pub fn main(source_path: String, flags: CompilerFlags) -> Result<ProofBundle, i32> {
+        let code = FS.read(source_path);
+
+        // 1. AUTO-VÉRIFICATION (Bootstrap par preuve)
+        if (!Verification.verify_self_integrity()) {
+            return Err(ERR_COMPILER_CORRUPTION);
+        }
+
+        // 2. CONFIGURATION DE PRÉCISION (Mode Arbitraire)
+        let mut compiler_flags = flags;
+        compiler_flags.precision_mode = Precision.Arbitrary;
+        Arena.set_mode(ArenaMode.Expandable);
+
+        // 3. ANALYSE SÉMANTIQUE ET DÉFENSE (Overflow/Underflow)
+        if (!Semantic.verify_floating_point_safety(code)) {
+            return Err(ERR_SEMANTIC_SAFETY_VIOLATION);
+        }
+        let secured_code = Semantic.inject_guards(code);
+
+        // 4. INJECTION DES GARDES PHYSIQUES
+        // Injection automatique du module de Renormalisation et du Correcteur
+        let physics_ready_code = Physics.Renormalization.inject_logic(secured_code);
+        let final_code = Physics.Correction.inject_guard(physics_ready_code);
+
+        // 5. AUDIT FORMEL (Neuro.Core)
+        let proof_model = Neuro.Core.generate_formal_proof(final_code);
+        if (!proof_model.is_valid()) {
+            return Err(ERR_LOGIC_INVALID);
+        }
+
+        // 6. GÉNÉRATION À DOUBLE BINAIRE (Consensus)
+        // Bin 1 : Optimisé (Mux32), Bin 2 : Oracle (Analytique)
+        let binary_optimized = Bytecode.generate_tensor_optimized(final_code);
+        let binary_oracle = Bytecode.generate_formal_oracle(final_code);
+
+        // 7. SCELLAGE DANS LE VAULT (Proof-Bundle)
+        let bundle = Vault.create_proof_bundle(
+            binary_optimized, 
+            binary_oracle, 
+            proof_model
+        );
+
+        return Ok(bundle);
+    }
+}
