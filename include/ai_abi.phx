@@ -1,0 +1,23 @@
+// include/ai_abi.phx
+// ABI pour les opérations IA Natives
+
+export struct Tensor {
+    shape : int[];
+    dims : int[]; // Dimensions (ex: [3, 224, 224])
+    stride : int[]; // Pas pour les calculs d'index
+    data : f32*; // Pointeur direct vers la mémoire alignée
+
+    // Initialisation sécurisée
+    fn init(shape : int[]) -> Tensor {
+        let size = shape.product();
+        let t = Tensor.new();
+        t.data = System.alloc(size * sizeof(f32));
+        t.dims = shape;
+        return t;
+    }
+
+    fn dot(self, other : Tensor) -> Tensor {
+        // Optimisation via instructions AVX/SIMD
+        return @asm("matmul_optimized", self.data, other.data);
+    }
+}

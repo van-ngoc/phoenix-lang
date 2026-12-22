@@ -1,0 +1,26 @@
+
+// include/abi.phx​
+// Définition unifiée des types de données et codes d'erreur​
+export struct Token {​
+    kind : int;​
+    value : str;​
+    line : int;​
+}​
+​
+export enum ErrorCode {​
+    NONE = 0,​
+    LEXER_ERR = 1,​
+    PARSER_ERR = 2​
+}​
+
+
+// src/compiler/lexer.phx​
+import "include/abi.phx"​
+import "src/lib/system.phx"​
+​
+fn Lexer.next(input : str) -> Token {​
+    // Utilise les types définis dans abi.phx​
+    let tok = Token.new();​
+    // Logique de lecture via System.read()​
+    return tok;​
+}​
