@@ -1,0 +1,24 @@
+module PHXC.Physics.Renormalization {
+    import PHXC.Neuro.Core;
+
+    // Définition d'un groupe de renormalisation
+    struct ScaleGroup {
+        energy_cutoff: f64; // Seuil de coupure (Cut-off)
+        constants: Map<String, f64>; // Valeurs effectives (charge, masse)
+    }
+
+    // Le moteur de renormalisation dynamique
+    pub fn apply_renormalization(model: &mut SimulationModel, target_scale: f64) -> Result<bool, i32> {
+        // 1. Analyse des divergences (Calcul des boucles quantiques)
+        let divergences = Neuro.Core.analyze_divergence(model);
+
+        // 2. Application du Flow de Wilson (Changement d'échelle)
+        // Ajustement automatique des constantes de couplage
+        let new_constants = calculate_running_coupling(divergences, target_scale);
+        
+        // 3. Mise à jour de l'état global du modèle
+        model.update_constants(new_constants);
+        
+        return Ok(true);
+    }
+}
