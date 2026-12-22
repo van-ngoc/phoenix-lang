@@ -1,0 +1,13 @@
+// Fichier : PHXC/System/CleanerDaemon.phx
+module PHXC.System.CleanerDaemon {
+    const THRESHOLD_24H : u64 = 86400;
+
+    pub fn execute_cleanup(vault: &Vault) {
+        // Supprime les segments temporaires après confirmation du DeHash
+        let stale_shards = vault.find_stale_data(THRESHOLD_24H);
+        for shard in stale_shards {
+            shard.purge();
+        }
+        log("Vault optimisé. Espace libéré pour la prochaine simulation.");
+    }
+}
