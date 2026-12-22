@@ -1,0 +1,23 @@
+
+// src/runtime/ai_runtime.phx​
+module AIRuntime {​
+    fn train_batch(model : Model, batch : Data) {​
+        // Pipeline de calcul parallèle via scheduler natif​
+        parallel_for(i in batch) {​
+            model.forward(batch[i]);​
+            model.backward(batch[i]);​
+        }​
+    }​
+
+    // Calcul parallèle du produit scalaire (Dot Product)​
+    fn parallel_dot(a : Tensor, b : Tensor) -> Tensor {​
+        let result = Tensor.init(calculate_new_shape(a, b));​
+        ​
+        // Dispatcher de calcul sur les cœurs disponibles​
+        Scheduler.dispatch_parallel(0, a.dims[0], |i| {​
+            result.data[i] = compute_row_dot(a.row(i), b);​
+        });​
+        ​
+        return result;​
+    }​
+}​
