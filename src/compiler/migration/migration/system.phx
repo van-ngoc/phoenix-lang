@@ -1,0 +1,11 @@
+
+// src/lib/system.phx
+// Interface matérielle : Le seul endroit où le C est toléré en bas niveau
+fn sys.file_open(path : str) -> int {
+// Appel direct au syscall via FFI natif
+return ffi_call_syscall(SYS_OPEN, path);
+}
+fn sys.mem_alloc(size : int) -> ptr {
+// Zero-GC : Gestion manuelle via pointeurs natifs
+return ffi_call_malloc(size);
+}
