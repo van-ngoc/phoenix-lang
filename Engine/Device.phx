@@ -1,0 +1,27 @@
+module Engine.Device {
+    import PHXC.Neuro.Core;
+    import PHXC.Vault;
+
+    // Représente une interface matérielle abstraite
+    struct DeviceInterface {
+        vendor_id : u32;
+        io_stream : *Stream; // Flux de données isolé
+        capabilities : u64;  // Masque des fonctions supportées
+    }
+
+    // Le noyau n'a pas de drivers complexes. Il utilise des "Transpilers"
+    // qui convertissent les entrées matérielles en événements Phoenix certifiés.
+    pub fn attach_peripheral(d: DeviceInterface) -> Result<bool, i32> {
+        // 1. Isolation : Le périphérique est placé dans une Sandbox.
+        // Il ne peut pas accéder à la RAM système, seulement à son propre buffer.
+        let sandbox = Syscalls.invoke(SYS_DEVICE_ISOLATE, d);
+
+        // 2. Certification : Le Neuro.Core valide le flux entrant.
+        // Si le matériel tente d'injecter du code, il est immédiatement déconnecté.
+        if (!Neuro.Core.verify_device_stream(sandbox)) {
+            return Err(ERR_HARDWARE_MALICIOUS);
+        }
+
+        return Ok(true);
+    }
+}

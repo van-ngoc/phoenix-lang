@@ -1,0 +1,33 @@
+module Engine.Image {
+    import Engine.FX_Primitives;
+    import PHXC.Memory;
+
+    // Représente un calque (Layer) dans la pile de traitement
+    struct Layer {
+        id          : u32;
+        blend_mode  : u16; // Multiply, Overlay, Screen, etc.
+        opacity     : f32;
+        visible     : bool;
+        // Pointeur vers les données brutes (protégées)
+        data        : *u8; 
+    }
+
+    // Le moteur de traitement d'image professionnel
+    struct ImageProject {
+        layers      : []Layer;
+        canvas_size : [u32; 2];
+    }
+
+    // Applique une transformation (ex: Courbes, Niveaux, Masque)
+    // sans jamais modifier le buffer source original.
+    pub fn apply_adjustment(p: &mut ImageProject, layer_id: u32, effect: FX_Primitives.Transform) -> Result<bool, i32> {
+        // Validation via Neuro.Core pour éviter les opérations illicites
+        if (!Neuro.Core.verify_image_op(p, effect)) {
+            return Err(ERR_OP_UNAUTHORIZED);
+        }
+
+        // Le changement est enregistré dans le graphe comme une nouvelle "étape"
+        // Le rendu final est généré par un shader de composition fusionnant tous les calques
+        return Syscalls.invoke(SYS_IMG_COMPOSITE, p);
+    }
+}

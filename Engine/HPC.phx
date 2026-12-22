@@ -1,0 +1,23 @@
+module Engine.HPC {
+    import PHXC.Neuro.Core;
+
+    // Définition d'une tâche de calcul parallèle
+    struct ComputeKernel {
+        id          : u32;
+        op_code     : *u8; // Code bytecode PHX1
+        data_range  : Range;
+    }
+
+    // Le moteur HPC distribue le calcul en utilisant le Neuro.Core 
+    // pour optimiser la charge sur les cœurs disponibles.
+    pub fn execute_distributed(kernel: ComputeKernel) -> [u8; 32] {
+        // 1. Décomposition : Neuro.Core segmente l'AST pour le parallélisme
+        let sub_tasks = Neuro.Core.segment_task(kernel);
+        
+        // 2. Exécution : Chaque nœud distant traite sa preuve
+        let results = Syscalls.invoke(SYS_HPC_DISPATCH, sub_tasks);
+        
+        // 3. Fusion : Assemblage des preuves finales
+        return Security.Quantum.aggregate_proofs(results);
+    }
+}
