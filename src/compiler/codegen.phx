@@ -1,0 +1,526 @@
+// ============================================================================
+// NOM DU FICHIER : codegen.phx
+// DESCRIPTION    : Generateur de code — transforme l AST en bytecode VM
+//                  Supporte : fn, let, if/else, while, return, asm,
+//                             fact, rule, query, unify, import, module
+// ============================================================================
+import "std.phx";
+import "tokens.phx";
+import "parser.phx";
+
+module Compiler.Codegen {
+
+    // =========================================================================
+    // SECTION 1 : BUFFER BYTECODE
+    // =========================================================================
+
+    let buffer_bytecode  : *u8 = 0x8000;
+    let position_actuelle : u32 = 0;
+
+    // Opcodes VM Phoenix
+    let OP_PUSH          : u8 = 0x01;
+    let OP_LOAD          : u8 = 0x02;
+    let OP_STORE         : u8 = 0x03;
+    let OP_ADD           : u8 = 0x10;
+    let OP_SUB           : u8 = 0x11;
+    let OP_MUL           : u8 = 0x12;
+    let OP_DIV           : u8 = 0x13;
+    let OP_MOD           : u8 = 0x14;
+    let OP_LT            : u8 = 0x20;
+    let OP_GT            : u8 = 0x21;
+    let OP_EQ            : u8 = 0x22;
+    let OP_NEQ           : u8 = 0x23;
+    let OP_AND           : u8 = 0x30;
+    let OP_OR            : u8 = 0x31;
+    let OP_NOT           : u8 = 0x32;
+    let OP_LOAD_PTR      : u8 = 0x40;
+    let OP_STORE_PTR     : u8 = 0x41;
+    let OP_JUMP          : u8 = 0x51;
+    let OP_JUMP_IF_FALSE : u8 = 0x52;
+    let OP_JUMP_IF_TRUE  : u8 = 0x53;
+    let OP_CALL          : u8 = 0x60;
+    let OP_RET           : u8 = 0x61;
+    let OP_EMIT          : u8 = 0x70;
+    let OP_GPU_DISPATCH  : u8 = 0x80;
+    let OP_SYS_CALL      : u8 = 0x90;
+    let OP_UNIFY         : u8 = 0xA0;
+    let OP_FACT          : u8 = 0xA1;
+    let OP_QUERY         : u8 = 0xA2;
+    let OP_HALT          : u8 = 0xFF;
+
+    // =========================================================================
+    // SECTION 2 : EMISSION BYTECODE
+    // =========================================================================
+
+    fn emettre_u8(valeur : u8) {
+        *(buffer_bytecode + position_actuelle) = valeur;
+        position_actuelle = position_actuelle + 1;
+        return position_actuelle;
+    }
+
+    fn emettre_u32(valeur : u32) {
+        // Little-endian : octet faible en premier
+        emettre_u8(valeur - ((valeur / 256) * 256));         // octet 0
+        emettre_u8((valeur / 256) - ((valeur / 65536) * 256)); // octet 1
+        emettre_u8((valeur / 65536) - ((valeur / 16777216) * 256)); // octet 2
+        emettre_u8(valeur / 16777216);                        // octet 3
+        return position_actuelle;
+    }
+
+    fn emettre_opcode(op : u8) {
+        emettre_u8(op);
+        return position_actuelle;
+    }
+
+    fn position_courante() {
+        return position_actuelle;
+    }
+
+    fn patcher_u32(position : u32, valeur : u32) {
+        // Corriger un saut en arriere ou en avant
+        let octet0 : u8 = valeur - ((valeur / 256) * 256);
+        let octet1 : u8 = (valeur / 256) - ((valeur / 65536) * 256);
+        let octet2 : u8 = (valeur / 65536) - ((valeur / 16777216) * 256);
+        let octet3 : u8 = valeur / 16777216;
+        *(buffer_bytecode + position + 0) = octet0;
+        *(buffer_bytecode + position + 1) = octet1;
+        *(buffer_bytecode + position + 2) = octet2;
+        *(buffer_bytecode + position + 3) = octet3;
+        return 1;
+    }
+
+    // =========================================================================
+    // SECTION 3 : GENERATION EXPRESSIONS
+    // =========================================================================
+
+    fn gen_expression(noeud_id : u32) {
+        let noeud : *u8 = Compiler.Parser.pool_ast +
+                          (noeud_id * Compiler.Parser.TAILLE_NOEUD);
+        let type_noeud : u32 = *(noeud + 0);
+        let valeur     : u32 = *(noeud + 4);
+        let gauche     : u32 = *(noeud + 8);
+        let droit      : u32 = *(noeud + 12);
+
+        // Nombre litterral → PUSH valeur
+        if type_noeud == Compiler.Parser.NODE_NOMBRE {
+            emettre_opcode(OP_PUSH);
+            emettre_u32(valeur);
+            return 1;
+        }
+
+        // String litterale → PUSH adresse
+        if type_noeud == Compiler.Parser.NODE_STRING {
+            emettre_opcode(OP_PUSH);
+            emettre_u32(valeur); // adresse dans pool strings
+            return 1;
+        }
+
+        // Identifiant → LOAD variable
+        if type_noeud == Compiler.Parser.NODE_IDENT {
+            emettre_opcode(OP_LOAD);
+            emettre_u32(valeur); // id variable dans table symboles
+            return 1;
+        }
+
+        // Operation binaire
+        if type_noeud == Compiler.Parser.NODE_BINOP {
+            gen_expression(gauche);  // evaluer gauche
+            gen_expression(droit);   // evaluer droit
+            gen_binop(valeur);       // emettre operateur
+            return 1;
+        }
+
+        // Appel de fonction
+        if type_noeud == Compiler.Parser.NODE_APPEL {
+            gen_appel(noeud_id);
+            return 1;
+        }
+
+        // Unification Prolog
+        if type_noeud == Compiler.Parser.NODE_UNIFY {
+            gen_expression(gauche);
+            gen_expression(droit);
+            emettre_opcode(OP_UNIFY);
+            return 1;
+        }
+
+        // Query Prolog
+        if type_noeud == Compiler.Parser.NODE_QUERY {
+            gen_query(noeud_id);
+            return 1;
+        }
+
+        Std.LogError("Expression inconnue dans codegen");
+        return 0;
+    }
+
+    fn gen_binop(op_token : u32) {
+        if op_token == TOKEN_PLUS  { emettre_opcode(OP_ADD); return 1; }
+        if op_token == TOKEN_MOINS { emettre_opcode(OP_SUB); return 1; }
+        if op_token == TOKEN_MULT  { emettre_opcode(OP_MUL); return 1; }
+        if op_token == TOKEN_DIV   { emettre_opcode(OP_DIV); return 1; }
+        if op_token == TOKEN_LT    { emettre_opcode(OP_LT);  return 1; }
+        if op_token == TOKEN_GT    { emettre_opcode(OP_GT);  return 1; }
+        if op_token == TOKEN_EGAL  { emettre_opcode(OP_EQ);  return 1; }
+        Std.LogError("Operateur binaire inconnu");
+        return 0;
+    }
+
+    fn gen_appel(noeud_id : u32) {
+        let noeud  : *u8 = Compiler.Parser.pool_ast +
+                           (noeud_id * Compiler.Parser.TAILLE_NOEUD);
+        let nom    : u32 = *(noeud + 4);
+        let args   : u32 = *(noeud + 8);
+
+        // Pousser les arguments sur la pile
+        let arg_courant : u32 = args;
+        while arg_courant != 0 {
+            gen_expression(arg_courant);
+            let arg_noeud : *u8 = Compiler.Parser.pool_ast +
+                                  (arg_courant * Compiler.Parser.TAILLE_NOEUD);
+            arg_courant = *(arg_noeud + 16); // suivant
+        }
+
+        // Emettre CALL + adresse fonction
+        emettre_opcode(OP_CALL);
+        emettre_u32(nom); // id fonction dans table symboles
+        return 1;
+    }
+
+    // =========================================================================
+    // SECTION 4 : GENERATION INSTRUCTIONS
+    // =========================================================================
+
+    fn gen_instruction(noeud_id : u32) {
+        let noeud      : *u8 = Compiler.Parser.pool_ast +
+                               (noeud_id * Compiler.Parser.TAILLE_NOEUD);
+        let type_noeud : u32 = *(noeud + 0);
+        let gauche     : u32 = *(noeud + 8);
+        let droit      : u32 = *(noeud + 12);
+
+        if type_noeud == Compiler.Parser.NODE_LET {
+            gen_let(noeud_id);
+            return 1;
+        }
+
+        if type_noeud == Compiler.Parser.NODE_IF {
+            gen_if(noeud_id);
+            return 1;
+        }
+
+        if type_noeud == Compiler.Parser.NODE_WHILE {
+            gen_while(noeud_id);
+            return 1;
+        }
+
+        if type_noeud == Compiler.Parser.NODE_RETURN {
+            gen_return(noeud_id);
+            return 1;
+        }
+
+        if type_noeud == Compiler.Parser.NODE_ASM {
+            gen_asm(noeud_id);
+            return 1;
+        }
+
+        if type_noeud == Compiler.Parser.NODE_FACT {
+            gen_fact(noeud_id);
+            return 1;
+        }
+
+        if type_noeud == Compiler.Parser.NODE_RULE {
+            gen_rule(noeud_id);
+            return 1;
+        }
+
+        // Expression comme instruction
+        gen_expression(noeud_id);
+        return 1;
+    }
+
+    fn gen_let(noeud_id : u32) {
+        let noeud  : *u8 = Compiler.Parser.pool_ast +
+                           (noeud_id * Compiler.Parser.TAILLE_NOEUD);
+        let nom    : u32 = *(noeud + 4);
+        let valeur : u32 = *(noeud + 12);
+
+        // Evaluer la valeur
+        gen_expression(valeur);
+
+        // Stocker dans la variable
+        emettre_opcode(OP_STORE);
+        emettre_u32(nom);
+        return 1;
+    }
+
+    fn gen_if(noeud_id : u32) {
+        let noeud     : *u8 = Compiler.Parser.pool_ast +
+                              (noeud_id * Compiler.Parser.TAILLE_NOEUD);
+        let condition : u32 = *(noeud + 8);
+        let bloc_si   : u32 = *(noeud + 12);
+        let else_noeud : u32 = *(noeud + 16);
+
+        // 1. Evaluer la condition
+        gen_expression(condition);
+
+        // 2. JUMP_IF_FALSE vers else/fin — adresse a patcher
+        emettre_opcode(OP_JUMP_IF_FALSE);
+        let pos_saut : u32 = position_courante();
+        emettre_u32(0); // placeholder
+
+        // 3. Generer le bloc si vrai
+        gen_bloc(bloc_si);
+
+        // 4. Si else existe → JUMP par dessus le else
+        if else_noeud != 0 {
+            emettre_opcode(OP_JUMP);
+            let pos_saut_fin : u32 = position_courante();
+            emettre_u32(0); // placeholder
+
+            // Patcher le saut conditionnel vers ici
+            patcher_u32(pos_saut, position_courante());
+
+            // Generer le bloc else
+            let else_data : *u8 = Compiler.Parser.pool_ast +
+                                  (else_noeud * Compiler.Parser.TAILLE_NOEUD);
+            let bloc_sinon : u32 = *(else_data + 8);
+            gen_bloc(bloc_sinon);
+
+            // Patcher le saut de fin
+            patcher_u32(pos_saut_fin, position_courante());
+        }
+
+        if else_noeud == 0 {
+            // Patcher directement vers ici
+            patcher_u32(pos_saut, position_courante());
+        }
+
+        return 1;
+    }
+
+    fn gen_while(noeud_id : u32) {
+        let noeud     : *u8 = Compiler.Parser.pool_ast +
+                              (noeud_id * Compiler.Parser.TAILLE_NOEUD);
+        let condition : u32 = *(noeud + 8);
+        let corps     : u32 = *(noeud + 12);
+
+        // 1. Memoriser position debut boucle
+        let pos_debut : u32 = position_courante();
+
+        // 2. Evaluer la condition
+        gen_expression(condition);
+
+        // 3. JUMP_IF_FALSE vers fin — a patcher
+        emettre_opcode(OP_JUMP_IF_FALSE);
+        let pos_saut_fin : u32 = position_courante();
+        emettre_u32(0); // placeholder
+
+        // 4. Generer le corps
+        gen_bloc(corps);
+
+        // 5. JUMP retour au debut
+        emettre_opcode(OP_JUMP);
+        emettre_u32(pos_debut);
+
+        // 6. Patcher le saut de sortie
+        patcher_u32(pos_saut_fin, position_courante());
+
+        return 1;
+    }
+
+    fn gen_return(noeud_id : u32) {
+        let noeud  : *u8 = Compiler.Parser.pool_ast +
+                           (noeud_id * Compiler.Parser.TAILLE_NOEUD);
+        let valeur : u32 = *(noeud + 8);
+
+        // Evaluer la valeur de retour
+        gen_expression(valeur);
+
+        // Emettre RET
+        emettre_opcode(OP_RET);
+        return 1;
+    }
+
+    fn gen_asm(noeud_id : u32) {
+        // Bloc ASM inline — copie directe dans le bytecode
+        let noeud    : *u8 = Compiler.Parser.pool_ast +
+                             (noeud_id * Compiler.Parser.TAILLE_NOEUD);
+        let asm_ptr  : u32 = *(noeud + 4);
+        emettre_opcode(OP_SYS_CALL);
+        emettre_u32(asm_ptr);
+        return 1;
+    }
+
+    // =========================================================================
+    // SECTION 5 : GENERATION PROLOG
+    // =========================================================================
+
+    fn gen_fact(noeud_id : u32) {
+        let noeud    : *u8 = Compiler.Parser.pool_ast +
+                             (noeud_id * Compiler.Parser.TAILLE_NOEUD);
+        let predicat : u32 = *(noeud + 4);
+        let args     : u32 = *(noeud + 8);
+
+        // Pousser predicat et args
+        emettre_opcode(OP_PUSH);
+        emettre_u32(predicat);
+
+        let arg_courant : u32 = args;
+        while arg_courant != 0 {
+            gen_expression(arg_courant);
+            let arg_noeud : *u8 = Compiler.Parser.pool_ast +
+                                  (arg_courant * Compiler.Parser.TAILLE_NOEUD);
+            arg_courant = *(arg_noeud + 16);
+        }
+
+        // Enregistrer le fait dans le moteur Prolog
+        emettre_opcode(OP_FACT);
+        return 1;
+    }
+
+    fn gen_rule(noeud_id : u32) {
+        let noeud  : *u8 = Compiler.Parser.pool_ast +
+                           (noeud_id * Compiler.Parser.TAILLE_NOEUD);
+        let nom    : u32 = *(noeud + 4);
+        let corps  : u32 = *(noeud + 12);
+
+        // Une rule = une fonction speciale prefixee RULE_
+        emettre_opcode(OP_CALL);
+        emettre_u32(nom);
+        gen_bloc(corps);
+        emettre_opcode(OP_RET);
+        return 1;
+    }
+
+    fn gen_query(noeud_id : u32) {
+        let noeud    : *u8 = Compiler.Parser.pool_ast +
+                             (noeud_id * Compiler.Parser.TAILLE_NOEUD);
+        let predicat : u32 = *(noeud + 4);
+        let args     : u32 = *(noeud + 8);
+
+        emettre_opcode(OP_PUSH);
+        emettre_u32(predicat);
+
+        let arg_courant : u32 = args;
+        while arg_courant != 0 {
+            gen_expression(arg_courant);
+            let arg_noeud : *u8 = Compiler.Parser.pool_ast +
+                                  (arg_courant * Compiler.Parser.TAILLE_NOEUD);
+            arg_courant = *(arg_noeud + 16);
+        }
+
+        emettre_opcode(OP_QUERY);
+        return 1;
+    }
+
+    // =========================================================================
+    // SECTION 6 : GENERATION DECLARATIONS
+    // =========================================================================
+
+    fn gen_bloc(noeud_id : u32) {
+        let noeud   : *u8 = Compiler.Parser.pool_ast +
+                            (noeud_id * Compiler.Parser.TAILLE_NOEUD);
+        let premier : u32 = *(noeud + 8);
+        let courant : u32 = premier;
+
+        while courant != 0 {
+            gen_instruction(courant);
+            let noeud_courant : *u8 = Compiler.Parser.pool_ast +
+                                      (courant * Compiler.Parser.TAILLE_NOEUD);
+            courant = *(noeud_courant + 16); // suivant
+        }
+
+        return 1;
+    }
+
+    fn gen_fn(noeud_id : u32) {
+        let noeud : *u8 = Compiler.Parser.pool_ast +
+                          (noeud_id * Compiler.Parser.TAILLE_NOEUD);
+        let nom   : u32 = *(noeud + 4);
+        let corps : u32 = *(noeud + 12);
+
+        // Enregistrer adresse fonction dans table symboles
+        Compiler.Symboles.enregistrer(nom, position_courante());
+
+        // Generer le corps
+        gen_bloc(corps);
+
+        // HALT si main(), RET sinon
+        if Std.str_compare(nom, "main") {
+            emettre_opcode(OP_HALT);
+        }
+
+        if Std.str_compare(nom, "main") == 0 {
+            emettre_opcode(OP_RET);
+        }
+
+        return 1;
+    }
+
+    fn gen_module(noeud_id : u32) {
+        let noeud : *u8 = Compiler.Parser.pool_ast +
+                          (noeud_id * Compiler.Parser.TAILLE_NOEUD);
+        let corps : u32 = *(noeud + 8);
+        gen_bloc(corps);
+        return 1;
+    }
+
+    // =========================================================================
+    // SECTION 7 : POINT D ENTREE — GENERER PROGRAMME COMPLET
+    // =========================================================================
+
+    fn gen_programme(racine : u32) {
+        let noeud   : *u8 = Compiler.Parser.pool_ast +
+                            (racine * Compiler.Parser.TAILLE_NOEUD);
+        let premier : u32 = *(noeud + 8);
+        let courant : u32 = premier;
+
+        while courant != 0 {
+            let noeud_courant : *u8 = Compiler.Parser.pool_ast +
+                                      (courant * Compiler.Parser.TAILLE_NOEUD);
+            let type_noeud    : u32 = *(noeud_courant + 0);
+
+            if type_noeud == Compiler.Parser.NODE_FN {
+                gen_fn(courant);
+            }
+
+            if type_noeud == Compiler.Parser.NODE_MODULE {
+                gen_module(courant);
+            }
+
+            if type_noeud == Compiler.Parser.NODE_FACT {
+                gen_fact(courant);
+            }
+
+            if type_noeud == Compiler.Parser.NODE_RULE {
+                gen_rule(courant);
+            }
+
+            if type_noeud == Compiler.Parser.NODE_IMPORT {
+                // Deja traite par compiler_import.phx
+            }
+
+            courant = *(noeud_courant + 16); // suivant
+        }
+
+        Std.Log("Bytecode genere avec succes");
+        return position_actuelle; // taille totale du bytecode
+    }
+}
+
+
+// Structure conceptuelle du Codegen
+struct CodeGenerator {
+    target : Architecture;
+}
+
+fn CodeGenerator.emit(node : ASTNode) {
+    match node {
+        Assignment(var_name, value) => {
+            let reg = allocator.get_free_reg();
+            emit_mov(reg, value);
+            emit_store(var_name, reg);
+        }
+        // ... traduction en assembleur
+    }
+}

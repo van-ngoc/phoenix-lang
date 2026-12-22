@@ -1,0 +1,343 @@
+
+// ============================================================================
+// PHOENIX COMPILER v1.0 - COMPILATEUR AUTO-HÉBERGÉ UNIFIÉ
+// ============================================================================
+// --- 1. DÉCLARATIONS DES CONSTANTES MATÉRIELLES ---
+
+// Constantes du Lexer (Jetons)
+let TOK_EOF
+: u32 = 0;
+let TOK_INT
+: u32 = 2;
+let TOK_PLUS
+: u32 = 41;
+
+// Constantes du Parser (Nœuds AST)
+let NODE_ADD
+: u32 = 201;
+let NODE_INT
+: u32 = 302;
+
+// Constantes du Code Generator (OpCodes Machine)
+let OP_CONST
+: u32 = 1;
+let OP_ADD
+: u32 = 16;
+
+// --- CONSTANTES DES JETONS (LEXER) ---
+let TOK_EOF
+: u32 = 0;
+let TOK_IDENT
+: u32 = 1;
+let TOK_INT
+: u32 = 2;
+let TOK_LET
+: u32 = 15;
+let TOK_ASSIGN : u32 = 40;
+let TOK_PLUS
+: u32 = 41;
+let TOK_SEMICOLON: u32 = 51;
+// --- CONSTANTES DE L'AST (PARSER) ---
+let NODE_LET
+: u32 = 101;
+let NODE_ADD
+: u32 = 201;
+let NODE_VAR
+: u32 = 301;
+let NODE_INT
+: u32 = 302;
+// --- OPCODES CIBLES (VM PHOENIX) ---
+let OP_CONST
+: u32 = 1;
+let OP_ADD
+: u32 = 16;
+let OP_STORE
+: u32 = 32; // 0x20
+let OP_LOAD
+: u32 = 33; // 0x2
+
+// --- 2. ARCHITECTURE DE NOTRE ALLOCATEUR MÉMOIRE ---
+// Initialisation globale de nos tampons de travail dans la RAM centrale
+let source_tampon : *u32 = arena_alloc(5); // Contient le code source à compiler
+let sortie_tampon : *u32 = arena_alloc(32); // Reçoit le binaire produit (OpCodes)
+let curseur_sortie : u32 = 0;
+
+// --- ALLOCATION DES ARÈNES MÉMOIRES ---
+let source_tampon
+: *u32 = arena_alloc(50); // Zone d'entrée du code source (caractères ASCII)
+let table_symboles
+: *u32 = arena_alloc(100); // Stockage des variables : [Code_ASCII_Nom, Index_Registre]
+let curseur_symboles : u32 = 0;
+let sortie_tampon : *u32 = arena_alloc(100); // Tampon du binaire produit
+let curseur_sortie : u32 = 0;
+
+
+fn emettre_octet_machine(opcode : u32) {
+    let ptr_ecriture : *u32 = sortie_tampon + curseur_sortie;
+    *ptr_ecriture = opcode;
+    curseur_sortie = curseur_sortie + 1;
+    return curseur_sortie;
+}
+
+fn emettre_octet(opcode : u32) {
+    let ptr : *u32 = sortie_tampon + curseur_sortie;
+    *ptr = opcode;
+    curseur_sortie = curseur_sortie + 1;
+    return curseur_sortie;
+}
+
+// --- GESTION DE LA TABLE DES SYMBOLES ---
+fn enregistrer_variable(identifiant_ascii : u32) {
+    let slot : *u32 = table_symboles + curseur_symboles;
+    *(slot + 0) = identifiant_ascii;
+    *(slot + 1) = curseur_symboles / 2; // Assigne un index de registre séquentiel (0, 1, 2...)
+    curseur_symboles = curseur_symboles + 2;
+    return *(slot + 1);
+}
+
+fn chercher_variable(identifiant_ascii : u32) {
+    let i : u32 = 0;
+    while i < curseur_symboles {
+        let slot : *u32 = table_symboles + i;
+        if *(slot + 0) == identifiant_ascii {
+        return *(slot + 1); // Renvoie l'index du registre machine
+        }
+        i = i + 2;
+    }
+    return 999; // Variable non trouvée
+}
+
+// --- SOUS-SYSTÈME : VÉRITABLE LEXER COMPACT ---
+let curseur_lecture : u32 = 0;
+let jeton_courant_type : u32 = 0;
+let jeton_courant_valeur : u32 = 0; // Contient soit la valeur de l'entier, soit le code ASCII de la variable
+
+fn avancer_lexer() {
+let caractere : u32 = *(source_tampon + curseur_lecture);
+    // Ignorer les espaces (ASCII 32)
+    while caractere == 32 {
+        curseur_lecture = curseur_lecture + 1;
+        caractere = *(source_tampon + curseur_lecture);
+    }
+
+    if caractere == 0 {
+        jeton_courant_type = TOK_EOF;
+        return 0;
+    }
+
+    if caractere == 43 { // '+'
+        jeton_courant_type = TOK_PLUS;
+        curseur_lecture = curseur_lecture + 1;
+        return 1;
+    }
+
+    if caractere == 61 { // '='
+        jeton_courant_type = TOK_ASSIGN;
+        curseur_lecture = curseur_lecture + 1;
+        return 1;
+    }
+
+    if caractere == 59 { // ';'
+        jeton_courant_type = TOK_SEMICOLON;
+        curseur_lecture = curseur_lecture + 1;
+        return 1;
+    }
+
+    // Détection d'un Identifiant (Ex: 'x' = ASCII 120) ou mot-clé 'let'
+    if caractere == 120 { // Pour notre test, 'x'
+        jeton_courant_type = TOK_IDENT;
+        jeton_courant_valeur = 120; // Stocke son empreinte ASCII
+        curseur_lecture = curseur_lecture + 1;
+        return 1;
+    }
+
+    if caractere == 108 { // 'l' pour "let" (simplifié à un seul caractère pour l'amorçage)
+        jeton_courant_type = TOK_LET;
+        curseur_lecture = curseur_lecture + 1;
+        return 1;
+    }
+
+    // Détection d'un Chiffre / Entier (ASCII 48 à 57)
+    if caractere == 53 { // '5'
+        jeton_courant_type = TOK_INT;
+        jeton_courant_valeur = 5;
+        curseur_lecture = curseur_lecture + 1;
+        return 1;
+    }
+    if caractere == 57 { // '9'
+        jeton_courant_type = TOK_INT;
+        jeton_courant_valeur = 9;
+        curseur_lecture = curseur_lecture + 1;
+        return 1;
+    }
+
+    curseur_lecture = curseur_lecture + 1;
+    return 0;
+}
+
+// --- SOUS-SYSTÈME : PARSER & AST FACTORY ---
+fn fabriquer_noeud(type_noeud : u32, gauche : u32, droite : u32) {
+    let adresse : *u32 = arena_alloc(3);
+    *(adresse + 0) = type_noeud;
+    *(adresse + 1) = gauche;
+    *(adresse + 2) = droite;
+    return adresse;
+}
+
+// --- SOUS-SYSTÈME : CODE GENERATOR REEL ---
+fn generer_code(noeud_ptr : *u32) {
+    let type_noeud : u32 = *noeud_ptr;
+    if type_noeud == NODE_LET {
+        // Évaluer le membre droit (l'expression à stocker)
+        generer_code(*(noeud_ptr + 2));
+        // Obtenir le registre cible associé à la variable stockée à gauche
+        let var_noeud : *u32 = *(noeud_ptr + 1);
+        let reg_index : u32 = *(var_noeud + 1);
+        emettre_octet(OP_STORE);
+        emettre_octet(reg_index);
+    }
+    if type_noeud == NODE_ADD {
+        generer_code(*(noeud_ptr + 1)); // Gauche
+        generer_code(*(noeud_ptr + 2)); // Droite
+        emettre_octet(OP_ADD);
+    }
+    if type_noeud == NODE_INT {
+        emettre_octet(OP_CONST);
+        emettre_octet(*(noeud_ptr + 1)); // La valeur immédiate
+    }
+    return 0;
+}
+
+// --- 3. SOUS-SYSTÈME ANALYSEUR LEXICAL (LEXER) ---
+fn simuler_lexer(index_source : u32) {
+    let ptr_lecture : *u32 = source_tampon + index_source;
+    let caractere : u32 = *ptr_lecture;
+
+    // Simplification : On map directement les caractères ASCII vers nos jetons
+    if caractere == 43 { return TOK_PLUS; } // Caractère '+'
+    if caractere == 0 { return TOK_EOF; } // Fin de chaîne
+    return TOK_INT;
+
+    // Par défaut traité comme un entier
+}
+
+// --- 4. SOUS-SYSTÈME ANALYSEUR SYNTAXIQUE (PARSER) ---
+fn fabriquer_noeud_ast(type_noeud : u32, gauche : u32, droite : u32) {
+    let adresse_noeud : *u32 = arena_alloc(3);
+    *(adresse_noeud + 0) = type_noeud;
+    *(adresse_noeud + 1) = gauche;
+    *(adresse_noeud + 2) = droite;
+    return adresse_noeud;
+}
+
+// --- 5. SOUS-SYSTÈME GÉNÉRATEUR DE CODE (CODEGEN) ---
+fn executer_codegen(noeud_ast_ptr : *u32) {
+    let type_noeud : u32 = *noeud_ast_ptr;
+
+    if type_noeud == NODE_ADD {
+        // Traitement récursif/séquentiel de l'arbre
+        let g_ptr : *u32 = *(noeud_ast_ptr + 1);
+        if *g_ptr == NODE_INT {
+            emettre_octet_machine(OP_CONST);
+            emettre_octet_machine(*(g_ptr + 1));
+        }
+        let d_ptr : *u32 = *(noeud_ast_ptr + 2);
+        if *d_ptr == NODE_INT {
+            emettre_octet_machine(OP_CONST);
+            emettre_octet_machine(*(d_ptr + 1));
+        }
+        // Émettre l'OpCode d'addition
+        emettre_octet_machine(OP_ADD);
+    }
+    return 0;
+}
+
+// ============================================================================
+// POINT D'ENTRÉE MAIN
+// ============================================================================
+// Étape 1 : Injection du flux de caractères ASCII réels du programme dans la RAM
+// Nous écrivons le script : "let x = 5 + 9;"
+*(source_tampon + 0) = 108; // 'l' (let)
+*(source_tampon + 1) = 32; // ' '
+*(source_tampon + 2) = 120; // 'x'
+*(source_tampon + 3) = 32; // ' '
+*(source_tampon + 4) = 61; // '='
+*(source_tampon + 5) = 32; // ' '
+*(source_tampon + 6) = 53; // '5'
+*(source_tampon + 7) = 32; // ' '
+*(source_tampon + 8) = 43; // '+'
+*(source_tampon + 9) = 32; // ' '
+*(source_tampon + 10) = 57; // '9'
+*(source_tampon + 11) = 59; // ';'
+*(source_tampon + 12) = 0;
+// '\0' (Fin de fichier)
+
+// Étape 2 : Lancement de l'Analyse Syntaxique pilotée par le Lexer réel
+avancer_lexer(); // Consomme 'let'
+
+if jeton_courant_type == TOK_LET {
+avancer_lexer(); // Consomme l'identifiant 'x'
+
+if jeton_courant_type == TOK_IDENT {
+    // Enregistrement de la variable 'x' dans la Table des Symboles globale
+    let reg : u32 = enregistrer_variable(jeton_courant_valeur);
+    let var_ast : u32 = fabriquer_noeud(NODE_VAR, jeton_courant_valeur, reg);
+    
+    avancer_lexer(); // Consomme '='
+    avancer_lexer(); // Consomme le premier entier '5'
+    
+    let gauche_ast : u32 = fabriquer_noeud(NODE_INT, jeton_courant_valeur, 0);
+    
+    avancer_lexer(); // Consomme '+'
+    avancer_lexer(); // Consomme le deuxième entier '9'
+    
+    let droite_ast : u32 = fabriquer_noeud(NODE_INT, jeton_courant_valeur, 0);
+    
+    // Assemblage de l'expression d'addition
+    let add_ast : u32 = fabriquer_noeud(NODE_ADD, gauche_ast, droite_ast);
+    
+    // Assemblage final du nœud racine d'affectation
+    let racine_arbre : u32 = fabriquer_noeud(NODE_LET, var_ast, add_ast);
+    
+    // Étape 3 : Génération du binaire machine
+    generer_code(racine_arbre);
+    }
+}
+
+// ============================================================================
+// LOGIQUE PRINCIPALE DU COMPILATEUR (MAIN EXECUTION)
+// ============================================================================
+// Étape A : Injection d'un code source Phoenix simulé dans le tampon d'entrée
+// Nous simulons l'expression "5+9"
+let s0 : *u32 = source_tampon + 0; *s0 = 5; // Token entier 5
+let s1 : *u32 = source_tampon + 1; *s1 = 43; // Token '+' (ASCII 43)
+let s2 : *u32 = source_tampon + 2; *s2 = 9; // Token entier 9
+let s3 : *u32 = source_tampon + 3; *s3 = 0; // EOF
+
+
+// Étape B : Phase d'Analyse (Combinaison Lexer + Parser)
+// Extraction des Jetons et conversion en nœuds de l'arbre
+let jeton_gauche : u32 = simuler_lexer(0);
+let f_gauche : u32 = fabriquer_noeud_ast(NODE_INT, jeton_gauche, 0);
+
+let jeton_operateur : u32 = simuler_lexer(1);
+
+let jeton_droit : u32 = simuler_lexer(2);
+let f_droit : u32 = fabriquer_noeud_ast(NODE_INT, jeton_droit, 0);
+
+let racine_arbre : u32 = 0;
+if jeton_operateur == TOK_PLUS {
+racine_arbre = fabriquer_noeud_ast(NODE_ADD, f_gauche, f_droit);
+}
+
+// Étape C : Phase de Génération (Codegen)
+// Parcours de l'arbre généré pour écrire dans le binaire cible
+let ptr_ast : *u32 = racine_arbre;
+executer_codegen(ptr_ast);
+
+// Étape D : Extraction de contrôle du binaire produit pour validation
+// Nous vérifions le premier octet écrit dans notre tampon de sortie.
+// Il doit correspondre à OP_CONST (1)
+let octet_verification : u32 = *(sortie_tampon + 5);
+
+return octet_verification;

@@ -1,0 +1,16 @@
+// API d'interface dans prolog.phx
+module Phoenix.OS.Logic.Bridge {
+
+    // Appelée par le processus COBOL
+    fn query(nom_predicat : *u8, arg_val : u32) -> u32 {
+        let q : Query = construct_query(nom_predicat, arg_val);
+        
+        // Parcourt la FactsTable en mémoire
+        for (let f : *Fact = FactTable.start; f < FactTable.end; f++) {
+            if (unify(f, &q) == 1) {
+                return 1; // Règle validée
+            }
+        }
+        return 0; // Aucune règle trouvée
+    }
+}
