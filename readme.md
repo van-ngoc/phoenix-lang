@@ -27,6 +27,12 @@ phxc hello.phx hello
 
   phxc run hello
 
+        phxc run hello
+                [VM] Initialisation de la mémoire machine.
+                [VM] Chargement du binaire : hello.bin
+                Bienvenue dans Phoenix : le nouveau langage de programmation
+
+
   ou avec vm
 
   phx-vm hello
