@@ -1,0 +1,12 @@
+
+// src/bench/phx_bench.phx​
+fn run_benchmark() {​
+    let t1 = Tensor.random([1024, 1024]);​
+    let t2 = Tensor.random([1024, 1024]);​
+    ​
+    let start = System.get_cycles();​
+    let result = t1.matmul(t2); // Inférence native​
+    let end = System.get_cycles();​
+    ​
+    print("Performance native PHX : " + (end - start) + " cycles.");​
+}

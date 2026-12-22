@@ -1,0 +1,14 @@
+
+// src/bench/stress_test.phx​
+fn run_benchmark() {​
+    let start = sys.get_ticks();​
+    ​
+    // Simulation de 1 million d'opérations​
+    for (let i = 0; i < 1000000; i++) {​
+        let val = 2 + 2 * (5 * 4);​
+    }​
+    ​
+    let end = sys.get_ticks();​
+    print("Benchmark PHX terminé en : ");​
+    print(end - start);
+​}​
