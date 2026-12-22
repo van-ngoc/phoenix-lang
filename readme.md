@@ -107,6 +107,31 @@ phxc --fix app.phx          # Applique les corrections automatiques suggérées�
 *
 *
 
+@asm : Le "Dernier Rempart"
+
+Dans Phoenix, @asm n'est pas là pour écrire tout votre programme (ce serait illisible et non portable). 
+
+Il est là pour atteindre ce que le processeur seul peut faire.
+
+Il agit comme une fenêtre ouverte sur les registres du CPU (RAX, RBX, etc.) depuis votre code .phx.
+
+// Exemple : Appel système brut pour écrire sur la sortie standard​
+
+fn sys.raw_write(fd : int, msg : str) {​
+@asm {​
+mov rax, 1              // ID du syscall write​
+mov rdi, fd             // Premier argument : file descriptor​
+mov rsi, msg            // Deuxième argument : buffer​
+mov rdx, 64             // Longueur fixe​
+syscall                 // Déclenchement de l'interruption CPU​
+    }​
+}​    
+
+
+*
+*
+
+*
 
 
 
