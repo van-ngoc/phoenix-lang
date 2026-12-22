@@ -1,0 +1,14 @@
+// kernel/syscalls.phx
+module Kernel.Syscalls {
+
+    import Kernel.Core;
+
+    pub fn handle(id : u32, params : *SyscallParams) -> u32 {
+        match id {
+            SYS_WRITE => return do_write(params.arg0),
+            SYS_READ  => return do_read(params.arg0),
+            SYS_ALLOC => return do_alloc(params.arg0),
+            default   => return ERR_INVALID_OPCODE
+        }
+    }
+}

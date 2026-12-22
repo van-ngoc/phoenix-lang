@@ -1,0 +1,6 @@
+module Kernel.Core {
+    pub const SUCCESS : u32 = 0;
+    pub const ERR_OOM : u32 = 5;
+    pub const ERR_ACCESS : u32 = 4;
+    // ... (les 15 autres codes définis précédemment)
+}

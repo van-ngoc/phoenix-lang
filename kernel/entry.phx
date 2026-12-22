@@ -1,0 +1,35 @@
+// kernel/entry.phx
+module Kernel.Main {
+
+    import Kernel.Core;
+    import Kernel.Memory;
+    import Kernel.Scheduler;
+
+    // Point d'entrée unique appelé par le Bootloader
+    pub fn kmain(boot_info : *u32) -> u32 {
+        
+        // 1. Initialiser le Bitmap de la Mémoire
+        let mem_status = Memory.init(boot_info);
+        if (mem_status != SUCCESS) {
+            return ERR_OOM; 
+        }
+
+        // 2. Initialiser le Scheduler (Le coeur du temps réel)
+        Scheduler.init();
+
+        // Signal de vie
+        Logs.print("PHOENIX_OS_V0.1_READY");
+
+        // 3. Lancer le process système (PID 0)
+        let pid = Scheduler.spawn(system_daemon, 0);
+
+        // 4. Boucle infinie : le Kernel devient un simple observateur
+        while(true) {
+            Scheduler.dispatch();
+        }
+    }
+
+    fn system_daemon() {
+        // Le daemon gère l'ordonnancement des futures apps
+    }
+}

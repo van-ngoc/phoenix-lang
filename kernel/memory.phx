@@ -1,0 +1,37 @@
+
+// kernel/memory.phx
+
+module Kernel.Memory {
+    import Kernel.Core;
+
+    static heap_ptr : *u32;
+
+    // Ajout d'un tag de protection pour chaque allocation
+    struct MemoryBlock {
+        size : u32;
+        owner_pid : u32; // PID du processus propriétaire
+        is_locked : u32; // Flag de verrouillage (Write-Only ou Read-Only)
+    }
+
+    // Le noyau vérifie maintenant le propriétaire avant chaque accès
+    pub fn safe_access(ptr : *u32, pid : u32) -> Result<u32, u32> {
+        let block = get_block_meta(ptr);
+        if (block.owner_pid != pid) {
+            return Err(ERR_ACCESS); // Code 4 : Violation de sécurité mémoire
+        }
+        return Ok(SUCCESS);
+    }
+
+    pub fn init(base : *u32)-> u32 {
+        if (base == null) { return ERR_ACCESS; }
+        heap_ptr = base;
+        return SUCCESS;
+    }
+
+    pub fn alloc(size_u32 : u32) -> *u32 {
+        let ptr = heap_ptr;
+        // Bump l'adresse de la taille demandée (chaque u32 = 4 octets)
+        heap_ptr = heap_ptr + size_u32;
+        return ptr;
+    }
+}

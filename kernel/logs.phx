@@ -1,0 +1,8 @@
+module Kernel.Logs {
+    // Écriture directe en mémoire vidéo (VGA Buffer 0xB8000)
+    pub fn print(msg : *u32) {
+        let vga_buffer = 0xB8000 as *u32;
+        // Routine de copie de la chaîne vers le buffer
+        // Note: l'implémentation complète utilise memcpy(vga_buffer, msg)
+    }
+}

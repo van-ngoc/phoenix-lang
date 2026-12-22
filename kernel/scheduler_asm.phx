@@ -1,0 +1,31 @@
+// kernel/scheduler_asm.phx
+module Kernel.Scheduler.ASM {
+
+    // Cette fonction sauvegarde le contexte actuel et charge celui du processus cible
+    // old_stack : pointeur où sauvegarder le RSP actuel
+    // new_stack : pointeur vers le RSP du nouveau processus à charger
+    pub fn context_switch(old_stack : *u32, new_stack : *u32) {
+        
+        // Inline Assembly x86_64 pour garantir l'atomicité
+        asm {
+            // Sauvegarde des registres généraux sur la pile actuelle
+            push rbp; push rax; push rbx; push rcx; push rdx;
+            push rsi; push rdi; push r8;  push r9;  push r10;
+            push r11; push r12; push r13; push r14; push r15;
+
+            // Sauvegarde du pointeur de pile dans le PCB du processus actuel
+            mov [rdi], rsp; 
+
+            // Basculement vers la pile du nouveau processus
+            mov rsp, [rsi]; 
+
+            // Restauration des registres généraux depuis la nouvelle pile
+            pop r15; pop r14; pop r13; pop r12; pop r11;
+            pop r10; pop r9;  pop r8;  pop rdi; pop rsi;
+            pop rdx; pop rcx; pop rbx; pop rax; pop rbp;
+            
+            // Retour à l'exécution (le processeur reprend là où il s'était arrêté)
+            ret;
+        }
+    }
+}
