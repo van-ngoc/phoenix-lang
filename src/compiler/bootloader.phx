@@ -1,0 +1,64 @@
+// ============================================================================
+// bootloader.phx — Bootloader Souverain 64-bit & Vérification de Signature
+// Structure BootInfo 8 octets + Scellage VAULT SHA-256 + Audit AFX
+// Sauvegarde originale : backup_legacy_phx/root/bootloader.phx
+// ============================================================================
+
+PROGRAM PHOENIX.BOOTLOADER
+
+USE PHXC.VAULT
+USE ENGINE.AFX
+
+DATA
+    CONST BOOT_OK          := 0
+    CONST ERR_UNSIGNED_MOD := 17
+    CONST EVT_BOOT_VERIFY  := 101
+
+    // Structure de passage de contrôle Loader -> Kernel (4 x 8 = 32 octets)
+    RECORD BOOT_INFO
+        MEMORY_SIZE    : U64
+        PML4_ADDR      : PTR64
+        PHOENIXFS_ROOT : PTR64
+        BOOT_STATUS    : U64
+    END RECORD
+END DATA
+
+PROC VERIFIER_MODULE(MOD_NOM: STR, IMAGE_DATA: STR, SIG: STR) GIVES U64
+    COMPUTE VALIDE := VAULT.VERIFY(IMAGE_DATA, SIG)
+    WHEN VALIDE == 1 THEN
+        COMPUTE H := AFX.COMMIT(EVT_BOOT_VERIFY, MOD_NOM)
+        DISPLAY "  [BOOT] Module signe OK : " + MOD_NOM + " | Merkle=" + H
+        GIVE 1
+    OTHERWISE
+        DISPLAY "  [BOOT] PANIC : Module non signe rejete (" + MOD_NOM + ")"
+        GIVE 0
+    END WHEN
+END PROC
+
+MAIN
+    DISPLAY "=== PHOENIX.BOOTLOADER — DEMARRAGE SOUVERAIN 64-BIT ==="
+    SET BOOT_ARENA TO ARENA.CREATE(4096)
+    SET INFO       TO ARENA.ALLOC(BOOT_ARENA, SIZEOF(BOOT_INFO))
+    SET PML4_MEM   TO ARENA.ALLOC(BOOT_ARENA, 64)
+    SET FS_ROOT    TO ARENA.ALLOC(BOOT_ARENA, 64)
+
+    EXEC PTR.WRITE64(INFO, OFFSET(BOOT_INFO, MEMORY_SIZE), 32768)
+    EXEC PTR.WRITE64(INFO, OFFSET(BOOT_INFO, PML4_ADDR), PML4_MEM)
+    EXEC PTR.WRITE64(INFO, OFFSET(BOOT_INFO, PHOENIXFS_ROOT), FS_ROOT)
+    EXEC PTR.WRITE64(INFO, OFFSET(BOOT_INFO, BOOT_STATUS), BOOT_OK)
+
+    SET KERNEL_IMG TO "PHX1_KERNEL_X86_64_RING0"
+    COMPUTE KERNEL_SIG := VAULT.SEAL(KERNEL_IMG)
+    PERFORM OK := VERIFIER_MODULE("phoenix_kernel.phx1", KERNEL_IMG, KERNEL_SIG)
+
+    DISPLAY "BootInfo PTR64 : " + PTR.ADDR(INFO) + " (SIZEOF=" + SIZEOF(BOOT_INFO) + "o)"
+    DISPLAY "PML4 64-bit    : " + PTR.ADDR(PML4_MEM) + " | RAM=" + PTR.READ64(INFO, OFFSET(BOOT_INFO, MEMORY_SIZE)) + " MB"
+
+    WHEN OK == 1 THEN
+        DISPLAY "STATUT BOOTLOADER : TRANSFERT RING-0 AUTORISE"
+    END WHEN
+
+    HALT 0
+END MAIN
+
+END PROGRAM

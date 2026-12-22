@@ -1,0 +1,39 @@
+
+// src/compiler/asm_backend.phx
+// Traducteur d'instructions assembleur vers Machine Code
+
+fn AsmBackend.assemble(mnemonic : str, operands : str) -> byte[] {
+    match (mnemonic) {
+    "mov" -> return encode_mov(operands);
+    "push" -> return encode_push(operands);
+    "syscall" -> return [0x0F, 0x05]; // Opcode machine direct
+    default -> error("Instruction inconnue");
+    }
+}
+
+fn encode_mov(reg : int, val : int) -> byte[] {
+    // Exemple : 0xB8 est l'opcode pour MOV EAX, imm32
+    return [0xB8, val.byte1, val.byte2, val.byte3, val.byte4];
+}
+
+fn encode_syscall() -> byte[] {
+    return [0x0F, 0x05]; // L'instruction syscall magique
+}
+
+fn AsmBackend.emit_matmul_avx(dst : reg, src1 : reg, src2 : reg) {
+    @asm {
+        vfmadd213ps zmm0, zmm1, zmm2 // Multiplication-Addition vectorielle
+        vmovups [dst], zmm0  // Stockage du résultat vectorisé
+    }
+}
+
+module AsmBackend {
+    fn encode_instruction(instr : str, args : str[]) -> byte[] {
+        match (instr) {
+            "mov" -> return encode_mov(args[0], args[1]);
+            "push" -> return [0x50 + get_reg_id(args[0])];
+            "syscall" -> return [0x0F, 0x05];
+            default -> panic("Instruction non implémentée: " + instr);
+        }
+    }
+}

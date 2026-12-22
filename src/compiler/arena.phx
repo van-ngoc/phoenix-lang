@@ -1,0 +1,57 @@
+
+// ============================================================================
+// THE PHOENIX LANGUAGE COMPILER - COMPOSANT 4 : ARÈNE MÉMOIRE TOPOLOGIQUE
+// Spécification conforme au Chapitre 3.3 & Chapitre 4.4 de la Référence
+// ============================================================================
+// Structure contiguë représentant une région d'allocation de blocs fixes
+export struct Arena {
+backing_buffer: *u8;
+// Pointeur brut vers le bloc de mémoire système initial
+capacity: u32;
+// Taille totale de l'espace allouable en octets
+offset: u32;
+// Position actuelle du curseur d'allocation
+}
+// Initialise une arène topologique à partir d'une adresse physique
+export fn init_arena(memory_ptr: *u8, total_size: u32) -> Arena {
+let a: Arena = asm {};
+a.backing_buffer = memory_ptr;
+a.capacity = total_size;
+a.offset = 0;
+return a;
+}
+// Aligne l'adresse mémoire actuelle selon la contrainte matérielle de l'architecture
+fn align_forward(current_offset: u32, alignment: u32) -> u32 {
+let remainder: u32 = current_offset % alignment;
+if remainder == 0 {
+return current_offset;
+}
+return current_offset + (alignment - remainder);
+}
+// Alloue un bloc mémoire de taille et d'alignement stricts dans l'arène
+export fn arena_alloc(arena: *Arena, size: u32, alignment: u32) -> *u8 {
+let current_offset: u32 = arena.offset;
+let aligned_offset: u32 = align_forward(current_offset, alignment);
+// Vérification stricte du dépassement de la capacité physique
+if aligned_offset + size > arena.capacity {
+panic "Erreur critique d'allocation : Capacité de l'Arène Topologique épuisée.";
+}
+// Déplacement du curseur de l'arène
+arena.offset = aligned_offset + size;
+// Retourne le pointeur physique calculé
+return arena.backing_buffer + aligned_offset;
+}
+// Libère instantanément l'intégralité de la mémoire de l'arène (Coût O(1))
+export fn arena_reset(arena: *Arena) -> seq {
+arena.offset = 0;
+}
+// Récupère l'état d'avancement actuel pour permettre des libérations partielles scellées
+export fn arena_save(arena: *Arena) -> u32 {
+return arena.offset;
+}
+// Restaure l'arène à un marqueur d'état précédent
+export fn arena_restore(arena: *Arena, snapshot: u32) -> seq {
+if snapshot <= arena.offset {
+arena.offset = snapshot;
+}
+}

@@ -1,0 +1,56 @@
+module PHXC.AST {
+
+    pub enum NodeType {
+        // --- 1. Littéraux et Valeurs ---
+        NODE_LITERAL_U32,    // Valeurs entières
+        NODE_LITERAL_BOOL,   // Valeurs booléennes
+        NODE_IDENTIFIER,     // Noms de variables/fonctions
+
+        // --- 2. Opérations Arithmétiques & Logiques ---
+        NODE_EXPR_ADD,       // +
+        NODE_EXPR_SUB,       // -
+        NODE_EXPR_MUL,       // *
+        NODE_EXPR_DIV,       // /
+        NODE_EXPR_CMP_EQ,    // ==
+        NODE_EXPR_CMP_LT,    // <
+
+        // --- 3. Instructions (Statements) ---
+        NODE_STMT_LET,       // Déclaration de variable
+        NODE_STMT_ASSIGN,    // Affectation (=)
+        NODE_STMT_RETURN,    // Retour de fonction
+        NODE_STMT_CALL,      // Appel de fonction
+        NODE_STMT_SYSCALL,   // Appel système direct
+
+        // --- 4. Contrôle de Flux (Control Flow) ---
+        NODE_STMT_IF,        // Bloc IF
+        NODE_STMT_ELSE,      // Bloc ELSE
+        NODE_STMT_WHILE,     // Boucle WHILE
+        NODE_STMT_SCOPE,     // Bloc {} délimitant une portée
+
+        // --- 5. Définitions structurelles ---
+        NODE_DEF_FUNC,       // Définition de fonction
+        NODE_DEF_STRUCT,     // Définition de structure
+        NODE_DEF_MODULE,     // Racine du fichier
+        
+        // --- 6. Sécurité et Ownership ---
+        NODE_MOVE,           // Transfert de propriété explicite
+        NODE_BORROW          // Emprunt de référence (Immutable/Mutable)
+    }
+
+    // Structure de nœud étendue pour la production
+    pub struct ASTNode {
+        type     : NodeType;
+        value    : u32;         
+        
+        // Hiérarchie de l'AST
+        left     : *ASTNode;
+        right    : *ASTNode;
+        next     : *ASTNode;    // Chaînage pour les listes d'instructions
+        
+        // Métadonnées de sécurité (Safety Check)
+        is_owned : bool;        
+        is_moved : bool;        
+        is_const : bool;        // Flag d'immuabilité (production)
+        line     : u32;         
+    }
+}

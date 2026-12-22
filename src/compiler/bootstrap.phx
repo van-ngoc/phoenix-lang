@@ -1,0 +1,372 @@
+// ============================================================================
+// NOM DU FICHIER : bootstrap.phx
+// DESCRIPTION    : Orchestrateur principal — compile et execute Phoenix
+//                  C est le coeur du systeme auto-heberge
+//                  Phoenix compile Phoenix
+// ============================================================================
+import "std.phx";
+import "tokens.phx";
+import "lexer.phx";
+import "utils.phx";
+import "compiler_import.phx";
+import "parser.phx";
+import "codegen.phx";
+import "vm.phx";
+import "lib_prolog.phx";
+import "lib_sql.phx";
+
+module Bootstrap {
+
+    // =========================================================================
+    // SECTION 1 : CONFIGURATION
+    // =========================================================================
+
+    let VERSION_MAJOR : u32 = 0;
+    let VERSION_MINOR : u32 = 1;
+    let VERSION_PATCH : u32 = 0;
+
+    let MODE_COMPILE  : u32 = 1; // compiler vers bytecode
+    let MODE_EXEC     : u32 = 2; // compiler + executer
+    let MODE_REPL     : u32 = 3; // mode interactif
+    let MODE_CHECK    : u32 = 4; // verifier syntaxe uniquement
+
+    // Chemins par defaut
+    let CHEMIN_STD    : *u32 = "std.phx";
+    let CHEMIN_SORTIE : *u32 = "programme.bin";
+
+    // =========================================================================
+    // SECTION 2 : AFFICHAGE BANNIERE
+    // =========================================================================
+
+    fn afficher_banniere() {
+        Std.log("╔══════════════════════════════════════════╗");
+        Std.log("║         PHOENIX LANG — Bootstrap         ║");
+        Std.log("║   Souverain. Compile. Auto-heberge.      ║");
+        Std.log("║   Depasse COBOL + Prolog + ASM           ║");
+        Std.log("╚══════════════════════════════════════════╝");
+        Std.log("Version : 0.1.0");
+        Std.log("Cible   : x86_64 — RTX 5060 sm_89");
+        Std.log("OS      : Debian 13");
+        return 1;
+    }
+
+    // =========================================================================
+    // SECTION 3 : PHASE 1 — CHARGEMENT SOURCE
+    // =========================================================================
+
+    fn charger_source(chemin : *u32) {
+        Std.log("Phase 1 : Chargement source...");
+
+        let handle : u32 = ouvrir_fichier(chemin);
+        if handle == 0 {
+            Std.log("ERREUR : Fichier source introuvable");
+            return 0;
+        }
+
+        // Lire tout le fichier dans un buffer
+        let buffer : *u32 = 0xD000;
+        let index  : u32  = 0;
+
+        while !fin_de_fichier(handle) {
+            let ligne : *u32 = lire_ligne(handle);
+            let len   : u32  = Std.str_len(ligne);
+            let i     : u32  = 0;
+            while i < len {
+                *(buffer + index) = *(ligne + i);
+                index = index + 1;
+                i = i + 1;
+            }
+        }
+
+        *(buffer + index) = 0; // terminer par zero
+        fermer_fichier(handle);
+
+        Std.log("Source charge avec succes");
+        return buffer;
+    }
+
+    // =========================================================================
+    // SECTION 4 : PHASE 2 — RESOLUTION DES IMPORTS
+    // =========================================================================
+
+    fn resoudre_imports(source : *u32) {
+        Std.log("Phase 2 : Resolution des imports...");
+
+        // Buffer final avec tous les imports resolus
+        let buffer_final : *u32 = 0xE000;
+        let index        : u32  = 0;
+
+        // Scanner les imports en tete de fichier
+        let i : u32 = 0;
+        while *(source + i) != 0 {
+            let token : u32 = Compiler.Lexer.lexer_prochain(source, i);
+
+            if token == TOKEN_IMPORT {
+                // Extraire le chemin du fichier
+                let chemin : *u32 = extraire_chemin_import(source, i);
+
+                // Charger et injecter le contenu
+                let contenu : *u32 = charger_source(chemin);
+                if contenu != 0 {
+                    let j : u32 = 0;
+                    while *(contenu + j) != 0 {
+                        *(buffer_final + index) = *(contenu + j);
+                        index = index + 1;
+                        j = j + 1;
+                    }
+                }
+            }
+
+            i = i + 1;
+        }
+
+        // Copier le reste du source apres les imports
+        let k : u32 = 0;
+        while *(source + k) != 0 {
+            *(buffer_final + index) = *(source + k);
+            index = index + 1;
+            k = k + 1;
+        }
+
+        *(buffer_final + index) = 0;
+
+        Std.log("Imports resolus avec succes");
+        return buffer_final;
+    }
+
+    fn extraire_chemin_import(source : *u32, pos : u32) {
+        // Avancer jusqu au guillemet ouvrant
+        let i : u32 = pos;
+        while *(source + i) != 34 { // 34 = '"'
+            i = i + 1;
+        }
+        i = i + 1; // sauter le guillemet ouvrant
+
+        // Extraire jusqu au guillemet fermant
+        let buffer : *u32 = 0xF000;
+        let j      : u32  = 0;
+        while *(source + i) != 34 {
+            *(buffer + j) = *(source + i);
+            i = i + 1;
+            j = j + 1;
+        }
+        *(buffer + j) = 0;
+
+        return buffer;
+    }
+
+    // =========================================================================
+    // SECTION 5 : PHASE 3 — ANALYSE LEXICALE
+    // =========================================================================
+
+    fn phase_lexer(source : *u32) {
+        Std.log("Phase 3 : Analyse lexicale...");
+
+        let nb_tokens : u32 = 0;
+        let index     : u32 = 0;
+
+        while *(source + index) != 0 {
+            let token : u32 = Compiler.Lexer.lexer_prochain(source, index);
+            if token == TOKEN_EOF { return nb_tokens; }
+            nb_tokens = nb_tokens + 1;
+            index = index + 1;
+        }
+
+        Std.log("Analyse lexicale terminee");
+        return nb_tokens;
+    }
+
+    // =========================================================================
+    // SECTION 6 : PHASE 4 — ANALYSE SYNTAXIQUE
+    // =========================================================================
+
+    fn phase_parser(source : *u32) {
+        Std.log("Phase 4 : Analyse syntaxique...");
+
+        let ast : u32 = Compiler.Parser.parser_programme(source);
+
+        if ast == 0 {
+            Std.log("ERREUR : Echec analyse syntaxique");
+            return 0;
+        }
+
+        Std.log("AST genere avec succes");
+        return ast;
+    }
+
+    // =========================================================================
+    // SECTION 7 : PHASE 5 — GENERATION DE CODE
+    // =========================================================================
+
+    fn phase_codegen(ast : u32) {
+        Std.log("Phase 5 : Generation du bytecode...");
+
+        let taille : u32 = Compiler.Codegen.gen_programme(ast);
+
+        if taille == 0 {
+            Std.log("ERREUR : Echec generation bytecode");
+            return 0;
+        }
+
+        Std.log("Bytecode genere");
+        return taille;
+    }
+
+    // =========================================================================
+    // SECTION 8 : PHASE 6 — SAUVEGARDE BINAIRE
+    // =========================================================================
+
+    fn sauvegarder_binaire(taille : u32) {
+        Std.log("Phase 6 : Sauvegarde binaire...");
+
+        let handle : u32 = creer_fichier(CHEMIN_SORTIE);
+        if handle == 0 {
+            Std.log("ERREUR : Impossible de creer le fichier binaire");
+            return 0;
+        }
+
+        let i : u32 = 0;
+        while i < taille {
+            let octet : u32 = *(Compiler.Codegen.buffer_bytecode + i);
+            ecrire_octet(handle, octet);
+            i = i + 1;
+        }
+
+        fermer_fichier(handle);
+        Std.log("Binaire sauvegarde : programme.bin");
+        return 1;
+    }
+
+    // =========================================================================
+    // SECTION 9 : PHASE 7 — EXECUTION VM
+    // =========================================================================
+
+    fn phase_execution(taille : u32) {
+        Std.log("Phase 7 : Execution VM Phoenix...");
+        Std.log("─────────────────────────────────");
+
+        let status : u32 = VM.executer(
+            Compiler.Codegen.buffer_bytecode,
+            taille
+        );
+
+        Std.log("─────────────────────────────────");
+
+        if status == VM.VM_OK {
+            Std.log("Execution terminee avec succes");
+            return 1;
+        }
+
+        Std.log("ERREUR : Execution echouee");
+        return 0;
+    }
+
+    // =========================================================================
+    // SECTION 10 : MODE REPL
+    // Phoenix interactif — lire / compiler / executer en boucle
+    // =========================================================================
+
+    fn mode_repl() {
+        Std.log("Phoenix REPL — Mode interactif");
+        Std.log("Tapez 'exit' pour quitter");
+        Std.log("─────────────────────────────────");
+
+        while 1 {
+            // Afficher le prompt
+            asm {
+                PUSH 0x3E20 // "> "
+                IMPORT 0x75, 1
+            }
+
+            // Lire une ligne
+            let ligne : *u32 = lire_ligne_stdin();
+
+            // Commande exit
+            if Std.str_compare(ligne, "exit") {
+                Std.log("Au revoir.");
+                return 1;
+            }
+
+            // Compiler et executer la ligne
+            let ast    : u32 = phase_parser(ligne);
+            let taille : u32 = phase_codegen(ast);
+
+            if taille != 0 {
+                phase_execution(taille);
+            }
+        }
+
+        return 1;
+    }
+
+    // =========================================================================
+    // SECTION 11 : RAPPORT DE COMPILATION
+    // =========================================================================
+
+    fn afficher_rapport(
+        nb_tokens : u32,
+        taille_ast : u32,
+        taille_bin : u32
+    ) {
+        Std.log("═════════════════════════════════");
+        Std.log("RAPPORT DE COMPILATION PHOENIX");
+        Std.log("═════════════════════════════════");
+        Std.log("Tokens analyses   :");
+        Std.log(Std.u32_vers_string(nb_tokens));
+        Std.log("Noeuds AST        :");
+        Std.log(Std.u32_vers_string(taille_ast));
+        Std.log("Taille bytecode   :");
+        Std.log(Std.u32_vers_string(taille_bin));
+        Std.log("Cible             : VM Phoenix 0.1");
+        Std.log("GPU               : RTX 5060 sm_89");
+        Std.log("═════════════════════════════════");
+        return 1;
+    }
+}
+
+// ============================================================================
+// POINT D ENTREE PRINCIPAL
+// ============================================================================
+
+fn main() {
+    // Banniere
+    Bootstrap.afficher_banniere();
+
+    // Fichier source a compiler — passe en argument
+    let source_chemin : *u32 = "programme.phx";
+
+    // ── PIPELINE COMPLET ─────────────────────────────────────────────────────
+
+    // Phase 1 : Chargement
+    let source : *u32 = Bootstrap.charger_source(source_chemin);
+    if source == 0 { return 1; }
+
+    // Phase 2 : Imports
+    let source_complet : *u32 = Bootstrap.resoudre_imports(source);
+
+    // Phase 3 : Lexer
+    let nb_tokens : u32 = Bootstrap.phase_lexer(source_complet);
+
+    // Phase 4 : Parser
+    let ast : u32 = Bootstrap.phase_parser(source_complet);
+    if ast == 0 { return 1; }
+
+    // Phase 5 : Codegen
+    let taille : u32 = Bootstrap.phase_codegen(ast);
+    if taille == 0 { return 1; }
+
+    // Phase 6 : Sauvegarder binaire
+    Bootstrap.sauvegarder_binaire(taille);
+
+    // Phase 7 : Executer
+    Bootstrap.phase_execution(taille);
+
+    // Rapport final
+    Bootstrap.afficher_rapport(
+        nb_tokens,
+        Compiler.Parser.nb_noeuds,
+        taille
+    );
+
+    return 0;
+}
