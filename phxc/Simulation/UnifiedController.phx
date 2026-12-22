@@ -1,0 +1,32 @@
+// Fichier : PHXC/Simulation/UnifiedController.phx
+module PHXC.Simulation.Unified {
+    pub fn step_simulation(halo: &mut Halo) {
+        // 1. Onde-Corpuscule : Calcul de la pression quantique
+        let q_force = QuantumFieldGateway.compute_wave_dynamics(halo);
+        
+        // 2. Dérive Spatio-Temporelle : Ajustement de la géodésique
+        let t_drift = ChronosDrift.apply_relativistic_correction(halo.time, halo.phi);
+        
+        // 3. Intégration globale
+        halo.apply_forces(q_force);
+        halo.advance_time(t_drift);
+    }
+}
+
+module PHXC.Physics.ChronosDrift {
+    const SPEED_OF_LIGHT_SQ : f64 = 8.987551787368176e16;
+
+    // Calcule la correction de dérive basée sur le potentiel local (Phi)
+    pub fn get_correction_factor(gravity_potential: f64) -> f64 {
+        // Correction de dilatation temporelle (Schwarzschild)
+        // dt_effective = dt * sqrt(1 + 2 * Phi / c^2)
+        return sqrt(1.0 + (2.0 * gravity_potential) / SPEED_OF_LIGHT_SQ);
+    }
+
+    // Applique la correction à l'intégration temporelle
+    pub fn apply_temporal_drift_fix(node: &mut SimulationNode, drift: f64) {
+        node.local_clock += (node.dt * drift);
+        // Réalignement avec l'horloge maîtresse (Vault Sync)
+        node.sync_with_oracle_clock();
+    }
+}

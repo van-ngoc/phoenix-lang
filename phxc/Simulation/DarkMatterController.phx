@@ -1,0 +1,59 @@
+// Fichier : PHXC/Simulation/DarkMatterController.phx
+module PHXC.Simulation.DarkMatter {
+    import PHXC.Physics.Renormalization;
+    import PHXC.Physics.Correction;
+    import PHXC.Network.Grid;
+    import PHXC.Vault;
+    import PHXC.Simulation.InitialConditions; // Module de spectre de puissance
+
+    // Configuration des paramètres physiques globaux
+    const THRESHOLD_DENSITY: f64 = 1e-28;
+
+    enum Method {
+        FMM,
+        BarnesHut,
+        Direct
+    }
+
+    pub fn start_simulation(params: HaloParams, spec: InitialConditions.PowerSpectrum) -> Result<ProofBundle, i32> {
+        // 1. INITIALISATION DES CONDITIONS PRIMORDIALES
+        // Génère le champ de densité à partir du spectre de puissance (n_s, sigma_8)
+        let initial_field = InitialConditions.generate_gaussian_field(params.grid, spec);
+        let mut halo = initialize_dark_matter_grid(initial_field, params.omega_m);
+
+        // 2. BOUCLE TEMPORELLE DE L'EXPANSION COSMOLOGIQUE
+        while (!halo.is_end_of_time()) {
+            
+            // A. CALCUL N-CORPS DISTRIBUÉ (Tree-code / FMM)
+            // Répartit la charge sur les nœuds de la Grille pour l'interaction gravitationnelle
+            let forces = Grid.compute_n_body_interactions(halo, Method.FMM);
+            
+            // B. INTÉGRATION HAUTE PRÉCISION (Mode Precision.Arbitrary actif)
+            // Résolution sans erreur d'arrondi
+            halo.integrate(forces);
+
+            // C. RENORMALISATION DYNAMIQUE (Flow de Wilson)
+            // Ajustement des constantes de couplage selon le redshift actuel
+            Physics.Renormalization.apply_renormalization(&mut halo, halo.current_redshift());
+
+            // D. ASSERVISSEMENT PAR ORACLE (Correction de trajectoire)
+            // Comparaison avec la géodésique théorique LCDM
+            let reference_state = halo.get_reference_state();
+            if (!Physics.Correction.apply_correction(&mut halo, reference_state)) {
+                // Si la divergence dépasse la tolérance, le Proof-Bundle invalide l'état
+                return Err(ERR_DIVERGENCE_DETECTED);
+            }
+
+            // E. SCELLAGE ARCHIVISTIQUE (Vault)
+            // Chaque snapshot est signé cryptographiquement dans le Proof-Bundle
+            Vault.seal_snapshot(halo.get_state());
+        }
+
+        return Ok(Vault.finalize_simulation_bundle());
+    }
+
+    fn initialize_dark_matter_grid(field: Field, omega: f64) -> Halo {
+        // Conversion du champ de densité en particules via l'approximation de Zel'dovich
+        return Halo::new(Zeldovich.generate_particles(field, omega));
+    }
+}

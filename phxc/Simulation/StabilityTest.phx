@@ -1,0 +1,17 @@
+// Fichier : PHXC/Simulation/StabilityTest.phx
+module PHXC.Simulation.StabilityTest {
+    pub fn run_tidal_stress_test(wd: &WhiteDwarf, core: &DarkCore) -> StabilityResult {
+        // 1. Calcul du rayon de Roche pour la naine blanche
+        // R_roche = R_wd * (2 * M_core / M_wd)^(1/3)
+        let r_roche = calculate_roche_limit(wd, core);
+        
+        // 2. Monitoring de la contrainte (Stress-Tensor)
+        let tidal_force = core.gravity_gradient(wd.position);
+        
+        // 3. Si la force de marée dépasse la pression de dégénérescence
+        if (tidal_force > wd.internal_pressure_limit()) {
+            return StabilityResult::DISRUPTION;
+        }
+        return StabilityResult::STABLE;
+    }
+}

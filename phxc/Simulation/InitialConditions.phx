@@ -1,0 +1,24 @@
+// Fichier : PHXC/Simulation/InitialConditions.phx
+module PHXC.Simulation.InitialConditions {
+    import PHXC.Physics.Fourier;
+
+    // Définition d'un spectre de puissance (Power Spectrum)
+    struct PowerSpectrum {
+        spectral_index: f64; // n_s
+        sigma_8: f64;        // Amplitude de la fluctuation
+    }
+
+    pub fn generate_gaussian_field(grid: &Grid, spec: PowerSpectrum) -> Field {
+        // 1. Génération du bruit blanc dans l'espace de Fourier (k-space)
+        let white_noise = Fourier.generate_white_noise(grid.dimensions);
+        
+        // 2. Application du spectre de puissance
+        // P(k) = A * k^n_s
+        let density_field_k = Fourier.apply_power_spectrum(white_noise, spec);
+        
+        // 3. Transformée de Fourier Inverse pour obtenir le champ spatial
+        let density_field_x = Fourier.inverse_fft(density_field_k);
+        
+        return density_field_x;
+    }
+}
