@@ -24,7 +24,9 @@ SOURCE_DIR="${PHX_SOURCE_DIR:-}"
 PREFIX="${PHX_PREFIX:-/usr/local}"
 BUILD_ONLY=0
 FORCE_LOCAL=0
+FORCE_REBUILD=0
 SKIP_DEPS=0
+INSECURE="${PHX_INSECURE:-0}"
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -72,12 +74,20 @@ while [ $# -gt 0 ]; do
             FORCE_LOCAL=1
             shift
             ;;
+        --force-rebuild|--rebuild)
+            FORCE_REBUILD=1
+            shift
+            ;;
         --build-only)
             BUILD_ONLY=1
             shift
             ;;
         --no-deps)
             SKIP_DEPS=1
+            shift
+            ;;
+        -k|--insecure)
+            INSECURE=1
             shift
             ;;
         -h|--help)
@@ -148,13 +158,33 @@ install_missing_deps() {
 
 status "Installation de Phoenix-Lang ($OS/$ARCH)..."
 
-if [ "$SKIP_DEPS" -eq 0 ]; then
-    MISSING_DEPS="$(check_build_deps)"
-    if [ -n "$MISSING_DEPS" ]; then
-        if [ -n "$SUDO" ] || [ "$(id -u)" -eq 0 ]; then
-            install_missing_deps "$MISSING_DEPS"
-        else
-            error "Dépendances manquantes :$MISSING_DEPS (installez build-essential libssl-dev libglfw3-dev libgl1-mesa-dev)"
+# 2. Détection préalable d'un compilateur 'phxc' déjà installé sur le système
+INSTALLED_PHXC=""
+if [ "$FORCE_REBUILD" -eq 0 ]; then
+    if available phxc; then
+        INSTALLED_PHXC="$(command -v phxc)"
+    elif [ -x "$PREFIX/bin/phxc" ]; then
+        INSTALLED_PHXC="$PREFIX/bin/phxc"
+    elif [ -x "/usr/local/bin/phxc" ]; then
+        INSTALLED_PHXC="/usr/local/bin/phxc"
+    elif [ -x "$HOME/.local/bin/phxc" ]; then
+        INSTALLED_PHXC="$HOME/.local/bin/phxc"
+    fi
+fi
+
+if [ -n "$INSTALLED_PHXC" ]; then
+    status "Compilateur 'phxc' déjà installé détecté : $INSTALLED_PHXC"
+    status "Mode auto-hébergé sélectionné (install2.sh) — compilation GCC ignorée."
+else
+    status "Compilateur 'phxc' non détecté -> installation complète depuis GCC (install.sh)."
+    if [ "$SKIP_DEPS" -eq 0 ]; then
+        MISSING_DEPS="$(check_build_deps)"
+        if [ -n "$MISSING_DEPS" ]; then
+            if [ -n "$SUDO" ] || [ "$(id -u)" -eq 0 ]; then
+                install_missing_deps "$MISSING_DEPS"
+            else
+                error "Dépendances manquantes :$MISSING_DEPS (installez build-essential libssl-dev libglfw3-dev libgl1-mesa-dev)"
+            fi
         fi
     fi
 fi
@@ -172,23 +202,25 @@ if [ -n "$SOURCE_DIR" ]; then
     [ -f "$SOURCE_DIR/src/main.c" ] || error "Dossier source invalide (src/main.c introuvable dans $SOURCE_DIR)."
     SRC_DIR="$SOURCE_DIR"
     status "Utilisation du dossier source : $SRC_DIR"
-elif [ "$FORCE_LOCAL" -eq 1 ] && [ -f "./Makefile" ] && [ -f "./src/main.c" ]; then
+elif [ "$FORCE_LOCAL" -eq 1 ] && [ -f "./src/main.c" ]; then
     SRC_DIR="$(pwd)"
     status "Utilisation des sources locales : $SRC_DIR"
 else
     available curl || error "'curl' est requis pour télécharger Phoenix-Lang."
     TMP_DIR="$(mktemp -d /tmp/phoenix-lang.XXXXXX)"
+    CURL_OPTS="-fsSL"
+    [ "$INSECURE" -eq 1 ] && CURL_OPTS="-kfsSL"
     if [ -n "$CUSTOM_URL" ]; then
         status "Téléchargement de Phoenix-Lang depuis $CUSTOM_URL..."
-        curl -fsSL "$CUSTOM_URL" -o "$TMP_DIR/src.tar.gz" || error "Échec du téléchargement : $CUSTOM_URL"
+        curl $CURL_OPTS "$CUSTOM_URL" -o "$TMP_DIR/src.tar.gz" || error "Échec du téléchargement : $CUSTOM_URL"
     else
         ARCHIVE_URL="https://github.com/${REPO_SLUG}/archive/refs/heads/${BRANCH}.tar.gz"
         status "Téléchargement de Phoenix-Lang depuis https://github.com/${REPO_SLUG} (${BRANCH})..."
-        if ! curl -fsSL "$ARCHIVE_URL" -o "$TMP_DIR/src.tar.gz"; then
+        if ! curl $CURL_OPTS "$ARCHIVE_URL" -o "$TMP_DIR/src.tar.gz"; then
             if [ "$BRANCH" = "main" ]; then
                 warning "Branche 'main' introuvable, tentative sur 'master'..."
                 ARCHIVE_URL="https://github.com/${REPO_SLUG}/archive/refs/heads/master.tar.gz"
-                curl -fsSL "$ARCHIVE_URL" -o "$TMP_DIR/src.tar.gz" || error "Échec du téléchargement depuis GitHub."
+                curl $CURL_OPTS "$ARCHIVE_URL" -o "$TMP_DIR/src.tar.gz" || error "Échec du téléchargement depuis GitHub."
             else
                 error "Échec du téléchargement : $ARCHIVE_URL"
             fi
@@ -205,27 +237,81 @@ fi
 
 cd "$SRC_DIR"
 
-# 4. Compilation du compilateur Seed C (build/phxc)
-status "Compilation du compilateur 'phxc'..."
-if [ -f "Makefile" ]; then
-    make -s
-else
-    mkdir -p build
-    gcc -Isrc -Isrc/compiler -O2 -Wall -Wextra -g -pthread \
-        src/main.c src/ast.c src/parser.c src/compiler.c src/vm.c src/bridge.c \
-        src/symbols.c src/errors.c src/instructions.c src/lexer.c src/semantic.c \
-        src/utils.c src/bootstrap.c src/generator.c src/loader.c src/compiler_utils.c \
-        src/phx.c src/assembler.c src/vault.c src/async_logger.c src/auto_fixer.c \
-        src/cache_manager.c src/codegen.c src/file_io.c src/hash_manager.c \
-        src/memory_manager.c src/mutex.c src/native_ffi.c src/network_io.c \
-        src/network_tls.c src/profiler.c src/suggest_fix.c src/symbol_table.c \
-        src/syscall.c src/vm_heap.c src/ui_window.c src/prod_runtime.c src/ide_engine.c \
-        -o build/phxc -lssl -lcrypto -lglfw -lGL
+# 4. Si 'phxc' est déjà installé -> exécuter install2.sh (mode auto-hébergé)
+NEED_GCC_BUILD=1
+if [ -n "$INSTALLED_PHXC" ]; then
+    if [ "$PREFIX" = "/usr/local" ] && [ -f "$SRC_DIR/install2.sh" ] && available bash; then
+        status "Exécution de install2.sh avec $INSTALLED_PHXC..."
+        if [ "$BUILD_ONLY" -eq 1 ]; then
+            if bash "$SRC_DIR/install2.sh" --build-only; then
+                exit 0
+            fi
+        else
+            if bash "$SRC_DIR/install2.sh"; then
+                exit 0
+            fi
+        fi
+        warning "L'ancien 'phxc' ($INSTALLED_PHXC) n'a pas pu compiler les sources actuelles -> bascule vers le bootstrap GCC."
+        INSTALLED_PHXC=""
+    else
+        NEED_GCC_BUILD=0
+        PHXC="$INSTALLED_PHXC"
+        PHX_VM=""
+        OUT_DIR="$SRC_DIR/build/native"
+        mkdir -p "$OUT_DIR"
+    fi
 fi
 
-PHXC="$SRC_DIR/build/phxc"
-OUT_DIR="$SRC_DIR/build/native"
-mkdir -p "$OUT_DIR"
+if [ "$NEED_GCC_BUILD" -eq 1 ]; then
+    # Compilateur non installé (ou trop ancien) -> voie complète GCC : build/phxc + build/Phx-vm
+    if [ "$SKIP_DEPS" -eq 0 ]; then
+        MISSING_DEPS="$(check_build_deps)"
+        if [ -n "$MISSING_DEPS" ]; then
+            if [ -n "$SUDO" ] || [ "$(id -u)" -eq 0 ]; then
+                install_missing_deps "$MISSING_DEPS"
+            else
+                error "Dépendances manquantes :$MISSING_DEPS (installez build-essential libssl-dev libglfw3-dev libgl1-mesa-dev)"
+            fi
+        fi
+    fi
+    mkdir -p build
+
+    status "1) Compilation du compilateur Phoenix 'phxc'..."
+    gcc -Isrc -Isrc/compiler -O2 -Wall -Wextra -g -pthread \
+        src/main.c src/ast.c src/parser.c \
+        src/compiler.c src/vm.c src/bridge.c \
+        src/symbols.c src/errors.c \
+        src/instructions.c src/lexer.c \
+        src/semantic.c src/utils.c src/bootstrap.c \
+        src/assembler.c src/ui_window.c src/prod_runtime.c \
+        src/generator.c src/loader.c \
+        src/compiler_utils.c src/phx.c \
+        src/vault.c src/async_logger.c \
+        src/auto_fixer.c src/cache_manager.c \
+        src/codegen.c src/file_io.c \
+        src/hash_manager.c src/memory_manager.c \
+        src/mutex.c src/native_ffi.c src/network_io.c \
+        src/network_tls.c src/profiler.c src/suggest_fix.c \
+        src/symbol_table.c src/syscall.c src/vm_heap.c \
+        src/ide_engine.c \
+        -o build/phxc -lssl -lcrypto -lglfw -lGL
+
+    PHX_VM=""
+    if [ -f "Phx-vm/loader.c" ] && [ -f "Phx-vm/main.c" ] && [ -f "Phx-vm/syscall.c" ] && [ -f "Phx-vm/vm.c" ]; then
+        status "2) Compilation de la machine virtuelle Phoenix 'Phx-vm'..."
+        gcc -I./Phx-vm -O2 -Wall -Wextra -g -pthread \
+            Phx-vm/loader.c \
+            Phx-vm/main.c \
+            Phx-vm/syscall.c \
+            Phx-vm/vm.c \
+            -o build/Phx-vm
+        PHX_VM="$SRC_DIR/build/Phx-vm"
+    fi
+
+    PHXC="$SRC_DIR/build/phxc"
+    OUT_DIR="$SRC_DIR/build/native"
+    mkdir -p "$OUT_DIR"
+fi
 
 # 5. Compilation auto-hébergée des modules PHX-CORE-V2 (sans install2.sh)
 status "Compilation native des modules Phoenix-Lang (.phx)..."
@@ -244,9 +330,21 @@ done
 if [ -f "src/apps/phx_sh.phx" ]; then
     "$PHXC" src/apps/phx_sh.phx -o "$OUT_DIR/phx_sh" >/dev/null
 fi
+if [ -d "Phx-vm_phx" ] && [ -f "Phx-vm_phx/main.phx" ]; then
+    status "Compilation native de la VM Phoenix-Lang (Phx-vm_phx)..."
+    "$PHXC" -I./Phx-vm_phx -O2 -Wall -Wextra -g -pthread \
+        Phx-vm_phx/loader.phx \
+        Phx-vm_phx/main.phx \
+        Phx-vm_phx/syscall.phx \
+        Phx-vm_phx/vm.phx \
+        -o "$OUT_DIR/Phx-vm_phx" >/dev/null
+    if [ -f "Phx-vm_phx/virtual_machine.phx" ]; then
+        "$PHXC" -I./Phx-vm_phx -O2 Phx-vm_phx/virtual_machine.phx -o "$OUT_DIR/virtual_machine_phx" >/dev/null
+    fi
+fi
 
 if [ "$BUILD_ONLY" -eq 1 ]; then
-    status "Build terminé (--build-only) : $PHXC"
+    status "Build terminé (--build-only) : $PHXC${PHX_VM:+ et $PHX_VM}"
     exit 0
 fi
 
@@ -266,12 +364,23 @@ if [ ! -w "$CHECK_DIR" ] && [ "$(id -u)" -ne 0 ]; then
     INSTALL_SUDO="$SUDO"
 fi
 
-status "Installation de phxc dans $BIN_DIR..."
+status "Installation dans $BIN_DIR..."
 $INSTALL_SUDO mkdir -p "$BIN_DIR" "$INC_DIR" "$LIB_DIR"
-$INSTALL_SUDO install -m 755 "$PHXC" "$BIN_DIR/phxc"
+if [ -z "$INSTALLED_PHXC" ]; then
+    $INSTALL_SUDO install -m 755 "$PHXC" "$BIN_DIR/phxc"
+fi
+if [ -n "$PHX_VM" ] && [ -f "$PHX_VM" ]; then
+    $INSTALL_SUDO install -m 755 "$PHX_VM" "$BIN_DIR/Phx-vm"
+fi
 
 if [ -f "$OUT_DIR/phxc_native" ]; then
     $INSTALL_SUDO install -m 755 "$OUT_DIR/phxc_native" "$BIN_DIR/phxc_native"
+fi
+if [ -f "$OUT_DIR/Phx-vm_phx" ]; then
+    $INSTALL_SUDO install -m 755 "$OUT_DIR/Phx-vm_phx" "$BIN_DIR/Phx-vm_phx"
+fi
+if [ -f "$OUT_DIR/virtual_machine_phx" ]; then
+    $INSTALL_SUDO install -m 755 "$OUT_DIR/virtual_machine_phx" "$BIN_DIR/virtual_machine_phx"
 fi
 if [ -f "$OUT_DIR/phx_sh" ]; then
     $INSTALL_SUDO install -m 755 "$OUT_DIR/phx_sh" "$BIN_DIR/phx_sh"
@@ -286,7 +395,11 @@ if [ -d "src/Std" ]; then
 fi
 
 status "Installation terminée !"
-"$BIN_DIR/phxc" --version
+if [ -x "$BIN_DIR/phxc" ]; then
+    "$BIN_DIR/phxc" --version
+else
+    "$PHXC" --version
+fi
 
 case ":$PATH:" in
     *":$BIN_DIR:"*) ;;
