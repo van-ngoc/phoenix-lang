@@ -1,0 +1,15 @@
+// Fichier : PHXC/API/UserDefinedPhysics.phx
+module PHXC.API.PhysicalConstants {
+    
+    // Vous modifiez la gravité locale pour voir son effet sur la stabilité du Soliton
+    pub fn override_gravity(factor: f64) {
+        let current_g = Global.G;
+        Global.G = current_g * factor;
+        log("Gravité réajustée : Facteur " + factor);
+    }
+
+    // Modification de la pression quantique (pour renforcer ou fragiliser le Soliton)
+    pub fn tune_quantum_pressure(pressure: f64) {
+        PhysicsEngine.set_parameter("quantum_stiffness", pressure);
+    }
+}
