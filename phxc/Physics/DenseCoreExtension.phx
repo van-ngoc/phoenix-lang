@@ -1,0 +1,18 @@
+// Fichier : PHXC/Physics/DenseCoreExtension.phx
+module PHXC.Physics.DenseCore {
+    const G    : f64 = 6.67430e-11;
+    const C_SQ : f64 = 8.987551787368176e16;
+
+    // Application d'une métrique de type Schwarzschild-de Sitter
+    // pour simuler la force gravitationnelle extrême du cœur
+    pub fn calculate_extreme_gravity(mass: f64, radius: f64) -> Tensor {
+        let schwarzschild_radius = 2.0 * G * mass / C_SQ;
+        
+        // Si le rayon du cœur approche R_s, on injecte la correction
+        // de courbure pour éviter l'effondrement numérique infini.
+        if (radius < schwarzschild_radius * 1.1) {
+            return apply_event_horizon_damping(mass);
+        }
+        return standard_gravity(mass, radius);
+    }
+}

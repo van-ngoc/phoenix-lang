@@ -1,0 +1,9 @@
+// Fichier : PHXC/Physics/ChronosDrift.phx
+module PHXC.Physics.ChronosDrift {
+    // Corrige la dérive temporelle due au potentiel gravitationnel
+    pub fn apply_relativistic_correction(time: f64, gravity: f64) -> f64 {
+        // Facteur de Lorentz local : dt' = dt * sqrt(1 - 2*phi/c^2)
+        let correction = relativistic_factor(gravity);
+        return time * correction;
+    }
+}

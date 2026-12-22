@@ -1,0 +1,10 @@
+// Fichier : PHXC/Physics/BaryonCoupling.phx
+module PHXC.Physics.BaryonCoupling {
+    // Calcul de l'interaction gravitationnelle entre un objet baryonique 
+    // et votre cœur dense de matière noire
+    pub fn compute_interaction(white_dwarf: &BaryonicBody, dark_core: &DarkCore) -> Force {
+        // La naine blanche subit le potentiel intense du cœur noir
+        // sans que leurs matières ne s'annihilent (sauf si dark matter a une section efficace)
+        return calculate_geodesic_deviation(white_dwarf, dark_core);
+    }
+}

@@ -1,0 +1,9 @@
+// Fichier : PHXC/Physics/QuantumFieldGateway.phx
+module PHXC.Physics.QuantumFieldGateway {
+    // Transition fluide <-> onde
+    pub fn compute_wave_dynamics(halo: &mut Halo) -> Force {
+        // Résout l'équation de Schrödinger non-linéaire (Gross-Pitaevskii)
+        let wavefunction = solve_gp_equation(halo.density_map);
+        return calculate_gradient_force(wavefunction);
+    }
+}
