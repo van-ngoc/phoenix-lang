@@ -1,0 +1,23 @@
+module Engine.CPU {
+    import PHXC.Neuro.Core;
+
+    // Définition d'un budget de cycle CPU immuable
+    struct CPU_Arena {
+        id              : u32;
+        cycle_budget    : u64; // Nombre de cycles alloués par frame
+        priority        : u8;  // Niveau de priorité souverain
+        locked_state    : bool;// Si vrai, le processus est en isolation totale
+    }
+
+    // Gestionnaire : Alloue les ressources de manière prédictive
+    pub fn schedule_arena(arena: &CPU_Arena) -> Result<bool, i32> {
+        // Validation : Le Neuro.Core vérifie que l'Arena ne dépasse 
+        // pas le budget thermique et logique du système.
+        if (!Neuro.Core.verify_cpu_budget(arena)) {
+            return Err(ERR_RESOURCE_EXHAUSTION);
+        }
+
+        // Exécution déterministe : Pas de bascule contextuelle aléatoire
+        return Syscalls.invoke(SYS_CPU_EXECUTE, arena);
+    }
+}

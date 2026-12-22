@@ -1,0 +1,31 @@
+module Engine.Blur {
+    import Engine.Render;
+    import PHXC.Neuro.Core;
+
+    const MAX_BLUR_RADIUS : f32 = 64.0;
+
+    // Paramètres du noyau de flou
+    struct BlurParams {
+        radius : f32;      // Rayon de diffusion
+        sigma  : f32;      // Déviation standard (intensité)
+        quality: u8;       // Passes d'itération pour la précision
+    }
+
+    // Applique un flou gaussien de manière non-destructive
+    pub fn apply(surface: &Engine.Render.Surface, params: BlurParams) -> Result<bool, i32> {
+        // 1. Validation de sécurité : Empêche les rayons de flou 
+        // excessifs qui pourraient causer un DoS GPU.
+        if (params.radius > MAX_BLUR_RADIUS) {
+            return Err(ERR_BLUR_RADIUS_EXCEEDED);
+        }
+
+        // 2. Inférence de charge : Neuro.Core vérifie si le GPU peut 
+        // traiter cette convolution sans impacter le taux de rafraîchissement global.
+        if (!Neuro.Core.check_gpu_headroom()) {
+            return Err(ERR_GPU_COMPUTE_OVERLOAD);
+        }
+
+        // 3. Exécution : Déclenchement du Compute Shader optimisé
+        return Syscalls.invoke(SYS_FX_BLUR_EXEC, surface.id, params);
+    }
+}
