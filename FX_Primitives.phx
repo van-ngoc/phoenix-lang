@@ -1,0 +1,29 @@
+module Engine.FX_Primitives {
+    // 1. Transformation Géométrique : Matrice de déformation spatiale
+    // Utilisée pour les distorsions, rotations et le "Puppet Warp"
+    struct Transform {
+        matrix : [f32; 16]; // Matrice 4x4 de projection
+        ease   : u16;       // Type de courbe d'interpolation (Liner, Bezier, Elastic)
+    }
+
+    // 2. Filtre de Convolution : Analyse de voisinage
+    // Utilisé pour le flou gaussien, la détection de contours, l'emboss
+    struct KernelFilter {
+        matrix : [f32; 9];  // Matrice 3x3 de convolution
+        sigma  : f32;       // Intensité du flou
+    }
+
+    // 3. Espace Colorimétrique (Color Grading)
+    // Utilisé pour les corrections de niveau, saturation, et LUTs
+    struct ColorGrade {
+        lut_id : u32;       // Référence à une table de correspondance immuable
+        levels : [f32; 3];  // Contrast/Brightness/Gamma
+    }
+
+    // 4. Time-Remapping (La signature After Effects)
+    // Utilise le déterminisme de la VM pour recalculer l'image à un instant T
+    struct TemporalWarp {
+        time_offset : f64;  // Décalage temporel
+        motion_blur : f32;  // Intensité de la traînée de mouvement
+    }
+}

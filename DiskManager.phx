@@ -1,0 +1,27 @@
+module Engine.DiskManager {
+    import Engine.Vault;
+
+    // Type d'opération autorisée
+    enum DiskOp { Format, Resize, Delete, Create }
+
+    // Transaction de partitionnement sécurisé
+    pub fn execute_op(op: DiskOp, target: &Partition, size: u64) -> Result<bool, i32> {
+        // 1. Snapshot : Avant toute modification, on crée un point de restauration 
+        // dans le Vault pour garantir l'intégrité.
+        let snapshot = Syscalls.invoke(SYS_DISK_SNAPSHOT, target);
+
+        // 2. Validation : Neuro.Core vérifie que l'opération ne va pas 
+        // supprimer les secteurs critiques du noyau ou les données utilisateur.
+        if (!Neuro.Core.verify_disk_safety(op, target)) {
+            return Err(ERR_UNSAFE_DISK_OP);
+        }
+
+        // 3. Exécution Atomique : Le driver bas niveau applique le changement.
+        match op {
+            Resize => Syscalls.invoke(SYS_PARTITION_RESIZE, target, size),
+            Delete => Syscalls.invoke(SYS_PARTITION_DELETE, target),
+            Format => Syscalls.invoke(SYS_PARTITION_FORMAT, target, FS_PHOENIX_SECURE),
+            _      => Err(ERR_INVALID_OP)
+        }
+    }
+}
