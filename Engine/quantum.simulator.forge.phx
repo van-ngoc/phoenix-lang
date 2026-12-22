@@ -1,0 +1,20 @@
+module Quantum.Simulator.Forge {
+    // Registre quantique souverain
+    struct Register {
+        qubits : [Qubit];
+        entanglement_graph : Graph; // Suivi de l'intrication via --entanglement-check
+    }
+
+    // Moteur d'exécution pour Shor ou Grover
+    pub fn execute(algo: QuantumAlgorithm, input: Data) -> Result<Output, i32> {
+        // 1. Initialisation dans l'Arena Quantique
+        let reg = Quantum.allocate_arena(algo.qubit_count);
+
+        // 2. Application des opérateurs (Portes de Walsh-Hadamard, QFT pour Shor)
+        // Le Mux32 divise l'espace de Hilbert en 32 vecteurs d'état parallèles
+        let state = Mux32.simulate_parallel(algo.gates, reg);
+
+        // 3. Mesure finale après effondrement contrôlé
+        return Quantum.measure(state);
+    }
+}

@@ -1,0 +1,23 @@
+module Engine.RapidMotion {
+    import Engine.Video;
+    import Engine.FX_Primitives;
+
+    // Configuration de l'accélération
+    struct RapidParams {
+        speed_factor : f32; // Ex: 10.0 (10x plus rapide)
+        shutter_angle: f32; // Simule l'angle d'obturation (Motion Blur)
+    }
+
+    // Accélère une séquence vidéo en fusionnant les frames avec flou de mouvement
+    pub fn accelerate(video: &Engine.Video.Timeline, range: Range, params: RapidParams) -> Result<bool, i32> {
+        // 1. Validation : Le Neuro.Core vérifie la cohérence du flux
+        if (!Neuro.Core.verify_time_compression(video, range)) {
+            return Err(ERR_TIME_COMPRESSION_INVALID);
+        }
+
+        // 2. Intégration Temporelle : Le moteur ne saute pas les frames.
+        // Il fusionne les frames intermédiaires en utilisant un poids exponentiel.
+        // Cela crée un "Motion Blur" physique naturel, propre au Time-Lapse.
+        return Syscalls.invoke(SYS_RAPID_INTEGRATE, video, range, params);
+    }
+}
