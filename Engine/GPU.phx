@@ -1,0 +1,20 @@
+module Engine.GPU {
+    import Engine.FX;
+
+    // Représente une surface de rendu sécurisée (Sandbox)
+    struct Surface {
+        id           : u32;
+        render_graph : *Node; // Arbre de rendu validé
+    }
+
+    // Le Commit : Seul point d'entrée pour manipuler les pixels
+    pub fn commit_to_framebuffer(surface: &Surface) -> Result<u32, i32> {
+        // Protection : Le noyau empêche l'accès direct aux buffers 
+        // mémoire globaux (Anti-Shader Injection).
+        if (Syscalls.invoke(SYS_GPU_VALIDATE, surface) != VALID) {
+            return Err(ERR_SHADER_VIOLATION);
+        }
+
+        return Syscalls.invoke(SYS_GPU_COMMIT, surface);
+    }
+}

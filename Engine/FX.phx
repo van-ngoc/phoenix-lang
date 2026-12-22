@@ -1,0 +1,25 @@
+module Engine.FX {
+    import PHXC.Memory;
+    import Engine.Render;
+
+    // Définit un effet comme une transformation mathématique (Matrice 4x4)
+    struct EffectNode {
+        effect_type : u16; // ex: BLUR, GLOW, DISTORT
+        intensity   : f32; // Intensité normalisée
+        matrix      : [f32; 16];
+    }
+
+    // Pipeline d'effet : L'application "attache" un effet à un nœud de rendu.
+    // L'effet est compilé en shader (SPIR-V Phoenix) par le noyau.
+    pub fn apply_effect(target: &Engine.Render.Surface, fx: EffectNode) -> Result<bool, i32> {
+        // 1. Inférence de conformité : Le Neuro.Core vérifie que l'effet
+        // ne génère pas de patterns de surconsommation CPU/GPU
+        if (!Neuro.Core.analyze_complexity(fx)) {
+            return Err(ERR_FX_COMPLEXITY_OVERLOAD);
+        }
+
+        // 2. Application : Le noyau injecte l'effet dans la pipeline de rendu
+        // sans toucher au buffer original (non-destructif)
+        return Syscalls.invoke(SYS_FX_GPU_BIND, target.id, fx);
+    }
+}
