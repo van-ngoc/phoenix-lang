@@ -87,7 +87,7 @@ phxc hello.phx hello
 000003e0  00 00 00 00                                       |....|
 000003e4
 
-
+ 
 
 *
 *
@@ -105,7 +105,31 @@ phxc --fix app.phx          # Applique les corrections automatiques suggérées�
 
 
 *
+
+ex : phxc --dump-ast hello.phx
 *
+Contenu lu : //hello.phx
+fn main() {
+    let message : *u32 = "Bienvenue dans Phoenix";
+    printf("%s : le nouveau langage de programmation\n", message);
+    return 0;
+}
+
+Compiling...
+--- AST STRUCTURE ---
+- [PROGRAM] Nom: program, Val: 0
+  - [FUNC] Nom: main, Val: 0
+    - [BLOCK] Nom: block, Val: 0
+      - [LET] Nom: message, Val: 0
+        - [STRING] Nom: Bienvenue dans Phoenix, Val: 0
+      - [CALL] Nom: printf, Val: 0
+        - [STRING] Nom: %s : le nouveau langage de programmation
+, Val: 0
+        - [IDENT] Nom: message, Val: 0
+      - [RETURN] Nom: return, Val: 0
+        - [ARG] Nom: val, Val: 0
+
+---
 
 @asm : Le "Dernier Rempart"
 
