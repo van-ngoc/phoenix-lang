@@ -1,0 +1,28 @@
+module Engine.Motion {
+    import PHXC.Neuro.Core;
+
+    // Définit la cinématique d'un objet dans l'espace Phoenix
+    struct KinematicState {
+        position : [f32; 2];
+        velocity : [f32; 2];
+        friction : f32;
+        mass     : f32; // Influence l'inertie du mouvement
+    }
+
+    // Définit une courbe d'interpolation (Motion Profiling)
+    // Utilisée pour garantir que toutes les transitions suivent la même signature
+    enum EasingCurve { LINEAR, EASE_IN, EASE_OUT, SPRING, ELASTIC }
+
+    // Le moteur calcule la nouvelle position en fonction du delta temps
+    // L'exécution est déterministe : même delta temps = même résultat partout.
+    pub fn interpolate(state: &mut KinematicState, target: [f32; 2], curve: EasingCurve) {
+        // Validation : Le Neuro.Core vérifie que la trajectoire 
+        // ne génère pas de "glitch" visuel ou de saut temporel.
+        if (!Neuro.Core.verify_motion_smoothness(state, target)) {
+            return;
+        }
+
+        // Calcul physique intégré au noyau
+        Syscalls.invoke(SYS_MOTION_CALCULATE, state, target, curve);
+    }
+}

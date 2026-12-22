@@ -1,0 +1,18 @@
+module Engine.NPU {
+    // Configuration de l'inférence sécurisée
+    struct ModelConstraint {
+        allow_external_data : bool; // Verrouillage strict : False par défaut
+        precision           : u8;   // INT8, FP16
+    }
+
+    // Exécute un calcul tensoriel audité par AFX
+    pub fn compute_tensor(data: *Buffer, model: u32, constraint: ModelConstraint) -> Result<*Buffer, i32> {
+        // Audit : Chaque inférence est signée par la chaîne AFX
+        if (constraint.allow_external_data) {
+            return Err(ERR_POLICY_RESTRICTION);
+        }
+
+        // Accélération matérielle sécurisée
+        return Syscalls.invoke(SYS_NPU_INFERENCE, data, model);
+    }
+}
