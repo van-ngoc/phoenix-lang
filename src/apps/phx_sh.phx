@@ -1,0 +1,16 @@
+
+// src/apps/phx_sh.phx
+// Shell minimaliste pour Phoenix OS
+
+fn main() {
+    print("PHX-OS Shell v1.0 | Tapez 'exit' pour quitter\n");
+    
+    while (true) {
+        let input = sys.read_input("> ");
+        match (input) {
+            "ls"     -> sys.list_files();
+            "exit"   -> sys.exit(0);
+            default  -> print("Commande inconnue.\n");
+        }
+    }
+}
