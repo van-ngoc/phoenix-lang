@@ -1,0 +1,30 @@
+module Engine.Video {
+    import Engine.Image;
+    import Engine.Sound;
+    import Engine.Motion;
+
+    // Représente une piste vidéo sur la timeline
+    struct VideoTrack {
+        source_id   : u32;      // ID de la ressource (Image, 3D, ou flux)
+        start_time  : f64;      // Timestamp de début
+        duration    : f64;
+        effects     : []Effect; // Liste des effets Engine.FX appliqués
+    }
+
+    // Le moteur de montage : synchronisation temporelle
+    struct Timeline {
+        tracks      : []VideoTrack;
+        fps         : u32;
+        resolution  : [u32; 2];
+    }
+
+    // Rendu d'une frame à un instant T précis (Seeking)
+    pub fn render_frame(t: f64, tl: &Timeline) -> Result<*Frame, i32> {
+        // 1. Déterminisme : Le système calcule l'état du monde à l'instant T
+        // Le rendu est identique, peu importe le nombre de fois qu'on le joue.
+        let state = Engine.Motion.get_state_at(t);
+        
+        // 2. Composition : Fusion des pistes (Image + Sound + Effects)
+        return Syscalls.invoke(SYS_VIDEO_COMPOSE, t, tl, state);
+    }
+}

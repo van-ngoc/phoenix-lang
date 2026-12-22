@@ -1,0 +1,26 @@
+module Engine.UI {
+    import Engine.Render;
+    import Engine.Motion;
+    import Engine.FX;
+
+    // Représente un composant UI moderne (ex: Button, Card, Sidebar)
+    struct UIComponent {
+        id           : u32;
+        shape        : Rect;
+        style        : StyleProperties; // Blur, CornerRadius, Shadows
+        on_click     : *Fn;             // Handler d'événement
+        animation    : Engine.Motion.EasingCurve;
+    }
+
+    // Le moteur compile l'UI en une scène graphique
+    pub fn render_ui(components: []UIComponent) -> Result<u32, i32> {
+        // 1. Validation : Le Neuro.Core garantit que l'UI est cohérente
+        // et qu'elle respecte les règles d'accessibilité et de performance.
+        if (!Neuro.Core.verify_ui_layout(components)) {
+            return Err(ERR_UI_LAYOUT_INVALID);
+        }
+
+        // 2. Composition : Envoi au moteur de rendu pour l'affichage
+        return Engine.Render.commit_scene(components);
+    }
+}
