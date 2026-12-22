@@ -17,6 +17,20 @@
 curl -fsSL https://raw.githubusercontent.com/van-ngoc/phoenix-lang/main/install.sh | sh
 
 
+* compilation :
+
+phxc hello.phx hello
+
+
+
+* exécution
+
+  phxc run hello
+
+  ou avec vm
+
+  phx-vm hello
+
 
 1. Fondations (Le Noyau)
 Architecture Bottom-Up : Système auto-hébergé, sans aucune dépendance envers des bibliothèques externes (type libc).
