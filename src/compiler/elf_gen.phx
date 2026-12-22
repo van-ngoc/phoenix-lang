@@ -1,0 +1,34 @@
+
+// src/compiler/elf_gen.phx​
+// Construction de l'en-tête ELF​
+​
+struct ElfHeader {​
+    magic : [4]byte; // 0x7F, 'E', 'L', 'F'​
+    class : byte;
+    // 64-bit​
+    entry : u64;
+    // Adresse d'entrée du programme​
+}​
+​
+fn ElfGen.create(bin : byte[]) -> byte[] {​
+    let header = ElfHeader.new();​
+    header.magic = [0x7F, 0x45, 0x4C, 0x46];​
+    // Assemblage final : [Header] + [Code]​
+    return header.serialize() + bin;​
+}​
+
+
+struct Elf64Header {​
+    magic : [4]byte = [0x7F, 0x45, 0x4C, 0x46];​
+    class : byte = 0x02; // 64-bit​
+    type : u16 = 0x0002; // Exécutable​
+    entry : u64;  // Point d'entrée mémoire​
+}​
+​
+fn ElfGen.generate(code : byte[]) -> byte[] {​
+    let header = Elf64Header.new();​
+    header.entry = 0x400000; // Adresse de chargement standard​
+    ​
+    // Assemblage final : [En-tête] + [Code binaire]​
+    return header.serialize() + code;​
+}​

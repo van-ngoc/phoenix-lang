@@ -1,0 +1,58 @@
+
+// ============================================================================
+// THE PHOENIX LANGUAGE COMPILER - COMPOSANT 8 : GESTIONNAIRE D'ANOMALIES
+// Spécification conforme au Chapitre 7.7 (Structures d'Interception Try/Catch)
+// ============================================================================
+import VirtualMachine from "vm.phx";
+// Structure contiguë représentant un cadre de capture d'exception (Exception Frame)
+export struct ExceptionFrame {
+saved_ip: u32;
+// Adresse de retour du bloc catch
+saved_stack_ptr: u32;
+// État de la pile avant le bloc try
+error_code_register: u32; // Registre où injecter l'identifiant d'erreur
+}
+// État global des exceptions de la Machine Virtuelle
+export struct ExceptionContext {
+frames: [32]ExceptionFrame; // Autorise jusqu'à 32 niveaux de try/catch imbriqués
+frame_count: u32;
+}
+export fn init_exception_context() -> ExceptionContext {
+let ctx: ExceptionContext = asm {};
+ctx.frame_count = 0;
+return ctx;
+}
+// Enregistre un point de restauration (Entrée dans un bloc Try)
+export fn push_try_frame(ctx: *ExceptionContext, catch_ip: u32, sp: u32) -> seq {
+if ctx.frame_count >= 32 {
+panic "Erreur fatale : Dépassement de la capacité d'imbrication des blocs try/catch.";
+}
+let frame: *ExceptionFrame = &ctx.frames[ctx.frame_count];
+frame.saved_ip = catch_ip;
+frame.saved_stack_ptr = sp;
+frame.error_code_register = 0;
+ctx.frame_count = ctx.frame_count + 1;
+}
+// Supprime le dernier point de restauration (Sortie normale d'un bloc Try sans erreur)
+export fn pop_try_frame(ctx: *ExceptionContext) -> seq {
+if ctx.frame_count > 0 {
+ctx.frame_count = ctx.frame_count - 1;
+}
+}
+// Déclenche le débobinage de la pile vers le catch le plus proche (Mécanisme de Panic)
+export fn raise_exception(ctx: *ExceptionContext, vm: *VirtualMachine, error_code: u32) -> u32 {
+if ctx.frame_count == 0 {
+// Aucune protection active : Arrêt matériel immédiat
+panic "Exception non interceptée : Phoenix a rencontré une anomalie fatale.";
+}
+// Récupération du cadre de protection le plus proche
+ctx.frame_count = ctx.frame_count - 1;
+let frame: ExceptionFrame = ctx.frames[ctx.frame_count];
+// Restauration physique de l'état de la machine virtuelle
+vm.ip = frame.saved_ip;
+vm.stack_pointer = frame.saved_stack_ptr;
+// Injection du code d'erreur au sommet de la pile pour le bloc catch
+vm.stack[vm.stack_pointer] = error_code;
+vm.stack_pointer = vm.stack_pointer + 1;
+return vm.ip; // Retourne la nouvelle adresse d'exécution
+}

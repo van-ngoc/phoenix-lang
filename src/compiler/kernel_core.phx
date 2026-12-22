@@ -1,0 +1,39 @@
+// kernel/kernel_core.phx
+module Kernel.Core {
+
+    // 1. Les 18 Codes d'Erreurs immuables (Point 0)
+    pub const SUCCESS               : u32 = 0;
+    pub const ERR_GENERIC           : u32 = 1;
+    pub const ERR_NOT_FOUND         : u32 = 2;
+    pub const ERR_NO_DATA           : u32 = 3;
+    pub const ERR_ACCESS            : u32 = 4;
+    pub const ERR_OOM               : u32 = 5;
+    pub const ERR_QUANTIZATION      : u32 = 6;
+    pub const ERR_DIM_MISMATCH      : u32 = 7;
+    pub const ERR_INVALID_OPCODE    : u32 = 8;
+    pub const ERR_STACK_OVERFLOW    : u32 = 9;
+    pub const ERR_DIVIDE_BY_ZERO    : u32 = 10;
+    pub const ERR_SIGN_INVALID      : u32 = 11;
+    pub const ERR_DISK_FULL         : u32 = 12;
+    pub const ERR_TIMEOUT           : u32 = 13;
+    pub const ERR_IRQ_LOCKED        : u32 = 14;
+    pub const ERR_BAD_HEADER        : u32 = 15;
+    pub const ERR_PROCESS_TERMINATED: u32 = 16;
+    pub const ERR_LOGIC_FAULT       : u32 = 17;
+
+    // 2. Interface des Syscalls (Indirection par index)
+    // Les applications utilisent ces index pour appeler le noyau
+    pub const SYS_WRITE     : u32 = 0x01;
+    pub const SYS_READ      : u32 = 0x02;
+    pub const SYS_ALLOC     : u32 = 0x03;
+    pub const SYS_EXIT      : u32 = 0x04;
+    pub const SYS_SPAWN     : u32 = 0x05;
+
+    // 3. Structure de passage de paramètres (alignée u32)
+    struct SyscallParams {
+        arg0 : *u32;
+        arg1 : *u32;
+        arg2 : *u32;
+        arg3 : *u32;
+    };
+}

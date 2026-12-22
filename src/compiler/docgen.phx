@@ -1,0 +1,99 @@
+
+// ============================================================================
+// THE PHOENIX LANGUAGE COMPILER - COMPOSANT 7 : GENERATEUR DE DOCUMENTATION
+// Spécification conforme aux formats d'exportation .html, .doc et .pdf
+// ============================================================================
+import Token from "lexer.phx";
+import AstNode from "parser.phx";
+// Signatures d'I/O système de la bibliothèque standard de Phoenix
+import sys_write from "main.phx";
+export struct DocGenerator {
+html_buffer: *u8;
+doc_buffer: *u8;
+pdf_buffer: *u8;
+capacity: u32;
+html_size: u32;
+doc_size: u32;
+pdf_size: u32;
+}
+export fn init_docgen(h_ptr: *u8, d_ptr: *u8, p_ptr: *u8, cap: u32) -> DocGenerator {
+let dg: DocGenerator = asm {};
+dg.html_buffer = h_ptr;
+dg.doc_buffer = d_ptr;
+dg.pdf_buffer = p_ptr;
+dg.capacity = cap;
+dg.html_size = 0;
+dg.doc_size = 0;
+dg.pdf_size = 0;
+return dg;
+}
+// Fonctions d'écriture bas niveau dans les tampons respectifs
+fn write_html_str(dg: *DocGenerator, str: *u8, len: u32) -> seq {
+mut i: u32 = 0;
+while i < len {
+*(dg.html_buffer + dg.html_size) = *(str + i);
+dg.html_size = dg.html_size + 1;
+i = i + 1;
+}
+}
+fn write_doc_str(dg: *DocGenerator, str: *u8, len: u32) -> seq {
+mut i: u32 = 0;
+while i < len {
+*(dg.doc_buffer + dg.doc_size) = *(str + i);
+dg.doc_size = dg.doc_size + 1;
+i = i + 1;
+}
+}
+fn write_pdf_str(dg: *DocGenerator, str: *u8, len: u32) -> seq {
+mut i: u32 = 0;
+while i < len {
+*(dg.pdf_buffer + dg.pdf_size) = *(str + i);
+dg.pdf_size = dg.pdf_size + 1;
+i = i + 1;
+}
+}
+// --- GENERATION DES EN-TÊTES OFFICIELLES ---
+export fn gen_doc_headers(dg: *DocGenerator) -> seq {
+// 1. Initialisation HTML5 Responsive
+let html_header: *u8 = "<!DOCTYPE html><html lang='fr'><head><meta charset='UTF-8'><title>Phoenix Auto-Doc</title><style>body{font-family:sans-serif;padding:20px;background:#fafafa;} .card{background:#fff;padding:15px;margin-bottom:10px;border-left:5px solid #007acc;}</style></head><body><h1>Manuel de Référence Technique Phoenix</h1>";
+write_html_str(dg, html_header, 264);
+// 2. Initialisation Format Word .doc (Interopérabilité XML/MIME)
+let doc_header: *u8 = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><title>Phoenix Reference Manual</title></head><body><h1>THE PHOENIX LANGUAGE - DOCUMENTATION OFFICIELLE</h1>";
+write_doc_str(dg, doc_header, 245);
+// 3. Initialisation du Document PDF (Structure de balisage pour compilateur d'impression)
+let pdf_header: *u8 = "---\ntitle: \"The Phoenix Language Reference\"\nauthor: \"Phoenix Core\"\ngeometry: margin=2cm\noutput: pdf_document\n---\n\n# SPECS TECHNIQUES GENERATION AUTO\n\n";
+write_pdf_str(dg, pdf_header, 137);
+}
+// --- INSPECTION DE L'AST ET EXTRACTION DOCUMENTAIRE ---
+export fn generate_documentation(dg: *DocGenerator, ast_root: *AstNode) -> seq {
+mut current: *AstNode = ast_root.left;
+while current != 0 {
+// Extraction des définitions de structures mutables ou immuables exportées
+if current.type_id == 2 { // AST_LET_STMT agissant comme export/déclaration globale
+let name_ptr: *u8 = current.token.start;
+let name_len: u32 = current.token.length;
+// Écriture HTML
+write_html_str(dg, "<div class='card'><h2>Global Symbol: ", 36);
+write_html_str(dg, name_ptr, name_len);
+write_html_str(dg, "</h2></div>", 11);
+// Écriture .doc
+write_doc_str(dg, "<h2>Symbole Global : ", 21);
+write_doc_str(dg, name_ptr, name_len);
+write_doc_str(dg, "</h2><br>", 9);
+// Écriture .pdf (Markdown Strict)
+write_pdf_str(dg, "## Global: ", 11);
+write_pdf_str(dg, name_ptr, name_len);
+write_pdf_str(dg, "\n\n", 2);
+}
+current = current.next;
+}
+}
+// --- CLÔTURE ET EXPORTATION DES TROIS FICHIERS ---
+export fn finalise_and_save_docs(dg: *DocGenerator) -> bool {
+write_html_str(dg, "</body></html>", 14);
+write_doc_str(dg, "</body></html>", 14);
+let h_ok: bool = sys_write("reference_manual.html", dg.html_buffer, dg.html_size);
+let d_ok: bool = sys_write("reference_manual.doc", dg.doc_buffer, dg.doc_size);
+let p_ok: bool = sys_write("reference_manual_source.pdf", dg.pdf_buffer, dg.pdf_size);
+return h_ok && d_ok && p_ok;
+}
