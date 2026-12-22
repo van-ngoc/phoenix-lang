@@ -1,0 +1,9 @@
+// src/compiler/optimizer.phx
+module PHXOptimizer {
+    const CONV_RELU_FUSION : u32 = 1;
+
+    fn optimize_graph(graph : ComputeGraph) -> OptimizedGraph {
+        // Fusionne les nœuds consécutifs pour économiser des cycles mémoire
+        return graph.fuse_layers(CONV_RELU_FUSION);
+    }
+}

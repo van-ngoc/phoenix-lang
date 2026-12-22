@@ -1,0 +1,67 @@
+
+// src/compiler/parser.phx
+// Transformation des tokens en Arbre Syntaxique (AST)
+
+const NODE_STRUCT : u32 = 24;
+const TOK_RBRACE  : u32 = 43;
+
+struct Node {
+    kind : int;
+    value : str;
+    left : Node*;
+    right : Node*;
+}
+
+fn Parser.parse_struct(tokens : Token*) -> Node* {
+    // Crée le nœud racine de la structure
+    let node = Node.new(NODE_STRUCT);
+    node.value = tokens.next().text;
+
+    // Ajoute les champs en tant qu'enfants du nœud
+    while (tokens.peek().kind != TOK_RBRACE) {
+        node.add_child(parse_field(tokens));
+    }
+    return node;
+}
+
+
+module PHXC.Parser {
+    import PHXC.Lexer;
+    import PHXC.AST;
+
+    // Le Parser maintient un pointeur sur le flux de tokens
+    struct ParserState {
+        tokens : *Token;
+        current: u32;
+    }
+
+    // Analyse descendante récursive
+    pub fn parse(tokens : *Token) -> *ASTNode {
+        let state = ParserState { tokens: tokens, current: 0 };
+        
+        // Racine de l'AST : Toujours un module ou une fonction
+        return parse_module(state);
+    }
+
+    // Exemple de règle de grammaire : parse d'une instruction 'let'
+    fn parse_let(state : *ParserState) -> *ASTNode {
+        consume(state, TOKEN_LET);
+        let name = consume(state, TOKEN_IDENTIFIER);
+        consume(state, TOKEN_ASSIGN);
+        let expr = parse_expression(state);
+        
+        // Création du nœud d'AST avec propriété mémoire marquée
+        return AST.create_node(NODE_LET, name, expr, true);
+    }
+
+    // Gestion rigoureuse des erreurs de syntaxe
+    fn consume(state : *ParserState, expected : TokenType) {
+        if (state.tokens[state.current].type != expected) {
+            // Signalement immédiat via le canal d'erreur standard
+            // Le parser arrête le build pour éviter la corruption
+            Syscall.error_log(ERR_LOGIC_FAULT, "Syntax error at token");
+            System.halt();
+        }
+        state.current++;
+    }
+}

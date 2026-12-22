@@ -1,0 +1,16 @@
+
+// ============================================================================
+// PROGRAMME DE TEST PHOENIX - VALIDATION DES OPCODES ET DE L'AST
+// Conforme au Chapitre 6 (Expressions) et Chapitre 7 (Instructions)
+// ============================================================================
+// 1. Déclaration et affectation d'une variable immuable
+let premier_calcul : u32 = 10 + 5 * 2;
+// Validation attendue : L'AST doit d'abord évaluer (5 * 2) puis ajouter 10.
+// Résultat sur la pile : 20
+// 2. Utilisation d'une variable existante dans une nouvelle expression
+let second_calcul : u32 = premier_calcul - 4;
+// Validation attendue : Chargement (OP_LOAD) de 'premier_calcul', soustraction de 4.
+// Résultat sur la pile : 16
+// 3. Instruction finale de retour du résultat
+return second_calcul;
+// Validation attendue : Émission de OP_RET avec la valeur 16 contenue dans le registre

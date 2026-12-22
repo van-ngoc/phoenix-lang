@@ -1,0 +1,48 @@
+// ============================================================================
+// sql.phx — Intégration SQL Native 64-bit (ResultSet à pointeurs 8 octets)
+// Sauvegarde originale : backup_legacy_phx/root/sql.phx
+// ============================================================================
+
+PROGRAM PHOENIX.SQL
+
+DATA
+    // Structure normalisée SQL alignée 8 octets (3 x 8 = 24 octets)
+    RECORD RESULT_SET
+        COLUMNS  : U64
+        ROWS     : U64
+        DATA_PTR : PTR64
+    END RECORD
+END DATA
+
+MATH AGGREGATE_COLUMN(DATA_PTR: PTR64, NB_ROWS: I64) GIVES I64
+    COMPUTE TOTAL := MATH.SUM(DATA_PTR, NB_ROWS)
+    GIVE TOTAL
+END MATH
+
+MAIN
+    DISPLAY "=== PHOENIX.SQL — RESULTSET NATIF 64-BIT (PTR 8 OCTETS) ==="
+    SET SQL_ARENA TO ARENA.CREATE(4096)
+
+    SET RS TO ARENA.ALLOC(SQL_ARENA, SIZEOF(RESULT_SET))
+    SET DATA_BUF TO MATH.VECTOR(4)
+
+    DO I = 0 TO 3
+        EXEC PTR.WRITE64(DATA_BUF, I * 8, (I + 1) * 250)
+    END DO
+
+    EXEC PTR.WRITE64(RS, OFFSET(RESULT_SET, COLUMNS), 1)
+    EXEC PTR.WRITE64(RS, OFFSET(RESULT_SET, ROWS), 4)
+    EXEC PTR.WRITE64(RS, OFFSET(RESULT_SET, DATA_PTR), DATA_BUF)
+
+    PERFORM SOMME := AGGREGATE_COLUMN(DATA_BUF, 4)
+    DISPLAY "ResultSet PTR64 : " + PTR.ADDR(RS) + " | Data PTR64 : " + PTR.ADDR(DATA_BUF)
+    DISPLAY "Somme 4 lignes (250+500+750+1000) = " + SOMME
+
+    WHEN SOMME == 2500 THEN
+        DISPLAY "STATUT SQL : RESULTSET 64-BIT VALIDE"
+    END WHEN
+
+    HALT 0
+END MAIN
+
+END PROGRAM

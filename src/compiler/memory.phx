@@ -1,0 +1,95 @@
+// ============================================================================
+// memory.phx — Gestionnaire de Mémoire Noyau 64-bit (Pointeurs 8 octets)
+// Bitmap de pages 4KB + Allocateur Kernel aligné 8 octets + Arènes O(1)
+// Sauvegarde originale : backup_legacy_phx/root/memory.phx
+// ============================================================================
+
+PROGRAM PHOENIX.OS.MEMORY
+
+DATA
+    CONST TAILLE_PAGE   := 4096
+    CONST ALIGN_KERNEL  := 8
+    CONST NB_PAGES_INIT := 16
+
+    // Descripteur mémoire noyau (aligné 8 octets = 40 octets)
+    RECORD KERNEL_MEM_STATE
+        BITMAP_PTR   : PTR64
+        HEAP_ARENA   : U64
+        PAGES_TOTAL  : U64
+        PAGES_LIBRES : U64
+        ALLOUES      : U64
+    END RECORD
+END DATA
+
+// STRATE 0 : SILICON — Marquer un slot de page (0=libre, 1=occupé) en 64-bit
+SILICON MARK_PAGE_SLOT(BITMAP_PTR: PTR64, PAGE_IDX: U64, ETAT: U64) GIVES U64
+    MOV R1, BITMAP_PTR
+    MOV R2, PAGE_IDX
+    MUL R2, 8
+    ADD R1, R2
+    MOV R3, ETAT
+    STORE64 R1, R3
+    LOAD64 R0, R1
+    RET R0
+END SILICON
+
+// STRATE 1 : MATH / FORTRAN — Initialisation linéaire du bitmap des pages
+PROC INIT_PAGES(BITMAP_PTR: PTR64, NB_PAGES: U64) GIVES U64
+    DO I = 0 TO NB_PAGES - 1
+        EXEC MARK_PAGE_SLOT(BITMAP_PTR, I, 0)
+    END DO
+    GIVE NB_PAGES
+END PROC
+
+// STRATE 2 : PROC — Allocation d'une page physique 4KB (retourne index ou -1)
+PROC ALLOC_PAGE(BITMAP_PTR: PTR64, NB_PAGES: U64) GIVES I64
+    DO I = 0 TO NB_PAGES - 1
+        COMPUTE OFF  := I * 8
+        COMPUTE ETAT := PTR.READ64(BITMAP_PTR, OFF)
+        WHEN ETAT == 0 THEN
+            EXEC MARK_PAGE_SLOT(BITMAP_PTR, I, 1)
+            GIVE I * TAILLE_PAGE
+        END WHEN
+    END DO
+    GIVE -1
+END PROC
+
+// Allocation dynamique alignée 8 octets dans le Heap Kernel
+PROC KALLOC(HEAP_ARENA: U64, TAILLE: U64) GIVES PTR64
+    SET PTR_MEM TO ARENA.ALLOC(HEAP_ARENA, TAILLE)
+    GIVE PTR_MEM
+END PROC
+
+// STRATE 3 : MAIN (COBOL) — Auto-test Memory Manager 64-bit
+MAIN
+    DISPLAY "=== PHOENIX.OS.MEMORY — NOYAU 64-BIT (POINTEURS 8 OCTETS) ==="
+    DISPLAY "Alignement pointeur : " + PTR.SIZE() + " octets | SIZEOF(KERNEL_MEM_STATE)=" + SIZEOF(KERNEL_MEM_STATE)
+
+    SET BITMAP TO PTR.ALLOC(NB_PAGES_INIT * 8)
+    SET HEAP   TO ARENA.CREATE(16384)
+
+    PERFORM INIT_OK := INIT_PAGES(BITMAP, NB_PAGES_INIT)
+    PERFORM PG0 := ALLOC_PAGE(BITMAP, NB_PAGES_INIT)
+    PERFORM PG1 := ALLOC_PAGE(BITMAP, NB_PAGES_INIT)
+
+    PERFORM KBLK1 := KALLOC(HEAP, 16)
+    PERFORM KBLK2 := KALLOC(HEAP, 32)
+    EXEC PTR.WRITE64(KBLK1, 0, 0xBEEF)
+    COMPUTE VERIF := PTR.READ64(KBLK1, 0)
+
+    DISPLAY "Pages initialisees : " + INIT_OK + " | Bitmap @ " + PTR.ADDR(BITMAP)
+    DISPLAY "Page 0 allouee     : offset " + PG0 + " octets"
+    DISPLAY "Page 1 allouee     : offset " + PG1 + " octets"
+    DISPLAY "KALLOC(16) @ " + PTR.ADDR(KBLK1) + " (val=" + VERIF + ")"
+    DISPLAY "KALLOC(32) @ " + PTR.ADDR(KBLK2) + " | Heap utilise : " + ARENA.USED(HEAP) + " octets"
+
+    WHEN PG1 == 4096 THEN
+        WHEN VERIF == 48879 THEN
+            DISPLAY "STATUT MEMORY : BITMAP 4KB & HEAP 8 OCTETS VALIDES"
+        END WHEN
+    END WHEN
+
+    HALT 0
+END MAIN
+
+END PROGRAM

@@ -1,0 +1,20 @@
+
+// src/compiler/linker.phx
+// Assemblage des modules objets pour générer l'OS
+
+struct Binary {
+    header : Header;
+    sections : Section*;
+}
+
+fn Linker.assemble(nodes : Node*) -> Binary {
+    let bin = Binary.init();
+    
+    // Résolution des adresses mémoire des fonctions
+    bin.resolve_symbols(nodes);
+    
+    // Fusion des sections de code et de données
+    bin.merge_sections();
+    
+    return bin;
+}

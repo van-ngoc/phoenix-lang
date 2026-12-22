@@ -1,0 +1,77 @@
+
+// ============================================================================
+// NOM DU FICHIER : scheduler.phx
+// DESCRIPTION    : Ordonnanceur multi-niveaux (Round-Robin & Priorité)
+//                  - Gestion des contextes de processus
+//                  - Migration d'état (PRET -> RUNNING -> BLOQUE)
+// ============================================================================
+module Phoenix.OS.Scheduler {
+// Etats de processus (bits)
+let PROC_LIBRE
+: u32 = 0;
+let PROC_PRET
+: u32 = 1;
+let PROC_RUNNING
+: u32 = 2;
+let PROC_BLOQUE
+: u32 = 3;
+// Table PCB (Process Control Block) - 128 octets par entrée
+let PCB_TABLE
+: *u32 = 0x400000;
+let MAX_PROCESSUS : u32 = 256;
+// Registres d'état
+let proc_courant
+: u32
+= 0;
+// Création d'un processus : Initialisation du contexte
+fn creer_processus(nom : *u32, pc_debut : u32, prio : u32) {
+let pid : u32 = trouver_slot_libre();
+let pcb : *u32 = PCB_TABLE + (pid * 128);
+*(pcb + 0) = pid;
+// PID
+*(pcb + 4) = PROC_PRET;
+// État
+*(pcb + 8) = pc_debut;
+// Program Counter
+*(pcb + 12) = Memory.alloc_page(); // Stack Pointer (Page dédiée)
+*(pcb + 16) = prio;
+// Niveau de priorité
+Std.log("Processus initialisé : ");
+Std.log(nom);
+return pid;
+}
+// Algorithme de basculement (Tick timer)
+fn schedule() {
+// 1. Sauvegarder contexte du proc_courant
+sauvegarder_contexte(proc_courant);
+// 2. Sélectionner prochain candidat selon priorité
+let prochain : u32 = selectionner_prochain();
+// 3. Basculement
+proc_courant = prochain;
+restaurer_contexte(prochain);
+}
+fn selectionner_prochain() {
+// Recherche du processus PRET avec priorité max
+let best_pid : u32 = 1; // IDLE par défaut
+let max_prio : u32 = 0;
+let i : u32 = 0;
+while i < MAX_PROCESSUS {
+let pcb : *u32 = PCB_TABLE + (i * 128);
+if *(pcb + 4) == PROC_PRET {
+if *(pcb + 16) > max_prio {
+max_prio = *(pcb + 16);
+best_pid = i;
+}
+}
+i = i + 1;
+}
+return best_pid;
+}
+// Fonctions bas niveau (Assembly)
+fn sauvegarder_contexte(pid : u32) {
+asm { IMPORT 0x20, 0x01 } // PUSH registers
+}
+fn restaurer_contexte(pid : u32) {
+asm { IMPORT 0x20, 0x02 } // POP registers
+}
+}

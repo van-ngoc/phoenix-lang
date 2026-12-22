@@ -1,0 +1,455 @@
+// ============================================================================
+// NOM DU FICHIER : vm.phx
+// DESCRIPTION    : Machine Virtuelle Phoenix — Executeur de bytecode
+//                  Stack-based, ultra-rapide, GPU-ready
+//                  Supporte tous les opcodes Phoenix + moteur Prolog natif
+// ============================================================================
+import "std.phx";
+import "lib_prolog.phx";
+
+module VM {
+
+    // =========================================================================
+    // SECTION 1 : MEMOIRE VM
+    // =========================================================================
+
+    // Pile d execution
+    let pile         : *u32 = 0x9000;
+    let sommet_pile  : u32  = 0;
+    let PILE_MAX     : u32  = 1024;
+
+    // Memoire programme
+    let mem_programme : *u32 = 0x8000; // bytecode charge ici
+    let pc            : u32  = 0;      // program counter
+
+    // Memoire variables locales
+    let mem_vars      : *u32 = 0xA000;
+    let nb_vars       : u32  = 0;
+
+    // Memoire fonctions — table des adresses
+    let table_fonctions : *u32 = 0xB000;
+    let nb_fonctions    : u32  = 0;
+
+    // Call stack — pour les appels de fonctions imbriques
+    let call_stack      : *u32 = 0xC000;
+    let sommet_call     : u32  = 0;
+    let CALL_MAX        : u32  = 256;
+
+    // Codes retour VM
+    let VM_OK           : u32  = 1;
+    let VM_ERREUR       : u32  = 0;
+    let VM_HALT         : u32  = 99;
+
+    // =========================================================================
+    // SECTION 2 : GESTION DE LA PILE
+    // =========================================================================
+
+    fn pile_push(valeur : u32) {
+        if sommet_pile >= PILE_MAX {
+            Std.log("ERREUR : Pile pleine — stack overflow");
+            return VM_ERREUR;
+        }
+        *(pile + sommet_pile) = valeur;
+        sommet_pile = sommet_pile + 1;
+        return VM_OK;
+    }
+
+    fn pile_pop() {
+        if sommet_pile == 0 {
+            Std.log("ERREUR : Pile vide — stack underflow");
+            return 0;
+        }
+        sommet_pile = sommet_pile - 1;
+        return *(pile + sommet_pile);
+    }
+
+    fn pile_peek() {
+        if sommet_pile == 0 {
+            return 0;
+        }
+        return *(pile + (sommet_pile - 1));
+    }
+
+    fn pile_reset() {
+        sommet_pile = 0;
+        return VM_OK;
+    }
+
+    // =========================================================================
+    // SECTION 3 : GESTION VARIABLES
+    // =========================================================================
+
+    fn var_set(id : u32, valeur : u32) {
+        *(mem_vars + id) = valeur;
+        return VM_OK;
+    }
+
+    fn var_get(id : u32) {
+        return *(mem_vars + id);
+    }
+
+    // =========================================================================
+    // SECTION 4 : GESTION CALL STACK
+    // =========================================================================
+
+    fn call_push(adresse_retour : u32) {
+        if sommet_call >= CALL_MAX {
+            Std.log("ERREUR : Call stack pleine");
+            return VM_ERREUR;
+        }
+        *(call_stack + sommet_call) = adresse_retour;
+        sommet_call = sommet_call + 1;
+        return VM_OK;
+    }
+
+    fn call_pop() {
+        if sommet_call == 0 {
+            Std.log("ERREUR : Call stack vide");
+            return 0;
+        }
+        sommet_call = sommet_call - 1;
+        return *(call_stack + sommet_call);
+    }
+
+    // =========================================================================
+    // SECTION 5 : LECTURE BYTECODE
+    // =========================================================================
+
+    fn lire_u8() {
+        let valeur : u32 = *(mem_programme + pc);
+        pc = pc + 1;
+        return valeur;
+    }
+
+    fn lire_u32() {
+        // Little-endian
+        let b0 : u32 = *(mem_programme + pc + 0);
+        let b1 : u32 = *(mem_programme + pc + 1);
+        let b2 : u32 = *(mem_programme + pc + 2);
+        let b3 : u32 = *(mem_programme + pc + 3);
+        pc = pc + 4;
+        return b0 + (b1 * 256) + (b2 * 65536) + (b3 * 16777216);
+    }
+
+    // =========================================================================
+    // SECTION 6 : EXECUTION DES OPCODES
+    // =========================================================================
+
+    fn executer_opcode(opcode : u32) {
+
+        // ── PUSH valeur ──────────────────────────────────────────────────────
+        if opcode == 0x01 {
+            let valeur : u32 = lire_u32();
+            pile_push(valeur);
+            return VM_OK;
+        }
+
+        // ── LOAD variable ────────────────────────────────────────────────────
+        if opcode == 0x02 {
+            let id     : u32 = lire_u32();
+            let valeur : u32 = var_get(id);
+            pile_push(valeur);
+            return VM_OK;
+        }
+
+        // ── STORE variable ───────────────────────────────────────────────────
+        if opcode == 0x03 {
+            let id     : u32 = lire_u32();
+            let valeur : u32 = pile_pop();
+            var_set(id, valeur);
+            return VM_OK;
+        }
+
+        // ── ADD ──────────────────────────────────────────────────────────────
+        if opcode == 0x10 {
+            let b : u32 = pile_pop();
+            let a : u32 = pile_pop();
+            pile_push(a + b);
+            return VM_OK;
+        }
+
+        // ── SUB ──────────────────────────────────────────────────────────────
+        if opcode == 0x11 {
+            let b : u32 = pile_pop();
+            let a : u32 = pile_pop();
+            pile_push(a - b);
+            return VM_OK;
+        }
+
+        // ── MUL ──────────────────────────────────────────────────────────────
+        if opcode == 0x12 {
+            let b : u32 = pile_pop();
+            let a : u32 = pile_pop();
+            pile_push(a * b);
+            return VM_OK;
+        }
+
+        // ── DIV ──────────────────────────────────────────────────────────────
+        if opcode == 0x13 {
+            let b : u32 = pile_pop();
+            let a : u32 = pile_pop();
+            if b == 0 {
+                Std.log("ERREUR : Division par zero");
+                return VM_ERREUR;
+            }
+            pile_push(a / b);
+            return VM_OK;
+        }
+
+        // ── MOD ──────────────────────────────────────────────────────────────
+        if opcode == 0x14 {
+            let b : u32 = pile_pop();
+            let a : u32 = pile_pop();
+            if b == 0 {
+                Std.log("ERREUR : Modulo par zero");
+                return VM_ERREUR;
+            }
+            pile_push(a - ((a / b) * b));
+            return VM_OK;
+        }
+
+        // ── LT ───────────────────────────────────────────────────────────────
+        if opcode == 0x20 {
+            let b : u32 = pile_pop();
+            let a : u32 = pile_pop();
+            if a < b { pile_push(1); }
+            if a >= b { pile_push(0); }
+            return VM_OK;
+        }
+
+        // ── GT ───────────────────────────────────────────────────────────────
+        if opcode == 0x21 {
+            let b : u32 = pile_pop();
+            let a : u32 = pile_pop();
+            if a > b { pile_push(1); }
+            if a <= b { pile_push(0); }
+            return VM_OK;
+        }
+
+        // ── EQ ───────────────────────────────────────────────────────────────
+        if opcode == 0x22 {
+            let b : u32 = pile_pop();
+            let a : u32 = pile_pop();
+            if a == b { pile_push(1); }
+            if a != b { pile_push(0); }
+            return VM_OK;
+        }
+
+        // ── NEQ ──────────────────────────────────────────────────────────────
+        if opcode == 0x23 {
+            let b : u32 = pile_pop();
+            let a : u32 = pile_pop();
+            if a != b { pile_push(1); }
+            if a == b { pile_push(0); }
+            return VM_OK;
+        }
+
+        // ── AND ──────────────────────────────────────────────────────────────
+        if opcode == 0x30 {
+            let b : u32 = pile_pop();
+            let a : u32 = pile_pop();
+            if a != 0 {
+                if b != 0 { pile_push(1); return VM_OK; }
+            }
+            pile_push(0);
+            return VM_OK;
+        }
+
+        // ── OR ───────────────────────────────────────────────────────────────
+        if opcode == 0x31 {
+            let b : u32 = pile_pop();
+            let a : u32 = pile_pop();
+            if a != 0 { pile_push(1); return VM_OK; }
+            if b != 0 { pile_push(1); return VM_OK; }
+            pile_push(0);
+            return VM_OK;
+        }
+
+        // ── NOT ──────────────────────────────────────────────────────────────
+        if opcode == 0x32 {
+            let a : u32 = pile_pop();
+            if a == 0 { pile_push(1); return VM_OK; }
+            pile_push(0);
+            return VM_OK;
+        }
+
+        // ── LOAD_PTR ─────────────────────────────────────────────────────────
+        if opcode == 0x40 {
+            let ptr    : u32 = pile_pop();
+            let valeur : u32 = *(ptr);
+            pile_push(valeur);
+            return VM_OK;
+        }
+
+        // ── STORE_PTR ────────────────────────────────────────────────────────
+        if opcode == 0x41 {
+            let valeur : u32 = pile_pop();
+            let ptr    : u32 = pile_pop();
+            *(ptr) = valeur;
+            return VM_OK;
+        }
+
+        // ── JUMP ─────────────────────────────────────────────────────────────
+        if opcode == 0x51 {
+            let adresse : u32 = lire_u32();
+            pc = adresse;
+            return VM_OK;
+        }
+
+        // ── JUMP_IF_FALSE ────────────────────────────────────────────────────
+        if opcode == 0x52 {
+            let adresse   : u32 = lire_u32();
+            let condition : u32 = pile_pop();
+            if condition == 0 {
+                pc = adresse;
+            }
+            return VM_OK;
+        }
+
+        // ── JUMP_IF_TRUE ─────────────────────────────────────────────────────
+        if opcode == 0x53 {
+            let adresse   : u32 = lire_u32();
+            let condition : u32 = pile_pop();
+            if condition != 0 {
+                pc = adresse;
+            }
+            return VM_OK;
+        }
+
+        // ── CALL ─────────────────────────────────────────────────────────────
+        if opcode == 0x60 {
+            let id_fn       : u32 = lire_u32();
+            let adr_retour  : u32 = pc;
+            let adr_fn      : u32 = *(table_fonctions + id_fn);
+            call_push(adr_retour);
+            pc = adr_fn;
+            return VM_OK;
+        }
+
+        // ── RET ──────────────────────────────────────────────────────────────
+        if opcode == 0x61 {
+            let adr_retour : u32 = call_pop();
+            pc = adr_retour;
+            return VM_OK;
+        }
+
+        // ── EMIT — sortie UI ─────────────────────────────────────────────────
+        if opcode == 0x70 {
+            let valeur : u32 = pile_pop();
+            asm {
+                PUSH valeur
+                IMPORT 0x70, 1  // UI render output
+            }
+            return VM_OK;
+        }
+
+        // ── GPU_DISPATCH ─────────────────────────────────────────────────────
+        if opcode == 0x80 {
+            let kernel : u32 = pile_pop();
+            let args   : u32 = pile_pop();
+            asm {
+                PUSH kernel
+                PUSH args
+                IMPORT 0x80, 1  // GPU dispatch RTX 5060 sm_89
+            }
+            return VM_OK;
+        }
+
+        // ── SYS_CALL ─────────────────────────────────────────────────────────
+        if opcode == 0x90 {
+            let asm_ptr : u32 = lire_u32();
+            asm {
+                PUSH asm_ptr
+                IMPORT 0x90, 1  // syscall natif
+            }
+            return VM_OK;
+        }
+
+        // ── UNIFY — moteur Prolog ────────────────────────────────────────────
+        if opcode == 0xA0 {
+            let b      : u32 = pile_pop();
+            let a      : u32 = pile_pop();
+            let result : u32 = Prolog.unify(a, b);
+            pile_push(result);
+            return VM_OK;
+        }
+
+        // ── FACT — enregistrer un fait Prolog ────────────────────────────────
+        if opcode == 0xA1 {
+            let arg2     : u32 = pile_pop();
+            let arg1     : u32 = pile_pop();
+            let predicat : u32 = pile_pop();
+            Prolog.fact_ajouter(predicat, arg1, arg2);
+            return VM_OK;
+        }
+
+        // ── QUERY — interroger le moteur Prolog ──────────────────────────────
+        if opcode == 0xA2 {
+            let arg      : u32 = pile_pop();
+            let predicat : u32 = pile_pop();
+            let result   : u32 = Prolog.query(predicat, arg);
+            pile_push(result);
+            return VM_OK;
+        }
+
+        // ── HALT — arret VM ──────────────────────────────────────────────────
+        if opcode == 0xFF {
+            Std.log("VM Phoenix : arret normal");
+            return VM_HALT;
+        }
+
+        // Opcode inconnu
+        Std.log("ERREUR : Opcode inconnu");
+        return VM_ERREUR;
+    }
+
+    // =========================================================================
+    // SECTION 7 : BOUCLE PRINCIPALE VM
+    // =========================================================================
+
+    fn boucle_vm() {
+        while 1 {
+            let opcode : u32 = lire_u8();
+            let status : u32 = executer_opcode(opcode);
+
+            if status == VM_HALT  { return VM_OK;    }
+            if status == VM_ERREUR {
+                Std.log("VM Phoenix : arret sur erreur");
+                return VM_ERREUR;
+            }
+        }
+        return VM_OK;
+    }
+
+    // =========================================================================
+    // SECTION 8 : POINT D ENTREE VM
+    // =========================================================================
+
+    fn init(bytecode : *u32, taille : u32) {
+        // Charger le bytecode en memoire VM
+        let i : u32 = 0;
+        while i < taille {
+            *(mem_programme + i) = *(bytecode + i);
+            i = i + 1;
+        }
+
+        // Initialiser les registres
+        pc           = 0;
+        sommet_pile  = 0;
+        sommet_call  = 0;
+        nb_vars      = 0;
+
+        // Initialiser le moteur Prolog
+        Prolog.init_base_connaissance();
+
+        Std.log("VM Phoenix initialisee");
+        return VM_OK;
+    }
+
+    fn executer(bytecode : *u32, taille : u32) {
+        if init(bytecode, taille) == VM_ERREUR {
+            return VM_ERREUR;
+        }
+        return boucle_vm();
+    }
+}

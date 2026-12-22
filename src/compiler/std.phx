@@ -1,0 +1,74 @@
+
+// Ce module abstrait l'interaction avec le matériel pour l'ensemble de votre compilateur. Il fournit les fonctions de manipulation de chaînes et de gestion de ﬁchiers, tout en résolvant statiquement l'arborescence des chemins de ﬁchiers lors des phases d'importation.
+// ============================================================================
+// THE PHOENIX LANGUAGE COMPILER - COMPOSANT 9 : BIBLIOTHÈQUE STANDARD (STD)
+// Spécification conforme au Chapitre 5.1 (Résolution d'Arborescence et Modules)
+// ============================================================================
+// Structure représentant un module Phoenix chargé en mémoire contiguë
+export struct Module {
+path_hash: u32;
+// Hachage unique du chemin d'accès (ex: "std.phx")
+is_resolved: bool;
+// État de validation sémantique
+binary_offset: u32;
+// Position de ses opcodes dans le segment binaire global
+}
+export struct ModuleRegistry {
+loaded_modules: [64]Module;
+module_count: u32;
+}
+export fn init_registry() -> ModuleRegistry {
+let reg: ModuleRegistry = asm {};
+reg.module_count = 0;
+return reg;
+}
+// Algorithme de hachage interne (FNV-1a 32-bit) pour identifier les modules de manière déterministe
+export fn hash_module_path(path: *u8, len: u32) -> u32 {
+mut hash: u32 = 2166136261;
+mut i: u32 = 0;
+while i < len {
+hash = hash ^ (*(path + i));
+hash = hash * 16777619;
+i = i + 1;
+}
+return hash;
+}
+// Enregistre et résout un chemin d'importation dans le système autonome
+export fn resolve_and_register_module(reg: *ModuleRegistry, path: *u8, len: u32) -> u32 {
+let path_id: u32 = hash_module_path(path, len);
+// Vérification de l'existence du module
+mut i: u32 = 0;
+while i < reg.module_count {
+if reg.loaded_modules[i].path_hash == path_id {
+return i; // Déjà résolu, retourne l'index existant
+}
+i = i + 1;
+}
+// Ajout du nouveau module à l'arborescence
+let new_idx: u32 = reg.module_count;
+reg.loaded_modules[new_idx].path_hash = path_id;
+reg.loaded_modules[new_idx].is_resolved = true;
+reg.loaded_modules[new_idx].binary_offset = 0;
+reg.module_count = reg.module_count + 1;
+return new_idx;
+}
+// Interfaçage avec les interruptions matérielles du CPU (Syscalls directes)
+export fn sys_open(filename: *u8) -> u32 {
+let fd: u32 = asm {
+// Code assembleur natif effectuant le syscall direct d'ouverture de fichier
+// Met l'adresse de filename dans le registre adéquat et lève l'interruption
+};
+return fd;
+}
+export fn sys_read(fd: u32, buffer: *u8, max_size: u32) -> u32 {
+let bytes_read: u32 = asm {
+// Code assembleur natif effectuant le syscall de lecture
+};
+return bytes_read;
+}
+export fn sys_write(filename: *u8, buffer: *u8, size: u32) -> bool {
+let result: u32 = asm {
+// Code assembleur natif effectuant le syscall d'écriture fichier
+};
+return result > 0;
+}

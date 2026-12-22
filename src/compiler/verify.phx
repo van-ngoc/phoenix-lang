@@ -1,0 +1,11 @@
+
+// src/compiler/verify.phx​
+fn verify_namespace() {​
+    let root = sys.get_env("PHX_PROJECT_ROOT");​
+    if (root.contains("Phoenix_phx_os")) {​
+        print("Namespace validé : Système prêt pour la compilation.");​
+    } else {​
+        panic("Erreur de namespace : Le compilateur pointe vers une cible
+    obsolète.");​
+    }​
+}​
