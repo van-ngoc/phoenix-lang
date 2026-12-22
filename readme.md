@@ -32,7 +32,7 @@ phxc hello.phx hello
   phx-vm hello
 
 
-
+   ou en hex
 
   hexdump -C hello.bin
 
