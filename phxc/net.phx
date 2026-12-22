@@ -1,0 +1,16 @@
+module PHXC.Net {
+    // Connexion sécurisée : le handshake inclut une preuve de signature PHX1
+    struct SecureChannel {
+        peer_id : [u8; 32];
+        key     : QuantumSignature;
+    }
+
+    // Envoi : Le noyau vérifie que la charge utile (payload) est bien formée 
+    // par le Neuro.Core avant l'émission sur le wire.
+    pub fn send(ch: SecureChannel, data: *u8) -> bool {
+        if (!Neuro.Core.analyze_pattern(data)) {
+            return false; // Rejet préventif d'injection malveillante
+        }
+        return Syscalls.invoke(SYS_NET_SEND, ch, data);
+    }
+}

@@ -1,0 +1,29 @@
+module PHXC.Memory {
+    import PHXC.VM;
+
+    // Une zone mémoire (Arena) est une plage contiguë validée
+    struct Arena {
+        start : *u8;
+        size  : u32;
+        offset: u32;
+    }
+
+    // La mémoire est allouée dans une zone "Arena" dédiée au module.
+    // Il est impossible d'écrire en dehors de l'Arena attribuée.
+    pub fn alloc(a: *Arena, n: u32) -> *u8 {
+        if (a.offset + n > a.size) {
+            // Violation de mémoire détectée par le noyau
+            VM.halt_with_error(ERR_OUT_OF_MEMORY);
+        }
+        
+        let ptr = a.start + a.offset;
+        a.offset = a.offset + n;
+        return ptr;
+    }
+
+    // Libération : Dans Phoenix, on ne libère pas octet par octet.
+    // On libère toute une Arena d'un coup (instantané et sans fragmentation).
+    pub fn reset_arena(a: *Arena) {
+        a.offset = 0;
+    }
+}
