@@ -104,6 +104,8 @@ phxc --lsp                  # Lance le serveur pour VSCode / Vim​
 phxc --fix app.phx          # Applique les corrections automatiques suggérées​
 
 
+*
+*
 
 
 
