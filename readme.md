@@ -89,6 +89,25 @@ phxc hello.phx hello
 
 
 
+*
+*
+*
+
+# Exemple de commandes "Industrielles"​
+
+phxc --check app.phx        # Analyse syntaxique et sémantique uniquement​
+
+phxc --dump-ast app.phx     # Génère le graphe de l'arbre​
+
+phxc --lsp                  # Lance le serveur pour VSCode / Vim​
+
+phxc --fix app.phx          # Applique les corrections automatiques suggérées​
+
+
+
+
+
+
 
 1. Fondations (Le Noyau)
 Architecture Bottom-Up : Système auto-hébergé, sans aucune dépendance envers des bibliothèques externes (type libc).
