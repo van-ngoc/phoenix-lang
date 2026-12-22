@@ -1,0 +1,15 @@
+module PHXC.Profile {
+    
+    // Mesure de performance native
+    struct Metrics {
+        cycles_consumed : u64;
+        neuro_calls     : u32;
+        memory_footprint: u32;
+    }
+
+    // Le profilage est injecté par le compilateur au moment du Link
+    pub fn get_metrics(process_id : u32) -> Metrics {
+        // Lecture directe des compteurs matériels de la phx-vm
+        return VM.read_perf_counters(process_id);
+    }
+}

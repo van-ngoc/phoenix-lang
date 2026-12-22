@@ -1,0 +1,37 @@
+module PHXC.Profile {
+    import PHXC.VM;
+    import PHXC.Audit;
+
+    // Structure de capture haute précision
+    // Chaque mesure est corrélée au hash de l'état système (Proof)
+    struct Metrics {
+        cycles_used    : u64; // Compteur de cycles d'horloge CPU
+        neuro_inferred : u32; // Nombre d'appels à SYS_NEURO_INFER
+        memory_ops     : u32; // Opérations de lecture/écriture mémoire
+        system_proof   : [u8; 32]; // Hash de vérification (Lattice-based)
+    }
+
+    // Le profilage est "Non-Intrusif" car les registres sont mis à jour
+    // par le matériel de la VM à chaque cycle.
+    pub fn capture(pid: u32) -> Metrics {
+        // Lecture directe des registres matériels (CR_PERF_CYCLES, etc.)
+        // Aucun calcul n'est fait ici pour ne pas fausser la mesure.
+        let cycles = VM.read_register(CR_PERF_CYCLES);
+        let infer  = VM.read_register(CR_NEURO_COUNT);
+        let mem    = VM.read_register(CR_MEM_OPS);
+        
+        let m = Metrics {
+            cycles_used    : cycles,
+            neuro_inferred : infer,
+            memory_ops     : mem,
+            system_proof   : VM.get_current_state_hash(),
+        };
+        
+        return m;
+    }
+
+    // Exportation du profil pour audit (Format binaire PHX1)
+    pub fn export_to_audit(m: Metrics) {
+        Audit.log_event(EVENT_TYPE_PROFILE, m);
+    }
+}

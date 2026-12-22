@@ -1,0 +1,15 @@
+module PHXC.Render {
+    // Description d'un élément d'interface (UI Scene Graph)
+    struct Node {
+        x: i32, y: i32,
+        w: i32, h: i32,
+        color: u32,
+    }
+
+    // Le moteur de rendu ne prend pas de "commandes de dessin", 
+    // il prend un état et le projette.
+    pub fn push_frame(nodes: []Node) {
+        // Validation par le noyau avant l'affichage
+        Syscalls.invoke(SYS_RENDER_DISPLAY, nodes);
+    }
+}

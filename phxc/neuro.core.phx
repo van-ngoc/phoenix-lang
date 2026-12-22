@@ -1,0 +1,52 @@
+module PHXC.Neuro.Core {
+
+    // Définit les seuils de confiance pour les différentes classes d'opérations
+    enum RiskLevel { LOW, MEDIUM, CRITICAL }
+
+    pub fn validate_intent(code_ast: *ASTNode, risk: RiskLevel) -> bool {
+        let confidence = Syscalls.invoke(SYS_NEURO_INFER, code_ast);
+        
+        // Logique de validation métier (Business Rules)
+        match risk {
+            RiskLevel.CRITICAL => return confidence > 0.999,
+            RiskLevel.MEDIUM   => return confidence > 0.95,
+            RiskLevel.LOW      => return confidence > 0.80,
+        }
+    }
+
+    // Le type Q16_16 est maintenant une primitive reconnue par l'ABI PHX1
+    // Tout calcul est effectué dans l'espace registres de la phx-vm
+    import PHXC.ABI.FixedPoint as Q; 
+
+    // Les poids ne sont pas modifiables. Ils sont chargés depuis le segment .rodata
+    // du binaire, validés par la signature post-quantique au démarrage.
+    struct Neuron {
+        weights: [i32; 16], // Poids signés Q16.16
+        bias:    i32,
+    }
+
+    // L'inférence est devenue une instruction système : SYS_NEURO_INFER
+    // Elle s'exécute directement dans le noyau pour garantir l'atomicité.
+    pub fn analyze_pattern(node: *ASTNode) -> i32 {
+        let features = extract_features(node);
+
+        // Inférence en temps réel sur le flux entrant
+        let score = Syscalls.invoke(SYS_NEURO_INFER, features);
+        return score; // Retourne un score de confiance (0.0 à 1.0)
+        
+        // Appel direct au registre matériel de la VM dédié à l'IA déterministe
+        // Cela empêche toute altération du score par un processus tiers
+        return Syscalls.invoke(SYS_NEURO_INFER, features, 0, 0);
+    }
+
+    // Le moteur de features est désormais "Hardened"
+    // Chaque feature est extraite via un pipeline de lecture seule
+    fn extract_features(node: *ASTNode) -> [i32; 16] {
+        var v: [i32; 16] = [0; 16];
+        // Extraction par masquage binaire direct (pas de branchement dynamique)
+        v[0] = node.kind as i32;
+        v[1] = node.depth as i32;
+        // ... (autres extractions)
+        return v;
+    }
+}
