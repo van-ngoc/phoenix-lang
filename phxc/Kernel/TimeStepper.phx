@@ -1,0 +1,16 @@
+// Fichier : PHXC/Kernel/TimeStepper.phx
+module PHXC.Kernel.RelativisticStepper {
+
+    // Le pas de temps est fonction de la courbure locale (R)
+    pub fn calculate_dt(R: ScalarField) -> TimeStep {
+        let base_dt = 1e-6; // Seconde
+        // Plus la courbure (R) est forte, plus le pas de temps est fin
+        return base_dt / (1.0 + R.magnitude());
+    }
+
+    // Le kernel exécute la simulation selon ce pas dynamique
+    pub fn step(universe: &Universe) {
+        let dt = calculate_dt(universe.curvature_map);
+        PhysicsEngine.integrate(universe, dt);
+    }
+}
