@@ -1,0 +1,29 @@
+module LibPHX {
+    import PHXC.Memory;
+    import PHXC.Security.Quantum;
+
+    // 1. Mathématiques déterministes (Q16.16)
+    // Pas de flottants, uniquement des entiers signés avec saturation.
+    pub fn math_add(a: i32, b: i32) -> i32 {
+        let res: i64 = (a as i64) + (b as i64);
+        // Saturation matérielle pour éviter le wrap-around (UB)
+        if (res > 0x7FFFFFFF) return 0x7FFFFFFF;
+        if (res < -0x80000000) return -0x80000000;
+        return res as i32;
+    }
+
+    // 2. Manipulation sécurisée de données (Buffers)
+    // Utilisation obligatoire d'une Arena pour prévenir la corruption
+    pub fn copy_data(dest: *Arena, src: *u8, len: u32) -> *u8 {
+        let ptr = Memory.alloc(dest, len);
+        // Copie mémoire protégée par le matériel (MPU)
+        Syscalls.invoke(SYS_MEM_COPY, ptr, src, len);
+        return ptr;
+    }
+
+    // 3. Primitives de chiffrement (Post-Quantique)
+    // Toute donnée persistante doit être scellée par ce module
+    pub fn seal(data: *u8, len: u32) -> QuantumSignature {
+        return Security.Quantum.generate_signature(data, len);
+    }
+}

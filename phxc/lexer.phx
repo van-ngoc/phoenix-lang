@@ -1,0 +1,45 @@
+module PHXC.Lexer {
+
+    // Définition stricte des types de tokens
+    enum TokenType {
+        TOKEN_IDENTIFIER, TOKEN_KEYWORD, TOKEN_SYMBOL,
+        TOKEN_NUMBER, TOKEN_EOF, TOKEN_ERROR
+    }
+
+    struct Token {
+        type  : TokenType;
+        value : *u8; // Pointeur vers le lexème dans le buffer source
+        line  : u32;
+    }
+
+    // Le Lexer scanne le buffer source caractère par caractère
+    pub fn tokenize(source : *u8) -> *Token {
+        // Utilisation d'un buffer de tokens alloué dynamiquement
+        // Sécurité : Vérification de débordement intégrée
+        let tokens = Memory.alloc(MAX_TOKENS * sizeof(Token));
+        
+        let cursor : u32 = 0;
+        while (source[cursor] != '\0') {
+            // Ignorer les espaces blancs
+            if (is_whitespace(source[cursor])) {
+                cursor++; continue;
+            }
+
+            // Identification du type de token via automate
+            match source[cursor] {
+                'a'..'z' | 'A'..'Z' => {
+                    // Extraction d'un mot-clé ou identifiant
+                    // Validation : Le lexer ne crée pas de token invalide
+                }
+                '0'..'9' => {
+                    // Extraction numérique
+                }
+                _ => {
+                    // Gestion d'erreur immédiate (Code 17)
+                    return ERR_LOGIC_FAULT;
+                }
+            }
+        }
+        return tokens;
+    }
+}

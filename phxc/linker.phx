@@ -1,0 +1,24 @@
+module PHXC.Linker {
+    import PHXC.Security.Quantum;
+    import Std.IO;
+
+    // Représentation d'une dépendance sécurisée
+    struct ModuleRef {
+        module_id : *u8;
+        version   : u32;
+        proof     : QuantumSignature; // Signature garantissant l'intégrité
+    }
+
+    // Le Linker vérifie que l'ABI des modules est identique
+    pub fn link(main_module : *ASTNode, deps : []ModuleRef) -> Result<*u8, u32> {
+        for (let dep in deps) {
+            // Vérification de la signature quantique avant tout lien
+            if (!Security.Quantum.verify_integrity(dep.module_id, dep.proof)) {
+                return Err(ERR_SECURITY_VIOLATION);
+            }
+        }
+        
+        // Assemblage statique des nœuds AST en un seul binaire PHX1
+        return assemble_binary(main_module, deps);
+    }
+}
