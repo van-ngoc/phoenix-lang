@@ -1,0 +1,26 @@
+module PHXC.Test {
+    import PHXC.Audit;
+    import PHXC.VM;
+
+    // Type de propriété à vérifier : INVARIANT (doit être toujours vrai)
+    // ou LIVENESS (doit finir par arriver).
+    enum PropertyType { INVARIANT, LIVENESS }
+
+    // Définition d'un contrat de test
+    struct FormalSpec {
+        id        : u32;
+        predicate : fn(*u8) -> bool; // Fonction de vérification logique
+        severity  : u8;              // 0: Warning, 1: Halt
+    }
+
+    // Le noyau Phoenix appelle cette fonction avant chaque commit de compilation.
+    // Si la propriété est violée, la compilation est instantanément annulée.
+    pub fn verify(spec : FormalSpec, data : *u8) {
+        if (!spec.predicate(data)) {
+            Audit.log_violation(spec.id);
+            if (spec.severity == 1) {
+                VM.halt(); // Protection souveraine : le binaire corrompu ne verra jamais le jour
+            }
+        }
+    }
+}

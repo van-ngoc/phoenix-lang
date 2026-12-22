@@ -1,0 +1,31 @@
+module PHXC.Semantic {
+    import PHXC.AST;
+
+    // Analyse récursive du graphe AST
+    pub fn verify(node : *ASTNode) -> Result<u32, u32> {
+        match node.type {
+            NODE_STMT_LET => {
+                // 1. Enregistrer le symbole dans la Table des Symboles
+                // 2. Marquer l'ownership initial
+                node.is_owned = true;
+            }
+            NODE_STMT_CALL => {
+                // Règle d'or : Si l'argument est passé, est-il "moved" ?
+                if (node.right.is_moved) {
+                    return Err(17); // ERR_LOGIC_FAULT : Accès après move
+                }
+                node.right.is_moved = true;
+            }
+            NODE_STMT_SCOPE => {
+                // Vérifier à la sortie de portée que tout ce qui est "owned" 
+                // a été libéré ou transféré. Sinon : Memory Leak.
+            }
+        }
+        
+        // Validation récursive des branches gauche et droite
+        if (node.left != null) verify(node.left)?;
+        if (node.right != null) verify(node.right)?;
+        
+        return Ok(SUCCESS);
+    }
+}

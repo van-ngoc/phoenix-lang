@@ -1,0 +1,8 @@
+module PHXC.Test {
+    // Définit un invariant : condition qui doit toujours être vraie
+    pub fn assert_invariant(prop : bool, error_msg : *u8) {
+        if (!prop) {
+            System.panic(ERR_INVARIANT_VIOLATION);
+        }
+    }
+}
