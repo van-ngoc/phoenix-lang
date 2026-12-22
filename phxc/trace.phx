@@ -1,0 +1,17 @@
+module PHXC.Trace {
+    import PHXC.Audit;
+    import PHXC.VM;
+
+    // Représente une "frame" d'exécution capturée
+    struct Snapshot {
+        pc       : u32; // Program Counter
+        stack    : [u32; 256];
+        neuro_rn : i32; // État du registre neuronal au moment T
+    }
+
+    // "Time-Travel" : Reconstitue l'état du système à partir de l'audit log
+    pub fn rewind(timestamp : u64) -> Snapshot {
+        let entry = Audit.get_entry(timestamp);
+        return VM.restore_state(entry.state_hash);
+    }
+}

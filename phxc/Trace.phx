@@ -1,0 +1,30 @@
+module PHXC.Trace {
+    import PHXC.Audit;
+    import PHXC.VM;
+
+    // Représente une "frame" d'exécution capturée
+    // Cette structure est immuable et signée cryptographiquement
+    struct Snapshot {
+        timestamp: u64;
+        pc       : u32;    // Program Counter au moment T
+        stack_ptr: u32;    // État de la pile
+        neuro_rn : i32;    // État du registre neuronal (prédiction)
+        state_hash: [u8; 32]; // Hash de conformité (Lattice-based)
+    }
+
+    // Le débogage Phoenix : "Remonter" le temps en restaurant le hash d'état
+    // Le système ne "revient" pas en arrière, il restaure le hash exact
+    // depuis le journal append-only.
+    pub fn rewind(target_ts : u64) -> Snapshot {
+        let entry = Audit.lookup(target_ts);
+        
+        if (!entry.is_valid()) {
+            VM.halt_with_error(ERR_CORRUPT_TRACE);
+        }
+
+        // Restauration matérielle de la VM au point de contrôle
+        VM.restore_state(entry.proof_hash);
+        
+        return entry.snapshot;
+    }
+}

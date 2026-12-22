@@ -1,0 +1,31 @@
+module PHXC.Tools {
+    import PHXC.Neuro.Core;
+    import PHXC.Audit;
+    import PHXC.Verify;
+
+    // Représente le "Dashboard" du développeur Phoenix
+    struct ForgeContext {
+        active_ast   : *ASTNode;      // Le code en cours
+        proof_status : bool;          // Validité des invariants
+        neuro_weight : f32;           // Score de confiance de l'IA
+    }
+
+    // Le kit outil expose des fonctions pour inspecter le système en temps réel
+    pub fn get_live_metrics(module_id : u32) -> ForgeContext {
+        let ast = VM.get_ast_by_id(module_id);
+        
+        return ForgeContext {
+            active_ast   : ast,
+            proof_status : Verify.check_invariants(ast),
+            neuro_weight : Neuro.Core.get_confidence(ast),
+        };
+    }
+    
+    // Commande de déploiement sécurisé
+    pub fn deploy_to_target(m: *ASTNode) {
+        if (Verify.check_invariants(m)) {
+            Security.Quantum.sign_bundle(m);
+            VM.load(m);
+        }
+    }
+}

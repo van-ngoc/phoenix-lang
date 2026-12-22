@@ -1,0 +1,26 @@
+module PHXC.Verify {
+    import PHXC.Audit;
+    import PHXC.VM;
+
+    // Un invariant est une propriété logique qui doit être vraie 
+    // à chaque étape du cycle d'exécution d'un module.
+    struct Invariant {
+        id           : u32;
+        predicate    : fn(*u8) -> bool; // Fonction de validation logique
+        error_action : u8;              // 0: Log, 1: Halt (Panic)
+    }
+
+    // Le noyau Phoenix appelle cette fonction durant la phase de Linkage.
+    // Si le binaire ne respecte pas l'invariant, le système refuse de le signer.
+    pub fn assert_invariant(inv : Invariant, data : *u8) {
+        if (!inv.predicate(data)) {
+            // Log immédiat dans le journal d'audit signé (inviolable)
+            Audit.log_violation(inv.id);
+            
+            // Protection souveraine : si l'invariant est critique, on arrête tout.
+            if (inv.error_action == 1) {
+                VM.halt(ERR_INVARIANT_VIOLATION); 
+            }
+        }
+    }
+}
