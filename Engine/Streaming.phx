@@ -1,0 +1,26 @@
+module Engine.Streaming {
+    import Engine.Throughput;
+    import PHXC.Neuro.Core;
+
+    // Configuration d'un flux sécurisé
+    struct StreamConfig {
+        protocol     : u8;  // Ex: PHOENIX_RT_PROTOCOL
+        bitrate_max  : u64; // Budget de bande passante
+        latency_goal : u32; // Latence cible en microsecondes
+    }
+
+    // Initialisation d'un flux sortant ou entrant
+    pub fn open_stream(source: *Buffer, config: StreamConfig) -> Result<u32, i32> {
+        // 1. Audit : Le Neuro.Core valide que le flux ne contient pas 
+        // de paquets malveillants (Anti-DDoS / Anti-Injection).
+        if (!Neuro.Core.verify_stream_safety(source)) {
+            return Err(ERR_STREAM_UNSAFE);
+        }
+
+        // 2. Attribution : Le moteur demande une priorité au Throughput Engine
+        // pour garantir que la gigue (jitter) soit proche de zéro.
+        Engine.Throughput.regulate_flow(PRIORITY_HIGH);
+
+        return Syscalls.invoke(SYS_STREAM_START, source, config);
+    }
+}

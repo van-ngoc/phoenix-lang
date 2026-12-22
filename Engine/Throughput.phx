@@ -1,0 +1,26 @@
+module Engine.Throughput {
+    import PHXC.Neuro.Core;
+    import Engine.TurboQuant;
+
+    // Métriques de débit en temps réel
+    struct ThroughputMetric {
+        bytes_per_cycle : u64;
+        latency_ns      : u32;
+        congestion      : f32; // 0.0 à 1.0
+    }
+
+    // Régulateur de débit : optimise la priorité des flux
+    pub fn regulate_flow(priority: u16) -> Result<ThroughputMetric, i32> {
+        // 1. Analyse : Le Neuro.Core prédit la congestion basée sur 
+        // l'activité des moteurs (HPC, Unreal, Video).
+        let metrics = Syscalls.invoke(SYS_THROUGHPUT_READ);
+        
+        // 2. Ajustement : Si la congestion est haute, le moteur restreint 
+        // les flux de priorité basse pour garantir l'intégrité des flux critiques.
+        if (metrics.congestion > 0.8) {
+            Syscalls.invoke(SYS_THROUGHPUT_PRIORITIZE, priority);
+        }
+
+        return Ok(metrics);
+    }
+}

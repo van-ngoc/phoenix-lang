@@ -1,0 +1,25 @@
+module Engine.Sync {
+    import PHXC.VM;
+    import PHXC.Audit;
+
+    // Représente une barrière de synchronisation atomique
+    struct Barrier {
+        epoch       : u64; // Numéro de version logique
+        state_hash  : [u8; 32];
+        participant : u32;
+    }
+
+    // Synchronisation sans verrou : chaque thread ou nœud propose un état,
+    // et le moteur HPC valide la transition globale.
+    pub fn barrier_sync(b: Barrier) -> Result<bool, i32> {
+        // 1. Validation : Le moteur vérifie que tous les participants 
+        // sont à la même époque logique.
+        if (!Syscalls.invoke(SYS_SYNC_VALIDATE, b)) {
+            Audit.log_violation(ERR_SYNC_DIVERGENCE);
+            return Err(ERR_CONSENSUS_FAILURE);
+        }
+
+        // 2. Commit : Application de l'état global
+        return Syscalls.invoke(SYS_SYNC_COMMIT, b);
+    }
+}

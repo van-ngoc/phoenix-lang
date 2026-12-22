@@ -1,0 +1,26 @@
+module Engine.SlowMo {
+    import Engine.Motion;
+    import Engine.FX_Primitives;
+
+    // Configuration de la synthèse temporelle
+    struct SlowMoParams {
+        factor       : f32; // Ex: 0.5 (demi-vitesse), 0.1 (très lent)
+        flow_quality : u8;  // Qualité de l'algorithme d'estimation de mouvement
+    }
+
+    // Applique un ralentissement temporel sur une plage de la timeline
+    pub fn interpolate(video: &Engine.Video.Timeline, range: Range, params: SlowMoParams) -> Result<bool, i32> {
+        // 1. Validation de flux : Neuro.Core vérifie que le segment 
+        // possède assez d'informations de mouvement pour l'interpolation.
+        if (!Neuro.Core.verify_motion_vectors(video, range)) {
+            return Err(ERR_INSUFFICIENT_MOTION_DATA);
+        }
+
+        // 2. Calcul du flux optique : Le GPU analyse les vecteurs 
+        // de déplacement entre les frames N et N+1.
+        let flow_vectors = Syscalls.invoke(SYS_SLOWMO_CALCULATE_FLOW, video, range);
+
+        // 3. Synthèse : Création des frames virtuelles basées sur la courbe d'interpolation.
+        return Syscalls.invoke(SYS_SLOWMO_SYNTHESIZE, flow_vectors, params);
+    }
+}

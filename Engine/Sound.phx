@@ -1,0 +1,26 @@
+module Engine.Sound {
+    import PHXC.Memory;
+    import PHXC.Neuro.Core;
+
+    // Représente un nœud audio dans le graphe de signal
+    struct AudioNode {
+        node_type : u16; // OSC, FILTER, ADSR, MIXER
+        params    : [f32; 8];
+        input_ids : [u32; 4]; // Connexions vers d'autres nœuds
+    }
+
+    // Le moteur audio est non-destructif. 
+    // L'application publie une "Topologie de Graphe" que le noyau traite.
+    pub fn update_graph(nodes: []AudioNode) -> Result<bool, i32> {
+        // 1. Validation de la topologie : 
+        // Le Neuro.Core vérifie qu'il n'y a pas de boucles de feedback infinies
+        // non contrôlées qui pourraient causer une saturation (clipping) hardware.
+        if (!Neuro.Core.verify_audio_topology(nodes)) {
+            return Err(ERR_AUDIO_INSTABILITY);
+        }
+
+        // 2. Commit au DSP :
+        // Le noyau met à jour les coefficients du processeur de signal.
+        return Syscalls.invoke(SYS_SOUND_COMMIT, nodes);
+    }
+}
