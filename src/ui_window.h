@@ -4,9 +4,25 @@
 
 typedef struct PhxNativeWindow PhxNativeWindow;
 
+typedef enum {
+    PHX_W_PANEL = 0,
+    PHX_W_SECTION = 1,
+    PHX_W_LABEL = 2,
+    PHX_W_BUTTON = 3,
+    PHX_W_INPUT = 4,
+    PHX_W_LIST = 5,
+    PHX_W_DROPDOWN = 6,
+    PHX_W_CHAT = 7
+} PhxWidgetKind;
+
 PhxNativeWindow* ui_window_create(const char* title, int width, int height);
 void ui_window_set_gpu_info(PhxNativeWindow* win, const char* device, const char* memory);
 void ui_window_set_vsync(PhxNativeWindow* win, int enabled);
+void ui_window_clear_widgets(PhxNativeWindow* win);
+void ui_window_add_widget(PhxNativeWindow* win, PhxWidgetKind kind, const char* text);
+void ui_window_set_declarative_mode(PhxNativeWindow* win, int enabled);
+int  ui_window_is_declarative_mode(const PhxNativeWindow* win);
+int  ui_window_get_widget_count(const PhxNativeWindow* win);
 void ui_window_render_layout(PhxNativeWindow* win, int layout_id);
 int  ui_window_loop(PhxNativeWindow* win);
 void ui_window_destroy(PhxNativeWindow* win);

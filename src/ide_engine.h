@@ -126,6 +126,7 @@ int  ide_index_workspace_incremental(PhxIdeEngine* eng, const char* root_dir);
 int  ide_lsp_goto_definition(const PhxIdeEngine* eng, const char* symbol_name, char* file_out, size_t file_sz, int* line_out);
 int  ide_lsp_complete(const PhxIdeEngine* eng, const char* prefix, char results[][96], char details[][96], int max_results);
 int  ide_search_workspace(PhxIdeEngine* eng, const char* query);
+int  ide_lsp_run_stdio_server(const char* root_dir);
 
 // Pipeline Contexte IA : Récupération hybride (BM25 + Trigrammes + Graphe + RRF) & Assemblage budget tokens (ordre KV-cache)
 void ide_assemble_ai_context(const PhxIdeEngine* eng,

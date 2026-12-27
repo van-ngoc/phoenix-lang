@@ -64,6 +64,15 @@ typedef enum {
     FOCUS_REPLACE = 7
 } FocusTarget;
 
+typedef struct {
+    PhxWidgetKind kind;
+    char text[256];
+    float x;
+    float y;
+    float w;
+    float h;
+} PhxUiWidget;
+
 struct PhxNativeWindow {
     GLFWwindow* handle;
     char title[128];
@@ -71,6 +80,11 @@ struct PhxNativeWindow {
     int height;
     int vsync;
     int layout_id;
+    int ui_mode; // 0 = IDE (phoenix-code-ide), 1 = UI déclarative (Panel/Section/Label/Button/...)
+    PhxUiWidget widgets[128];
+    int widget_count;
+    int decl_scroll_y;
+    char decl_status[256];
     char gpu_device[128];
     char gpu_memory[64];
     char gl_renderer[256];
@@ -3369,6 +3383,7 @@ static void on_cursor_pos(GLFWwindow* handle, double mx, double my) {
     if (!win) return;
     win->mouse_x = mx;
     win->mouse_y = my;
+    if (win->ui_mode == 1) return;
 
     // Ouverture automatique en cascade des sous-menus du menu File au survol
     if (win->active_menu == 0) {
@@ -3420,6 +3435,11 @@ static void on_scroll(GLFWwindow* handle, double xoff, double yoff) {
     (void)xoff;
     PhxNativeWindow* win = (PhxNativeWindow*)glfwGetWindowUserPointer(handle);
     if (!win) return;
+    if (win->ui_mode == 1) {
+        win->decl_scroll_y -= (int)(yoff * 40.0);
+        if (win->decl_scroll_y < 0) win->decl_scroll_y = 0;
+        return;
+    }
 
     int win_w = 0, win_h = 0;
     glfwGetWindowSize(handle, &win_w, &win_h);
@@ -3459,6 +3479,7 @@ static void on_scroll(GLFWwindow* handle, double xoff, double yoff) {
 static void on_char(GLFWwindow* handle, unsigned int codepoint) {
     PhxNativeWindow* win = (PhxNativeWindow*)glfwGetWindowUserPointer(handle);
     if (!win || codepoint < 32 || codepoint > 126) return;
+    if (win->ui_mode == 1) return;
 
     if (win->focus == FOCUS_PALETTE) {
         size_t len = strlen(win->palette_query);
@@ -3519,6 +3540,17 @@ static void on_key(GLFWwindow* handle, int key, int scancode, int action, int mo
     PhxNativeWindow* win = (PhxNativeWindow*)glfwGetWindowUserPointer(handle);
     if (!win) return;
     if (action != GLFW_PRESS && action != GLFW_REPEAT) return;
+    if (win->ui_mode == 1) {
+        if (key == GLFW_KEY_ESCAPE || ((mods & GLFW_MOD_CONTROL) && key == GLFW_KEY_Q)) {
+            glfwSetWindowShouldClose(handle, GLFW_TRUE);
+        } else if (key == GLFW_KEY_DOWN || key == GLFW_KEY_PAGE_DOWN) {
+            win->decl_scroll_y += (key == GLFW_KEY_PAGE_DOWN) ? 160 : 40;
+        } else if (key == GLFW_KEY_UP || key == GLFW_KEY_PAGE_UP) {
+            win->decl_scroll_y -= (key == GLFW_KEY_PAGE_UP) ? 160 : 40;
+            if (win->decl_scroll_y < 0) win->decl_scroll_y = 0;
+        }
+        return;
+    }
 
     // Raccourcis globaux IDE & Menu File (y compris accord Ctrl+K)
     if (win->chord_ctrl_k) {
@@ -3852,6 +3884,22 @@ static void on_mouse_button(GLFWwindow* handle, int button, int action, int mods
     (void)mods;
     PhxNativeWindow* win = (PhxNativeWindow*)glfwGetWindowUserPointer(handle);
     if (!win) return;
+    if (win->ui_mode == 1) {
+        if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS) {
+            double mx = 0.0, my = 0.0;
+            glfwGetCursorPos(handle, &mx, &my);
+            for (int i = 0; i < win->widget_count; i++) {
+                PhxUiWidget* w = &win->widgets[i];
+                if (w->kind == PHX_W_BUTTON && w->w > 0.0f &&
+                    in_rect(mx, my, w->x, w->y, w->w, w->h)) {
+                    snprintf(win->decl_status, sizeof(win->decl_status), "Action : %s", w->text);
+                    printf("[UI] Click Button('%s')\n", w->text);
+                    break;
+                }
+            }
+        }
+        return;
+    }
     if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_RELEASE) {
         win->drag_scrollbar = 0;
         return;
@@ -5597,12 +5645,217 @@ void ui_window_set_vsync(PhxNativeWindow* win, int enabled) {
     }
 }
 
+static void draw_declarative_frame(PhxNativeWindow* win) {
+    if (!win || !win->handle) return;
+
+    int fb_w = 0, fb_h = 0;
+    glfwGetFramebufferSize(win->handle, &fb_w, &fb_h);
+    if (fb_w <= 0 || fb_h <= 0) return;
+
+    int win_w = 0, win_h = 0;
+    glfwGetWindowSize(win->handle, &win_w, &win_h);
+    if (win_w <= 0 || win_h <= 0) { win_w = fb_w; win_h = fb_h; }
+
+    glViewport(0, 0, fb_w, fb_h);
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
+    glOrtho(0.0, (double)win_w, (double)win_h, 0.0, -1.0, 1.0);
+    glMatrixMode(GL_MODELVIEW);
+    glLoadIdentity();
+
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+    // Palette Obsidian sobre dédiée aux applications déclaratives Phoenix-Lang
+    glClearColor(0.055f, 0.063f, 0.086f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
+
+    const float header_h = 56.0f;
+    const float footer_h = 30.0f;
+    const float acc_r = 0.48f, acc_g = 0.38f, acc_b = 0.94f; // Accent Obsidian violet-indigo
+
+    // Titre racine : premier Panel si présent, sinon win->title
+    const char* header_title = win->title;
+    int first_panel_idx = -1;
+    for (int i = 0; i < win->widget_count; i++) {
+        if (win->widgets[i].kind == PHX_W_PANEL && win->widgets[i].text[0]) {
+            header_title = win->widgets[i].text;
+            first_panel_idx = i;
+            break;
+        }
+    }
+
+    // 1. Barre d'en-tête
+    draw_rect(0.0f, 0.0f, (float)win_w, header_h, 0.082f, 0.094f, 0.130f, 1.0f);
+    draw_rect(0.0f, header_h - 2.0f, (float)win_w, 2.0f, acc_r, acc_g, acc_b, 0.85f);
+
+    char badge_ch[2] = { (win->title[0] ? (char)toupper((unsigned char)win->title[0]) : 'P'), '\0' };
+    draw_rect(18.0f, 12.0f, 32.0f, 32.0f, acc_r, acc_g, acc_b, 1.0f);
+    draw_text_centered(win, 0, 18.0f, 12.0f, 32.0f, 32.0f, 18.0f, 1.0f, 1.0f, 1.0f, badge_ch);
+    draw_text_ex(win, 0, 62.0f, 17.0f, 18.0f, (float)win_w - 360.0f, 0.95f, 0.96f, 0.99f, header_title);
+
+    char meta[384];
+    snprintf(meta, sizeof(meta), "%dx%d  |  VSync: %s  |  %.240s",
+             win_w, win_h, win->vsync ? "ON" : "OFF",
+             win->gl_renderer[0] ? win->gl_renderer : "OpenGL");
+    float meta_w = measure_text_w(0, 12.5f, meta);
+    if (meta_w > 340.0f) meta_w = 340.0f;
+    draw_text_ex(win, 0, (float)win_w - meta_w - 18.0f, 21.0f, 12.5f, 340.0f, 0.62f, 0.67f, 0.78f, meta);
+
+    // 2. Zone de contenu déclaratif centrée
+    float content_w = (float)win_w - 72.0f;
+    if (content_w > 1080.0f) content_w = 1080.0f;
+    if (content_w < 320.0f) content_w = (float)win_w - 24.0f;
+    float content_x = ((float)win_w - content_w) * 0.5f;
+    float y = header_h + 26.0f - (float)win->decl_scroll_y;
+    float max_y = (float)win_h - footer_h - 10.0f;
+
+    for (int i = 0; i < win->widget_count; i++) {
+        PhxUiWidget* w = &win->widgets[i];
+        w->x = 0.0f; w->y = 0.0f; w->w = 0.0f; w->h = 0.0f;
+        if (i == first_panel_idx) continue;
+
+        if (w->kind == PHX_W_PANEL) {
+            float h = 42.0f;
+            if (y + h > header_h && y < max_y) {
+                draw_rect(content_x, y, content_w, h, 0.105f, 0.118f, 0.165f, 1.0f);
+                draw_rect(content_x, y, 4.0f, h, acc_r, acc_g, acc_b, 1.0f);
+                draw_rect_border(content_x, y, content_w, h, 0.20f, 0.23f, 0.34f, 1.0f);
+                draw_text_ex(win, 0, content_x + 18.0f, y + 12.0f, 16.0f, content_w - 36.0f, 0.96f, 0.97f, 1.0f, w->text);
+            }
+            y += h + 12.0f;
+        } else if (w->kind == PHX_W_SECTION) {
+            float h = 30.0f;
+            if (y + h > header_h && y < max_y) {
+                draw_text_ex(win, 0, content_x + 4.0f, y + 6.0f, 13.5f, content_w - 8.0f, 0.72f, 0.66f, 0.98f, w->text);
+                draw_rect(content_x, y + h - 1.0f, content_w, 1.0f, 0.20f, 0.23f, 0.34f, 1.0f);
+            }
+            y += h + 10.0f;
+        } else if (w->kind == PHX_W_LABEL) {
+            float h = 50.0f;
+            if (y + h > header_h && y < max_y) {
+                draw_rect(content_x, y, content_w, h, 0.090f, 0.102f, 0.142f, 1.0f);
+                draw_rect_border(content_x, y, content_w, h, 0.17f, 0.20f, 0.29f, 1.0f);
+
+                // Détection propre du séparateur " — " (em-dash UTF-8) ou " - " pour afficher un badge d'état
+                const char* sep = strstr(w->text, " \xE2\x80\x94 ");
+                size_t sep_len = 5;
+                if (!sep) { sep = strstr(w->text, " - "); sep_len = 3; }
+
+                if (sep) {
+                    char left_txt[256];
+                    size_t llen = (size_t)(sep - w->text);
+                    if (llen >= sizeof(left_txt)) llen = sizeof(left_txt) - 1;
+                    memcpy(left_txt, w->text, llen);
+                    left_txt[llen] = '\0';
+                    const char* right_txt = sep + sep_len;
+
+                    int is_warn = (strstr(right_txt, "not connected") != NULL ||
+                                   strstr(right_txt, "unavailable") != NULL ||
+                                   strstr(right_txt, "unknown") != NULL ||
+                                   strstr(right_txt, "no model") != NULL ||
+                                   strstr(right_txt, "non ") != NULL);
+                    float dot_r = is_warn ? 0.92f : 0.32f;
+                    float dot_g = is_warn ? 0.64f : 0.84f;
+                    float dot_b = is_warn ? 0.26f : 0.56f;
+
+                    draw_rect(content_x + 16.0f, y + 20.0f, 8.0f, 8.0f, dot_r, dot_g, dot_b, 1.0f);
+                    draw_text_ex(win, 0, content_x + 34.0f, y + 16.0f, 14.5f, content_w * 0.58f, 0.93f, 0.95f, 0.99f, left_txt);
+
+                    float rw = measure_text_w(0, 13.0f, right_txt) + 22.0f;
+                    if (rw < 110.0f) rw = 110.0f;
+                    if (rw > content_w * 0.38f) rw = content_w * 0.38f;
+                    float rx = content_x + content_w - rw - 16.0f;
+                    draw_rect(rx, y + 11.0f, rw, 28.0f,
+                              is_warn ? 0.16f : 0.10f,
+                              is_warn ? 0.13f : 0.18f,
+                              is_warn ? 0.10f : 0.15f, 1.0f);
+                    draw_rect_border(rx, y + 11.0f, rw, 28.0f, dot_r, dot_g, dot_b, 0.55f);
+                    draw_text_centered(win, 0, rx, y + 11.0f, rw, 28.0f, 12.5f, dot_r, dot_g, dot_b, right_txt);
+                } else {
+                    draw_text_ex(win, 0, content_x + 18.0f, y + 16.0f, 14.5f, content_w - 36.0f, 0.90f, 0.92f, 0.97f, w->text);
+                }
+            }
+            y += h + 10.0f;
+        } else if (w->kind == PHX_W_BUTTON) {
+            float bw = measure_text_w(0, 14.0f, w->text) + 42.0f;
+            if (bw < 150.0f) bw = 150.0f;
+            if (bw > content_w) bw = content_w;
+            float bh = 36.0f;
+            if (y + bh > header_h && y < max_y) {
+                int hov = in_rect(win->mouse_x, win->mouse_y, content_x, y, bw, bh);
+                draw_rect(content_x, y, bw, bh,
+                          hov ? 0.56f : acc_r,
+                          hov ? 0.46f : acc_g,
+                          hov ? 0.98f : acc_b, 1.0f);
+                draw_text_centered(win, 0, content_x, y, bw, bh, 14.0f, 1.0f, 1.0f, 1.0f, w->text);
+                w->x = content_x; w->y = y; w->w = bw; w->h = bh;
+            }
+            y += bh + 10.0f;
+        } else {
+            float h = 44.0f;
+            if (y + h > header_h && y < max_y) {
+                const char* tag = (w->kind == PHX_W_INPUT) ? "INPUT" :
+                                  (w->kind == PHX_W_LIST) ? "LIST" :
+                                  (w->kind == PHX_W_DROPDOWN) ? "SELECT" : "CHAT";
+                draw_rect(content_x, y, content_w, h, 0.075f, 0.085f, 0.120f, 1.0f);
+                draw_rect_border(content_x, y, content_w, h, 0.22f, 0.26f, 0.36f, 1.0f);
+                draw_text_ex(win, 0, content_x + 14.0f, y + 14.0f, 12.0f, 70.0f, 0.64f, 0.68f, 0.82f, tag);
+                draw_text_ex(win, 0, content_x + 88.0f, y + 13.0f, 13.5f, content_w - 104.0f, 0.86f, 0.90f, 0.96f, w->text);
+            }
+            y += h + 10.0f;
+        }
+    }
+
+    // 3. Barre de statut inférieure
+    float fy = (float)win_h - footer_h;
+    draw_rect(0.0f, fy, (float)win_w, footer_h, 0.075f, 0.086f, 0.120f, 1.0f);
+    draw_rect(0.0f, fy, (float)win_w, 1.0f, 0.19f, 0.22f, 0.32f, 1.0f);
+    char foot_l[512];
+    if (win->decl_status[0]) {
+        snprintf(foot_l, sizeof(foot_l), "%.127s  |  %d widgets  |  %.255s", win->title, win->widget_count, win->decl_status);
+    } else {
+        snprintf(foot_l, sizeof(foot_l), "%.127s  |  Phoenix Declarative UI (%d widgets)", win->title, win->widget_count);
+    }
+    draw_text_ex(win, 0, 16.0f, fy + 8.0f, 12.5f, (float)win_w - 200.0f, 0.72f, 0.76f, 0.86f, foot_l);
+    draw_text_ex(win, 0, (float)win_w - 135.0f, fy + 8.0f, 12.0f, 125.0f, 0.56f, 0.60f, 0.72f, "Esc : Fermer");
+}
+
+void ui_window_clear_widgets(PhxNativeWindow* win) {
+    if (!win) return;
+    win->widget_count = 0;
+    win->decl_scroll_y = 0;
+    win->decl_status[0] = '\0';
+}
+
+void ui_window_add_widget(PhxNativeWindow* win, PhxWidgetKind kind, const char* text) {
+    if (!win || win->widget_count >= 128) return;
+    PhxUiWidget* w = &win->widgets[win->widget_count++];
+    memset(w, 0, sizeof(*w));
+    w->kind = kind;
+    snprintf(w->text, sizeof(w->text), "%s", text ? text : "");
+}
+
+void ui_window_set_declarative_mode(PhxNativeWindow* win, int enabled) {
+    if (!win) return;
+    win->ui_mode = enabled ? 1 : 0;
+}
+
+int ui_window_is_declarative_mode(const PhxNativeWindow* win) {
+    return win ? win->ui_mode : 0;
+}
+
+int ui_window_get_widget_count(const PhxNativeWindow* win) {
+    return win ? win->widget_count : 0;
+}
+
 void ui_window_render_layout(PhxNativeWindow* win, int layout_id) {
     if (!win) return;
     win->layout_id = layout_id;
     if (win->handle) {
         glfwMakeContextCurrent(win->handle);
-        draw_ide_frame(win);
+        if (win->ui_mode == 1) draw_declarative_frame(win);
+        else draw_ide_frame(win);
         glfwSwapBuffers(win->handle);
     }
 }
@@ -5613,7 +5866,8 @@ int ui_window_loop(PhxNativeWindow* win) {
     }
     glfwMakeContextCurrent(win->handle);
     while (!glfwWindowShouldClose(win->handle)) {
-        draw_ide_frame(win);
+        if (win->ui_mode == 1) draw_declarative_frame(win);
+        else draw_ide_frame(win);
         glfwSwapBuffers(win->handle);
         glfwWaitEventsTimeout(0.05);
     }

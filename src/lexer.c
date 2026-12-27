@@ -5,6 +5,58 @@
 #include <string.h>
 #include "lexer.h"
 
+static LexerContext g_lex_ctx = { NULL, NULL, 1, 1, "<source>" };
+
+void lexer_set_source(const char* buf_start, const char* filename) {
+    g_lex_ctx.buf_start = buf_start;
+    g_lex_ctx.last_pos  = buf_start;
+    g_lex_ctx.last_line = 1;
+    g_lex_ctx.last_col  = 1;
+    snprintf(g_lex_ctx.filename, sizeof(g_lex_ctx.filename), "%.255s",
+             (filename && *filename) ? filename : "<source>");
+}
+
+LexerContext lexer_save_context(void) {
+    return g_lex_ctx;
+}
+
+void lexer_restore_context(LexerContext ctx) {
+    g_lex_ctx = ctx;
+}
+
+const char* lexer_get_filename(void) {
+    return g_lex_ctx.filename[0] ? g_lex_ctx.filename : "<source>";
+}
+
+static SourceLocation lexer_compute_loc(const char* target) {
+    SourceLocation loc = { 1, 1 };
+    if (!target || !g_lex_ctx.buf_start || target < g_lex_ctx.buf_start) {
+        return loc;
+    }
+    const char* p = g_lex_ctx.buf_start;
+    int line = 1;
+    int col = 1;
+    if (g_lex_ctx.last_pos && g_lex_ctx.last_pos >= g_lex_ctx.buf_start && target >= g_lex_ctx.last_pos) {
+        p = g_lex_ctx.last_pos;
+        line = g_lex_ctx.last_line;
+        col = g_lex_ctx.last_col;
+    }
+    while (p < target && *p != '\0') {
+        if (*p == '\n') {
+            line++;
+            col = 1;
+        } else {
+            col++;
+        }
+        p++;
+    }
+    g_lex_ctx.last_pos = p;
+    g_lex_ctx.last_line = line;
+    g_lex_ctx.last_col = col;
+    loc.line = line;
+    loc.column = col;
+    return loc;
+}
 
 Token get_next_token(const char** source) {
     // 1. Sauter les espaces et les commentaires (en mémorisant les retours à la ligne)
@@ -15,6 +67,12 @@ Token get_next_token(const char** source) {
             (*source)++;
         } else if (**source == ' ' || **source == '\t' || **source == '\r') {
             (*source)++;
+        } else if ((unsigned char)(*source)[0] == 0xE2 && (unsigned char)(*source)[1] == 0x80 && (unsigned char)(*source)[2] == 0x8B) {
+            (*source) += 3; // Ignore UTF-8 Zero-Width Space (U+200B)
+        } else if ((unsigned char)(*source)[0] == 0xEF && (unsigned char)(*source)[1] == 0xBB && (unsigned char)(*source)[2] == 0xBF) {
+            (*source) += 3; // Ignore UTF-8 BOM (U+FEFF)
+        } else if ((unsigned char)(*source)[0] == 0xC2 && (unsigned char)(*source)[1] == 0xA0) {
+            (*source) += 2; // Ignore UTF-8 NBSP (U+00A0)
         } else if (**source == '/' && *(*source + 1) == '/') {
             while (**source != '\n' && **source != '\0') {
                 (*source)++;
@@ -37,6 +95,7 @@ Token get_next_token(const char** source) {
     memset(&t, 0, sizeof(Token));
     t.preceded_by_newline = saw_newline;
     const char* s = *source;
+    t.loc = lexer_compute_loc(s);
 
     if (*s == '\0') {
         t.type = TOK_EOF;   // Maintenant 0
@@ -128,12 +187,13 @@ Token get_next_token(const char** source) {
         else if (strcmp(t.value, "QUERY") == 0) t.type = TOK_QUERY_KW;
         else t.type = TOK_IDENTIFIER;
     }
-    // 3. Reconnaissance des nombres (hex 0x..., pourcentages 95%, littéraux avec unité 32GB/512MB)
+    // 3. Reconnaissance des nombres (hex 0x..., binaire 0b..., flottants/scientifique, pourcentages 95%, unités 32GB/512MB)
     else if (isdigit((unsigned char)*s)) {
         if (*s == '0' && (*(s + 1) == 'x' || *(s + 1) == 'X')) {
             s += 2;
             unsigned long long hval = 0;
-            while (isxdigit((unsigned char)*s)) {
+            while (isxdigit((unsigned char)*s) || *s == '_') {
+                if (*s == '_') { s++; continue; }
                 char c = *s++;
                 unsigned long long d = (c >= '0' && c <= '9') ? (unsigned long long)(c - '0')
                                      : (c >= 'a' && c <= 'f') ? (unsigned long long)(10 + c - 'a')
@@ -142,16 +202,43 @@ Token get_next_token(const char** source) {
             }
             snprintf(t.value, sizeof(t.value), "%llu", hval);
             t.type = TOKEN_NUMBER;
+        } else if (*s == '0' && (*(s + 1) == 'b' || *(s + 1) == 'B')) {
+            s += 2;
+            unsigned long long bval = 0;
+            while (*s == '0' || *s == '1' || *s == '_') {
+                if (*s == '_') { s++; continue; }
+                bval = (bval << 1) | (unsigned long long)(*s - '0');
+                s++;
+            }
+            snprintf(t.value, sizeof(t.value), "%llu", bval);
+            t.type = TOKEN_NUMBER;
         } else {
             int i = 0;
-            while (isdigit((unsigned char)*s)) {
+            while (isdigit((unsigned char)*s) || (*s == '_' && isdigit((unsigned char)*(s + 1)))) {
+                if (*s == '_') { s++; continue; }
                 if (i < 63) t.value[i++] = *s;
                 s++;
             }
             if (*s == '.' && isdigit((unsigned char)*(s + 1))) {
                 if (i < 63) t.value[i++] = *s;
                 s++;
-                while (isdigit((unsigned char)*s)) {
+                while (isdigit((unsigned char)*s) || (*s == '_' && isdigit((unsigned char)*(s + 1)))) {
+                    if (*s == '_') { s++; continue; }
+                    if (i < 63) t.value[i++] = *s;
+                    s++;
+                }
+            }
+            if ((*s == 'e' || *s == 'E') &&
+                (isdigit((unsigned char)*(s + 1)) ||
+                 ((*(s + 1) == '+' || *(s + 1) == '-') && isdigit((unsigned char)*(s + 2))))) {
+                if (i < 63) t.value[i++] = *s;
+                s++;
+                if (*s == '+' || *s == '-') {
+                    if (i < 63) t.value[i++] = *s;
+                    s++;
+                }
+                while (isdigit((unsigned char)*s) || (*s == '_' && isdigit((unsigned char)*(s + 1)))) {
+                    if (*s == '_') { s++; continue; }
                     if (i < 63) t.value[i++] = *s;
                     s++;
                 }
@@ -218,6 +305,11 @@ Token get_next_token(const char** source) {
         t.type = TOKEN_NUMBER;
     }
     // 5. Opérateurs composés & ponctuation
+    else if (*s == '@' && strncmp(s + 1, "asm", 3) == 0 && !isalnum((unsigned char)s[4]) && s[4] != '_') {
+        t.type = TOK_ASM;
+        strcpy(t.value, "@asm");
+        s += 4;
+    }
     else if (*s == '=' && *(s+1) == '>') { t.type = TOK_FAT_ARROW; strcpy(t.value, "=>"); s += 2; }
     else if (*s == '-' && *(s+1) == '>') { t.type = TOK_ARROW; strcpy(t.value, "->"); s += 2; }
     else if (*s == '+' && *(s+1) == '+') { t.type = TOK_PLUS_PLUS; strcpy(t.value, "++"); s += 2; }
@@ -248,6 +340,7 @@ Token get_next_token(const char** source) {
     else if (*s == ']') { t.type = TOK_RBRACKET; strcpy(t.value, "]"); s++; }
     else if (*s == '.') { t.type = TOK_DOT; strcpy(t.value, "."); s++; }
     else if (*s == '!') { t.type = TOK_BANG; strcpy(t.value, "!"); s++; }
+    else if (*s == ':' && *(s+1) == ':') { t.type = TOK_COLON_COLON; strcpy(t.value, "::"); s += 2; }
     else if (*s == ':' && *(s+1) == '=') { t.type = TOK_WALRUS; strcpy(t.value, ":="); s += 2; }
     else if (*s == ':') { t.type = TOK_COLON; strcpy(t.value, ":"); s++; }
     else if (*s == '*') { t.type = TOKEN_ASTERISK; strcpy(t.value, "*"); s++; }

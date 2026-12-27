@@ -14,16 +14,19 @@
 #include "utils.h"
 #include "semantic.h"
 #include "prod_runtime.h"
+#include "ide_engine.h"
 
 int assembler_main(int argc, char** argv);
 
 static void print_usage(void) {
     printf("Usage:\n");
     printf("  phxc <fichier.phx> [nom_sortie]\n");
-    printf("  phxc <script.phx> <fonction> [source.phx] [--output=<nom>] [--mode=<dev|prod>] [--target=<cible>] [--skip-deps]\n");
+    printf("  phxc build <fichier.phx> [--target <cible>] [--prod] [--static] [--output <nom>]\n");
+    printf("  phxc <script.phx> <fonction> [source.phx] [--output=<nom>] [--mode=<dev|prod>] [--prod] [--target=<cible>] [--skip-deps]\n");
     printf("  phxc <debugger.phx> <cible.phx> [--fix]\n");
     printf("  phxc --fix <fichier.phx>\n");
     printf("  phxc --check <fichier.phx>\n");
+    printf("  phxc --lsp [dossier_workspace]\n");
     printf("  phxc <fichier.phx> --dump-ast\n");
     printf("  phxc --asm <fichier.asm> <fichier.bin>\n");
     printf("  phxc --run <fichier.bin>  |  phxc run <fichier>\n");
@@ -49,6 +52,31 @@ static int write_string_to_file(const char* path, const char* content) {
     if (!f) return -1;
     fwrite(content, 1, strlen(content), f);
     fclose(f);
+    return 0;
+}
+
+static int run_vm_binary_cli(const char* target) {
+    char bin_path[512];
+    snprintf(bin_path, sizeof(bin_path), "%s", target);
+    FILE* probe = fopen(bin_path, "rb");
+    if (!probe) {
+        snprintf(bin_path, sizeof(bin_path), "%s.bin", target);
+    } else {
+        // Si le fichier est un script lanceur #!/bin/sh, préférer <nom>.bin
+        char magic[2] = {0};
+        if (fread(magic, 1, 2, probe) == 2 && magic[0] == '#' && magic[1] == '!') {
+            snprintf(bin_path, sizeof(bin_path), "%s.bin", target);
+        }
+        fclose(probe);
+    }
+    VMState vm = {0};
+    vm_init(&vm);
+    vm_load_binary(&vm, bin_path);
+    phx_error_t err = vm_run(&vm);
+    if (err != ERR_SUCCESS) {
+        log_error(err);
+        return 1;
+    }
     return 0;
 }
 
@@ -78,33 +106,35 @@ int main(int argc, char** argv) {
         return 0;
     }
 
+    // Mode VM directe lorsqu'invoqué sous le nom 'phx-vm'
+    const char* prog_name = argv[0];
+    const char* prog_slash = strrchr(prog_name, '/');
+    if (prog_slash) prog_name = prog_slash + 1;
+    if (strcmp(prog_name, "phx-vm") == 0) {
+        if (argc < 2 || strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "--help") == 0) {
+            printf("Usage: phx-vm <fichier[.bin]>\n");
+            return (argc < 2) ? 1 : 0;
+        }
+        if (strcmp(argv[1], "--version") == 0 || strcmp(argv[1], "-v") == 0) {
+            printf("phx-vm 2.3.0 (Phoenix-Lang Virtual Machine 64-bit)\n");
+            return 0;
+        }
+        const char* target = (argc >= 3 && (strcmp(argv[1], "run") == 0 || strcmp(argv[1], "--run") == 0))
+                           ? argv[2] : argv[1];
+        return run_vm_binary_cli(target);
+    }
+
+    if (argc > 1 && (strcmp(argv[1], "--lsp") == 0 || strcmp(argv[1], "lsp") == 0)) {
+        const char* ws_dir = (argc >= 3 && argv[2][0] != '-') ? argv[2] : NULL;
+        return ide_lsp_run_stdio_server(ws_dir);
+    }
+
     if (argc > 1 && strcmp(argv[1], "--asm") == 0) {
         return assembler_main(argc - 1, argv + 1);
     }
     
     if (argc >= 3 && (strcmp(argv[1], "--run") == 0 || strcmp(argv[1], "run") == 0)) {
-        char bin_path[512];
-        snprintf(bin_path, sizeof(bin_path), "%s", argv[2]);
-        FILE* probe = fopen(bin_path, "rb");
-        if (!probe) {
-            snprintf(bin_path, sizeof(bin_path), "%s.bin", argv[2]);
-        } else {
-            // Si le fichier est un script lanceur #!/bin/sh, préférer <nom>.bin
-            char magic[2] = {0};
-            if (fread(magic, 1, 2, probe) == 2 && magic[0] == '#' && magic[1] == '!') {
-                snprintf(bin_path, sizeof(bin_path), "%s.bin", argv[2]);
-            }
-            fclose(probe);
-        }
-        VMState vm = {0};
-        vm_init(&vm);
-        vm_load_binary(&vm, bin_path);
-        phx_error_t err = vm_run(&vm);
-        if (err != ERR_SUCCESS) {
-            log_error(err);
-            return 1;
-        }
-        return 0;
+        return run_vm_binary_cli(argv[2]);
     }
 
     if (argc < 2) {
@@ -129,7 +159,7 @@ int main(int argc, char** argv) {
     const char* opt_optimize = NULL;
     const char* opt_gpu_backend = NULL;
 
-    const char* pos[16];
+    const char* pos[64];
     int pos_count = 0;
 
     for (int i = 1; i < argc; i++) {
@@ -147,6 +177,9 @@ int main(int argc, char** argv) {
             opt_natural_prompt = argv[++i];
         } else if (strncmp(argv[i], "--natural=", 10) == 0) {
             opt_natural_prompt = argv[i] + 10;
+        } else if (strcmp(argv[i], "--prod") == 0) {
+            opt_mode = "prod";
+            flag_prod_build = 1;
         } else if (strcmp(argv[i], "--static") == 0) {
             flag_static = 1;
             flag_prod_build = 1;
@@ -189,18 +222,32 @@ int main(int argc, char** argv) {
         } else if (strcmp(argv[i], "--gpu-backend") == 0 && i + 1 < argc) {
             opt_gpu_backend = argv[++i];
             flag_prod_build = 1;
-        } else if ((strcmp(argv[i], "--link") == 0 || strcmp(argv[i], "--ldflags") == 0) && i + 1 < argc) {
-            i++; // Options externes tolérées en mode build natif
+        } else if (strcmp(argv[i], "--link") == 0 || strcmp(argv[i], "--ldflags") == 0) {
+            if (i + 1 < argc) i++;
             flag_prod_build = 1;
         } else if (strncmp(argv[i], "--link=", 7) == 0 || strncmp(argv[i], "--ldflags=", 10) == 0) {
             flag_prod_build = 1;
+        } else if (strcmp(argv[i], "-I") == 0 && i + 1 < argc) {
+            parser_add_include_dir(argv[++i]);
+        } else if (strncmp(argv[i], "-I", 2) == 0 && argv[i][2] != '\0') {
+            parser_add_include_dir(argv[i] + 2);
+        } else if (strncmp(argv[i], "-O", 2) == 0) {
+            opt_optimize = argv[i] + 1;
+        } else if (strncmp(argv[i], "-W", 2) == 0 ||
+                   strcmp(argv[i], "-g") == 0 ||
+                   (strncmp(argv[i], "-g", 2) == 0 && argv[i][2] >= '0' && argv[i][2] <= '3') ||
+                   strcmp(argv[i], "-pthread") == 0 ||
+                   strncmp(argv[i], "-l", 2) == 0 ||
+                   strncmp(argv[i], "-L", 2) == 0) {
+            // Options compatibles GCC (-Wall, -Wextra, -g, -pthread, -l..., -L...)
+            if ((strcmp(argv[i], "-L") == 0 || strcmp(argv[i], "-l") == 0) && i + 1 < argc) i++;
         } else if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0) {
             print_usage();
             return 0;
         } else if (argv[i][0] == '-') {
             fprintf(stderr, "Option inconnue : %s\n", argv[i]);
             return 1;
-        } else if (pos_count < 16) {
+        } else if (pos_count < 64) {
             pos[pos_count++] = argv[i];
         }
     }
@@ -218,8 +265,8 @@ int main(int argc, char** argv) {
         }
     }
 
-    // Détection automatique de `phxc <file.phx> -o <out.o>` (objet bytecode) ou `phxc <file.phx> -o <exe>` (ELF natif)
-    if (pos_count == 1 && opt_output != NULL && !flag_run_after) {
+    // Détection automatique de `phxc <file(s).phx> -o <out.o>` (objet bytecode) ou `-o <exe>` (ELF natif)
+    if (pos_count >= 1 && opt_output != NULL && !flag_run_after) {
         size_t olen = strlen(opt_output);
         if (flag_obj_only || (olen >= 2 && strcmp(opt_output + olen - 2, ".o") == 0)) {
             flag_obj_only = 1;
@@ -233,14 +280,47 @@ int main(int argc, char** argv) {
         return 1;
     }
 
+    int all_phx_inputs = (pos_count > 1) && (opt_output != NULL || flag_obj_only || flag_check_only);
+    for (int k = 0; k < pos_count && all_phx_inputs; k++) {
+        size_t kl = strlen(pos[k]);
+        if (kl < 4 || strcmp(pos[k] + kl - 4, ".phx") != 0) all_phx_inputs = 0;
+    }
+
     const char* input_file = (pos_count >= 1) ? pos[0] : "natural_prompt.phx";
     char* source_buffer = NULL;
     if (opt_natural_prompt) {
         size_t plen = strlen(opt_natural_prompt);
         source_buffer = (char*)malloc(plen + 1);
         if (source_buffer) memcpy(source_buffer, opt_natural_prompt, plen + 1);
-    } else {
+    } else if (!all_phx_inputs) {
         source_buffer = read_file_to_string(input_file);
+    } else {
+        // Compilation multi-fichiers .phx : concaténation ordonnée de toutes les unités
+        size_t total_len = 0;
+        char* parts[64] = {0};
+        size_t part_lens[64] = {0};
+        for (int k = 0; k < pos_count; k++) {
+            parts[k] = read_file_to_string(pos[k]);
+            if (!parts[k]) {
+                printf("Erreur : impossible d'ouvrir le fichier %s\n", pos[k]);
+                for (int j = 0; j < k; j++) free(parts[j]);
+                return 1;
+            }
+            part_lens[k] = strlen(parts[k]);
+            total_len += part_lens[k] + 2;
+            parser_premark_file(pos[k]);
+        }
+        source_buffer = (char*)malloc(total_len + 1);
+        if (source_buffer) {
+            size_t off = 0;
+            for (int k = 0; k < pos_count; k++) {
+                memcpy(source_buffer + off, parts[k], part_lens[k]);
+                off += part_lens[k];
+                source_buffer[off++] = '\n';
+                free(parts[k]);
+            }
+            source_buffer[off] = '\0';
+        }
     }
     if (!source_buffer) {
         printf("Erreur : impossible d'ouvrir le fichier %s\n", input_file);
@@ -251,7 +331,7 @@ int main(int argc, char** argv) {
     if (opt_natural_prompt || (!flag_fix && phx_is_natural_source(source_buffer))) {
         char gen_code[4096];
         char eng[64] = "";
-        int allow_ai = flag_no_ai ? 0 : 1;
+        int allow_ai = (flag_no_ai || flag_check_only) ? 0 : 1;
         if (phx_natural_to_phx(source_buffer, allow_ai, gen_code, sizeof(gen_code), eng, sizeof(eng)) == 0) {
             if (strcmp(eng, "IA-LOCALE") == 0) {
                 const char* chk_ptr = gen_code;
@@ -272,6 +352,14 @@ int main(int argc, char** argv) {
 
     // Mode autonome : phxc --fix <fichier.phx>
     if (flag_fix && pos_count == 1) {
+        size_t flen = strlen(input_file);
+        int is_phx_ext = (flen >= 4 && strcmp(input_file + flen - 4, ".phx") == 0);
+        int is_shebang = (strncmp(source_buffer, "#!", 2) == 0);
+        if (!is_phx_ext || is_shebang) {
+            fprintf(stderr, "[FIX] Erreur : '%s' n'est pas un fichier source Phoenix-Lang (.phx) — modification refusée.\n", input_file);
+            free(source_buffer);
+            return 1;
+        }
         const char* src_ptr = source_buffer;
         Node* ast = parse_app(&src_ptr);
         if (ast && check_semantics(ast) == ERR_SUCCESS) {
@@ -332,8 +420,8 @@ int main(int argc, char** argv) {
         return 0;
     }
 
-    // Mode Compilation Objet Bytecode : phxc [-c] <fichier.phx> -o <module.o>
-    if (flag_obj_only && pos_count == 1 && opt_output != NULL) {
+    // Mode Compilation Objet Bytecode : phxc [-c] <fichier(s).phx> -o <module.o>
+    if (flag_obj_only && pos_count >= 1 && opt_output != NULL) {
         FILE* out = fopen(opt_output, "wb");
         if (!out) {
             fprintf(stderr, "Erreur : impossible de créer le fichier objet '%s'.\n", opt_output);
@@ -355,7 +443,7 @@ int main(int argc, char** argv) {
     }
 
     // Mode Build Production Natif ELF (ex: build.sh : phxc main.phx --target x86_64-linux --output ./bin/phoenix-code-ide-21 --config config.phx --optimize O3 --static --gpu-backend nvidia-cuda-12)
-    if (flag_prod_build && pos_count == 1 && opt_output != NULL) {
+    if (flag_prod_build && pos_count >= 1 && opt_output != NULL) {
         if (opt_config) {
             char* cfg_buf = read_file_to_string(opt_config);
             if (!cfg_buf) {
