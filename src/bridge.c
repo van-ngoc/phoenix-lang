@@ -1,5 +1,6 @@
 //bridge.c
 #include <stdio.h>
+#include "prod_runtime.h"
 #include "vm.h" // Assurez-vous que vm.h contient les prototypes
 
 // Implémentation du dessin de rectangle (Bridge vers le système graphique)
@@ -54,6 +55,7 @@ void vm_init(VMState* vm) {
     vm->parsed_ast_count = 0;
     vm->binary_count = 0;
     vm->window_count = 0;
+    vm->pending_widget_count = 0;
     vm->gpu_device[0] = '\0';
     vm->gpu_memory[0] = '\0';
     vm->analysis_result_count = 0;
@@ -63,6 +65,13 @@ void vm_init(VMState* vm) {
     vm->ptr64_sizes = calloc(PHX_MAX_PTR64, sizeof(size_t));
     vm->ptr64_owned = calloc(PHX_MAX_PTR64, 1);
     vm->ptr64_elem_kind = calloc(PHX_MAX_PTR64, 1);
+    vm->ptr64_arena_id = malloc(PHX_MAX_PTR64 * sizeof(int));
+    if (vm->ptr64_arena_id) {
+        for (int i = 0; i < PHX_MAX_PTR64; i++) vm->ptr64_arena_id[i] = -1;
+    }
+    vm->ptr64_arena_gen = calloc(PHX_MAX_PTR64, sizeof(uint32_t));
+    vm->ptr64_alive = calloc(PHX_MAX_PTR64, 1);
+    vm->ptr64_rc_obj = calloc(PHX_MAX_PTR64, sizeof(void*));
     vm->ptr64_count = 0;
     vm->raw_arena = (uint8_t*)calloc(1, PHX_RAW_ARENA_SIZE);
     vm->raw_arena_pos = 0;
@@ -94,19 +103,62 @@ void vm_load_binary(VMState* vm, const char* filename) {
     fseek(f, 0, SEEK_SET);
     
     if (size <= 276) {
-        printf("Le binaire ne contient que le header.\n");
+        fprintf(stderr, "[VM] Erreur : binaire '%s' tronqué ou en-tête incomplet (%ld octets).\n", filename, size);
+        vm->last_error = ERR_INVALID_HEADER;
         vm->running = 0;
         fclose(f);
         return;
     }
-    
+
+    unsigned char hdr[276];
+    if (fread(hdr, 1, 276, f) != 276) {
+        vm->last_error = ERR_INVALID_HEADER;
+        vm->running = 0;
+        fclose(f);
+        return;
+    }
+    if (memcmp(hdr, "\x7f" "ELF", 4) == 0) {
+        size = phx_seek_embedded_bytecode(f, size);
+        if (!size || fread(hdr, 1, sizeof(hdr), f) != sizeof(hdr)) {
+            fprintf(stderr, "[VM] ELF sans bytecode Phoenix valide : %s\n", filename);
+            vm->last_error = ERR_INVALID_HEADER;
+            vm->running = 0;
+            fclose(f);
+            return;
+        }
+        strcpy(vm->opt_mode, "prod");
+    }
+    int is_phxb = (hdr[0] == 'P' && hdr[1] == 'H' && hdr[2] == 'X' && hdr[3] == 'B');
+    int is_legacy = (hdr[0] == 'A' && hdr[1] == 'A' && hdr[2] == 'A' && hdr[3] == 'A');
+    if (!is_phxb && !is_legacy) {
+        fprintf(stderr, "[VM] Erreur : en-tête binaire invalide dans '%s' (attendu 'PHXB').\n", filename);
+        vm->last_error = ERR_INVALID_HEADER;
+        vm->running = 0;
+        fclose(f);
+        return;
+    }
+    if (is_phxb) {
+        uint16_t ver_major = 0;
+        uint32_t hdr_size = 0;
+        memcpy(&ver_major, hdr + 4, 2);
+        memcpy(&hdr_size, hdr + 12, 4);
+        if (ver_major != 2 || hdr_size != 276U) {
+            fprintf(stderr, "[VM] Erreur : version/taille d'en-tête PHXB non supportée (v%u, hdr=%u).\n",
+                    (unsigned)ver_major, (unsigned)hdr_size);
+            vm->last_error = ERR_INVALID_HEADER;
+            vm->running = 0;
+            fclose(f);
+            return;
+        }
+    }
+
     long bytecode_size = size - 276;
-    vm->code = malloc(bytecode_size);
+    vm->code = malloc((size_t)bytecode_size);
     vm->code_size = (int)(bytecode_size / (long)sizeof(int));
-    
-    // Skip the 276-byte header
-    fseek(f, 276, SEEK_SET);
-    fread(vm->code, 1, bytecode_size, f);
+    if (!vm->code || fread(vm->code, 1, (size_t)bytecode_size, f) != (size_t)bytecode_size) {
+        vm->last_error = ERR_BYTECODE_CORRUPT;
+        vm->running = 0;
+    }
     fclose(f);
 }
 
