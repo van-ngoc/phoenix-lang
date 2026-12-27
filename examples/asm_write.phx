@@ -1,0 +1,15 @@
+fn sys.raw_write(fd : int, msg : str) -> int {
+    @asm {
+        mov rax, 1
+        mov rdi, fd
+        mov rsi, msg
+        mov rdx, STR.LEN(msg)
+        syscall
+    }
+    return SILICON.GET(0);
+}
+
+pub fn main() -> u32 {
+    sys.raw_write(1, "Bonjour Phoenix !");
+    return 0;
+}
