@@ -1,0 +1,11 @@
+
+pub fn main() -> u32 {
+    @asm {
+        MOV R0, 40;
+        ADD R0, 2;
+    }
+    if (SILICON.GET(0) == 42) {
+        phx_cli_print("Bonjour Phoenix !");
+    }
+    return 0;
+}
