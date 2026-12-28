@@ -17,6 +17,10 @@
 curl -fsSL https://raw.githubusercontent.com/van-ngoc/phoenix-lang/main/install.sh | sh
 
 
+* Exemple d'appli coder avec phoenix-lang en .phx
+
+        https://github.com/van-ngoc/phoenix-code-ide.git
+
 * compilation :
 
 phxc hello.phx hello
