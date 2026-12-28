@@ -1,0 +1,70 @@
+// Moteur de diagnostic et reprise sur erreur RAG : classification, sévérité et stratégies de repli.
+module Engine.RAGError {
+    pub fn err_none() -> int { return 0; }
+    pub fn err_empty_query() -> int { return 1; }
+    pub fn err_index_unavailable() -> int { return 2; }
+    pub fn err_low_trust() -> int { return 3; }
+    pub fn err_context_overflow() -> int { return 4; }
+    pub fn err_hallucination_risk() -> int { return 5; }
+    pub fn err_timeout() -> int { return 6; }
+    pub fn err_citation_missing() -> int { return 7; }
+
+    pub fn sev_info() -> int { return 0; }
+    pub fn sev_warn() -> int { return 1; }
+    pub fn sev_error() -> int { return 2; }
+    pub fn sev_critical() -> int { return 3; }
+
+    pub fn act_none() -> int { return 0; }
+    pub fn act_retry_backoff() -> int { return 1; }
+    pub fn act_expand_query() -> int { return 2; }
+    pub fn act_abstain_with_notice() -> int { return 3; }
+    pub fn act_truncate_context() -> int { return 4; }
+
+    pub fn is_retryable(code : int) -> int {
+        if (code == 2 || code == 6) { return 1; }
+        return 0;
+    }
+
+    pub fn is_fatal(code : int) -> int {
+        if (code == 1 || code == 3 || code == 5) { return 1; }
+        return 0;
+    }
+
+    pub fn severity(code : int) -> int {
+        if (code <= 0) { return 0; }
+        if (code == 1 || code == 7) { return 1; }
+        if (code == 2 || code == 4 || code == 6) { return 2; }
+        return 3;
+    }
+
+    pub fn fallback_action(code : int) -> int {
+        if (code <= 0) { return 0; }
+        if (code == 2 || code == 6) { return 1; }
+        if (code == 1) { return 2; }
+        if (code == 4) { return 4; }
+        return 3;
+    }
+
+    pub fn classify_retrieval(
+        query_len : int,
+        index_ready : int,
+        trust_milli : int,
+        min_trust_milli : int,
+        used_tokens : int,
+        max_tokens : int,
+        timed_out : int
+    ) -> int {
+        if (query_len <= 0) { return 1; }
+        if (timed_out != 0) { return 6; }
+        if (index_ready == 0) { return 2; }
+        if (max_tokens <= 0 || used_tokens > max_tokens) { return 4; }
+        if (trust_milli < min_trust_milli || trust_milli > 1000) { return 3; }
+        return 0;
+    }
+
+    pub fn error_rate_milli(errors : int, total : int) -> int {
+        if (errors <= 0 || total <= 0) { return 0; }
+        if (errors >= total) { return 1000; }
+        return (errors * 1000) / total;
+    }
+}

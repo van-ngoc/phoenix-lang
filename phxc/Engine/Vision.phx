@@ -1,0 +1,36 @@
+// Moteur Vision : validation d'images, tuilage haute résolution, bornage 2K/4K et estimation de tokens visuels.
+module Engine.Vision {
+    pub fn fmt_unknown() -> int { return 0; }
+    pub fn fmt_png() -> int { return 1; }
+    pub fn fmt_jpeg() -> int { return 2; }
+    pub fn fmt_webp() -> int { return 3; }
+    pub fn fmt_ppm() -> int { return 4; }
+
+    pub fn max_width_2k() -> int { return 2560; }
+    pub fn max_height_2k() -> int { return 1440; }
+
+    pub fn is_valid_image(w : int, h : int, channels : int) -> int {
+        if (w <= 0 || h <= 0 || w > 8192 || h > 8192) { return 0; }
+        if (channels != 1 && channels != 3 && channels != 4) { return 0; }
+        return 1;
+    }
+
+    pub fn tile_count(w : int, h : int, tile_size : int) -> int {
+        if (w <= 0 || h <= 0 || tile_size <= 0) { return 0; }
+        let nx = (w + tile_size - 1) / tile_size;
+        let ny = (h + tile_size - 1) / tile_size;
+        return nx * ny;
+    }
+
+    pub fn estimate_vision_tokens(w : int, h : int, tile_size : int, tokens_per_tile : int) -> int {
+        if (tokens_per_tile <= 0) { return 0; }
+        let tiles = tile_count(w, h, tile_size);
+        return 85 + (tiles * tokens_per_tile);
+    }
+
+    pub fn needs_downscale(w : int, h : int, max_w : int, max_h : int) -> int {
+        if (max_w <= 0 || max_h <= 0) { return 0; }
+        if (w > max_w || h > max_h) { return 1; }
+        return 0;
+    }
+}

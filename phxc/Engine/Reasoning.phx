@@ -1,0 +1,36 @@
+// Moteur de raisonnement (Reasoning) : chaînes d'étapes, vérification, cohérence et scoring d'hypothèses.
+module Engine.Reasoning {
+    pub fn mode_linear() -> int { return 1; }
+    pub fn mode_tree() -> int { return 2; }
+    pub fn mode_verify_loop() -> int { return 3; }
+
+    pub fn default_max_depth() -> int { return 12; }
+    pub fn default_branch_factor() -> int { return 3; }
+
+    pub fn can_expand_step(depth : int, max_depth : int, branches : int, max_branches : int) -> int {
+        if (depth < 0 || max_depth <= 0) { return 0; }
+        if (depth >= max_depth) { return 0; }
+        if (branches < 0 || max_branches <= 0 || branches >= max_branches) { return 0; }
+        return 1;
+    }
+
+    pub fn hypothesis_score_milli(evidence_milli : int, contradiction_penalty_milli : int, depth_cost_milli : int) -> int {
+        let s = evidence_milli - contradiction_penalty_milli - depth_cost_milli;
+        if (s < 0) { return 0; }
+        if (s > 1000) { return 1000; }
+        return s;
+    }
+
+    pub fn is_consistent(contradictions : int, max_contradictions : int) -> int {
+        if (contradictions < 0 || max_contradictions < 0) { return 0; }
+        if (contradictions > max_contradictions) { return 0; }
+        return 1;
+    }
+
+    pub fn verification_passed(checks_passed : int, total_checks : int, min_pass_milli : int) -> int {
+        if (total_checks <= 0 || checks_passed <= 0) { return 0; }
+        let ratio = (checks_passed * 1000) / total_checks;
+        if (ratio >= min_pass_milli) { return 1; }
+        return 0;
+    }
+}

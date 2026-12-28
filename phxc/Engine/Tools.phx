@@ -1,0 +1,35 @@
+// Moteur d'outils (Tools) : registre, permissions, validation d'arguments et limitation d'appels.
+module Engine.Tools {
+    pub fn perm_readonly() -> int { return 1; }
+    pub fn perm_write() -> int { return 2; }
+    pub fn perm_exec() -> int { return 3; }
+    pub fn perm_network() -> int { return 4; }
+
+    pub fn default_max_calls_per_turn() -> int { return 16; }
+
+    pub fn is_registered(tool_id : int, max_tool_id : int) -> int {
+        if (tool_id <= 0 || max_tool_id <= 0) { return 0; }
+        if (tool_id > max_tool_id) { return 0; }
+        return 1;
+    }
+
+    pub fn is_permitted(required_perm : int, granted_mask : int) -> int {
+        if (required_perm <= 0) { return 1; }
+        let bit = 1 << (required_perm - 1);
+        if ((granted_mask & bit) != 0) { return 1; }
+        return 0;
+    }
+
+    pub fn can_invoke(tool_id : int, max_tool_id : int, calls_used : int, max_calls : int, arg_len : int, max_arg_len : int) -> int {
+        if (is_registered(tool_id, max_tool_id) == 0) { return 0; }
+        if (calls_used < 0 || max_calls <= 0 || calls_used >= max_calls) { return 0; }
+        if (arg_len < 0 || max_arg_len <= 0 || arg_len > max_arg_len) { return 0; }
+        return 1;
+    }
+
+    pub fn remaining_calls(calls_used : int, max_calls : int) -> int {
+        if (calls_used < 0 || max_calls <= 0) { return 0; }
+        if (calls_used >= max_calls) { return 0; }
+        return max_calls - calls_used;
+    }
+}
