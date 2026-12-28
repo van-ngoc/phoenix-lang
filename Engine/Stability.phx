@@ -1,0 +1,76 @@
+module Engine.Stability {
+    // Politique de stabilité du moteur
+    struct StabilityPolicy {
+        timeout_ticks : i32;
+        max_jitter_ms : i32;
+        max_err_milli : i32;
+        high_load     : i32;
+        low_load      : i32;
+    }
+
+    // État instantané de stabilité
+    struct StabilityStatus {
+        stable          : i32;
+        throttled       : i32;
+        stability_milli : i32;
+    }
+
+    pub fn default_policy() -> StabilityPolicy {
+        return StabilityPolicy {
+            timeout_ticks: 100,
+            max_jitter_ms: 16,
+            max_err_milli: 50,
+            high_load: 850,
+            low_load: 650
+        };
+    }
+
+    pub fn heartbeat_ok(last_tick : i32, now_tick : i32, policy : StabilityPolicy) -> i32 {
+        if (policy.timeout_ticks <= 0 || last_tick < 0 || now_tick < last_tick) { return 0; }
+        if (now_tick - last_tick > policy.timeout_ticks) { return 0; }
+        return 1;
+    }
+
+    pub fn hysteresis_state(current_active : i32, value : i32, policy : StabilityPolicy) -> i32 {
+        if (policy.low_load > policy.high_load) { return current_active; }
+        if (current_active == 0) {
+            if (value >= policy.high_load) { return 1; }
+            return 0;
+        }
+        if (value <= policy.low_load) { return 0; }
+        return 1;
+    }
+
+    pub fn evaluate_status(
+        last_tick : i32,
+        now_tick : i32,
+        errors : i32,
+        total : i32,
+        load_milli : i32,
+        was_throttled : i32,
+        policy : StabilityPolicy
+    ) -> StabilityStatus {
+        let alive = heartbeat_ok(last_tick, now_tick, policy);
+        let throttled = hysteresis_state(was_throttled, load_milli, policy);
+        let ok_count = total - errors;
+        let idx = 0;
+        if (total > 0 && ok_count > 0) {
+            idx = (ok_count * 1000) / total;
+        }
+        let rate_ok = 0;
+        if (total > 0 && errors >= 0 && errors <= total) {
+            if ((errors * 1000) / total <= policy.max_err_milli) {
+                rate_ok = 1;
+            }
+        }
+        let stable = 0;
+        if (alive != 0 && rate_ok != 0 && throttled == 0) {
+            stable = 1;
+        }
+        return StabilityStatus {
+            stable: stable,
+            throttled: throttled,
+            stability_milli: idx
+        };
+    }
+}

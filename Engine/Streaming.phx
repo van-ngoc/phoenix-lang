@@ -3,6 +3,7 @@ module Engine.Streaming {
     import PHXC.Neuro.Core;
 
     // Configuration d'un flux sécurisé
+    const PRIORITY_HIGH : u32 = 1;
     struct StreamConfig {
         protocol     : u8;  // Ex: PHOENIX_RT_PROTOCOL
         bitrate_max  : u64; // Budget de bande passante

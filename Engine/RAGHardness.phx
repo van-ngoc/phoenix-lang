@@ -1,0 +1,74 @@
+module Engine.RAGHardness {
+    // Politique de durcissement pour le moteur RAG
+    struct RAGPolicy {
+        min_trust_milli : i32;
+        max_top_k       : i32;
+        max_tokens      : i32;
+        require_source  : i32;
+    }
+
+    // Résultat d'audit d'un chunk de connaissance
+    struct ChunkVerdict {
+        admitted        : i32;
+        effective_trust : i32;
+        risk_milli      : i32;
+    }
+
+    pub fn default_policy() -> RAGPolicy {
+        return RAGPolicy {
+            min_trust_milli: 750,
+            max_top_k: 16,
+            max_tokens: 8192,
+            require_source: 1
+        };
+    }
+
+    pub fn effective_trust(raw_trust_milli : i32, age_penalty_milli : i32, source_verified : i32) -> i32 {
+        if (raw_trust_milli <= 0) { return 0; }
+        let score = raw_trust_milli;
+        if (score > 1000) { score = 1000; }
+        if (age_penalty_milli > 0) { score = score - age_penalty_milli; }
+        if (source_verified == 0) { score = score / 2; }
+        if (score < 0) { return 0; }
+        return score;
+    }
+
+    pub fn clamp_top_k(k : i32, policy : RAGPolicy) -> i32 {
+        if (policy.max_top_k <= 0) { return 0; }
+        if (k <= 0) { return 1; }
+        if (k > policy.max_top_k) { return policy.max_top_k; }
+        return k;
+    }
+
+    pub fn can_admit_chunk(used_tokens : i32, chunk_tokens : i32, policy : RAGPolicy) -> i32 {
+        if (used_tokens < 0 || chunk_tokens <= 0 || policy.max_tokens <= 0) { return 0; }
+        if (chunk_tokens > policy.max_tokens - used_tokens) { return 0; }
+        return 1;
+    }
+
+    pub fn audit_chunk(
+        raw_trust_milli : i32,
+        age_penalty_milli : i32,
+        source_verified : i32,
+        used_tokens : i32,
+        chunk_tokens : i32,
+        citation_count : i32,
+        policy : RAGPolicy
+    ) -> ChunkVerdict {
+        let trust = effective_trust(raw_trust_milli, age_penalty_milli, source_verified);
+        let risk = 1000 - trust;
+        if (citation_count <= 0) {
+            risk = risk + 250;
+            if (risk > 1000) { risk = 1000; }
+        }
+        let ok = 1;
+        if (policy.require_source != 0 && source_verified == 0) { ok = 0; }
+        if (trust < policy.min_trust_milli) { ok = 0; }
+        if (can_admit_chunk(used_tokens, chunk_tokens, policy) == 0) { ok = 0; }
+        return ChunkVerdict {
+            admitted: ok,
+            effective_trust: trust,
+            risk_milli: risk
+        };
+    }
+}

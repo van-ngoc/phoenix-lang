@@ -1,0 +1,33 @@
+module Engine.Software {
+    struct SoftwareVersion {
+        major : i32;
+        minor : i32;
+        patch : i32;
+    }
+
+    struct SoftwareUnit {
+        state        : i32;
+        perm_mask    : i32;
+        deps_ok      : i32;
+        config_valid : i32;
+    }
+
+    pub fn is_abi_compatible(host : SoftwareVersion, req : SoftwareVersion) -> i32 {
+        if (host.major < 0 || host.minor < 0 || req.major < 0 || req.minor < 0) { return 0; }
+        if (host.major != req.major) { return 0; }
+        if (host.minor < req.minor) { return 0; }
+        return 1;
+    }
+
+    pub fn can_start_service(unit : SoftwareUnit) -> i32 {
+        if (unit.state != 0) { return 0; }
+        if (unit.deps_ok == 0 || unit.config_valid == 0) { return 0; }
+        return 1;
+    }
+
+    pub fn can_hot_reload(unit : SoftwareUnit, pending_requests : i32) -> i32 {
+        if (unit.state != 2) { return 0; }
+        if (pending_requests != 0) { return 0; }
+        return 1;
+    }
+}
