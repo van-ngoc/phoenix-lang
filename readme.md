@@ -14,16 +14,18 @@
 
 * Download du compilateur:
 
-curl -fsSL https://raw.githubusercontent.com/van-ngoc/phoenix-lang/main/install.sh | sh
+        curl -fsSL https://raw.githubusercontent.com/van-ngoc/phoenix-lang/main/install.sh | sh
 
 
 * Exemple d'appli coder avec phoenix-lang en .phx
 
         https://github.com/van-ngoc/phoenix-code-ide.git
 
-* compilation :
+        https://github.com/van-ngoc/phx_browser.git
 
-phxc hello.phx hello
+* Compilation :
+
+        phxc hello.phx hello
 
 
 
