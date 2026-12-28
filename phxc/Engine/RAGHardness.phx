@@ -1,0 +1,70 @@
+// Durcissement RAG : seuils de confiance, budget de contexte, hygiène des requêtes.
+module Engine.RAGHardness {
+    pub fn default_min_trust() -> int { return 750; }
+    pub fn default_max_top_k() -> int { return 16; }
+    pub fn default_max_tokens() -> int { return 8192; }
+
+    pub fn is_trusted(trust_milli : int, min_milli : int) -> int {
+        if (trust_milli < 0 || min_milli < 0) { return 0; }
+        if (trust_milli > 1000) { return 0; }
+        if (trust_milli < min_milli) { return 0; }
+        return 1;
+    }
+
+    pub fn effective_trust(raw_trust_milli : int, age_penalty_milli : int, source_verified : int) -> int {
+        if (raw_trust_milli <= 0) { return 0; }
+        let score = raw_trust_milli;
+        if (score > 1000) { score = 1000; }
+        if (age_penalty_milli > 0) {
+            score = score - age_penalty_milli;
+        }
+        if (source_verified == 0) {
+            score = score / 2;
+        }
+        if (score < 0) { return 0; }
+        return score;
+    }
+
+    pub fn quarantine_needed(trust_milli : int, min_milli : int) -> int {
+        if (is_trusted(trust_milli, min_milli) == 0) { return 1; }
+        return 0;
+    }
+
+    pub fn clamp_top_k(k : int, max_k : int) -> int {
+        if (max_k <= 0) { return 0; }
+        if (k <= 0) { return 1; }
+        if (k > max_k) { return max_k; }
+        return k;
+    }
+
+    pub fn remaining_tokens(used_tokens : int, max_tokens : int) -> int {
+        if (max_tokens <= 0 || used_tokens < 0) { return 0; }
+        if (used_tokens >= max_tokens) { return 0; }
+        return max_tokens - used_tokens;
+    }
+
+    pub fn can_admit_chunk(used_tokens : int, chunk_tokens : int, max_tokens : int) -> int {
+        if (used_tokens < 0 || chunk_tokens <= 0 || max_tokens <= 0) { return 0; }
+        if (chunk_tokens > max_tokens - used_tokens) { return 0; }
+        return 1;
+    }
+
+    pub fn is_valid_query_len(len : int, min_len : int, max_len : int) -> int {
+        if (min_len < 0 || max_len <= 0 || min_len > max_len) { return 0; }
+        if (len < min_len || len > max_len) { return 0; }
+        return 1;
+    }
+
+    pub fn hallucination_risk(trust_milli : int, citation_count : int) -> int {
+        if (trust_milli <= 0) { return 1000; }
+        let clamped_trust = trust_milli;
+        if (clamped_trust > 1000) { clamped_trust = 1000; }
+        let base_risk = 1000 - clamped_trust;
+        if (citation_count <= 0) {
+            let ungrounded = base_risk + 250;
+            if (ungrounded > 1000) { return 1000; }
+            return ungrounded;
+        }
+        return base_risk;
+    }
+}

@@ -1,0 +1,11 @@
+// Voir phxc/Engine/voice_runtime/README.md pour les paramètres. 0 = succès.
+module Engine.Voice {
+    pub fn local() -> int {
+        if (OS.exec("phx-voice local") != 0) { return 1; }
+        return 0;
+    }
+    pub fn livekit() -> int {
+        if (OS.exec("phx-voice livekit") != 0) { return 1; }
+        return 0;
+    }
+}

@@ -1,0 +1,76 @@
+// Stabilité moteur : watchdog, gigue (jitter), hystérésis, lissage EMA, backoff et taux d'erreur.
+module Engine.Stability {
+    pub fn ok() -> int { return 0; }
+    pub fn err_unstable() -> int { return -12; }
+    pub fn default_max_jitter_ms() -> int { return 16; }
+    pub fn default_max_err_milli() -> int { return 50; }
+
+    pub fn heartbeat_ok(last_tick : int, now_tick : int, timeout_ticks : int) -> int {
+        if (timeout_ticks <= 0 || last_tick < 0 || now_tick < last_tick) { return 0; }
+        if (now_tick - last_tick > timeout_ticks) { return 0; }
+        return 1;
+    }
+
+    pub fn missed_heartbeats(last_tick : int, now_tick : int, interval_ticks : int) -> int {
+        if (interval_ticks <= 0 || last_tick < 0 || now_tick <= last_tick) { return 0; }
+        return (now_tick - last_tick) / interval_ticks;
+    }
+
+    pub fn drift_abs(actual : int, expected : int) -> int {
+        if (actual >= expected) { return actual - expected; }
+        return expected - actual;
+    }
+
+    pub fn is_within_jitter(actual_ms : int, target_ms : int, max_jitter_ms : int) -> int {
+        if (max_jitter_ms < 0 || actual_ms < 0 || target_ms < 0) { return 0; }
+        if (drift_abs(actual_ms, target_ms) > max_jitter_ms) { return 0; }
+        return 1;
+    }
+
+    pub fn ema_smooth(prev_val : int, sample : int, alpha_milli : int) -> int {
+        if (alpha_milli <= 0) { return prev_val; }
+        if (alpha_milli >= 1000) { return sample; }
+        return ((alpha_milli * sample) + ((1000 - alpha_milli) * prev_val)) / 1000;
+    }
+
+    pub fn hysteresis_state(current_active : int, value : int, high_mark : int, low_mark : int) -> int {
+        if (low_mark > high_mark) { return current_active; }
+        if (current_active == 0) {
+            if (value >= high_mark) { return 1; }
+            return 0;
+        }
+        if (value <= low_mark) { return 0; }
+        return 1;
+    }
+
+    pub fn backoff_delay_ms(attempt : int, base_ms : int, max_ms : int) -> int {
+        if (base_ms <= 0 || max_ms <= 0) { return 0; }
+        if (attempt <= 0) {
+            if (base_ms > max_ms) { return max_ms; }
+            return base_ms;
+        }
+        let delay = base_ms;
+        let i = 0;
+        while (i < attempt) {
+            if (delay >= max_ms) { return max_ms; }
+            if (delay > max_ms / 2) { return max_ms; }
+            delay = delay * 2;
+            i = i + 1;
+        }
+        if (delay > max_ms) { return max_ms; }
+        return delay;
+    }
+
+    pub fn is_stable_rate(errors : int, total : int, max_err_milli : int) -> int {
+        if (total <= 0 || errors < 0 || max_err_milli < 0) { return 0; }
+        if (errors > total) { return 0; }
+        if ((errors * 1000) / total > max_err_milli) { return 0; }
+        return 1;
+    }
+
+    pub fn stability_index(ok_ticks : int, total_ticks : int) -> int {
+        if (total_ticks <= 0 || ok_ticks <= 0) { return 0; }
+        if (ok_ticks >= total_ticks) { return 1000; }
+        return (ok_ticks * 1000) / total_ticks;
+    }
+}

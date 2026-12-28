@@ -1,0 +1,24 @@
+#!/bin/sh
+set -eu
+base=$(dirname "$(readlink -f "$0")")
+export PHX_TMP="$(mktemp -d)"
+test -d "$PHX_TMP"
+trap 'rm -rf -- "$PHX_TMP"' EXIT
+trap 'exit 130' INT TERM
+export PHX_AUDIO_SDK="$base/audio.mjs" PHX_VOICE_BIN="$base/phx-voice"
+export PHX_LANG="${PHX_LANG:-fr}" PHX_HZ="${PHX_HZ:-80}"
+export PHX_OLLAMA="${PHX_OLLAMA:-http://127.0.0.1:11434/api/generate}"
+export PHX_PIPER_CONFIG="${PHX_PIPER_CONFIG:-${PHX_PIPER:-}.json}"
+case "$PHX_HZ" in *[!0-9]*) echo "PHX_HZ invalide" >&2; exit 1;; esac
+[ "$PHX_HZ" -gt 0 ] && [ "$PHX_HZ" -lt 8000 ] || exit 1
+case "${1:-}" in
+  piper) : "${PHX_TEXT:?}" "${PHX_PIPER:?}" "${PHX_OUTPUT:?}";;
+  whisper) : "${PHX_INPUT:?}" "${PHX_WHISPER:?}";;
+  dsp) : "${PHX_INPUT:?}" "${PHX_OUTPUT:?}";;
+  wake|vad) : "${PHX_INPUT:?}";;
+  reply|local|livekit) : "${PHX_LLM:?}" "${PHX_PIPER:?}" "${PHX_WHISPER:?}";;
+  *) echo "phx-voice whisper|piper|dsp|wake|vad|local|livekit" >&2; exit 1;;
+esac
+# La VM embarquée ne propage pas le code de retour de main au processus ELF.
+"$base/voice-run" "$@" | sed -u '/^\[VM\] Initialisation de la mémoire machine\.$/d'
+test -f "$PHX_TMP/success"

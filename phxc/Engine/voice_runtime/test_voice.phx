@@ -1,0 +1,46 @@
+import "turns.phx";
+
+pub fn main() -> u32 {
+    let state = next_turn(0, 0, 1, 0);
+    if (state != 0) { printf("FAIL sleep\n"); return 1; }
+    state = next_turn(0, 1, 0, 0);
+    let i = 0;
+    while (i < 156) {
+        state = next_turn(state, 0, 0, 0);
+        i = i + 1;
+    }
+    if (state != 0) { printf("FAIL timeout\n"); return 1; }
+    state = next_turn(0, 1, 0, 0);
+    state = next_turn(state, 0, 1, 0);
+    state = next_turn(state, 0, 1, 0);
+    state = next_turn(state, 0, 1, 0);
+    if (state != 1096) { printf("FAIL onset\n"); return 1; }
+    i = 0;
+    while (i < 15) {
+        state = next_turn(state, 0, 0, 0);
+        i = i + 1;
+    }
+    if (state < 1000) { printf("FAIL early end\n"); return 1; }
+    let end_state = next_turn(state, 0, 0, 0);
+    if (STR.EQ(turn_action(state, end_state), "reply") == 0) {
+        printf("FAIL endpoint\n"); return 1;
+    }
+    state = next_turn(0, 0, 1, 1);
+    state = next_turn(state, 0, 1, 1);
+    let cut = next_turn(state, 0, 1, 1);
+    if (STR.EQ(turn_action(state, cut), "interrupt") == 0) {
+        printf("FAIL barge-in\n"); return 1;
+    }
+    if (next_turn(30984, 0, 1, 0) != 0) { printf("FAIL limit\n"); return 1; }
+    if (Env.has("PHX_INTEGRATION")) {
+        if (OS.exec("test -d \"$PHX_TEST\"") != 0) { printf("FAIL PHX_TEST\n"); return 1; }
+        if (OS.exec("PHX_TEXT='Bonjour Phoenix, ceci est un test de reconnaissance vocale.' PHX_OUTPUT=\"$PHX_TEST/speech.wav\" ./phx-voice piper") != 0) { printf("FAIL piper\n"); return 1; }
+        if (OS.exec("PHX_INPUT=\"$PHX_TEST/speech.wav\" PHX_OUTPUT=\"$PHX_TEST/dsp.wav\" ./phx-voice dsp && test -s \"$PHX_TEST/dsp.wav\"") != 0) { printf("FAIL dsp\n"); return 1; }
+        if (OS.exec("PHX_INPUT=\"$PHX_TEST/speech.wav\" ./phx-voice whisper > \"$PHX_TEST/text\" && grep -iq bonjour \"$PHX_TEST/text\"") != 0) { printf("FAIL whisper\n"); return 1; }
+        if (OS.exec("PHX_INPUT=\"$PHX_TEST/dsp.wav\" ./phx-voice vad > \"$PHX_TEST/vad\" && awk '$1 ~ /^[0-9]/ && $2 >= 0.5 {ok=1} END{exit !ok}' \"$PHX_TEST/vad\"") != 0) { printf("FAIL silero\n"); return 1; }
+        if (OS.exec("PHX_INPUT=\"$PHX_TEST/dsp.wav\" ./phx-voice wake > \"$PHX_TEST/wake\" && grep -q '^0.000 ' \"$PHX_TEST/wake\"") != 0) { printf("FAIL wake\n"); return 1; }
+        if (OS.exec("node audio.mjs test") != 0) { printf("FAIL LiveKit\n"); return 1; }
+    }
+    printf("PASS voice\n");
+    return 0;
+}

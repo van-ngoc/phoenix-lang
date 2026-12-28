@@ -1,0 +1,66 @@
+import "turns.phx";
+import "requirements.phx";
+
+// Le pont envoie un octet par bloc et attend une décision avant le suivant.
+// W = réveil, S/Q = voix/silence, B/I = voix/silence pendant la réponse.
+fn control() -> int {
+    let state = 0;
+    while (1) {
+        let event = phx_net_read(0);
+        if (STR.EQ(event, "")) { return 0; }
+        let busy = STR.EQ(event, "B") + STR.EQ(event, "I");
+        let speech = STR.EQ(event, "B") + STR.EQ(event, "S");
+        let updated = next_turn(state, STR.EQ(event, "W"), speech, busy);
+        phx_cli_print(turn_action(state, updated));
+        phx_cli_print("\n");
+        state = updated;
+    }
+    return 0;
+}
+
+fn recognize() -> int {
+    return OS.exec("whisper-cli -m \"$PHX_WHISPER\" -l \"$PHX_LANG\" -nt -np -f \"$PHX_INPUT\" -otxt -of \"$PHX_TMP/request\" >/dev/null");
+}
+
+fn speak() -> int {
+    if (OS.exec("piper -m \"$PHX_PIPER\" -c \"$PHX_PIPER_CONFIG\" -f \"$PHX_TMP/voice.wav\" < \"$PHX_TMP/answer\" >/dev/null") != 0) { return 1; }
+    return OS.exec("ffmpeg -nostdin -loglevel error -y -i \"$PHX_TMP/voice.wav\" -ar 16000 -ac 1 -c:a pcm_s16le -f wav \"$PHX_OUTPUT\"");
+}
+
+fn reply() -> int {
+    if (recognize() != 0) { return 1; }
+    if (OS.exec("grep -q '[^[:space:]]' \"$PHX_TMP/request.txt\"") != 0) { return 0; }
+    if (OS.exec("jq -Rs '{model:env.PHX_LLM,prompt:.,stream:false,options:{num_predict:128}}' < \"$PHX_TMP/request.txt\" > \"$PHX_TMP/body\"") != 0) { return 1; }
+    if (OS.exec("curl -fsS --connect-timeout 4 --max-time 60 -H 'Content-Type: application/json' --data-binary @\"$PHX_TMP/body\" -o \"$PHX_TMP/result\" -- \"$PHX_OLLAMA\"") != 0) { return 1; }
+    if (OS.exec("jq -er '.response | strings' \"$PHX_TMP/result\" > \"$PHX_TMP/answer\"") != 0) { return 1; }
+    return speak();
+}
+
+fn run_voice(mode : str) -> int {
+    if (STR.EQ(mode, "whisper")) {
+        if (recognize() != 0) { return 1; }
+        return OS.exec("cat \"$PHX_TMP/request.txt\"");
+    }
+    if (STR.EQ(mode, "piper")) {
+        if (OS.exec("printf '%s' \"$PHX_TEXT\" > \"$PHX_TMP/answer\"") != 0) { return 1; }
+        return speak();
+    }
+    if (STR.EQ(mode, "reply")) { return reply(); }
+    if (STR.EQ(mode, "dsp")) {
+        return OS.exec("ffmpeg -nostdin -loglevel error -y -i \"$PHX_INPUT\" -af highpass=f=$PHX_HZ:p=2 -ar 16000 -ac 1 -c:a pcm_s16le -f wav \"$PHX_OUTPUT\"");
+    }
+    if (STR.EQ(mode, "wake")) { return OS.exec("node \"$PHX_AUDIO_SDK\" wake"); }
+    if (STR.EQ(mode, "vad")) { return OS.exec("node \"$PHX_AUDIO_SDK\" vad"); }
+    if (STR.EQ(mode, "local")) { return OS.exec("node \"$PHX_AUDIO_SDK\" local"); }
+    if (STR.EQ(mode, "livekit")) { return OS.exec("node \"$PHX_AUDIO_SDK\" livekit"); }
+    printf("phx-voice whisper|piper|dsp|wake|vad|local|livekit\n");
+    return 1;
+}
+
+pub fn main() -> u32 {
+    let mode = phx_cli_argv(1);
+    if (STR.EQ(mode, "control")) { return control(); }
+    if (requirements(mode) != 0) { printf("Dépendance ou modèle vocal manquant. Voir phxc/Engine/voice_runtime/README.md.\n"); return 1; }
+    if (run_voice(mode) != 0) { return 1; }
+    return OS.exec("touch \"$PHX_TMP/success\"");
+}

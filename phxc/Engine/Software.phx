@@ -1,0 +1,48 @@
+// Gestion logicielle moteur : compatibilité ABI/versions, dépendances, cycle de vie et permissions.
+module Engine.Software {
+    pub fn state_stopped() -> int { return 0; }
+    pub fn state_starting() -> int { return 1; }
+    pub fn state_running() -> int { return 2; }
+    pub fn state_degraded() -> int { return 3; }
+
+    pub fn perm_read() -> int { return 1; }
+    pub fn perm_write() -> int { return 2; }
+    pub fn perm_exec() -> int { return 4; }
+
+    pub fn is_abi_compatible(host_major : int, host_minor : int, req_major : int, req_minor : int) -> int {
+        if (host_major < 0 || host_minor < 0 || req_major < 0 || req_minor < 0) { return 0; }
+        if (host_major != req_major) { return 0; }
+        if (host_minor < req_minor) { return 0; }
+        return 1;
+    }
+
+    pub fn version_pack(major : int, minor : int, patch : int) -> int {
+        if (major < 0 || minor < 0 || patch < 0) { return 0; }
+        if (minor >= 1000 || patch >= 1000) { return 0; }
+        return (major * 1000000) + (minor * 1000) + patch;
+    }
+
+    pub fn is_dependency_satisfied(avail_ver : int, min_ver : int) -> int {
+        if (avail_ver <= 0 || min_ver <= 0) { return 0; }
+        if (avail_ver < min_ver) { return 0; }
+        return 1;
+    }
+
+    pub fn can_start_service(state : int, deps_ok : int, config_valid : int) -> int {
+        if (state != 0) { return 0; }
+        if (deps_ok == 0 || config_valid == 0) { return 0; }
+        return 1;
+    }
+
+    pub fn can_hot_reload(state : int, pending_requests : int) -> int {
+        if (state != 2) { return 0; }
+        if (pending_requests != 0) { return 0; }
+        return 1;
+    }
+
+    pub fn has_permission(perm_mask : int, required_perm : int) -> int {
+        if (perm_mask <= 0 || required_perm <= 0) { return 0; }
+        if ((perm_mask & required_perm) == required_perm) { return 1; }
+        return 0;
+    }
+}

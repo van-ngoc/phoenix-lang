@@ -1,0 +1,47 @@
+// Points de terminaison moteur (Endpoints) : protocoles, ports, auth, débit et statuts HTTP.
+module Engine.Endpoints {
+    pub fn proto_http() -> int { return 1; }
+    pub fn proto_https() -> int { return 2; }
+    pub fn proto_ws() -> int { return 3; }
+    pub fn proto_grpc() -> int { return 4; }
+    pub fn proto_unix() -> int { return 5; }
+
+    pub fn method_get() -> int { return 1; }
+    pub fn method_post() -> int { return 2; }
+    pub fn method_put() -> int { return 3; }
+    pub fn method_delete() -> int { return 4; }
+
+    pub fn is_valid_port(port : int) -> int {
+        if (port < 1 || port > 65535) { return 0; }
+        return 1;
+    }
+
+    pub fn is_secure_proto(proto : int) -> int {
+        if (proto == 2 || proto == 4 || proto == 5) { return 1; }
+        return 0;
+    }
+
+    pub fn can_accept_request(
+        endpoint_up : int,
+        auth_ok : int,
+        rate_used : int,
+        rate_limit : int,
+        body_bytes : int,
+        max_body_bytes : int
+    ) -> int {
+        if (endpoint_up == 0 || auth_ok == 0) { return 0; }
+        if (rate_used < 0 || rate_limit <= 0 || rate_used >= rate_limit) { return 0; }
+        if (body_bytes < 0 || max_body_bytes <= 0 || body_bytes > max_body_bytes) { return 0; }
+        return 1;
+    }
+
+    pub fn http_is_success(status : int) -> int {
+        if (status >= 200 && status <= 299) { return 1; }
+        return 0;
+    }
+
+    pub fn http_is_retryable(status : int) -> int {
+        if (status == 429 || status == 502 || status == 503 || status == 504) { return 1; }
+        return 0;
+    }
+}

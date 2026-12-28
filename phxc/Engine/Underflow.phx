@@ -1,0 +1,66 @@
+// Prévention et protection contre le soupassement (Underflow) : arithmétique, tampons, pile.
+module Engine.Underflow {
+    pub fn ok() -> int { return 0; }
+    pub fn err_underflow() -> int { return -11; }
+    pub fn i32_min() -> int { return -2147483648; }
+    pub fn default_floor_milli() -> int { return 1; }
+
+    pub fn will_sub_underflow(a : int, b : int, min_val : int) -> int {
+        if (b > 0 && a < min_val + b) { return 1; }
+        return 0;
+    }
+
+    pub fn will_add_underflow(a : int, b : int, min_val : int) -> int {
+        if (b < 0 && a < min_val - b) { return 1; }
+        return 0;
+    }
+
+    pub fn will_unsigned_sub_underflow(a : int, b : int) -> int {
+        if (a < 0 || b < 0) { return 1; }
+        if (a < b) { return 1; }
+        return 0;
+    }
+
+    pub fn sat_sub_zero(a : int, b : int) -> int {
+        if (a <= 0 || b < 0) {
+            if (a < 0) { return 0; }
+            if (b < 0) { return a; }
+            return 0;
+        }
+        if (a <= b) { return 0; }
+        return a - b;
+    }
+
+    pub fn sat_sub_min(a : int, b : int, min_val : int) -> int {
+        if (b > 0 && a < min_val + b) { return min_val; }
+        return a - b;
+    }
+
+    pub fn clamp_min(val : int, min_val : int) -> int {
+        if (val < min_val) { return min_val; }
+        return val;
+    }
+
+    pub fn check_stack_pop(depth : int) -> int {
+        if (depth <= 0) { return 0; }
+        return 1;
+    }
+
+    pub fn safe_pop_depth(depth : int) -> int {
+        if (depth <= 0) { return 0; }
+        return depth - 1;
+    }
+
+    pub fn check_buffer_read(available : int, requested : int) -> int {
+        if (available < 0 || requested < 0) { return 0; }
+        if (requested > available) { return 0; }
+        return 1;
+    }
+
+    pub fn is_subnormal_milli(val_milli : int, floor_milli : int) -> int {
+        if (floor_milli <= 0) { return 0; }
+        if (val_milli > 0 && val_milli < floor_milli) { return 1; }
+        if (val_milli < 0 && val_milli > (0 - floor_milli)) { return 1; }
+        return 0;
+    }
+}

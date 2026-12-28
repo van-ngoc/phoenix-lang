@@ -1,0 +1,79 @@
+module PHXC.Engine.RAG.Hardness {
+    // Politique de durcissement pour PHXC.Engine.RAG
+    struct KnowledgeHardnessPolicy {
+        min_trust_milli : i32;
+        max_tokens      : i32;
+        require_verified : i32;
+    }
+
+    struct ChunkAudit {
+        admitted        : i32;
+        effective_trust : i32;
+        risk_milli      : i32;
+    }
+
+    pub fn default_policy() -> KnowledgeHardnessPolicy {
+        return KnowledgeHardnessPolicy {
+            min_trust_milli: 750,
+            max_tokens: 8192,
+            require_verified: 1
+        };
+    }
+
+    pub fn effective_trust(raw_trust_milli : i32, age_penalty_milli : i32, source_verified : i32) -> i32 {
+        if (raw_trust_milli <= 0) { return 0; }
+        let score = raw_trust_milli;
+        if (score > 1000) { score = 1000; }
+        if (age_penalty_milli > 0) { score = score - age_penalty_milli; }
+        if (source_verified == 0) { score = score / 2; }
+        if (score < 0) { return 0; }
+        return score;
+    }
+
+    pub fn can_augment(
+        trust_milli : i32,
+        min_trust_milli : i32,
+        used_tokens : i32,
+        chunk_tokens : i32,
+        max_tokens : i32
+    ) -> i32 {
+        if (trust_milli < min_trust_milli || trust_milli > 1000) { return 0; }
+        if (used_tokens < 0 || chunk_tokens <= 0 || max_tokens <= 0) { return 0; }
+        if (chunk_tokens > max_tokens - used_tokens) { return 0; }
+        return 1;
+    }
+
+    pub fn hallucination_risk(trust_milli : i32, citation_count : i32) -> i32 {
+        if (trust_milli <= 0) { return 1000; }
+        let clamped = trust_milli;
+        if (clamped > 1000) { clamped = 1000; }
+        let risk = 1000 - clamped;
+        if (citation_count <= 0) {
+            risk = risk + 250;
+            if (risk > 1000) { risk = 1000; }
+        }
+        return risk;
+    }
+
+    pub fn audit_chunk(
+        raw_trust_milli : i32,
+        age_penalty_milli : i32,
+        source_verified : i32,
+        used_tokens : i32,
+        chunk_tokens : i32,
+        citation_count : i32,
+        policy : KnowledgeHardnessPolicy
+    ) -> ChunkAudit {
+        let trust = effective_trust(raw_trust_milli, age_penalty_milli, source_verified);
+        let risk = hallucination_risk(trust, citation_count);
+        let ok = can_augment(trust, policy.min_trust_milli, used_tokens, chunk_tokens, policy.max_tokens);
+        if (policy.require_verified != 0 && source_verified == 0) {
+            ok = 0;
+        }
+        return ChunkAudit {
+            admitted: ok,
+            effective_trust: trust,
+            risk_milli: risk
+        };
+    }
+}

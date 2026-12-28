@@ -1,0 +1,75 @@
+// Durcissement moteur (validation d'entrées, bornes, budgets, coupe-circuit).
+module Engine.Hardness {
+    pub fn ok() -> int { return 0; }
+    pub fn err_bounds() -> int { return -1; }
+    pub fn err_handle() -> int { return -2; }
+    pub fn err_budget() -> int { return -3; }
+    pub fn err_breaker() -> int { return -4; }
+    pub fn err_policy() -> int { return -5; }
+
+    pub fn clamp(val : int, lo : int, hi : int) -> int {
+        if (lo > hi) { return lo; }
+        if (val < lo) { return lo; }
+        if (val > hi) { return hi; }
+        return val;
+    }
+
+    pub fn in_range(val : int, lo : int, hi : int) -> int {
+        if (lo > hi) { return 0; }
+        if (val < lo || val > hi) { return 0; }
+        return 1;
+    }
+
+    pub fn check_handle(handle : int) -> int {
+        if (handle <= 0) { return 0; }
+        return 1;
+    }
+
+    pub fn check_positive(val : int) -> int {
+        if (val <= 0) { return 0; }
+        return 1;
+    }
+
+    pub fn is_aligned(addr : int, align : int) -> int {
+        if (align <= 0) { return 0; }
+        if ((addr % align) != 0) { return 0; }
+        return 1;
+    }
+
+    pub fn remaining_budget(used : int, limit : int) -> int {
+        if (limit <= 0 || used < 0) { return 0; }
+        if (used >= limit) { return 0; }
+        return limit - used;
+    }
+
+    pub fn check_budget(used : int, cost : int, limit : int) -> int {
+        if (used < 0 || cost < 0 || limit <= 0) { return 0; }
+        if (cost > limit - used) { return 0; }
+        return 1;
+    }
+
+    pub fn breaker_allow(failures : int, max_failures : int) -> int {
+        if (max_failures <= 0 || failures < 0) { return 0; }
+        if (failures >= max_failures) { return 0; }
+        return 1;
+    }
+
+    pub fn next_failure_count(failures : int, max_failures : int) -> int {
+        if (max_failures <= 0) { return 0; }
+        if (failures < 0) { return 1; }
+        if (failures >= max_failures) { return max_failures; }
+        return failures + 1;
+    }
+
+    pub fn health_score(ok_count : int, total_count : int) -> int {
+        if (total_count <= 0 || ok_count <= 0) { return 0; }
+        if (ok_count >= total_count) { return 1000; }
+        return (ok_count * 1000) / total_count;
+    }
+
+    pub fn require_trust(score_milli : int, min_score_milli : int) -> int {
+        if (score_milli < 0 || min_score_milli < 0) { return 0; }
+        if (score_milli < min_score_milli) { return 0; }
+        return 1;
+    }
+}

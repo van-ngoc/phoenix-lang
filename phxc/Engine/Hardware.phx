@@ -1,0 +1,56 @@
+// Abstraction matérielle moteur : CPU/GPU/NPU, thermique, VRAM, TDP et parallélisme.
+module Engine.Hardware {
+    pub fn kind_cpu() -> int { return 1; }
+    pub fn kind_gpu() -> int { return 2; }
+    pub fn kind_npu() -> int { return 3; }
+    pub fn kind_storage() -> int { return 4; }
+    pub fn kind_network() -> int { return 5; }
+
+    pub fn is_valid_device_kind(kind : int) -> int {
+        if (kind >= 1 && kind <= 5) { return 1; }
+        return 0;
+    }
+
+    pub fn has_feature(feature_mask : int, required_feature : int) -> int {
+        if (feature_mask <= 0 || required_feature <= 0) { return 0; }
+        if ((feature_mask & required_feature) == required_feature) { return 1; }
+        return 0;
+    }
+
+    pub fn is_thermal_safe(temp_c : int, max_temp_c : int) -> int {
+        if (max_temp_c <= 0 || temp_c < -40) { return 0; }
+        if (temp_c >= max_temp_c) { return 0; }
+        return 1;
+    }
+
+    pub fn thermal_action(temp_c : int, warn_temp_c : int, crit_temp_c : int) -> int {
+        if (warn_temp_c <= 0 || crit_temp_c <= warn_temp_c) { return 2; }
+        if (temp_c >= crit_temp_c) { return 2; }
+        if (temp_c >= warn_temp_c) { return 1; }
+        return 0;
+    }
+
+    pub fn vram_available_mb(total_mb : int, used_mb : int) -> int {
+        if (total_mb <= 0 || used_mb < 0) { return 0; }
+        if (used_mb >= total_mb) { return 0; }
+        return total_mb - used_mb;
+    }
+
+    pub fn can_allocate_vram_mb(total_mb : int, used_mb : int, req_mb : int) -> int {
+        if (total_mb <= 0 || used_mb < 0 || req_mb <= 0) { return 0; }
+        if (req_mb > total_mb - used_mb) { return 0; }
+        return 1;
+    }
+
+    pub fn is_power_within_tdp(power_mw : int, tdp_mw : int) -> int {
+        if (power_mw < 0 || tdp_mw <= 0) { return 0; }
+        if (power_mw > tdp_mw) { return 0; }
+        return 1;
+    }
+
+    pub fn recommended_threads(cpu_cores : int, max_threads : int) -> int {
+        if (cpu_cores <= 0 || max_threads <= 0) { return 1; }
+        if (cpu_cores > max_threads) { return max_threads; }
+        return cpu_cores;
+    }
+}

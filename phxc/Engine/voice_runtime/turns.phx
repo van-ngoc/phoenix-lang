@@ -1,0 +1,38 @@
+// Un pas = 512 échantillons, soit 32 ms à 16 kHz.
+// 0 : veille. 1..624 : délai restant * 4 + nombre de blocs parlés.
+// Enregistrement : 1000 + durée * 32 + nombre de blocs silencieux.
+pub fn next_turn(state : int, wake : int, speech : int, busy : int) -> int {
+    if (state >= 1000) {
+        let duration = (state - 1000) / 32 + 1;
+        let silence = (state - 1000) % 32 + 1;
+        if (speech == 1) { silence = 0; }
+        if (silence >= 16) { return 0; }
+        if (duration >= 938) { return 0; }
+        return 1000 + duration * 32 + silence;
+    }
+    if (state == 0) {
+        if (wake == 1) { return 624; }
+        if (busy == 0) { return 0; }
+    }
+    let remaining = state / 4;
+    let count = state % 4;
+    if (busy == 1) { remaining = 2; }
+    if (speech == 1) {
+        count = count + 1;
+        if (count >= 3) { return 1096; }
+    } else {
+        count = 0;
+    }
+    if (remaining <= 1) { return 0; }
+    return (remaining - 1) * 4 + count;
+}
+
+pub fn turn_action(previous : int, current : int) -> str {
+    if (previous >= 1000) {
+        if (current == 0) { return "reply"; }
+        return "record";
+    }
+    if (current >= 1000) { return "interrupt"; }
+    if (current > 0) { return "listen"; }
+    return "sleep";
+}

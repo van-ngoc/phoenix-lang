@@ -1,0 +1,40 @@
+// Orchestration MCP unifiée : transports, capacités, routage d'outils et reprises RPC.
+module Engine.AllMCP {
+    pub fn transport_stdio() -> int { return 1; }
+    pub fn transport_http() -> int { return 2; }
+    pub fn transport_unix() -> int { return 3; }
+
+    pub fn cap_tools() -> int { return 1; }
+    pub fn cap_resources() -> int { return 2; }
+    pub fn cap_prompts() -> int { return 4; }
+
+    pub fn is_valid_transport(transport : int) -> int {
+        if (transport == 1 || transport == 2 || transport == 3) { return 1; }
+        return 0;
+    }
+
+    pub fn has_capability(cap_mask : int, required_cap : int) -> int {
+        if (cap_mask <= 0 || required_cap <= 0) { return 0; }
+        if ((cap_mask & required_cap) == required_cap) { return 1; }
+        return 0;
+    }
+
+    pub fn can_invoke_tool(server_ready : int, cap_mask : int, required_cap : int, timeout_ms : int) -> int {
+        if (server_ready == 0 || timeout_ms <= 0) { return 0; }
+        if (has_capability(cap_mask, required_cap) == 0) { return 0; }
+        return 1;
+    }
+
+    pub fn next_request_id(prev_id : int) -> int {
+        if (prev_id < 0) { return 1; }
+        if (prev_id >= 2147483647) { return 1; }
+        return prev_id + 1;
+    }
+
+    pub fn should_retry_rpc(exit_code : int, attempt : int, max_attempts : int) -> int {
+        if (exit_code == 0) { return 0; }
+        if (attempt < 0 || max_attempts <= 0) { return 0; }
+        if (attempt + 1 >= max_attempts) { return 0; }
+        return 1;
+    }
+}

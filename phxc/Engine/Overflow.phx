@@ -1,0 +1,73 @@
+// Prévention et protection contre les dépassements (Overflow) : arithmétique, tampons, pile.
+module Engine.Overflow {
+    pub fn ok() -> int { return 0; }
+    pub fn err_overflow() -> int { return -10; }
+    pub fn i32_max() -> int { return 2147483647; }
+    pub fn i32_min() -> int { return -2147483648; }
+
+    pub fn will_add_overflow(a : int, b : int, max_val : int, min_val : int) -> int {
+        if (min_val > max_val) { return 1; }
+        if (b > 0 && a > max_val - b) { return 1; }
+        if (b < 0 && a < min_val - b) { return 1; }
+        return 0;
+    }
+
+    pub fn will_sub_overflow(a : int, b : int, max_val : int, min_val : int) -> int {
+        if (min_val > max_val) { return 1; }
+        if (b < 0 && a > max_val + b) { return 1; }
+        if (b > 0 && a < min_val + b) { return 1; }
+        return 0;
+    }
+
+    pub fn will_mul_overflow(a : int, b : int, max_val : int, min_val : int) -> int {
+        if (min_val > max_val) { return 1; }
+        if (a == 0 || b == 0) { return 0; }
+        if (a > 0 && b > 0) {
+            if (a > max_val / b) { return 1; }
+            return 0;
+        }
+        if (a < 0 && b < 0) {
+            if (a < max_val / b) { return 1; }
+            return 0;
+        }
+        if (a > 0 && b < 0) {
+            if (b < min_val / a) { return 1; }
+            return 0;
+        }
+        if (a < min_val / b) { return 1; }
+        return 0;
+    }
+
+    pub fn sat_add(a : int, b : int, max_val : int, min_val : int) -> int {
+        if (b > 0 && a > max_val - b) { return max_val; }
+        if (b < 0 && a < min_val - b) { return min_val; }
+        return a + b;
+    }
+
+    pub fn sat_sub(a : int, b : int, max_val : int, min_val : int) -> int {
+        if (b < 0 && a > max_val + b) { return max_val; }
+        if (b > 0 && a < min_val + b) { return min_val; }
+        return a - b;
+    }
+
+    pub fn sat_mul(a : int, b : int, max_val : int, min_val : int) -> int {
+        if (will_mul_overflow(a, b, max_val, min_val) != 0) {
+            if ((a > 0 && b > 0) || (a < 0 && b < 0)) { return max_val; }
+            return min_val;
+        }
+        return a * b;
+    }
+
+    pub fn check_buffer_bounds(offset : int, len : int, capacity : int) -> int {
+        if (offset < 0 || len < 0 || capacity < 0) { return 0; }
+        if (offset > capacity) { return 0; }
+        if (len > capacity - offset) { return 0; }
+        return 1;
+    }
+
+    pub fn check_stack_depth(depth : int, max_depth : int) -> int {
+        if (depth < 0 || max_depth <= 0) { return 0; }
+        if (depth >= max_depth) { return 0; }
+        return 1;
+    }
+}

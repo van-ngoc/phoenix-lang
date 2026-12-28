@@ -1,0 +1,29 @@
+// Validation des exécutables, modèles et SDK du mode demandé.
+pub fn requirements(mode : str) -> int {
+    if (OS.exec("command -v ffmpeg >/dev/null") != 0) { return 1; }
+    if (STR.EQ(mode, "dsp")) { return 0; }
+    if (STR.EQ(mode, "whisper")) {
+        return OS.exec("command -v whisper-cli >/dev/null && test -r \"$PHX_WHISPER\"");
+    }
+    if (STR.EQ(mode, "piper")) {
+        return OS.exec("command -v piper >/dev/null && test -r \"$PHX_PIPER\" && test -r \"$PHX_PIPER_CONFIG\"");
+    }
+    if (STR.EQ(mode, "wake")) {
+        return OS.exec("command -v node >/dev/null && test -r \"$PHX_WAKE\" && test -r \"$PHX_MEL\" && test -r \"$PHX_EMBED\"");
+    }
+    if (STR.EQ(mode, "vad")) {
+        return OS.exec("command -v node >/dev/null && test -r \"$PHX_SILERO\"");
+    }
+    if (STR.EQ(mode, "local")) {
+        if (OS.exec("command -v arecord >/dev/null && command -v aplay >/dev/null") != 0) { return 1; }
+    }
+    if (STR.EQ(mode, "livekit")) {
+        if (OS.exec("test -n \"$LIVEKIT_URL\" && test -n \"$LIVEKIT_TOKEN\" && test -n \"$PHX_PARTICIPANT\"") != 0) { return 1; }
+    }
+    if (requirements("piper") != 0) { return 1; }
+    if (requirements("whisper") != 0) { return 1; }
+    if (OS.exec("command -v curl >/dev/null && command -v jq >/dev/null") != 0) { return 1; }
+    if (STR.EQ(mode, "reply")) { return 0; }
+    if (requirements("wake") != 0) { return 1; }
+    return requirements("vad");
+}

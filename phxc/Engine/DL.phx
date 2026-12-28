@@ -1,0 +1,6 @@
+module Engine.DL {
+    pub fn dlopen(path : str) -> int { return phx_desktop_open(path); }
+    pub fn dlsym(lib : int, symbol : str) -> int { return phx_desktop_symbol(lib, symbol); }
+    pub fn valid(handle : int) -> int { return phx_desktop_valid(handle); }
+    pub fn dlclose(lib : int) -> int { return phx_desktop_close(lib); }
+}

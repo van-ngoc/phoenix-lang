@@ -1,0 +1,44 @@
+// Registre unifié d'outils moteur : catégories, permissions, quotas et validation.
+module Engine.AllTools {
+    pub fn cat_fs() -> int { return 1; }
+    pub fn cat_net() -> int { return 2; }
+    pub fn cat_exec() -> int { return 3; }
+    pub fn cat_ai() -> int { return 4; }
+    pub fn cat_ui() -> int { return 5; }
+
+    pub fn perm_read() -> int { return 1; }
+    pub fn perm_write() -> int { return 2; }
+    pub fn perm_exec() -> int { return 4; }
+    pub fn perm_admin() -> int { return 8; }
+
+    pub fn is_valid_category(cat : int) -> int {
+        if (cat >= 1 && cat <= 5) { return 1; }
+        return 0;
+    }
+
+    pub fn can_dispatch_tool(enabled : int, perm_mask : int, required_perm : int, timeout_ms : int) -> int {
+        if (enabled == 0 || timeout_ms <= 0) { return 0; }
+        if (perm_mask <= 0 || required_perm <= 0) { return 0; }
+        if ((perm_mask & required_perm) != required_perm) { return 0; }
+        return 1;
+    }
+
+    pub fn within_tool_quota(calls_used : int, max_calls : int) -> int {
+        if (calls_used < 0 || max_calls <= 0) { return 0; }
+        if (calls_used >= max_calls) { return 0; }
+        return 1;
+    }
+
+    pub fn next_call_count(calls_used : int, max_calls : int) -> int {
+        if (max_calls <= 0) { return 0; }
+        if (calls_used < 0) { return 1; }
+        if (calls_used >= max_calls) { return max_calls; }
+        return calls_used + 1;
+    }
+
+    pub fn is_payload_valid(payload_bytes : int, max_bytes : int) -> int {
+        if (payload_bytes < 0 || max_bytes <= 0) { return 0; }
+        if (payload_bytes > max_bytes) { return 0; }
+        return 1;
+    }
+}

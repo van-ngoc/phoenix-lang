@@ -1,0 +1,49 @@
+// Orchestration RAG unifiée : modes de recherche, fusion hybride, admission et budget.
+module Engine.AllRAG {
+    pub fn mode_semantic() -> int { return 1; }
+    pub fn mode_keyword() -> int { return 2; }
+    pub fn mode_hybrid() -> int { return 3; }
+
+    pub fn default_top_k() -> int { return 8; }
+    pub fn default_min_trust() -> int { return 750; }
+    pub fn default_max_tokens() -> int { return 8192; }
+
+    pub fn can_retrieve(query_len : int, top_k : int, max_k : int) -> int {
+        if (query_len <= 0 || top_k <= 0 || max_k <= 0) { return 0; }
+        if (top_k > max_k) { return 0; }
+        return 1;
+    }
+
+    pub fn hybrid_score(sem_milli : int, kw_milli : int, alpha_milli : int) -> int {
+        if (sem_milli < 0 || kw_milli < 0) { return 0; }
+        let a = alpha_milli;
+        if (a < 0) { a = 0; }
+        if (a > 1000) { a = 1000; }
+        return ((a * sem_milli) + ((1000 - a) * kw_milli)) / 1000;
+    }
+
+    pub fn admit_result(
+        trust_milli : int,
+        min_trust_milli : int,
+        used_tokens : int,
+        chunk_tokens : int,
+        max_tokens : int
+    ) -> int {
+        if (trust_milli < min_trust_milli || trust_milli > 1000) { return 0; }
+        if (used_tokens < 0 || chunk_tokens <= 0 || max_tokens <= 0) { return 0; }
+        if (chunk_tokens > max_tokens - used_tokens) { return 0; }
+        return 1;
+    }
+
+    pub fn next_context_tokens(used_tokens : int, chunk_tokens : int, max_tokens : int) -> int {
+        if (used_tokens < 0 || chunk_tokens <= 0 || max_tokens <= 0) { return used_tokens; }
+        if (chunk_tokens > max_tokens - used_tokens) { return max_tokens; }
+        return used_tokens + chunk_tokens;
+    }
+
+    pub fn context_utilization_milli(used_tokens : int, max_tokens : int) -> int {
+        if (max_tokens <= 0 || used_tokens <= 0) { return 0; }
+        if (used_tokens >= max_tokens) { return 1000; }
+        return (used_tokens * 1000) / max_tokens;
+    }
+}

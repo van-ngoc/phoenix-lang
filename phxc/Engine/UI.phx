@@ -1,0 +1,89 @@
+// Primitives UI moteur : fenêtre GLFW/OpenGL, géométrie, hit-test et widgets de base.
+module Engine.UI {
+    pub fn init(title : str, width : int, height : int) -> int {
+        return win_init(title, width, height);
+    }
+
+    pub fn poll() -> int {
+        return win_poll_events();
+    }
+
+    pub fn clear(argb : int) -> int {
+        return win_clear(argb);
+    }
+
+    pub fn present() -> int {
+        return win_present();
+    }
+
+    pub fn close() -> int {
+        return win_close();
+    }
+
+    pub fn width() -> int {
+        return win_w();
+    }
+
+    pub fn height() -> int {
+        return win_h();
+    }
+
+    pub fn rect(x : int, y : int, w : int, h : int, argb : int) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        return win_rect(x, y, w, h, argb);
+    }
+
+    pub fn text(x : int, y : int, msg : str, argb : int, scale : int) -> int {
+        if (scale <= 0) { return 0; }
+        return win_text(x, y, msg, argb, scale);
+    }
+
+    pub fn panel(x : int, y : int, w : int, h : int, bg_argb : int, border_argb : int, border : int) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        if (border > 0) {
+            win_rect(x, y, w, h, border_argb);
+            if (w > border * 2 && h > border * 2) {
+                win_rect(x + border, y + border, w - (border * 2), h - (border * 2), bg_argb);
+            }
+            return 1;
+        }
+        win_rect(x, y, w, h, bg_argb);
+        return 1;
+    }
+
+    pub fn button(x : int, y : int, w : int, h : int, label_text : str, bg_argb : int, fg_argb : int) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        win_rect(x, y, w, h, bg_argb);
+        win_text(x + 12, y + 8, label_text, fg_argb, 1);
+        return 1;
+    }
+
+    pub fn hit_test(px : int, py : int, x : int, y : int, w : int, h : int) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        if (px < x || py < y) { return 0; }
+        if (px >= x + w || py >= y + h) { return 0; }
+        return 1;
+    }
+
+    pub fn clamp_dim(val : int, min_val : int, max_val : int) -> int {
+        if (min_val > max_val) { return min_val; }
+        if (val < min_val) { return min_val; }
+        if (val > max_val) { return max_val; }
+        return val;
+    }
+
+    pub fn center_offset(container_size : int, item_size : int) -> int {
+        if (container_size <= item_size) { return 0; }
+        return (container_size - item_size) / 2;
+    }
+
+    pub fn inset_size(size : int, pad : int) -> int {
+        if (pad <= 0) {
+            if (size < 0) { return 0; }
+            return size;
+        }
+        let res = size - (pad * 2);
+        if (res < 0) { return 0; }
+        return res;
+    }
+}

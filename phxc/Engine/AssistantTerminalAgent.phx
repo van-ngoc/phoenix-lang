@@ -1,0 +1,40 @@
+// Agent assistant terminal : gestion de session, tours, approbation et réponses.
+module Engine.AssistantTerminalAgent {
+    pub fn role_system() -> int { return 0; }
+    pub fn role_user() -> int { return 1; }
+    pub fn role_assistant() -> int { return 2; }
+    pub fn role_tool() -> int { return 3; }
+
+    pub fn state_idle() -> int { return 0; }
+    pub fn state_thinking() -> int { return 1; }
+    pub fn state_waiting_approval() -> int { return 2; }
+    pub fn state_done() -> int { return 3; }
+    pub fn state_error() -> int { return 4; }
+
+    pub fn can_start_turn(state : int, turn_count : int, max_turns : int) -> int {
+        if (state != 0 && state != 3) { return 0; }
+        if (turn_count < 0 || max_turns <= 0) { return 0; }
+        if (turn_count >= max_turns) { return 0; }
+        return 1;
+    }
+
+    pub fn needs_approval(risk_level : int, auto_approve_max_risk : int) -> int {
+        if (risk_level < 0) { return 1; }
+        if (risk_level > auto_approve_max_risk) { return 1; }
+        return 0;
+    }
+
+    pub fn next_turn_count(turn_count : int, max_turns : int) -> int {
+        if (max_turns <= 0) { return 0; }
+        if (turn_count < 0) { return 1; }
+        if (turn_count >= max_turns) { return max_turns; }
+        return turn_count + 1;
+    }
+
+    pub fn can_emit_reply(state : int, reply_len : int, max_reply_len : int) -> int {
+        if (state != 1) { return 0; }
+        if (reply_len <= 0 || max_reply_len <= 0) { return 0; }
+        if (reply_len > max_reply_len) { return 0; }
+        return 1;
+    }
+}
