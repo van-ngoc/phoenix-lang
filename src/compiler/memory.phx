@@ -50,50 +50,8 @@ module Phoenix.OS.Memory {
         return -1;
     }
 
-    //------------------
+    
 
-    // Alloue un bloc de mémoire brut et retourne un pointeur 64-bit
-    fn alloc_bytes(size : int) : int {
-        // Appel natif au système d'exploitation ou à l'arène Phoenix
-        let ptr = @sys.alloc(size);
-        return ptr;
-    }
-
-    // Écriture directe en mémoire (Zero-Copy)
-    fn write_u8(ptr : int, offset : int, value : int) {
-        // Utilisation de l'arithmétique de pointeur native de la VM
-        let target = ptr + offset;
-        @asm {
-            // RDI = target (adresse), AL = value (valeur 8-bit)
-            mov rdi, target
-            mov al, value
-            mov [rdi], al
-        }
-    }
-
-    // Lecture directe en mémoire
-    fn read_u8(ptr : int, offset : int) : int {
-        let target = ptr + offset;
-        let result : int = 0;
-        @asm {
-            mov rdi, target
-            movzx rax, byte [rdi]
-            mov result, rax
-        }
-        return result;
-    }
-
-    // Copie mémoire ultra-rapide (équivalent optimisé de memcpy)
-    fn copy_block(src : int, dst : int, size : int) {
-        let i : int = 0;
-        while (i < size) {
-            let val = read_u8(src, i);
-            write_u8(dst, i, val);
-            i = i + 1;
-        }
-    }
-
-    //------------------
     // Allocation dynamique alignée 8 octets dans le Heap Kernel
     pub fn kalloc(heap_arena : u64, taille : u64) -> PTR64 {
         return ARENA.ALLOC(heap_arena, taille);
