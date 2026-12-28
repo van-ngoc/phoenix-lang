@@ -1,0 +1,40 @@
+module Engine.Hardware {
+    struct ThermalPolicy {
+        warn_temp_c : i32;
+        crit_temp_c : i32;
+    }
+
+    struct HardwareProfile {
+        kind         : i32;
+        cpu_cores    : i32;
+        vram_total_mb : i32;
+        tdp_mw       : i32;
+        feature_mask : i32;
+    }
+
+    pub fn default_thermal_policy() -> ThermalPolicy {
+        return ThermalPolicy {
+            warn_temp_c: 80,
+            crit_temp_c: 95
+        };
+    }
+
+    pub fn thermal_action(temp_c : i32, policy : ThermalPolicy) -> i32 {
+        if (policy.warn_temp_c <= 0 || policy.crit_temp_c <= policy.warn_temp_c) { return 2; }
+        if (temp_c >= policy.crit_temp_c) { return 2; }
+        if (temp_c >= policy.warn_temp_c) { return 1; }
+        return 0;
+    }
+
+    pub fn can_allocate_vram_mb(hw : HardwareProfile, used_mb : i32, req_mb : i32) -> i32 {
+        if (hw.vram_total_mb <= 0 || used_mb < 0 || req_mb <= 0) { return 0; }
+        if (req_mb > hw.vram_total_mb - used_mb) { return 0; }
+        return 1;
+    }
+
+    pub fn has_feature(hw : HardwareProfile, required_feature : i32) -> i32 {
+        if (hw.feature_mask <= 0 || required_feature <= 0) { return 0; }
+        if ((hw.feature_mask & required_feature) == required_feature) { return 1; }
+        return 0;
+    }
+}

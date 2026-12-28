@@ -1,0 +1,87 @@
+module Engine.Hardness {
+    // Politique de durcissement du moteur d'exécution
+    struct HardnessPolicy {
+        max_failures    : i32;
+        memory_limit    : i64;
+        min_trust_milli : i32;
+    }
+
+    // État du coupe-circuit moteur
+    struct BreakerState {
+        failures : i32;
+        successes : i32;
+        tripped  : i32;
+    }
+
+    pub fn default_policy() -> HardnessPolicy {
+        return HardnessPolicy {
+            max_failures: 3,
+            memory_limit: 67108864,
+            min_trust_milli: 700
+        };
+    }
+
+    pub fn clamp(val : i32, lo : i32, hi : i32) -> i32 {
+        if (lo > hi) { return lo; }
+        if (val < lo) { return lo; }
+        if (val > hi) { return hi; }
+        return val;
+    }
+
+    pub fn in_range(val : i32, lo : i32, hi : i32) -> i32 {
+        if (lo > hi) { return 0; }
+        if (val < lo || val > hi) { return 0; }
+        return 1;
+    }
+
+    pub fn check_handle(handle : i64) -> i32 {
+        if (handle <= 0) { return 0; }
+        return 1;
+    }
+
+    pub fn check_budget(used : i64, cost : i64, limit : i64) -> i32 {
+        if (used < 0 || cost < 0 || limit <= 0) { return 0; }
+        if (cost > limit - used) { return 0; }
+        return 1;
+    }
+
+    pub fn breaker_allow(state : BreakerState, policy : HardnessPolicy) -> i32 {
+        if (state.tripped != 0) { return 0; }
+        if (policy.max_failures <= 0) { return 0; }
+        if (state.failures >= policy.max_failures) { return 0; }
+        return 1;
+    }
+
+    pub fn breaker_record_failure(state : BreakerState, policy : HardnessPolicy) -> BreakerState {
+        let next = state.failures + 1;
+        let is_tripped = 0;
+        if (policy.max_failures <= 0 || next >= policy.max_failures) {
+            is_tripped = 1;
+        }
+        return BreakerState {
+            failures: next,
+            successes: state.successes,
+            tripped: is_tripped
+        };
+    }
+
+    pub fn breaker_record_success(state : BreakerState) -> BreakerState {
+        return BreakerState {
+            failures: 0,
+            successes: state.successes + 1,
+            tripped: 0
+        };
+    }
+
+    pub fn health_score(ok_count : i32, total_count : i32) -> i32 {
+        if (total_count <= 0 || ok_count <= 0) { return 0; }
+        if (ok_count >= total_count) { return 1000; }
+        return (ok_count * 1000) / total_count;
+    }
+
+    pub fn enforce_policy(trust_milli : i32, used_mem : i64, cost_mem : i64, policy : HardnessPolicy) -> i32 {
+        if (trust_milli < policy.min_trust_milli) { return 0; }
+        if (check_budget(used_mem, cost_mem, policy.memory_limit) == 0) { return 0; }
+        return 1;
+    }
+}

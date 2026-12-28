@@ -1,0 +1,36 @@
+module Engine.Freeze {
+    struct FreezeState {
+        state          : i32;
+        pending_ops    : i32;
+        snapshot_epoch : i32;
+    }
+
+    pub fn initial_state() -> FreezeState {
+        return FreezeState {
+            state: 0,
+            pending_ops: 0,
+            snapshot_epoch: 0
+        };
+    }
+
+    pub fn allow_write(fs : FreezeState) -> i32 {
+        if (fs.state == 0) { return 1; }
+        return 0;
+    }
+
+    pub fn freeze(fs : FreezeState) -> FreezeState {
+        if (fs.state == 2) { return fs; }
+        if (fs.pending_ops <= 0) {
+            return FreezeState {
+                state: 2,
+                pending_ops: 0,
+                snapshot_epoch: fs.snapshot_epoch + 1
+            };
+        }
+        return FreezeState {
+            state: 1,
+            pending_ops: fs.pending_ops,
+            snapshot_epoch: fs.snapshot_epoch
+        };
+    }
+}

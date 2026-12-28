@@ -1,0 +1,29 @@
+module Engine.ExecutionTerminalAgent {
+    struct ExecPolicy {
+        mode         : i32;
+        max_cmd_len  : i32;
+        timeout_ms   : i32;
+        max_attempts : i32;
+    }
+
+    pub fn sandbox_policy() -> ExecPolicy {
+        return ExecPolicy {
+            mode: 1,
+            max_cmd_len: 4096,
+            timeout_ms: 10000,
+            max_attempts: 2
+        };
+    }
+
+    pub fn can_execute(cmd_len : i32, is_destructive : i32, pol : ExecPolicy) -> i32 {
+        if (pol.timeout_ms <= 0 || pol.max_cmd_len <= 0) { return 0; }
+        if (cmd_len <= 0 || cmd_len > pol.max_cmd_len) { return 0; }
+        if (pol.mode < 0 || pol.mode > 2) { return 0; }
+        if (is_destructive != 0 && pol.mode != 2) { return 0; }
+        return 1;
+    }
+
+    pub fn run_shell(cmd : str) -> i32 {
+        return OS.exec(cmd);
+    }
+}

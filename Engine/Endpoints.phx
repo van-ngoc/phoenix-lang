@@ -1,0 +1,37 @@
+module Engine.Endpoints {
+    struct EndpointSpec {
+        proto          : i32;
+        port           : i32;
+        up             : i32;
+        rate_limit     : i32;
+        max_body_bytes : i32;
+    }
+
+    pub fn default_https_spec(port : i32) -> EndpointSpec {
+        return EndpointSpec {
+            proto: 2,
+            port: port,
+            up: 1,
+            rate_limit: 1000,
+            max_body_bytes: 1048576
+        };
+    }
+
+    pub fn is_valid_port(port : i32) -> i32 {
+        if (port < 1 || port > 65535) { return 0; }
+        return 1;
+    }
+
+    pub fn can_accept_request(ep : EndpointSpec, auth_ok : i32, rate_used : i32, body_bytes : i32) -> i32 {
+        if (ep.up == 0 || auth_ok == 0) { return 0; }
+        if (is_valid_port(ep.port) == 0) { return 0; }
+        if (rate_used < 0 || ep.rate_limit <= 0 || rate_used >= ep.rate_limit) { return 0; }
+        if (body_bytes < 0 || ep.max_body_bytes <= 0 || body_bytes > ep.max_body_bytes) { return 0; }
+        return 1;
+    }
+
+    pub fn http_is_success(status : i32) -> i32 {
+        if (status >= 200 && status <= 299) { return 1; }
+        return 0;
+    }
+}
