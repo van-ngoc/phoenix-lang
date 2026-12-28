@@ -1,6 +1,8 @@
 
 voir appli codé en phx : 
 
+* Phoenix Code Ide
+
 https://github.com/van-ngoc/phoenix-code-ide.git
 
 
@@ -21,3 +23,12 @@ phxc build main.phx --target x86_64-linux-gnu --prod --output phoenix-code-ide-2
 4. Lancer l'application
 
 ./phoenix-code-ide-21
+
+
+=========
+
+
+* Phoenix Browser
+
+https://github.com/van-ngoc/phx_browser.git
+
