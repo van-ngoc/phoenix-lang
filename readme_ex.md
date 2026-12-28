@@ -32,3 +32,25 @@ phxc build main.phx --target x86_64-linux-gnu --prod --output phoenix-code-ide-2
 
 https://github.com/van-ngoc/phx_browser.git
 
+
+Phoenix Browser (phx_browser)
+
+Navigateur web léger écrit en phoenix-lang (.phx), conçu autour d'une architecture zéro-GC déterministe et 
+
+d'un ensemble complet de pages système locales (phx://).
+
+. Compilation et tests
+
+chmod +x install.sh
+
+./install.sh
+
+chmod +x build.sh package.sh verify_release.sh release.sh
+
+
+./build.sh
+
+. Lancement :
+
+./build/phx_browser
+
