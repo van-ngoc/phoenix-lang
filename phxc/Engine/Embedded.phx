@@ -1,0 +1,43 @@
+// Moteur embarqué & embeddings : contraintes mémoire embarquée, quantification et similarité vectorielle.
+module Engine.Embedded {
+    pub fn quant_fp16() -> int { return 1; }
+    pub fn quant_int8() -> int { return 2; }
+    pub fn quant_int4() -> int { return 3; }
+
+    pub fn default_embed_dim() -> int { return 384; }
+    pub fn max_embed_dim() -> int { return 4096; }
+
+    pub fn is_valid_dim(dim : int) -> int {
+        if (dim <= 0 || dim > 4096) { return 0; }
+        return 1;
+    }
+
+    pub fn vector_bytes(dim : int, quant_mode : int) -> int {
+        if (dim <= 0) { return 0; }
+        if (quant_mode == 3) { return (dim + 1) / 2; }
+        if (quant_mode == 2) { return dim; }
+        if (quant_mode == 1) { return dim * 2; }
+        return dim * 4;
+    }
+
+    pub fn fits_sram_budget(used_kb : int, add_kb : int, max_sram_kb : int) -> int {
+        if (used_kb < 0 || add_kb <= 0 || max_sram_kb <= 0) { return 0; }
+        if (add_kb > max_sram_kb - used_kb) { return 0; }
+        return 1;
+    }
+
+    pub fn cosine_sim_milli(dot_milli : int, norm_a_milli : int, norm_b_milli : int) -> int {
+        if (norm_a_milli <= 0 || norm_b_milli <= 0) { return 0; }
+        let denom = (norm_a_milli * norm_b_milli) / 1000;
+        if (denom <= 0) { return 0; }
+        let sim = (dot_milli * 1000) / denom;
+        if (sim < -1000) { return -1000; }
+        if (sim > 1000) { return 1000; }
+        return sim;
+    }
+
+    pub fn batch_chunk_count(total_items : int, batch_size : int) -> int {
+        if (total_items <= 0 || batch_size <= 0) { return 0; }
+        return (total_items + batch_size - 1) / batch_size;
+    }
+}

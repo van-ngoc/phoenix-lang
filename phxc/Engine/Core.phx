@@ -1,0 +1,33 @@
+// Noyau Engine.Core : cycle de vie, versionnement, santé globale et coordination des sous-moteurs.
+module Engine.Core {
+    pub fn api_version_major() -> int { return 1; }
+    pub fn api_version_minor() -> int { return 0; }
+
+    pub fn status_uninit() -> int { return 0; }
+    pub fn status_ready() -> int { return 1; }
+    pub fn status_degraded() -> int { return 2; }
+    pub fn status_shutdown() -> int { return 3; }
+
+    pub fn can_boot(mem_ok : int, io_ok : int, config_ok : int) -> int {
+        if (mem_ok == 0 || io_ok == 0 || config_ok == 0) { return 0; }
+        return 1;
+    }
+
+    pub fn compute_status(ready_subsystems : int, total_subsystems : int, critical_errors : int) -> int {
+        if (total_subsystems <= 0 || ready_subsystems <= 0) { return 0; }
+        if (critical_errors > 0) { return 2; }
+        if (ready_subsystems >= total_subsystems) { return 1; }
+        return 2;
+    }
+
+    pub fn health_milli(ready_subsystems : int, total_subsystems : int) -> int {
+        if (ready_subsystems <= 0 || total_subsystems <= 0) { return 0; }
+        if (ready_subsystems >= total_subsystems) { return 1000; }
+        return (ready_subsystems * 1000) / total_subsystems;
+    }
+
+    pub fn uptime_seconds(start_tick_ms : int, now_tick_ms : int) -> int {
+        if (now_tick_ms <= start_tick_ms) { return 0; }
+        return (now_tick_ms - start_tick_ms) / 1000;
+    }
+}
