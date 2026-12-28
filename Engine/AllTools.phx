@@ -1,0 +1,29 @@
+module Engine.AllTools {
+    struct ToolDescriptor {
+        category      : i32;
+        enabled       : i32;
+        perm_mask     : i32;
+        required_perm : i32;
+        timeout_ms    : i32;
+    }
+
+    struct ToolQuota {
+        calls_used : i32;
+        max_calls  : i32;
+        max_bytes  : i32;
+    }
+
+    pub fn can_dispatch_tool(tool : ToolDescriptor) -> i32 {
+        if (tool.enabled == 0 || tool.timeout_ms <= 0) { return 0; }
+        if (tool.perm_mask <= 0 || tool.required_perm <= 0) { return 0; }
+        if ((tool.perm_mask & tool.required_perm) != tool.required_perm) { return 0; }
+        return 1;
+    }
+
+    pub fn within_tool_quota(quota : ToolQuota, payload_bytes : i32) -> i32 {
+        if (quota.calls_used < 0 || quota.max_calls <= 0) { return 0; }
+        if (quota.calls_used >= quota.max_calls) { return 0; }
+        if (payload_bytes < 0 || quota.max_bytes <= 0 || payload_bytes > quota.max_bytes) { return 0; }
+        return 1;
+    }
+}

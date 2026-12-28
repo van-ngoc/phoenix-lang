@@ -1,0 +1,31 @@
+module Engine.AllPosixTools {
+    struct PosixPolicy {
+        allow_write  : i32;
+        allow_proc   : i32;
+        max_path_len : i32;
+        umask_val    : i32;
+    }
+
+    pub fn default_policy() -> PosixPolicy {
+        return PosixPolicy {
+            allow_write: 0,
+            allow_proc: 1,
+            max_path_len: 4096,
+            umask_val: 18
+        };
+    }
+
+    pub fn can_run_posix(op_kind : i32, path_len : i32, pol : PosixPolicy) -> i32 {
+        if (op_kind < 1 || op_kind > 4) { return 0; }
+        if (op_kind == 2 && pol.allow_write == 0) { return 0; }
+        if (op_kind == 3 && pol.allow_proc == 0) { return 0; }
+        if (op_kind == 1 || op_kind == 2) {
+            if (path_len <= 0 || pol.max_path_len <= 0 || path_len > pol.max_path_len) { return 0; }
+        }
+        return 1;
+    }
+
+    pub fn exec_posix(cmd : str) -> i32 {
+        return OS.exec(cmd);
+    }
+}

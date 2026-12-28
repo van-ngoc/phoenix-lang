@@ -1,0 +1,34 @@
+module Engine.AllRAG {
+    struct RAGConfig {
+        mode            : i32;
+        top_k           : i32;
+        min_trust_milli : i32;
+        max_tokens      : i32;
+        alpha_milli     : i32;
+    }
+
+    pub fn default_config() -> RAGConfig {
+        return RAGConfig {
+            mode: 3,
+            top_k: 8,
+            min_trust_milli: 750,
+            max_tokens: 8192,
+            alpha_milli: 650
+        };
+    }
+
+    pub fn hybrid_score(sem_milli : i32, kw_milli : i32, cfg : RAGConfig) -> i32 {
+        if (sem_milli < 0 || kw_milli < 0) { return 0; }
+        let a = cfg.alpha_milli;
+        if (a < 0) { a = 0; }
+        if (a > 1000) { a = 1000; }
+        return ((a * sem_milli) + ((1000 - a) * kw_milli)) / 1000;
+    }
+
+    pub fn admit_result(trust_milli : i32, used_tokens : i32, chunk_tokens : i32, cfg : RAGConfig) -> i32 {
+        if (trust_milli < cfg.min_trust_milli || trust_milli > 1000) { return 0; }
+        if (used_tokens < 0 || chunk_tokens <= 0 || cfg.max_tokens <= 0) { return 0; }
+        if (chunk_tokens > cfg.max_tokens - used_tokens) { return 0; }
+        return 1;
+    }
+}

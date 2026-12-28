@@ -1,0 +1,33 @@
+module Engine.AllMCP {
+    struct MCPServer {
+        transport    : i32;
+        cap_mask     : i32;
+        ready        : i32;
+        timeout_ms   : i32;
+        max_attempts : i32;
+    }
+
+    pub fn default_server() -> MCPServer {
+        return MCPServer {
+            transport: 1,
+            cap_mask: 7,
+            ready: 1,
+            timeout_ms: 5000,
+            max_attempts: 3
+        };
+    }
+
+    pub fn can_invoke_tool(srv : MCPServer, required_cap : i32) -> i32 {
+        if (srv.ready == 0 || srv.timeout_ms <= 0) { return 0; }
+        if (srv.cap_mask <= 0 || required_cap <= 0) { return 0; }
+        if ((srv.cap_mask & required_cap) != required_cap) { return 0; }
+        return 1;
+    }
+
+    pub fn should_retry_rpc(exit_code : i32, attempt : i32, srv : MCPServer) -> i32 {
+        if (exit_code == 0) { return 0; }
+        if (attempt < 0 || srv.max_attempts <= 0) { return 0; }
+        if (attempt + 1 >= srv.max_attempts) { return 0; }
+        return 1;
+    }
+}
