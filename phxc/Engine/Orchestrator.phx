@@ -1,0 +1,35 @@
+// Moteur Orchestrator : planification de tâches, parallélisme borné, dépendances et reprise sur erreur.
+module Engine.Orchestrator {
+    pub fn state_pending() -> int { return 0; }
+    pub fn state_running() -> int { return 1; }
+    pub fn state_done() -> int { return 2; }
+    pub fn state_failed() -> int { return 3; }
+
+    pub fn default_max_parallel() -> int { return 4; }
+    pub fn default_max_retries() -> int { return 2; }
+
+    pub fn can_schedule_worker(active_workers : int, max_parallel : int, pending_tasks : int) -> int {
+        if (active_workers < 0 || max_parallel <= 0 || pending_tasks <= 0) { return 0; }
+        if (active_workers >= max_parallel) { return 0; }
+        return 1;
+    }
+
+    pub fn should_retry_task(retries_done : int, max_retries : int, is_transient : int) -> int {
+        if (is_transient == 0) { return 0; }
+        if (retries_done < 0 || max_retries <= 0) { return 0; }
+        if (retries_done >= max_retries) { return 0; }
+        return 1;
+    }
+
+    pub fn pipeline_progress_milli(done_tasks : int, total_tasks : int) -> int {
+        if (total_tasks <= 0 || done_tasks <= 0) { return 0; }
+        if (done_tasks >= total_tasks) { return 1000; }
+        return (done_tasks * 1000) / total_tasks;
+    }
+
+    pub fn is_pipeline_complete(done_tasks : int, failed_tasks : int, total_tasks : int) -> int {
+        if (total_tasks <= 0) { return 1; }
+        if (done_tasks + failed_tasks >= total_tasks) { return 1; }
+        return 0;
+    }
+}

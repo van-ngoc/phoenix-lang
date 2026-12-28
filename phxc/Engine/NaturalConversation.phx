@@ -1,0 +1,67 @@
+// Moteur de conversation naturelle (humaine) : tours de parole, ton, empathie, cadence et fenêtre d'historique.
+module Engine.NaturalConversation {
+    pub fn role_system() -> int { return 0; }
+    pub fn role_user() -> int { return 1; }
+    pub fn role_assistant() -> int { return 2; }
+
+    pub fn tone_warm() -> int { return 1; }
+    pub fn tone_concise() -> int { return 2; }
+    pub fn tone_pedagogic() -> int { return 3; }
+    pub fn tone_technical() -> int { return 4; }
+
+    pub fn max_history_turns() -> int { return 24; }
+
+    pub fn typing_delay_ms(char_count : int, wpm : int) -> int {
+        if (char_count <= 0) { return 0; }
+        let speed = wpm;
+        if (speed <= 0) { speed = 60; }
+        // ~5 caractères par mot -> (char_count * 60000) / (speed * 5)
+        let ms = (char_count * 12000) / speed;
+        if (ms < 120) { return 120; }
+        if (ms > 2400) { return 2400; }
+        return ms;
+    }
+
+    pub fn should_acknowledge_first(prompt_len : int, is_complex : int) -> int {
+        if (is_complex != 0 && prompt_len > 40) { return 1; }
+        return 0;
+    }
+
+    pub fn empathy_level_milli(sentiment_neg_milli : int, frustration_count : int) -> int {
+        let base = sentiment_neg_milli;
+        if (base < 0) { base = 0; }
+        if (base > 1000) { base = 1000; }
+        let boost = 0;
+        if (frustration_count > 0) {
+            boost = frustration_count * 150;
+        }
+        let total = base + boost;
+        if (total > 1000) { return 1000; }
+        return total;
+    }
+
+    pub fn turns_to_keep(total_turns : int, max_turns : int) -> int {
+        if (total_turns <= 0 || max_turns <= 0) { return 0; }
+        if (total_turns > max_turns) { return max_turns; }
+        return total_turns;
+    }
+
+    pub fn can_append_turn(used_tokens : int, turn_tokens : int, max_tokens : int) -> int {
+        if (used_tokens < 0 || turn_tokens <= 0 || max_tokens <= 0) { return 0; }
+        if (turn_tokens > max_tokens - used_tokens) { return 0; }
+        return 1;
+    }
+
+    pub fn needs_clarification(ambiguity_milli : int, threshold_milli : int) -> int {
+        if (threshold_milli <= 0) { return 0; }
+        if (ambiguity_milli >= threshold_milli) { return 1; }
+        return 0;
+    }
+
+    pub fn select_tone(user_is_technical : int, frustration_count : int, wants_brief : int) -> int {
+        if (frustration_count >= 2) { return 1; }
+        if (wants_brief != 0) { return 2; }
+        if (user_is_technical != 0) { return 4; }
+        return 3;
+    }
+}
