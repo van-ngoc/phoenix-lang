@@ -1,0 +1,111 @@
+// Composants de navigation UI/UX (Engine.NavigationUI) : onglets, fil d'Ariane, accordéon et sélecteur.
+module Engine.NavigationUI {
+    pub fn hit(px : int, py : int, x : int, y : int, w : int, h : int) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        if (px < x || py < y || px >= x + w || py >= y + h) { return 0; }
+        return 1;
+    }
+
+    pub fn draw_tab_bar_3(
+        x : int,
+        y : int,
+        tab_w : int,
+        h : int,
+        active_idx : int,
+        l0 : str,
+        l1 : str,
+        l2 : str,
+        bg_argb : int,
+        active_bg_argb : int,
+        fg_argb : int,
+        clicked_mask : int
+    ) -> int {
+        let next = active_idx;
+        let mx = win_mx();
+        let my = win_my();
+        let clk = clicked_mask & 1;
+
+        let i = 0;
+        while (i < 3) {
+            let tx = x + (i * (tab_w + 6));
+            let col = bg_argb;
+            if (i == next) { col = active_bg_argb; }
+            win_rounded_rect(tx, y, tab_w, h, 8, col);
+            let lbl = l0;
+            if (i == 1) { lbl = l1; }
+            if (i == 2) { lbl = l2; }
+            win_text(tx + 14, y + (h / 2) - 7, lbl, fg_argb, 1);
+            if (clk != 0 && hit(mx, my, tx, y, tab_w, h) != 0) {
+                next = i;
+            }
+            i = i + 1;
+        }
+        return next;
+    }
+
+    pub fn draw_accordion_header(
+        x : int,
+        y : int,
+        w : int,
+        h : int,
+        title : str,
+        expanded : int,
+        bg_argb : int,
+        fg_argb : int,
+        clicked_mask : int
+    ) -> int {
+        let next = expanded;
+        if ((clicked_mask & 1) != 0 && hit(win_mx(), win_my(), x, y, w, h) != 0) {
+            if (next != 0) { next = 0; } else { next = 1; }
+        }
+        if (w > 0 && h > 0) {
+            win_rounded_rect(x, y, w, h, 6, bg_argb);
+            win_text(x + 14, y + (h / 2) - 7, title, fg_argb, 1);
+            let marker = "+";
+            if (next != 0) { marker = "-"; }
+            win_text(x + w - 24, y + (h / 2) - 7, marker, fg_argb, 1);
+        }
+        return next;
+    }
+
+    pub fn draw_select_box(
+        x : int,
+        y : int,
+        w : int,
+        h : int,
+        selected_label : str,
+        is_open : int,
+        bg_argb : int,
+        border_argb : int,
+        fg_argb : int,
+        clicked_mask : int
+    ) -> int {
+        let next = is_open;
+        if ((clicked_mask & 1) != 0 && hit(win_mx(), win_my(), x, y, w, h) != 0) {
+            if (next != 0) { next = 0; } else { next = 1; }
+        }
+        if (w > 0 && h > 0) {
+            win_rounded_rect(x, y, w, h, 6, border_argb);
+            if (w > 2 && h > 2) {
+                win_rounded_rect(x + 1, y + 1, w - 2, h - 2, 5, bg_argb);
+            }
+            win_text(x + 12, y + (h / 2) - 7, selected_label, fg_argb, 1);
+            win_text(x + w - 22, y + (h / 2) - 7, "v", fg_argb, 1);
+        }
+        return next;
+    }
+
+    pub fn draw_breadcrumb_3(x : int, y : int, l0 : str, l1 : str, l2 : str, fg_argb : int, muted_argb : int) -> int {
+        let cx = x;
+        win_text(cx, y, l0, muted_argb, 1);
+        cx = cx + win_text_width(l0, 1) + 8;
+        win_text(cx, y, "/", muted_argb, 1);
+        cx = cx + 14;
+        win_text(cx, y, l1, muted_argb, 1);
+        cx = cx + win_text_width(l1, 1) + 8;
+        win_text(cx, y, "/", muted_argb, 1);
+        cx = cx + 14;
+        win_text(cx, y, l2, fg_argb, 1);
+        return 1;
+    }
+}
