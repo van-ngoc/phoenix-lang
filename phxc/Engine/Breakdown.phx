@@ -1,0 +1,36 @@
+// Moteur Breakdown (Engine.Breakdown) : décomposition en sous-tâches, répartition et détection de défaillance.
+module Engine.Breakdown {
+    pub fn subtask_count(total_units : int, max_per_task : int) -> int {
+        if (total_units <= 0 || max_per_task <= 0) { return 0; }
+        return (total_units + max_per_task - 1) / max_per_task;
+    }
+
+    pub fn can_decompose(depth : int, max_depth : int, total_units : int, min_unit_size : int) -> int {
+        if (depth < 0 || max_depth <= 0 || depth >= max_depth) { return 0; }
+        if (total_units <= 0 || min_unit_size <= 0 || total_units <= min_unit_size) { return 0; }
+        return 1;
+    }
+
+    pub fn share_milli(part : int, total : int) -> int {
+        if (part <= 0 || total <= 0) { return 0; }
+        if (part >= total) { return 1000; }
+        return (part * 1000) / total;
+    }
+
+    pub fn is_breakdown(error_streak : int, max_streak : int, health_milli : int, min_health_milli : int) -> int {
+        if (max_streak > 0 && error_streak >= max_streak) { return 1; }
+        if (health_milli < min_health_milli) { return 1; }
+        return 0;
+    }
+
+    pub fn mtbf_ms(total_uptime_ms : int, failures : int) -> int {
+        if (total_uptime_ms <= 0 || failures <= 0) { return 0; }
+        return total_uptime_ms / failures;
+    }
+
+    pub fn availability_milli(uptime_ms : int, total_ms : int) -> int {
+        if (uptime_ms <= 0 || total_ms <= 0) { return 0; }
+        if (uptime_ms >= total_ms) { return 1000; }
+        return (uptime_ms * 1000) / total_ms;
+    }
+}
