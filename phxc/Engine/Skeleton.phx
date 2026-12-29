@@ -1,0 +1,28 @@
+// Moteur Skeleton UI (Engine.Skeleton) : placeholders de chargement animés (shimmer) pour cartes et lignes.
+module Engine.Skeleton {
+    pub fn shimmer_phase_milli(time_ms : int, period_ms : int) -> int {
+        if (period_ms <= 0 || time_ms < 0) { return 0; }
+        let m = time_ms % period_ms;
+        let half = period_ms / 2;
+        if (half <= 0) { return 0; }
+        if (m <= half) { return (m * 1000) / half; }
+        return ((period_ms - m) * 1000) / half;
+    }
+
+    pub fn draw_skeleton_line(x : int, y : int, w : int, h : int, time_ms : int) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        let p = shimmer_phase_milli(time_ms, 1200);
+        let col = 0xFF1E293B;
+        if (p >= 500) { col = 0xFF334155; }
+        win_rounded_rect(x, y, w, h, h / 2, col);
+        return 1;
+    }
+
+    pub fn draw_skeleton_card(x : int, y : int, w : int, h : int, time_ms : int) -> int {
+        if (w <= 24 || h <= 40) { return 0; }
+        win_rounded_rect(x, y, w, h, 10, 0xFF1E293B);
+        draw_skeleton_line(x + 16, y + 16, w - 64, 14, time_ms);
+        draw_skeleton_line(x + 16, y + 40, w - 32, 12, time_ms + 200);
+        return 1;
+    }
+}
