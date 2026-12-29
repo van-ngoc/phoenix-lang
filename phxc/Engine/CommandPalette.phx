@@ -1,0 +1,38 @@
+// Palette de commandes Ctrl+K (Engine.CommandPalette) : navigation clavier et fenêtre flottante.
+module Engine.CommandPalette {
+    pub fn move_selection(idx : int, delta : int, count : int) -> int {
+        if (count <= 0) { return 0; }
+        let next = (idx + delta) % count;
+        if (next < 0) { next = next + count; }
+        return next;
+    }
+
+    pub fn draw_palette_frame(
+        w : int,
+        h : int,
+        query_text : str,
+        bg_argb : int,
+        border_argb : int,
+        fg_argb : int,
+        muted_argb : int
+    ) -> int {
+        let ww = win_w();
+        let wh = win_h();
+        if (ww <= 0 || wh <= 0 || w <= 0 || h <= 0) { return 0; }
+        win_rect(0, 0, ww, wh, 0x88000000);
+        let x = (ww - w) / 2;
+        let y = wh / 6;
+        win_shadow_rect(x, y, w, h, 12, 18, 0x90000000);
+        win_rounded_rect(x, y, w, h, 12, border_argb);
+        if (w > 2 && h > 2) {
+            win_rounded_rect(x + 1, y + 1, w - 2, h - 2, 11, bg_argb);
+        }
+        if (query_text == "") {
+            win_text(x + 18, y + 16, "Tapez une commande (Ctrl+K)...", muted_argb, 1);
+        } else {
+            win_text(x + 18, y + 16, query_text, fg_argb, 1);
+        }
+        win_line(x + 12, y + 44, x + w - 12, y + 44, 1, border_argb);
+        return 1;
+    }
+}
