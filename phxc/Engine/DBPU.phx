@@ -1,0 +1,35 @@
+// Moteur DBPU (Database Processing Unit) : pushdown scan/filter/join/vector-topK, pages et sélectivité.
+module Engine.DBPU {
+    pub fn op_scan() -> int { return 1; }
+    pub fn op_filter() -> int { return 2; }
+    pub fn op_hash_join() -> int { return 3; }
+    pub fn op_agg() -> int { return 4; }
+    pub fn op_vec_topk() -> int { return 5; }
+
+    pub fn can_pushdown_op(op_type : int, page_aligned : int, buffer_mb : int, max_buffer_mb : int) -> int {
+        if (op_type < 1 || op_type > 5 || page_aligned == 0) { return 0; }
+        if (buffer_mb <= 0 || max_buffer_mb <= 0 || buffer_mb > max_buffer_mb) { return 0; }
+        return 1;
+    }
+
+    pub fn pages_needed(total_bytes : int, page_size : int) -> int {
+        if (total_bytes <= 0 || page_size <= 0) { return 0; }
+        return (total_bytes + page_size - 1) / page_size;
+    }
+
+    pub fn selectivity_milli(matched_rows : int, total_rows : int) -> int {
+        if (matched_rows <= 0 || total_rows <= 0) { return 0; }
+        if (matched_rows >= total_rows) { return 1000; }
+        return (matched_rows * 1000) / total_rows;
+    }
+
+    pub fn scan_throughput_mbps(bytes_mb : int, elapsed_ms : int) -> int {
+        if (bytes_mb <= 0 || elapsed_ms <= 0) { return 0; }
+        return (bytes_mb * 1000) / elapsed_ms;
+    }
+
+    pub fn index_speedup_milli(full_scan_ms : int, index_ms : int) -> int {
+        if (full_scan_ms <= 0 || index_ms <= 0) { return 0; }
+        return (full_scan_ms * 1000) / index_ms;
+    }
+}

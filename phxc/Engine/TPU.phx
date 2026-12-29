@@ -1,0 +1,33 @@
+// Moteur TPU (Engine.TPU) : matrice systolique MXU, BF16/INT8, mémoire HBM et débit TFLOPS.
+module Engine.TPU {
+    pub fn mxu_size() -> int { return 128; }
+    pub fn dtype_bf16() -> int { return 1; }
+    pub fn dtype_int8() -> int { return 2; }
+
+    pub fn systolic_cycles(m : int, k : int, n : int, array_dim : int) -> int {
+        if (m <= 0 || k <= 0 || n <= 0 || array_dim <= 0) { return 0; }
+        let tiles_m = (m + array_dim - 1) / array_dim;
+        let tiles_n = (n + array_dim - 1) / array_dim;
+        return tiles_m * tiles_n * (k + array_dim);
+    }
+
+    pub fn hbm_fits(used_mb : int, add_mb : int, total_hbm_mb : int) -> int {
+        if (used_mb < 0 || add_mb <= 0 || total_hbm_mb <= 0) { return 0; }
+        if (add_mb > total_hbm_mb - used_mb) { return 0; }
+        return 1;
+    }
+
+    pub fn mxu_utilization_milli(m : int, n : int, array_dim : int) -> int {
+        if (m <= 0 || n <= 0 || array_dim <= 0) { return 0; }
+        let eff_m = m;
+        if (eff_m > array_dim) { eff_m = array_dim; }
+        let eff_n = n;
+        if (eff_n > array_dim) { eff_n = array_dim; }
+        return (eff_m * eff_n * 1000) / (array_dim * array_dim);
+    }
+
+    pub fn tflops_milli(ops_millions : int, elapsed_ms : int) -> int {
+        if (ops_millions <= 0 || elapsed_ms <= 0) { return 0; }
+        return (ops_millions * 1000) / elapsed_ms;
+    }
+}
