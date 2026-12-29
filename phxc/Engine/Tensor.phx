@@ -1,0 +1,35 @@
+// Moteur Tensor natif (Engine.Tensor) : tenseurs C SIMD, mmap .safetensors, matmul/conv2d et schedulers DDIM/Euler.
+module Engine.Tensor {
+    pub fn alloc_1d(d0 : int) -> int { return tensor_alloc(d0, 0, 0, 0); }
+    pub fn alloc_2d(d0 : int, d1 : int) -> int { return tensor_alloc(d0, d1, 0, 0); }
+    pub fn alloc_4d(d0 : int, d1 : int, d2 : int, d3 : int) -> int { return tensor_alloc(d0, d1, d2, d3); }
+    pub fn free(h : int) -> int { return tensor_free(h); }
+    pub fn numel(h : int) -> int { return tensor_numel(h); }
+    pub fn ndim(h : int) -> int { return tensor_ndim(h); }
+    pub fn dim(h : int, axis : int) -> int { return tensor_dim(h, axis); }
+    pub fn set_milli(h : int, idx : int, val_milli : int) -> int { return tensor_set_milli(h, idx, val_milli); }
+    pub fn get_milli(h : int, idx : int) -> int { return tensor_get_milli(h, idx); }
+    pub fn fill_randn(h : int, seed : int, std_milli : int) -> int { return tensor_fill_randn(h, seed, std_milli); }
+
+    pub fn add(ha : int, hb : int, hc : int) -> int { return tensor_add(ha, hb, hc); }
+    pub fn scale_milli(h : int, scale_milli : int) -> int { return tensor_scale_milli(h, scale_milli); }
+    pub fn matmul(ha : int, hb : int, hc : int) -> int { return tensor_matmul(ha, hb, hc); }
+    pub fn conv2d(hin : int, hker : int, hout : int, stride : int, pad : int) -> int { return tensor_conv2d(hin, hker, hout, stride, pad); }
+    pub fn silu(h : int) -> int { return tensor_silu(h); }
+    pub fn softmax(h : int, rows : int, cols : int) -> int { return tensor_softmax(h, rows, cols); }
+    pub fn layernorm(h : int, rows : int, cols : int) -> int { return tensor_layernorm(h, rows, cols); }
+    pub fn vulkan_ready() -> int { return tensor_vulkan_ready(); }
+
+    pub fn safetensors_open(path : str) -> int { return phx_safetensors_open(path); }
+    pub fn safetensors_count(sf_h : int) -> int { return phx_safetensors_count(sf_h); }
+    pub fn safetensors_load(sf_h : int, name : str) -> int { return phx_safetensors_load(sf_h, name); }
+    pub fn safetensors_close(sf_h : int) -> int { return phx_safetensors_close(sf_h); }
+
+    pub fn scheduler_euler(h_sample : int, h_model_out : int, sigma_milli : int, next_sigma_milli : int) -> int {
+        return scheduler_step_euler(h_sample, h_model_out, sigma_milli, next_sigma_milli);
+    }
+
+    pub fn scheduler_ddim(h_sample : int, h_eps : int, alpha_t_milli : int, alpha_prev_milli : int) -> int {
+        return scheduler_step_ddim(h_sample, h_eps, alpha_t_milli, alpha_prev_milli);
+    }
+}
