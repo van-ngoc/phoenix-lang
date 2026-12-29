@@ -1,0 +1,24 @@
+// Composant ShortcutsOverlay UI/UX (Engine.ShortcutsOverlay) : aide visuelle des raccourcis clavier.
+module Engine.ShortcutsOverlay {
+    pub fn draw_shortcut_row(
+        x : int,
+        y : int,
+        w : int,
+        action_label : str,
+        key_label : str,
+        fg_argb : int,
+        kbd_bg : int,
+        kbd_border : int
+    ) -> int {
+        if (w <= 80) { return 0; }
+        win_text(x, y + 4, action_label, fg_argb, 1);
+        let kw = win_text_width(key_label, 1) + 14;
+        let kx = x + w - kw;
+        win_rounded_rect(kx, y, kw, 22, 4, kbd_border);
+        if (kw > 2) {
+            win_rounded_rect(kx + 1, y + 1, kw - 2, 20, 3, kbd_bg);
+        }
+        win_text(kx + 7, y + 4, key_label, fg_argb, 1);
+        return 1;
+    }
+}
