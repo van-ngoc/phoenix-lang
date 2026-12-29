@@ -1,0 +1,56 @@
+// Moteur de logique floue (Engine.FuzzyLogic) : fonctions d'appartenance, opérateurs Zadeh et défuzzification.
+module Engine.FuzzyLogic {
+    pub fn clamp_milli(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 1000) { return 1000; }
+        return v;
+    }
+
+    pub fn fuzzy_not(a_milli : int) -> int {
+        return 1000 - clamp_milli(a_milli);
+    }
+
+    pub fn fuzzy_and(a_milli : int, b_milli : int) -> int {
+        let a = clamp_milli(a_milli);
+        let b = clamp_milli(b_milli);
+        if (a <= b) { return a; }
+        return b;
+    }
+
+    pub fn fuzzy_or(a_milli : int, b_milli : int) -> int {
+        let a = clamp_milli(a_milli);
+        let b = clamp_milli(b_milli);
+        if (a >= b) { return a; }
+        return b;
+    }
+
+    pub fn tri_membership_milli(x : int, a : int, b : int, c : int) -> int {
+        if (x <= a || x >= c) { return 0; }
+        if (x == b) { return 1000; }
+        if (x < b) {
+            if (b <= a) { return 0; }
+            return ((x - a) * 1000) / (b - a);
+        }
+        if (c <= b) { return 0; }
+        return ((c - x) * 1000) / (c - b);
+    }
+
+    pub fn trap_membership_milli(x : int, a : int, b : int, c : int, d : int) -> int {
+        if (x <= a || x >= d) { return 0; }
+        if (x >= b && x <= c) { return 1000; }
+        if (x < b) {
+            if (b <= a) { return 0; }
+            return ((x - a) * 1000) / (b - a);
+        }
+        if (d <= c) { return 0; }
+        return ((d - x) * 1000) / (d - c);
+    }
+
+    pub fn defuzzify_centroid_2(w1_milli : int, v1 : int, w2_milli : int, v2 : int) -> int {
+        let w1 = clamp_milli(w1_milli);
+        let w2 = clamp_milli(w2_milli);
+        let denom = w1 + w2;
+        if (denom <= 0) { return 0; }
+        return ((w1 * v1) + (w2 * v2)) / denom;
+    }
+}
