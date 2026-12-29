@@ -1,0 +1,47 @@
+// Moteur de hachage (Engine.Hash) : FNV-1a, DJB2, mixage bijectif 31 bits et routage par seaux.
+module Engine.Hash {
+    pub fn algo_fnv1a_32() -> int { return 1; }
+    pub fn algo_djb2() -> int { return 2; }
+    pub fn algo_mix31() -> int { return 3; }
+    pub fn algo_sha256() -> int { return 4; }
+
+    pub fn fnv1a_init() -> int { return 216613626; }
+    pub fn djb2_init() -> int { return 5381; }
+
+    pub fn fnv1a_step(hash : int, byte_val : int) -> int {
+        let h = (hash ^ (byte_val & 0xFF)) & 0x7FFFFFFF;
+        return (h * 16777619) & 0x7FFFFFFF;
+    }
+
+    pub fn djb2_step(hash : int, byte_val : int) -> int {
+        let h = ((hash * 33) + (byte_val & 0xFF)) & 0x7FFFFFFF;
+        return h;
+    }
+
+    pub fn feistel_round(r : int, key : int) -> int {
+        let rr = r & 0x7FFF;
+        let kk = key & 0x7FFF;
+        return ((rr * 25173) + kk + 13849) & 0x7FFF;
+    }
+
+    pub fn mix31(x : int, key : int) -> int {
+        let l0 = (x >> 15) & 0x7FFF;
+        let r0 = x & 0x7FFF;
+        let l1 = r0;
+        let r1 = l0 ^ feistel_round(r0, key);
+        let l2 = r1;
+        let r2 = l1 ^ feistel_round(r1, key ^ 0x5A5A);
+        return (l2 << 15) | r2;
+    }
+
+    pub fn bucket_index(hash : int, bucket_count : int) -> int {
+        if (bucket_count <= 0) { return 0; }
+        let h = hash & 0x7FFFFFFF;
+        return h % bucket_count;
+    }
+
+    pub fn verify_digest_match(h1 : int, h2 : int) -> int {
+        if (h1 == h2) { return 1; }
+        return 0;
+    }
+}

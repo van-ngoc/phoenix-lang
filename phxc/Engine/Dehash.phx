@@ -1,0 +1,40 @@
+// Moteur de déhachage (Engine.Dehash) : inversion bijective 31 bits, table de correspondance et vérification.
+module Engine.Dehash {
+    pub fn is_reversible_algo(algo : int) -> int {
+        if (algo == 3) { return 1; }
+        return 0;
+    }
+
+    pub fn feistel_round(r : int, key : int) -> int {
+        let rr = r & 0x7FFF;
+        let kk = key & 0x7FFF;
+        return ((rr * 25173) + kk + 13849) & 0x7FFF;
+    }
+
+    pub fn unmix31(hashed : int, key : int) -> int {
+        let l2 = (hashed >> 15) & 0x7FFF;
+        let r2 = hashed & 0x7FFF;
+        let r1 = l2;
+        let l1 = r2 ^ feistel_round(r1, key ^ 0x5A5A);
+        let r0 = l1;
+        let l0 = r1 ^ feistel_round(r0, key);
+        return (l0 << 15) | r0;
+    }
+
+    pub fn matches_candidate(candidate_hash : int, target_hash : int) -> int {
+        if (candidate_hash == target_hash) { return 1; }
+        return 0;
+    }
+
+    pub fn can_lookup_table(entry_count : int, max_entries : int, hash_bits : int) -> int {
+        if (entry_count <= 0 || max_entries <= 0 || entry_count > max_entries) { return 0; }
+        if (hash_bits <= 0 || hash_bits > 256) { return 0; }
+        return 1;
+    }
+
+    pub fn collision_risk_milli(items : int, space_size : int) -> int {
+        if (items <= 0 || space_size <= 0) { return 0; }
+        if (items >= space_size) { return 1000; }
+        return (items * 1000) / space_size;
+    }
+}

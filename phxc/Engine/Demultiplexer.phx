@@ -1,0 +1,38 @@
+// Moteur Démultiplexeur (Engine.Demultiplexer) : DEMUX 1:2, extraction d'en-tête et routage par canal.
+module Engine.Demultiplexer {
+    pub fn demux2_out0(inp : int, sel : int) -> int {
+        if ((sel & 1) == 0) { return inp; }
+        return 0;
+    }
+
+    pub fn demux2_out1(inp : int, sel : int) -> int {
+        if ((sel & 1) != 0) { return inp; }
+        return 0;
+    }
+
+    pub fn demux_stream_id(header : int) -> int {
+        return (header >> 26) & 0x0F;
+    }
+
+    pub fn demux_seq(header : int) -> int {
+        return (header >> 14) & 0x0FFF;
+    }
+
+    pub fn demux_payload_len(header : int) -> int {
+        return header & 0x3FFF;
+    }
+
+    pub fn demux_route_channel(header : int, max_channels : int) -> int {
+        if (max_channels <= 0) { return -1; }
+        let sid = demux_stream_id(header);
+        if (sid >= max_channels) { return -1; }
+        return sid;
+    }
+
+    pub fn is_valid_frame(header : int, max_payload : int) -> int {
+        if (max_payload <= 0) { return 0; }
+        let plen = demux_payload_len(header);
+        if (plen <= 0 || plen > max_payload) { return 0; }
+        return 1;
+    }
+}

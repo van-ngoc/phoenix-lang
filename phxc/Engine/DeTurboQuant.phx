@@ -1,0 +1,27 @@
+// Moteur DeTurboQuant (Engine.DeTurboQuant) : déquantification rapide, décompactage Q4 et contrôle d'erreur.
+module Engine.DeTurboQuant {
+    pub fn dequantize_sym(q_val : int, scale_milli : int) -> int {
+        if (scale_milli <= 0) { return 0; }
+        return q_val * scale_milli;
+    }
+
+    pub fn unpack_q4_lo(packed_byte : int) -> int {
+        return packed_byte & 0x0F;
+    }
+
+    pub fn unpack_q4_hi(packed_byte : int) -> int {
+        return (packed_byte >> 4) & 0x0F;
+    }
+
+    pub fn quant_error_milli(orig_milli : int, recon_milli : int) -> int {
+        let d = orig_milli - recon_milli;
+        if (d < 0) { return -d; }
+        return d;
+    }
+
+    pub fn snr_ok(orig_milli : int, recon_milli : int, max_err_milli : int) -> int {
+        if (max_err_milli < 0) { return 0; }
+        if (quant_error_milli(orig_milli, recon_milli) <= max_err_milli) { return 1; }
+        return 0;
+    }
+}

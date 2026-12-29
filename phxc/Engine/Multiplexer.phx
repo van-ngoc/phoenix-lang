@@ -1,0 +1,34 @@
+// Moteur Multiplexeur (Engine.Multiplexer) : MUX 2:1 / 4:1, TDM et empaquetage d'en-tête de flux.
+module Engine.Multiplexer {
+    pub fn mux2(d0 : int, d1 : int, sel : int) -> int {
+        if ((sel & 1) != 0) { return d1; }
+        return d0;
+    }
+
+    pub fn mux4(d0 : int, d1 : int, d2 : int, d3 : int, sel : int) -> int {
+        let s = sel & 3;
+        if (s == 0) { return d0; }
+        if (s == 1) { return d1; }
+        if (s == 2) { return d2; }
+        return d3;
+    }
+
+    pub fn tdm_slot(tick : int, num_channels : int) -> int {
+        if (tick < 0 || num_channels <= 0) { return 0; }
+        return tick % num_channels;
+    }
+
+    pub fn pack_frame_header(stream_id : int, seq : int, payload_len : int) -> int {
+        // 4 bits stream_id (0..15) | 12 bits seq (0..4095) | 14 bits payload_len (0..16383)
+        let sid = stream_id & 0x0F;
+        let sq = seq & 0x0FFF;
+        let plen = payload_len & 0x3FFF;
+        return (sid << 26) | (sq << 14) | plen;
+    }
+
+    pub fn can_mux_stream(active_streams : int, max_streams : int, bitrate_kbps : int, max_bitrate_kbps : int) -> int {
+        if (active_streams < 0 || max_streams <= 0 || active_streams >= max_streams) { return 0; }
+        if (bitrate_kbps <= 0 || max_bitrate_kbps <= 0 || bitrate_kbps > max_bitrate_kbps) { return 0; }
+        return 1;
+    }
+}

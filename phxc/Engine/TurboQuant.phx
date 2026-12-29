@@ -1,0 +1,43 @@
+// Moteur TurboQuant (Engine.TurboQuant) : quantification rapide par blocs (Q2/Q4/Q8), compactage et ratio.
+module Engine.TurboQuant {
+    pub fn bits_q2() -> int { return 2; }
+    pub fn bits_q4() -> int { return 4; }
+    pub fn bits_q8() -> int { return 8; }
+    pub fn default_block_size() -> int { return 32; }
+
+    pub fn max_sym_level(bits : int) -> int {
+        if (bits <= 2) { return 1; }
+        if (bits <= 4) { return 7; }
+        return 127;
+    }
+
+    pub fn quantize_sym(val_milli : int, scale_milli : int, bits : int) -> int {
+        if (scale_milli <= 0) { return 0; }
+        let lim = max_sym_level(bits);
+        let q = val_milli / scale_milli;
+        if (q < -lim) { return -lim; }
+        if (q > lim) { return lim; }
+        return q;
+    }
+
+    pub fn pack_q4_pair(nibble0 : int, nibble1 : int) -> int {
+        let lo = nibble0 & 0x0F;
+        let hi = nibble1 & 0x0F;
+        return lo | (hi << 4);
+    }
+
+    pub fn block_bytes(num_weights : int, bits : int, block_size : int) -> int {
+        if (num_weights <= 0 || bits <= 0 || block_size <= 0) { return 0; }
+        let blocks = (num_weights + block_size - 1) / block_size;
+        let data_bytes = ((num_weights * bits) + 7) / 8;
+        // 2 octets d'échelle par bloc
+        return data_bytes + (blocks * 2);
+    }
+
+    pub fn compression_ratio_milli(num_weights : int, bits : int, block_size : int) -> int {
+        let comp = block_bytes(num_weights, bits, block_size);
+        if (comp <= 0) { return 0; }
+        let fp16_bytes = num_weights * 2;
+        return (fp16_bytes * 1000) / comp;
+    }
+}
