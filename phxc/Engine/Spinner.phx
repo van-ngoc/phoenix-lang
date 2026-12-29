@@ -1,0 +1,16 @@
+// Composant Spinner UI/UX (Engine.Spinner) : indicateur de chargement animé à 60 FPS.
+module Engine.Spinner {
+    pub fn draw_spinner(cx : int, cy : int, radius : int, time_ms : int, track_argb : int, accent_argb : int) -> int {
+        if (radius <= 0) { return 0; }
+        win_ring(cx, cy, radius, 2, track_argb);
+        let step = (time_ms / 90) % 4;
+        let dx = 0;
+        let dy = 0;
+        if (step == 0) { dy = -radius; }
+        if (step == 1) { dx = radius; }
+        if (step == 2) { dy = radius; }
+        if (step == 3) { dx = -radius; }
+        win_circle(cx + dx, cy + dy, 3, accent_argb);
+        return 1;
+    }
+}

@@ -1,0 +1,30 @@
+// Composant RadioGroup UI/UX (Engine.RadioGroup) : boutons radio circulaires et sélection exclusive.
+module Engine.RadioGroup {
+    pub fn draw_radio_item(
+        x : int,
+        y : int,
+        radius : int,
+        label_text : str,
+        selected : int,
+        ring_argb : int,
+        dot_argb : int,
+        fg_argb : int,
+        clicked_mask : int
+    ) -> int {
+        if (radius <= 0) { return 0; }
+        let cx = x + radius;
+        let cy = y + radius;
+        win_ring(cx, cy, radius, 2, ring_argb);
+        if (selected != 0 && radius > 4) {
+            win_circle(cx, cy, radius - 4, dot_argb);
+        }
+        win_text(x + (radius * 2) + 8, cy - 7, label_text, fg_argb, 1);
+        let tw = win_text_width(label_text, 1);
+        let mx = win_mx();
+        let my = win_my();
+        if ((clicked_mask & 1) != 0 && mx >= x && my >= y && mx < x + (radius * 2) + 12 + tw && my < y + (radius * 2)) {
+            return 1;
+        }
+        return 0;
+    }
+}
