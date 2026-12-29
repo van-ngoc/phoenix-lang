@@ -1,0 +1,15 @@
+// Composant FooterBar UI/UX (Engine.FooterBar) : pied de page responsive gauche/droite.
+module Engine.FooterBar {
+    pub fn draw_footer(h : int, left_text : str, right_text : str, bg_argb : int, border_argb : int, muted_argb : int) -> int {
+        let ww = win_w();
+        let wh = win_h();
+        if (ww <= 0 || wh <= h || h <= 0) { return 0; }
+        let y = wh - h;
+        win_rect(0, y, ww, h, bg_argb);
+        win_line(0, y, ww, y, 1, border_argb);
+        win_text(20, y + (h / 2) - 7, left_text, muted_argb, 1);
+        let rw = win_text_width(right_text, 1);
+        win_text(ww - rw - 20, y + (h / 2) - 7, right_text, muted_argb, 1);
+        return 1;
+    }
+}
