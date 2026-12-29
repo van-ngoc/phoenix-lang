@@ -1,0 +1,36 @@
+// Moteur Walkthrough (Engine.Walkthrough) : guidage étape par étape, progression et validation.
+module Engine.Walkthrough {
+    pub fn step_pending() -> int { return 0; }
+    pub fn step_active() -> int { return 1; }
+    pub fn step_done() -> int { return 2; }
+    pub fn step_skipped() -> int { return 3; }
+
+    pub fn can_advance(current_step : int, total_steps : int, current_verified : int) -> int {
+        if (total_steps <= 0 || current_step < 0 || current_step >= total_steps - 1) { return 0; }
+        if (current_verified == 0) { return 0; }
+        return 1;
+    }
+
+    pub fn next_step(current_step : int, total_steps : int) -> int {
+        if (total_steps <= 0) { return 0; }
+        if (current_step + 1 >= total_steps) { return total_steps - 1; }
+        return current_step + 1;
+    }
+
+    pub fn prev_step(current_step : int) -> int {
+        if (current_step <= 0) { return 0; }
+        return current_step - 1;
+    }
+
+    pub fn progress_milli(completed_steps : int, total_steps : int) -> int {
+        if (completed_steps <= 0 || total_steps <= 0) { return 0; }
+        if (completed_steps >= total_steps) { return 1000; }
+        return (completed_steps * 1000) / total_steps;
+    }
+
+    pub fn is_complete(completed_steps : int, total_steps : int) -> int {
+        if (total_steps <= 0) { return 1; }
+        if (completed_steps >= total_steps) { return 1; }
+        return 0;
+    }
+}

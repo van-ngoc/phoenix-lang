@@ -1,0 +1,45 @@
+// Moteur d'optimisation (Engine.Optimization) : niveaux O0-O3/Os, SGD/momentum, inlining, DCE et speedup.
+module Engine.Optimization {
+    pub fn opt_o0() -> int { return 0; }
+    pub fn opt_o1() -> int { return 1; }
+    pub fn opt_o2() -> int { return 2; }
+    pub fn opt_o3() -> int { return 3; }
+    pub fn opt_size() -> int { return 4; }
+
+    pub fn sgd_step_milli(param_milli : int, grad_milli : int, lr_milli : int) -> int {
+        if (lr_milli <= 0) { return param_milli; }
+        let delta = (grad_milli * lr_milli) / 1000;
+        return param_milli - delta;
+    }
+
+    pub fn momentum_update_milli(vel_milli : int, grad_milli : int, beta_milli : int) -> int {
+        let b = beta_milli;
+        if (b < 0) { b = 0; }
+        if (b > 1000) { b = 1000; }
+        return ((b * vel_milli) / 1000) + grad_milli;
+    }
+
+    pub fn should_inline(instr_count : int, call_count : int, max_inline_cost : int) -> int {
+        if (instr_count <= 0 || call_count <= 0 || max_inline_cost <= 0) { return 0; }
+        let cost = instr_count * call_count;
+        if (cost <= max_inline_cost) { return 1; }
+        return 0;
+    }
+
+    pub fn speedup_milli(before_ms : int, after_ms : int) -> int {
+        if (before_ms <= 0 || after_ms <= 0) { return 0; }
+        return (before_ms * 1000) / after_ms;
+    }
+
+    pub fn cache_hit_rate_milli(hits : int, total_accesses : int) -> int {
+        if (hits <= 0 || total_accesses <= 0) { return 0; }
+        if (hits >= total_accesses) { return 1000; }
+        return (hits * 1000) / total_accesses;
+    }
+
+    pub fn meets_latency_budget(after_ms : int, budget_ms : int) -> int {
+        if (after_ms < 0 || budget_ms <= 0) { return 0; }
+        if (after_ms <= budget_ms) { return 1; }
+        return 0;
+    }
+}
