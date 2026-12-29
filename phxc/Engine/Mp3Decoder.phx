@@ -1,0 +1,49 @@
+// Décodeur MP3 : synchronisation MPEG, validation d'en-tête, taille de trame, tampon PCM et backend ffmpeg.
+module Engine.Mp3Decoder {
+    pub fn mpeg_v1() -> int { return 1; }
+    pub fn mpeg_v2() -> int { return 2; }
+    pub fn mpeg_v25() -> int { return 3; }
+
+    pub fn is_valid_sync(byte0 : int, byte1 : int) -> int {
+        if (byte0 != 0xFF) { return 0; }
+        if ((byte1 & 0xE0) != 0xE0) { return 0; }
+        return 1;
+    }
+
+    pub fn is_valid_header(sample_rate : int, bitrate_kbps : int, channels : int) -> int {
+        if (sample_rate < 8000 || sample_rate > 48000) { return 0; }
+        if (bitrate_kbps < 8 || bitrate_kbps > 320) { return 0; }
+        if (channels != 1 && channels != 2) { return 0; }
+        return 1;
+    }
+
+    pub fn samples_per_frame(mpeg_ver : int) -> int {
+        if (mpeg_ver == 1) { return 1152; }
+        if (mpeg_ver == 2 || mpeg_ver == 3) { return 576; }
+        return 0;
+    }
+
+    pub fn frame_size_bytes(bitrate_kbps : int, sample_rate : int, padding : int, mpeg_ver : int) -> int {
+        if (bitrate_kbps <= 0 || sample_rate <= 0) { return 0; }
+        let coef = 144;
+        if (mpeg_ver == 2 || mpeg_ver == 3) { coef = 72; }
+        let pad = 0;
+        if (padding != 0) { pad = 1; }
+        return ((coef * bitrate_kbps * 1000) / sample_rate) + pad;
+    }
+
+    pub fn pcm_buffer_bytes(samples : int, channels : int, bytes_per_sample : int) -> int {
+        if (samples <= 0 || channels <= 0 || bytes_per_sample <= 0) { return 0; }
+        return samples * channels * bytes_per_sample;
+    }
+
+    pub fn duration_ms(total_frames : int, spf : int, sample_rate : int) -> int {
+        if (total_frames <= 0 || spf <= 0 || sample_rate <= 0) { return 0; }
+        return (total_frames * spf * 1000) / sample_rate;
+    }
+
+    pub fn backend_available() -> int {
+        if (system("command -v ffmpeg >/dev/null 2>&1") == 0) { return 1; }
+        return 0;
+    }
+}
