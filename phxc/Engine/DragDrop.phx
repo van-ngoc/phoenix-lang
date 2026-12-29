@@ -1,0 +1,21 @@
+// Moteur Drag & Drop (Engine.DragDrop) : suivi de glisser-déposer, zones de dépôt et magnétisme grille.
+module Engine.DragDrop {
+    pub fn snap_to_grid(val : int, grid_size : int) -> int {
+        if (grid_size <= 1) { return val; }
+        let rem = val % grid_size;
+        if (rem * 2 >= grid_size) { return val + (grid_size - rem); }
+        return val - rem;
+    }
+
+    pub fn is_over_drop_zone(mx : int, my : int, zx : int, zy : int, zw : int, zh : int) -> int {
+        if (zw <= 0 || zh <= 0) { return 0; }
+        if (mx < zx || my < zy || mx >= zx + zw || my >= zy + zh) { return 0; }
+        return 1;
+    }
+
+    pub fn clamped_pos(pos : int, size : int, max_bound : int) -> int {
+        if (pos < 0) { return 0; }
+        if (max_bound > size && pos + size > max_bound) { return max_bound - size; }
+        return pos;
+    }
+}

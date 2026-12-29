@@ -1,0 +1,47 @@
+// Bibliothèque d'icônes vectorielles (Engine.Icons) : fermeture, plus, loupe, menu, flèches.
+module Engine.Icons {
+    pub fn draw_close(cx : int, cy : int, half_sz : int, argb : int) -> int {
+        if (half_sz <= 0) { return 0; }
+        win_line(cx - half_sz, cy - half_sz, cx + half_sz, cy + half_sz, 2, argb);
+        win_line(cx + half_sz, cy - half_sz, cx - half_sz, cy + half_sz, 2, argb);
+        return 1;
+    }
+
+    pub fn draw_plus(cx : int, cy : int, half_sz : int, argb : int) -> int {
+        if (half_sz <= 0) { return 0; }
+        win_line(cx - half_sz, cy, cx + half_sz, cy, 2, argb);
+        win_line(cx, cy - half_sz, cx, cy + half_sz, 2, argb);
+        return 1;
+    }
+
+    pub fn draw_search(cx : int, cy : int, radius : int, argb : int) -> int {
+        if (radius <= 0) { return 0; }
+        win_ring(cx, cy, radius, 2, argb);
+        win_line(cx + radius - 1, cy + radius - 1, cx + radius + 5, cy + radius + 5, 2, argb);
+        return 1;
+    }
+
+    pub fn draw_hamburger(x : int, y : int, w : int, argb : int) -> int {
+        if (w <= 0) { return 0; }
+        win_line(x, y, x + w, y, 2, argb);
+        win_line(x, y + 6, x + w, y + 6, 2, argb);
+        win_line(x, y + 12, x + w, y + 12, 2, argb);
+        return 1;
+    }
+
+    pub fn draw_arrow_left(cx : int, cy : int, sz : int, argb : int) -> int {
+        if (sz <= 0) { return 0; }
+        win_line(cx + sz, cy, cx - sz, cy, 2, argb);
+        win_line(cx - sz, cy, cx, cy - sz, 2, argb);
+        win_line(cx - sz, cy, cx, cy + sz, 2, argb);
+        return 1;
+    }
+
+    pub fn draw_arrow_right(cx : int, cy : int, sz : int, argb : int) -> int {
+        if (sz <= 0) { return 0; }
+        win_line(cx - sz, cy, cx + sz, cy, 2, argb);
+        win_line(cx + sz, cy, cx, cy - sz, 2, argb);
+        win_line(cx + sz, cy, cx, cy + sz, 2, argb);
+        return 1;
+    }
+}
