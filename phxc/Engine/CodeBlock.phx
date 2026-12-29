@@ -1,0 +1,41 @@
+// Composant CodeBlock UI/UX (Engine.CodeBlock) : bloc de code avec en-tête, bouton Copier et clipboard natif.
+module Engine.CodeBlock {
+    pub fn draw_code_block(
+        x : int,
+        y : int,
+        w : int,
+        h : int,
+        lang_label : str,
+        code_text : str,
+        bg_argb : int,
+        border_argb : int,
+        fg_argb : int,
+        muted_argb : int,
+        clicked_mask : int
+    ) -> int {
+        if (w <= 0 || h <= 40) { return 0; }
+        win_rounded_rect(x, y, w, h, 8, border_argb);
+        if (w > 2 && h > 2) {
+            win_rounded_rect(x + 1, y + 1, w - 2, h - 2, 7, bg_argb);
+        }
+        win_line(x + 1, y + 32, x + w - 1, y + 32, 1, border_argb);
+        win_text(x + 12, y + 9, lang_label, muted_argb, 1);
+
+        let bx = x + w - 74;
+        let by = y + 5;
+        win_rounded_rect(bx, by, 64, 22, 5, 0xFF334155);
+        win_text(bx + 12, by + 4, "Copier", fg_argb, 1);
+
+        win_clip_push(x + 10, y + 38, w - 20, h - 46);
+        phx_disp_text_wrap(x + 12, y + 42, w - 24, code_text, fg_argb, 1);
+        win_clip_pop();
+
+        let mx = win_mx();
+        let my = win_my();
+        if ((clicked_mask & 1) != 0 && mx >= bx && my >= by && mx < bx + 64 && my < by + 22) {
+            win_clipboard_set(code_text);
+            return 1;
+        }
+        return 0;
+    }
+}
