@@ -1,0 +1,64 @@
+// Point d'entrée unifié UIKit (phxc/UIKit.phx) : thème, layout, composants et animations en un seul import.
+module UIKit {
+    pub fn dark() -> int { return 1; }
+    pub fn light() -> int { return 2; }
+
+    pub fn bg(theme : int) -> int {
+        if (theme == 2) { return 0xFFF8FAFC; }
+        return 0xFF0F172A;
+    }
+
+    pub fn surface(theme : int) -> int {
+        if (theme == 2) { return 0xFFFFFFFF; }
+        return 0xFF1E293B;
+    }
+
+    pub fn border(theme : int) -> int {
+        if (theme == 2) { return 0xFFCBD5E1; }
+        return 0xFF334155;
+    }
+
+    pub fn text(theme : int) -> int {
+        if (theme == 2) { return 0xFF0F172A; }
+        return 0xFFF8FAFC;
+    }
+
+    pub fn primary(theme : int) -> int {
+        if (theme == 2) { return 0xFF2563EB; }
+        return 0xFF3B82F6;
+    }
+
+    pub fn card(x : int, y : int, w : int, h : int, theme : int) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        win_shadow_rect(x, y, w, h, 10, 10, 0x45000000);
+        win_rounded_rect(x, y, w, h, 10, border(theme));
+        if (w > 2 && h > 2) {
+            win_rounded_rect(x + 1, y + 1, w - 2, h - 2, 9, surface(theme));
+        }
+        return 1;
+    }
+
+    pub fn button(x : int, y : int, w : int, h : int, label_text : str, theme : int, clicked_mask : int) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        let mx = win_mx();
+        let my = win_my();
+        let hov = 0;
+        if (mx >= x && my >= y && mx < x + w && my < y + h) { hov = 1; }
+        let col = primary(theme);
+        if (hov != 0) { col = 0xFF1D4ED8; }
+        win_rounded_rect(x, y, w, h, 8, col);
+        let tw = win_text_width(label_text, 1);
+        let tx = x + 12;
+        if (w > tw) { tx = x + ((w - tw) / 2); }
+        win_text(tx, y + (h / 2) - 7, label_text, 0xFFFFFFFF, 1);
+        if (hov != 0 && ((clicked_mask & 1) != 0)) { return 1; }
+        return 0;
+    }
+
+    pub fn cols_for_width(w : int) -> int {
+        if (w < 640) { return 1; }
+        if (w < 1024) { return 2; }
+        if (w < 1440) { return 3; }
+        return 4;
+    }
+}
