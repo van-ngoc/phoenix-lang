@@ -1,0 +1,39 @@
+// Exemple d'interface UI/UX moderne complète en Phoenix-Lang.
+import "../phxc/Engine/DesignSystem.phx";
+import "../phxc/Engine/FlexLayout.phx";
+import "../phxc/Engine/UIComponents.phx";
+import "../phxc/Engine/NavigationUI.phx";
+import "../phxc/Engine/TextInput.phx";
+import "../phxc/Engine/Charts.phx";
+import "../phxc/Engine/Icons.phx";
+
+pub fn main() -> u32 {
+    let theme = Engine.DesignSystem.theme_dark();
+    let bg = Engine.DesignSystem.bg(theme);
+    let surf = Engine.DesignSystem.surface(theme);
+    let brd = Engine.DesignSystem.border(theme);
+    let fg = Engine.DesignSystem.text_primary(theme);
+    let muted = Engine.DesignSystem.text_muted(theme);
+    let pri = Engine.DesignSystem.primary(theme);
+
+    let tab = 0;
+    let toggle_on = 1;
+    let acc_open = 1;
+    let sel_open = 0;
+
+    // Vérification de rendu & layout headless/interactif
+    let cols = Engine.FlexLayout.breakpoint_cols(1280);
+    let cw = Engine.FlexLayout.grid_cell_w(1200, cols, 16);
+    if (cw <= 0) { return 1; }
+
+    tab = Engine.NavigationUI.draw_tab_bar_3(24, 24, 140, 36, tab, "Overview", "Analytics", "Settings", surf, pri, fg, 0);
+    acc_open = Engine.NavigationUI.draw_accordion_header(24, 80, 320, 36, "Options avancees", acc_open, surf, fg, 0);
+    sel_open = Engine.NavigationUI.draw_select_box(24, 130, 220, 34, "Dark Theme", sel_open, bg, brd, fg, 0);
+    toggle_on = Engine.UIComponents.toggle_switch(24, 180, 44, 24, toggle_on, Engine.DesignSystem.success(), brd, 0);
+    Engine.TextInput.draw_input(24, 220, 320, 36, "Phoenix UI", "Rechercher...", 1, bg, brd, pri, fg, muted);
+    Engine.Charts.bar_item(24, 280, 120, 28, 75, 100, pri);
+    Engine.Icons.draw_search(380, 238, 7, fg);
+
+    printf("PASS UI Showcase ready (cols=%d, card_w=%d)\n", cols, cw);
+    return 0;
+}
