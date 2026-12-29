@@ -1,0 +1,36 @@
+// Composant FileDropZone UI/UX (Engine.FileDropZone) : zone d'upload cliquable avec sélecteur de fichier.
+module Engine.FileDropZone {
+    pub fn draw_drop_zone(
+        x : int,
+        y : int,
+        w : int,
+        h : int,
+        title : str,
+        hint : str,
+        bg_argb : int,
+        border_argb : int,
+        fg_argb : int,
+        muted_argb : int,
+        clicked_mask : int
+    ) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        let mx = win_mx();
+        let my = win_my();
+        let hov = 0;
+        if (mx >= x && my >= y && mx < x + w && my < y + h) { hov = 1; }
+        let bcol = border_argb;
+        if (hov != 0) { bcol = 0xFF3B82F6; }
+        win_rounded_rect(x, y, w, h, 12, bcol);
+        if (w > 4 && h > 4) {
+            win_rounded_rect(x + 2, y + 2, w - 4, h - 4, 10, bg_argb);
+        }
+        let cx = x + (w / 2);
+        let cy = y + (h / 2) - 10;
+        let tw = win_text_width(title, 1);
+        let hw = win_text_width(hint, 1);
+        win_text(cx - (tw / 2), cy - 8, title, fg_argb, 1);
+        win_text(cx - (hw / 2), cy + 14, hint, muted_argb, 1);
+        if (hov != 0 && ((clicked_mask & 1) != 0)) { return 1; }
+        return 0;
+    }
+}

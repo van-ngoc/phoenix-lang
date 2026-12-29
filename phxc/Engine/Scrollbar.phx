@@ -1,0 +1,38 @@
+// Composant Scrollbar UI/UX (Engine.Scrollbar) : barre de défilement proportionnelle verticale/horizontale.
+module Engine.Scrollbar {
+    pub fn thumb_size(view_sz : int, content_sz : int, track_sz : int) -> int {
+        if (view_sz <= 0 || content_sz <= view_sz || track_sz <= 0) { return track_sz; }
+        let sz = (view_sz * track_sz) / content_sz;
+        if (sz < 24) { return 24; }
+        if (sz > track_sz) { return track_sz; }
+        return sz;
+    }
+
+    pub fn thumb_pos(scroll_pos : int, content_sz : int, view_sz : int, track_sz : int, t_sz : int) -> int {
+        let max_scroll = content_sz - view_sz;
+        if (max_scroll <= 0 || track_sz <= t_sz) { return 0; }
+        let s = scroll_pos;
+        if (s < 0) { s = 0; }
+        if (s > max_scroll) { s = max_scroll; }
+        return (s * (track_sz - t_sz)) / max_scroll;
+    }
+
+    pub fn draw_vscroll(
+        x : int,
+        y : int,
+        w : int,
+        track_h : int,
+        scroll_y : int,
+        content_h : int,
+        view_h : int,
+        track_argb : int,
+        thumb_argb : int
+    ) -> int {
+        if (w <= 0 || track_h <= 0 || content_h <= view_h) { return 0; }
+        win_rounded_rect(x, y, w, track_h, w / 2, track_argb);
+        let th = thumb_size(view_h, content_h, track_h);
+        let ty = y + thumb_pos(scroll_y, content_h, view_h, track_h, th);
+        win_rounded_rect(x, ty, w, th, w / 2, thumb_argb);
+        return 1;
+    }
+}
