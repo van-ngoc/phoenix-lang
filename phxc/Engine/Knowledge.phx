@@ -1,0 +1,45 @@
+// Moteur de connaissances (Engine.Knowledge) : graphe de faits/règles, fraîcheur, contradictions et pertinence.
+module Engine.Knowledge {
+    pub fn kind_fact() -> int { return 1; }
+    pub fn kind_rule() -> int { return 2; }
+    pub fn kind_entity() -> int { return 3; }
+    pub fn kind_relation() -> int { return 4; }
+
+    pub fn effective_confidence_milli(base_conf_milli : int, age_days : int, verified : int) -> int {
+        let c = base_conf_milli;
+        if (c < 0) { c = 0; }
+        if (c > 1000) { c = 1000; }
+        if (age_days > 0) {
+            let decay = age_days * 2;
+            if (decay > 400) { decay = 400; }
+            c = c - decay;
+        }
+        if (verified == 0) { c = c / 2; }
+        if (c < 0) { return 0; }
+        return c;
+    }
+
+    pub fn can_add_fact(conf_milli : int, min_conf_milli : int, has_source : int) -> int {
+        if (has_source == 0) { return 0; }
+        if (conf_milli < min_conf_milli || conf_milli > 1000) { return 0; }
+        return 1;
+    }
+
+    pub fn can_traverse_hop(depth : int, max_depth : int, visited : int) -> int {
+        if (visited != 0) { return 0; }
+        if (depth < 0 || max_depth <= 0 || depth >= max_depth) { return 0; }
+        return 1;
+    }
+
+    pub fn is_contradictory(polarity_a : int, polarity_b : int) -> int {
+        if (polarity_a * polarity_b < 0) { return 1; }
+        return 0;
+    }
+
+    pub fn relevance_score_milli(sem_milli : int, graph_prox_milli : int, freshness_milli : int) -> int {
+        let s = (sem_milli * 500 + graph_prox_milli * 300 + freshness_milli * 200) / 1000;
+        if (s < 0) { return 0; }
+        if (s > 1000) { return 1000; }
+        return s;
+    }
+}
