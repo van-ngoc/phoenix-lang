@@ -1,0 +1,66 @@
+// Design System (Engine.DesignSystem) : tokens sémantiques Dark/Light, échelle d'espacement et contraste WCAG.
+module Engine.DesignSystem {
+    pub fn theme_dark() -> int { return 1; }
+    pub fn theme_light() -> int { return 2; }
+
+    pub fn space_xs() -> int { return 4; }
+    pub fn space_sm() -> int { return 8; }
+    pub fn space_md() -> int { return 16; }
+    pub fn space_lg() -> int { return 24; }
+    pub fn radius_sm() -> int { return 4; }
+    pub fn radius_md() -> int { return 8; }
+    pub fn radius_lg() -> int { return 12; }
+
+    pub fn bg(theme : int) -> int {
+        if (theme == 2) { return 0xFFF8FAFC; }
+        return 0xFF0F172A;
+    }
+
+    pub fn surface(theme : int) -> int {
+        if (theme == 2) { return 0xFFFFFFFF; }
+        return 0xFF1E293B;
+    }
+
+    pub fn border(theme : int) -> int {
+        if (theme == 2) { return 0xFFCBD5E1; }
+        return 0xFF334155;
+    }
+
+    pub fn text_primary(theme : int) -> int {
+        if (theme == 2) { return 0xFF0F172A; }
+        return 0xFFF8FAFC;
+    }
+
+    pub fn text_muted(theme : int) -> int {
+        if (theme == 2) { return 0xFF64748B; }
+        return 0xFF94A3B8;
+    }
+
+    pub fn primary(theme : int) -> int {
+        if (theme == 2) { return 0xFF2563EB; }
+        return 0xFF3B82F6;
+    }
+
+    pub fn success() -> int { return 0xFF22C55E; }
+    pub fn warning() -> int { return 0xFFF59E0B; }
+    pub fn danger() -> int { return 0xFFEF4444; }
+
+    pub fn luma_milli(c : int) -> int {
+        let r = (c >> 16) & 0xFF;
+        let g = (c >> 8) & 0xFF;
+        let b = c & 0xFF;
+        return ((299 * r) + (587 * g) + (114 * b)) / 255;
+    }
+
+    pub fn contrast_ratio_milli(c1 : int, c2 : int) -> int {
+        let l1 = luma_milli(c1) + 50;
+        let l2 = luma_milli(c2) + 50;
+        if (l1 >= l2) { return (l1 * 1000) / l2; }
+        return (l2 * 1000) / l1;
+    }
+
+    pub fn is_wcag_aa(c1 : int, c2 : int) -> int {
+        if (contrast_ratio_milli(c1, c2) >= 4500) { return 1; }
+        return 0;
+    }
+}
