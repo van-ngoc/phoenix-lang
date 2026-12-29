@@ -1,0 +1,31 @@
+// Composant RangeSliderUI (Engine.RangeSliderUI) : double curseur de plage [low, high].
+module Engine.RangeSliderUI {
+    pub fn draw_range(
+        x : int,
+        y : int,
+        w : int,
+        h : int,
+        low_milli : int,
+        high_milli : int,
+        track_col : int,
+        fill_col : int,
+        thumb_col : int
+    ) -> int {
+        if (w <= 20 || h <= 0) { return 0; }
+        let lo = low_milli;
+        let hi = high_milli;
+        if (lo < 0) { lo = 0; }
+        if (hi > 1000) { hi = 1000; }
+        if (lo > hi) { lo = hi; }
+
+        win_rounded_rect(x, y, w, h, h / 2, track_col);
+        let lx = x + ((w * lo) / 1000);
+        let hx = x + ((w * hi) / 1000);
+        if (hx > lx) {
+            win_rounded_rect(lx, y, hx - lx, h, h / 2, fill_col);
+        }
+        win_circle(lx, y + (h / 2), h, thumb_col);
+        win_circle(hx, y + (h / 2), h, thumb_col);
+        return 1;
+    }
+}
