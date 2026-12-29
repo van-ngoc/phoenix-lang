@@ -1,0 +1,44 @@
+// Moteur de quantification (Engine.Quantization) : quantification affine/symétrique, échelle, point zéro et empreinte.
+module Engine.Quantization {
+    pub fn scheme_sym() -> int { return 1; }
+    pub fn scheme_affine() -> int { return 2; }
+    pub fn scheme_per_channel() -> int { return 3; }
+    pub fn scheme_per_group() -> int { return 4; }
+
+    pub fn compute_scale_milli(min_milli : int, max_milli : int, q_min : int, q_max : int) -> int {
+        if (max_milli <= min_milli || q_max <= q_min) { return 1; }
+        let span = max_milli - min_milli;
+        let qspan = q_max - q_min;
+        let s = span / qspan;
+        if (s <= 0) { return 1; }
+        return s;
+    }
+
+    pub fn compute_zero_point(min_milli : int, scale_milli : int, q_min : int) -> int {
+        if (scale_milli <= 0) { return q_min; }
+        return q_min - (min_milli / scale_milli);
+    }
+
+    pub fn quantize_affine(x_milli : int, scale_milli : int, zero_point : int, q_min : int, q_max : int) -> int {
+        if (scale_milli <= 0) { return zero_point; }
+        let q = zero_point + (x_milli / scale_milli);
+        if (q < q_min) { return q_min; }
+        if (q > q_max) { return q_max; }
+        return q;
+    }
+
+    pub fn dequantize_affine(q : int, scale_milli : int, zero_point : int) -> int {
+        if (scale_milli <= 0) { return 0; }
+        return (q - zero_point) * scale_milli;
+    }
+
+    pub fn group_count(total_params : int, group_size : int) -> int {
+        if (total_params <= 0 || group_size <= 0) { return 0; }
+        return (total_params + group_size - 1) / group_size;
+    }
+
+    pub fn quantized_model_mb(params_millions : int, bits : int) -> int {
+        if (params_millions <= 0 || bits <= 0) { return 0; }
+        return (params_millions * bits) / 8;
+    }
+}
