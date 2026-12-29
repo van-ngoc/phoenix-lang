@@ -1,0 +1,51 @@
+// Composant ConfirmDialog UI/UX (Engine.ConfirmDialog) : modale de confirmation Annuler / Confirmer.
+module Engine.ConfirmDialog {
+    pub fn draw_confirm(
+        w : int,
+        h : int,
+        title : str,
+        body : str,
+        cancel_lbl : str,
+        confirm_lbl : str,
+        destructive : int,
+        bg_argb : int,
+        border_argb : int,
+        fg_argb : int,
+        muted_argb : int,
+        clicked_mask : int
+    ) -> int {
+        let ww = win_w();
+        let wh = win_h();
+        if (ww <= 0 || wh <= 0 || w <= 120 || h <= 100) { return 0; }
+        win_rect(0, 0, ww, wh, 0x99000000);
+        let x = (ww - w) / 2;
+        let y = (wh - h) / 2;
+        win_shadow_rect(x, y, w, h, 12, 16, 0x80000000);
+        win_rounded_rect(x, y, w, h, 12, border_argb);
+        win_rounded_rect(x + 1, y + 1, w - 2, h - 2, 11, bg_argb);
+        win_text(x + 20, y + 18, title, fg_argb, 2);
+        win_text(x + 20, y + 52, body, muted_argb, 1);
+
+        let bw = 100;
+        let bh = 32;
+        let by = y + h - bh - 16;
+        let cx = x + w - (bw * 2) - 28;
+        let okx = x + w - bw - 16;
+
+        win_rounded_rect(cx, by, bw, bh, 6, 0xFF334155);
+        win_text(cx + 22, by + 9, cancel_lbl, 0xFFFFFFFF, 1);
+
+        let ok_col = 0xFF2563EB;
+        if (destructive != 0) { ok_col = 0xFFEF4444; }
+        win_rounded_rect(okx, by, bw, bh, 6, ok_col);
+        win_text(okx + 18, by + 9, confirm_lbl, 0xFFFFFFFF, 1);
+
+        let mx = win_mx();
+        let my = win_my();
+        if ((clicked_mask & 1) != 0) {
+            if (mx >= cx && my >= by && mx < cx + bw && my < by + bh) { return 1; }
+            if (mx >= okx && my >= by && mx < okx + bw && my < by + bh) { return 2; }
+        }
+        return 0;
+    }
+}
