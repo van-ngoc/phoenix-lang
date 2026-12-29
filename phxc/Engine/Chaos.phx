@@ -1,0 +1,48 @@
+// Moteur Chaos (Engine.Chaos) : dynamique chaotique (carte logistique), PRNG déterministe et injection de pannes.
+module Engine.Chaos {
+    pub fn fault_none() -> int { return 0; }
+    pub fn fault_latency() -> int { return 1; }
+    pub fn fault_drop() -> int { return 2; }
+    pub fn fault_corrupt() -> int { return 3; }
+    pub fn fault_oom() -> int { return 4; }
+
+    pub fn logistic_step_milli(x_milli : int, r_milli : int) -> int {
+        let x = x_milli;
+        if (x < 0) { x = 0; }
+        if (x > 1000) { x = 1000; }
+        let r = r_milli;
+        if (r < 0) { r = 0; }
+        if (r > 4000) { r = 4000; }
+        // x_{n+1} = r * x_n * (1 - x_n) en millièmes
+        let nx = (r * x * (1000 - x)) / 1000000;
+        if (nx < 0) { return 0; }
+        if (nx > 1000) { return 1000; }
+        return nx;
+    }
+
+    pub fn next_seed(seed : int) -> int {
+        let s = seed & 0x7FFFFFFF;
+        if (s == 0) { s = 1; }
+        let n = (s * 1103515245 + 12345) & 0x7FFFFFFF;
+        return n;
+    }
+
+    pub fn rand_milli(seed : int) -> int {
+        let s = next_seed(seed);
+        return s % 1001;
+    }
+
+    pub fn should_inject_fault(seed : int, prob_milli : int) -> int {
+        if (prob_milli <= 0) { return 0; }
+        if (prob_milli >= 1000) { return 1; }
+        if (rand_milli(seed) < prob_milli) { return 1; }
+        return 0;
+    }
+
+    pub fn can_run_experiment(in_prod : int, blast_pct : int, max_blast_pct : int, rollback_ready : int) -> int {
+        if (rollback_ready == 0) { return 0; }
+        if (blast_pct <= 0 || max_blast_pct <= 0 || blast_pct > max_blast_pct) { return 0; }
+        if (in_prod != 0 && blast_pct > 10) { return 0; }
+        return 1;
+    }
+}

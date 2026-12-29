@@ -1,0 +1,50 @@
+// Moteur serveur (Engine.Server) : cycle de vie, admission de connexions, rate-limiting, keepalive et santé.
+module Engine.Server {
+    pub fn mode_http() -> int { return 1; }
+    pub fn mode_tcp() -> int { return 2; }
+    pub fn mode_ws() -> int { return 3; }
+    pub fn mode_grpc() -> int { return 4; }
+
+    pub fn state_stopped() -> int { return 0; }
+    pub fn state_starting() -> int { return 1; }
+    pub fn state_listening() -> int { return 2; }
+    pub fn state_draining() -> int { return 3; }
+
+    pub fn default_port() -> int { return 8080; }
+    pub fn default_max_conns() -> int { return 1024; }
+
+    pub fn is_valid_listen(port : int, backlog : int) -> int {
+        if (port <= 0 || port > 65535) { return 0; }
+        if (backlog <= 0 || backlog > 4096) { return 0; }
+        return 1;
+    }
+
+    pub fn can_accept_conn(active_conns : int, max_conns : int, state : int) -> int {
+        if (state != 2) { return 0; }
+        if (active_conns < 0 || max_conns <= 0 || active_conns >= max_conns) { return 0; }
+        return 1;
+    }
+
+    pub fn rate_limit_ok(req_count : int, max_req_per_win : int) -> int {
+        if (req_count < 0 || max_req_per_win <= 0) { return 0; }
+        if (req_count >= max_req_per_win) { return 0; }
+        return 1;
+    }
+
+    pub fn should_drain(active_conns : int, shutting_down : int) -> int {
+        if (shutting_down != 0 && active_conns > 0) { return 1; }
+        return 0;
+    }
+
+    pub fn keepalive_ok(idle_ms : int, timeout_ms : int) -> int {
+        if (idle_ms < 0 || timeout_ms <= 0) { return 0; }
+        if (idle_ms >= timeout_ms) { return 0; }
+        return 1;
+    }
+
+    pub fn error_rate_milli(errors_5xx : int, total_reqs : int) -> int {
+        if (errors_5xx <= 0 || total_reqs <= 0) { return 0; }
+        if (errors_5xx >= total_reqs) { return 1000; }
+        return (errors_5xx * 1000) / total_reqs;
+    }
+}
