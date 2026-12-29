@@ -1,0 +1,21 @@
+// Composant ColorPickerUI (Engine.ColorPickerUI) : sélecteur visuel de swatches et aperçu couleur.
+module Engine.ColorPickerUI {
+    pub fn draw_swatch(x : int, y : int, sz : int, color_argb : int, selected : int, clicked_mask : int) -> int {
+        if (sz <= 0) { return 0; }
+        if (selected != 0) {
+            win_rounded_rect(x - 2, y - 2, sz + 4, sz + 4, 6, 0xFFFFFFFF);
+        }
+        win_rounded_rect(x, y, sz, sz, 4, color_argb);
+        let mx = win_mx();
+        let my = win_my();
+        if ((clicked_mask & 1) != 0 && mx >= x && my >= y && mx < x + sz && my < y + sz) { return 1; }
+        return 0;
+    }
+
+    pub fn draw_preview(cx : int, cy : int, radius : int, color_argb : int, border_argb : int) -> int {
+        if (radius <= 0) { return 0; }
+        win_circle(cx, cy, radius + 2, border_argb);
+        win_circle(cx, cy, radius, color_argb);
+        return 1;
+    }
+}

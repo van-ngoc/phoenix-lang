@@ -1,0 +1,45 @@
+// Composant ChatBubble UI/UX (Engine.ChatBubble) : bulles de conversation IA/utilisateur avec alignement auto.
+module Engine.ChatBubble {
+    pub fn side_assistant() -> int { return 0; }
+    pub fn side_user() -> int { return 1; }
+
+    pub fn estimate_height(msg_len : int, max_chars_per_line : int) -> int {
+        let mc = max_chars_per_line;
+        if (mc <= 0) { mc = 42; }
+        let lines = 1;
+        if (msg_len > 0) {
+            lines = (msg_len + mc - 1) / mc;
+        }
+        return 28 + (lines * 20);
+    }
+
+    pub fn draw_bubble(
+        container_x : int,
+        y : int,
+        container_w : int,
+        max_bubble_w : int,
+        msg : str,
+        msg_len : int,
+        time_label : str,
+        is_user : int,
+        bg_user : int,
+        bg_assistant : int,
+        fg_argb : int,
+        muted_argb : int
+    ) -> int {
+        if (container_w <= 40 || max_bubble_w <= 40) { return 0; }
+        let bw = max_bubble_w;
+        if (bw > container_w - 24) { bw = container_w - 24; }
+        let bh = estimate_height(msg_len, (bw - 24) / 8);
+        let bx = container_x + 12;
+        let bg = bg_assistant;
+        if (is_user != 0) {
+            bx = container_x + container_w - bw - 12;
+            bg = bg_user;
+        }
+        win_rounded_rect(bx, y, bw, bh, 12, bg);
+        phx_disp_text_wrap(bx + 12, y + 10, bw - 24, msg, fg_argb, 1);
+        win_text(bx + bw - win_text_width(time_label, 1) - 10, y + bh - 18, time_label, muted_argb, 1);
+        return bh;
+    }
+}
