@@ -1,0 +1,43 @@
+// Arborescence UI/UX (Engine.TreeView) : explorateur hiérarchique, indentation, dossiers et sélection.
+module Engine.TreeView {
+    pub fn indent_x(base_x : int, depth : int, step_px : int) -> int {
+        if (depth <= 0 || step_px <= 0) { return base_x; }
+        return base_x + (depth * step_px);
+    }
+
+    pub fn draw_tree_row(
+        x : int,
+        y : int,
+        w : int,
+        h : int,
+        depth : int,
+        is_dir : int,
+        expanded : int,
+        selected : int,
+        label_text : str,
+        sel_bg : int,
+        fg_argb : int,
+        muted_argb : int,
+        clicked_mask : int
+    ) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        let mx = win_mx();
+        let my = win_my();
+        let hov = 0;
+        if (mx >= x && my >= y && mx < x + w && my < y + h) { hov = 1; }
+        if (selected != 0) {
+            win_rounded_rect(x, y, w, h, 5, sel_bg);
+        } else if (hov != 0) {
+            win_rounded_rect(x, y, w, h, 5, 0x22FFFFFF);
+        }
+        let ix = indent_x(x + 8, depth, 16);
+        let glyph = " ";
+        if (is_dir != 0) {
+            if (expanded != 0) { glyph = "v"; } else { glyph = ">"; }
+        }
+        win_text(ix, y + (h / 2) - 7, glyph, muted_argb, 1);
+        win_text(ix + 14, y + (h / 2) - 7, label_text, fg_argb, 1);
+        if (hov != 0 && ((clicked_mask & 1) != 0)) { return 1; }
+        return 0;
+    }
+}

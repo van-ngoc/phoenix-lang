@@ -1,0 +1,55 @@
+// Moteur Calendrier / DatePicker UI (Engine.CalendarUI) : jours par mois, années bissextiles et grille 7 colonnes.
+module Engine.CalendarUI {
+    pub fn is_leap_year(year : int) -> int {
+        if ((year % 400) == 0) { return 1; }
+        if ((year % 100) == 0) { return 0; }
+        if ((year % 4) == 0) { return 1; }
+        return 0;
+    }
+
+    pub fn days_in_month(month : int, year : int) -> int {
+        if (month < 1 || month > 12) { return 0; }
+        if (month == 2) {
+            if (is_leap_year(year) != 0) { return 29; }
+            return 28;
+        }
+        if (month == 4 || month == 6 || month == 9 || month == 11) { return 30; }
+        return 31;
+    }
+
+    pub fn cell_x(origin_x : int, col : int, cell_w : int, gap : int) -> int {
+        if (col <= 0) { return origin_x; }
+        return origin_x + (col * (cell_w + gap));
+    }
+
+    pub fn cell_y(origin_y : int, row : int, cell_h : int, gap : int) -> int {
+        if (row <= 0) { return origin_y; }
+        return origin_y + (row * (cell_h + gap));
+    }
+
+    pub fn draw_day_cell(
+        x : int,
+        y : int,
+        sz : int,
+        day_label : str,
+        selected : int,
+        is_today : int,
+        sel_bg : int,
+        fg_argb : int,
+        clicked_mask : int
+    ) -> int {
+        if (sz <= 0) { return 0; }
+        let mx = win_mx();
+        let my = win_my();
+        let hov = 0;
+        if (mx >= x && my >= y && mx < x + sz && my < y + sz) { hov = 1; }
+        if (selected != 0) {
+            win_rounded_rect(x, y, sz, sz, sz / 2, sel_bg);
+        } else if (is_today != 0) {
+            win_ring(x + (sz / 2), y + (sz / 2), sz / 2, 1, sel_bg);
+        }
+        win_text(x + (sz / 2) - 6, y + (sz / 2) - 7, day_label, fg_argb, 1);
+        if (hov != 0 && ((clicked_mask & 1) != 0)) { return 1; }
+        return 0;
+    }
+}
