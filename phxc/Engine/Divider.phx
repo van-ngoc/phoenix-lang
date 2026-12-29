@@ -1,0 +1,29 @@
+// Composant Divider (Engine.Divider) : séparateurs horizontaux, verticaux et avec libellé centré.
+module Engine.Divider {
+    pub fn draw_h(x : int, y : int, w : int, argb : int) -> int {
+        if (w <= 0) { return 0; }
+        win_line(x, y, x + w, y, 1, argb);
+        return 1;
+    }
+
+    pub fn draw_v(x : int, y : int, h : int, argb : int) -> int {
+        if (h <= 0) { return 0; }
+        win_line(x, y, x, y + h, 1, argb);
+        return 1;
+    }
+
+    pub fn draw_h_labeled(x : int, y : int, w : int, label_text : str, line_argb : int, fg_argb : int) -> int {
+        if (w <= 0) { return 0; }
+        let tw = win_text_width(label_text, 1);
+        let gap = 12;
+        if (w <= tw + (gap * 2)) {
+            win_text(x, y - 7, label_text, fg_argb, 1);
+            return 1;
+        }
+        let side_w = (w - tw - (gap * 2)) / 2;
+        win_line(x, y, x + side_w, y, 1, line_argb);
+        win_text(x + side_w + gap, y - 7, label_text, fg_argb, 1);
+        win_line(x + side_w + gap + tw + gap, y, x + w, y, 1, line_argb);
+        return 1;
+    }
+}
