@@ -1,0 +1,45 @@
+// Composant OnboardingModal (Engine.OnboardingModal) : modale d'accueil multi-étapes Passer / Suivant.
+module Engine.OnboardingModal {
+    pub fn draw_onboarding(
+        w : int,
+        h : int,
+        step : int,
+        total_steps : int,
+        title : str,
+        body : str,
+        bg_argb : int,
+        border_argb : int,
+        accent_argb : int,
+        fg_argb : int,
+        muted_argb : int,
+        clicked_mask : int
+    ) -> int {
+        let ww = win_w();
+        let wh = win_h();
+        if (ww <= 0 || wh <= 0 || w <= 160 || h <= 140) { return 0; }
+        win_rect(0, 0, ww, wh, 0x99000000);
+        let x = (ww - w) / 2;
+        let y = (wh - h) / 2;
+        win_shadow_rect(x, y, w, h, 14, 18, 0x80000000);
+        win_rounded_rect(x, y, w, h, 14, border_argb);
+        win_rounded_rect(x + 1, y + 1, w - 2, h - 2, 13, bg_argb);
+
+        win_text(x + 24, y + 24, title, fg_argb, 2);
+        phx_disp_text_wrap(x + 24, y + 60, w - 48, body, muted_argb, 1);
+
+        let by = y + h - 48;
+        win_text(x + 24, by + 8, "Passer", muted_argb, 1);
+        let next_lbl = "Suivant";
+        if (step + 1 >= total_steps) { next_lbl = "Terminer"; }
+        win_rounded_rect(x + w - 124, by, 100, 32, 8, accent_argb);
+        win_text(x + w - 98, by + 9, next_lbl, 0xFFFFFFFF, 1);
+
+        let mx = win_mx();
+        let my = win_my();
+        if ((clicked_mask & 1) != 0) {
+            if (mx >= x + 20 && my >= by && mx < x + 90 && my < by + 32) { return 1; }
+            if (mx >= x + w - 124 && my >= by && mx < x + w - 24 && my < by + 32) { return 2; }
+        }
+        return 0;
+    }
+}

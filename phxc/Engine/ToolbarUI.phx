@@ -1,0 +1,37 @@
+// Composant ToolbarUI (Engine.ToolbarUI) : barre d'outils studio/éditeur avec boutons actifs.
+module Engine.ToolbarUI {
+    pub fn draw_toolbar_bg(y : int, h : int, bg_argb : int, border_argb : int) -> int {
+        let ww = win_w();
+        if (ww <= 0 || h <= 0) { return 0; }
+        win_rect(0, y, ww, h, bg_argb);
+        win_line(0, y + h - 1, ww, y + h - 1, 1, border_argb);
+        return 1;
+    }
+
+    pub fn draw_tool_btn(
+        x : int,
+        y : int,
+        w : int,
+        h : int,
+        label_text : str,
+        active : int,
+        active_bg : int,
+        fg_argb : int,
+        clicked_mask : int
+    ) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        let mx = win_mx();
+        let my = win_my();
+        let hov = 0;
+        if (mx >= x && my >= y && mx < x + w && my < y + h) { hov = 1; }
+        if (active != 0) {
+            win_rounded_rect(x, y, w, h, 6, active_bg);
+        } else if (hov != 0) {
+            win_rounded_rect(x, y, w, h, 6, 0x22FFFFFF);
+        }
+        let tw = win_text_width(label_text, 1);
+        win_text(x + ((w - tw) / 2), y + (h / 2) - 7, label_text, fg_argb, 1);
+        if (hov != 0 && ((clicked_mask & 1) != 0)) { return 1; }
+        return 0;
+    }
+}
