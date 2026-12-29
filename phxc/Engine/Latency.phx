@@ -1,0 +1,37 @@
+// Moteur de latence (Engine.Latency) : mesure RTT, gigue (jitter), lissage EWMA et conformité SLA.
+module Engine.Latency {
+    pub fn sla_realtime_ms() -> int { return 50; }
+    pub fn sla_interactive_ms() -> int { return 250; }
+    pub fn sla_batch_ms() -> int { return 5000; }
+
+    pub fn delta_ms(start_ms : int, end_ms : int) -> int {
+        if (end_ms <= start_ms) { return 0; }
+        return end_ms - start_ms;
+    }
+
+    pub fn jitter_ms(prev_ms : int, curr_ms : int) -> int {
+        let d = curr_ms - prev_ms;
+        if (d < 0) { return -d; }
+        return d;
+    }
+
+    pub fn ewma_ms(prev_avg_ms : int, sample_ms : int, alpha_milli : int) -> int {
+        let a = alpha_milli;
+        if (a < 0) { a = 0; }
+        if (a > 1000) { a = 1000; }
+        return ((a * sample_ms) + ((1000 - a) * prev_avg_ms)) / 1000;
+    }
+
+    pub fn within_sla(latency_ms : int, sla_ms : int) -> int {
+        if (latency_ms < 0 || sla_ms <= 0) { return 0; }
+        if (latency_ms <= sla_ms) { return 1; }
+        return 0;
+    }
+
+    pub fn is_spike(sample_ms : int, baseline_ms : int, factor_milli : int) -> int {
+        if (sample_ms <= 0 || baseline_ms <= 0 || factor_milli <= 0) { return 0; }
+        let threshold = (baseline_ms * factor_milli) / 1000;
+        if (sample_ms > threshold) { return 1; }
+        return 0;
+    }
+}
