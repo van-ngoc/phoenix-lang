@@ -1,0 +1,46 @@
+// Moteur de vérification et d'auto-correction (Engine.SelfHealingLoop) : analyse de logs build/runtime et stabilisation.
+module Engine.SelfHealingLoop {
+    pub fn log_source_build() -> int { return 1; }
+    pub fn log_source_runtime() -> int { return 2; }
+    pub fn log_source_test() -> int { return 3; }
+
+    pub fn err_none() -> int { return 0; }
+    pub fn err_syntax() -> int { return 1; }
+    pub fn err_type() -> int { return 2; }
+    pub fn err_runtime_crash() -> int { return 3; }
+    pub fn err_assertion() -> int { return 4; }
+
+    pub fn loop_verifying() -> int { return 1; }
+    pub fn loop_fixing() -> int { return 2; }
+    pub fn loop_stabilized() -> int { return 3; }
+    pub fn loop_escalated() -> int { return 4; }
+
+    pub fn classify_failure(build_errors : int, type_errors : int, exit_code : int, failed_asserts : int) -> int {
+        if (build_errors > 0) { return 1; }
+        if (type_errors > 0) { return 2; }
+        if (exit_code != 0 && failed_asserts == 0) { return 3; }
+        if (failed_asserts > 0) { return 4; }
+        return 0;
+    }
+
+    pub fn is_stabilized(consecutive_passes : int, required_passes : int, build_errors : int, runtime_errors : int) -> int {
+        if (build_errors != 0 || runtime_errors != 0 || required_passes <= 0) { return 0; }
+        if (consecutive_passes >= required_passes) { return 1; }
+        return 0;
+    }
+
+    pub fn should_abort_loop(attempts : int, max_attempts : int, repeated_same_error : int, max_repeat : int) -> int {
+        if (max_attempts > 0 && attempts >= max_attempts) { return 1; }
+        if (max_repeat > 0 && repeated_same_error >= max_repeat) { return 1; }
+        return 0;
+    }
+
+    pub fn next_healing_state(build_ok : int, runtime_ok : int, consecutive_passes : int, required_passes : int, attempts : int, max_attempts : int) -> int {
+        if (build_ok != 0 && runtime_ok != 0) {
+            if (required_passes > 0 && consecutive_passes >= required_passes) { return 3; }
+            return 1;
+        }
+        if (max_attempts > 0 && attempts >= max_attempts) { return 4; }
+        return 2;
+    }
+}

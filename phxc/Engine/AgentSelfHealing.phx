@@ -1,0 +1,30 @@
+// Agent Vérification & Auto-Correction (Engine.AgentSelfHealing) : passage de relais QA -> Développeur jusqu'à stabilisation.
+module Engine.AgentSelfHealing {
+    pub fn actor_done() -> int { return 0; }
+    pub fn actor_qa() -> int { return 1; }
+    pub fn actor_developer() -> int { return 2; }
+
+    pub fn qa_handoff_ready(has_error_log : int, has_file_line : int, has_repro_cmd : int) -> int {
+        if (has_error_log == 0 || has_file_line == 0 || has_repro_cmd == 0) { return 0; }
+        return 1;
+    }
+
+    pub fn developer_fix_allowed(handoff_ok : int, attempts : int, max_attempts : int, diff_budget_ok : int) -> int {
+        if (handoff_ok == 0 || diff_budget_ok == 0) { return 0; }
+        if (attempts < 0 || max_attempts <= 0 || attempts >= max_attempts) { return 0; }
+        return 1;
+    }
+
+    pub fn route_next_actor(build_ok : int, runtime_ok : int, stabilized : int) -> int {
+        if (stabilized != 0) { return 0; }
+        if (build_ok == 0 || runtime_ok == 0) { return 2; }
+        return 1;
+    }
+
+    pub fn convergence_rate_milli(initial_errors : int, remaining_errors : int) -> int {
+        if (initial_errors <= 0) { return 1000; }
+        if (remaining_errors <= 0) { return 1000; }
+        if (remaining_errors >= initial_errors) { return 0; }
+        return ((initial_errors - remaining_errors) * 1000) / initial_errors;
+    }
+}
