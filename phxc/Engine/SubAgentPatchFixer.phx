@@ -1,0 +1,19 @@
+// Sous-agent Correcteur (Engine.SubAgentPatchFixer) : lecture de stack trace, patchs ciblés (diffs) et vérification.
+module Engine.SubAgentPatchFixer {
+    pub fn trace_has_location(file_found : int, line_num : int, col_num : int) -> int {
+        if (file_found == 0 || line_num <= 0 || col_num < 0) { return 0; }
+        return 1;
+    }
+
+    pub fn can_apply_patch(target_matched : int, hunk_lines : int, max_hunk_lines : int, retries_done : int, max_retries : int) -> int {
+        if (target_matched == 0 || hunk_lines <= 0 || max_hunk_lines <= 0) { return 0; }
+        if (hunk_lines > max_hunk_lines) { return 0; }
+        if (retries_done < 0 || max_retries <= 0 || retries_done >= max_retries) { return 0; }
+        return 1;
+    }
+
+    pub fn patch_verified(applied_ok : int, retest_passed : int, no_new_errors : int) -> int {
+        if (applied_ok == 0 || retest_passed == 0 || no_new_errors == 0) { return 0; }
+        return 1;
+    }
+}

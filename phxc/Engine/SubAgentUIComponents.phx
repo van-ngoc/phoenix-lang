@@ -1,0 +1,50 @@
+// Sous-agent Composants UI (Engine.SubAgentUIComponents) : formulaires, tableaux, graphiques, modales et accessibilité (WCAG).
+module Engine.SubAgentUIComponents {
+    pub fn comp_form() -> int { return 1; }
+    pub fn comp_table() -> int { return 2; }
+    pub fn comp_chart() -> int { return 3; }
+    pub fn comp_modal() -> int { return 4; }
+    pub fn comp_card() -> int { return 5; }
+
+    pub fn a11y_level_a() -> int { return 1; }
+    pub fn a11y_level_aa() -> int { return 2; }
+    pub fn a11y_level_aaa() -> int { return 3; }
+
+    pub fn select_component(needs_input : int, needs_tabular : int, needs_viz : int, needs_overlay : int) -> int {
+        if (needs_overlay != 0) { return 4; }
+        if (needs_viz != 0) { return 3; }
+        if (needs_tabular != 0) { return 2; }
+        if (needs_input != 0) { return 1; }
+        return 5;
+    }
+
+    pub fn form_schema_valid(fields_count : int, has_labels : int, has_validation : int) -> int {
+        if (fields_count <= 0 || has_labels == 0 || has_validation == 0) { return 0; }
+        return 1;
+    }
+
+    pub fn table_pagination_pages(total_rows : int, page_size : int) -> int {
+        if (total_rows <= 0 || page_size <= 0) { return 0; }
+        return (total_rows + page_size - 1) / page_size;
+    }
+
+    pub fn chart_series_supported(series_count : int, max_series : int) -> int {
+        if (series_count <= 0 || max_series <= 0 || series_count > max_series) { return 0; }
+        return 1;
+    }
+
+    pub fn modal_a11y_ready(has_backdrop : int, esc_closes : int, focus_trapped : int) -> int {
+        if (has_backdrop == 0 || esc_closes == 0 || focus_trapped == 0) { return 0; }
+        return 1;
+    }
+
+    pub fn touch_target_ok(w_px : int, h_px : int) -> int {
+        if (w_px >= 44 && h_px >= 44) { return 1; }
+        return 0;
+    }
+
+    pub fn a11y_audit_passed(has_aria_label : int, keyboard_nav : int, focus_visible : int, min_contrast_ok : int) -> int {
+        if (has_aria_label == 0 || keyboard_nav == 0 || focus_visible == 0 || min_contrast_ok == 0) { return 0; }
+        return 1;
+    }
+}

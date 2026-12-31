@@ -1,0 +1,18 @@
+// Sous-agent Analyse statique (Engine.SubAgentStaticAnalysis) : linters, vérificateurs de types et score de conformité.
+module Engine.SubAgentStaticAnalysis {
+    pub fn tool_typecheck() -> int { return 1; }
+    pub fn tool_linter() -> int { return 2; }
+    pub fn tool_security_scan() -> int { return 3; }
+
+    pub fn static_check_passed(type_errors : int, lint_errors : int, warnings : int, max_warnings : int) -> int {
+        if (type_errors != 0 || lint_errors != 0) { return 0; }
+        if (warnings < 0 || max_warnings < 0 || warnings > max_warnings) { return 0; }
+        return 1;
+    }
+
+    pub fn strictness_score_milli(passed_rules : int, total_rules : int) -> int {
+        if (total_rules <= 0 || passed_rules <= 0) { return 0; }
+        if (passed_rules >= total_rules) { return 1000; }
+        return (passed_rules * 1000) / total_rules;
+    }
+}
