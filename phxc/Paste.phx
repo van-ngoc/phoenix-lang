@@ -1,0 +1,26 @@
+// Module standard Paste (phxc/Paste.phx) : collage depuis le presse-papiers, remplacement de sélection et bornes.
+module Paste {
+    pub fn can_paste(clipboard_len : int, readonly : int) -> int {
+        if (clipboard_len <= 0 || readonly != 0) { return 0; }
+        return 1;
+    }
+
+    pub fn paste_insert_len(total_len : int, sel_start : int, sel_end : int, clip_len : int, max_len : int) -> int {
+        if (total_len < 0 || sel_start < 0 || sel_end < sel_start || sel_end > total_len || clip_len < 0) {
+            return total_len;
+        }
+        let next = total_len - (sel_end - sel_start) + clip_len;
+        if (max_len > 0 && next > max_len) { return max_len; }
+        return next;
+    }
+
+    pub fn paste_cursor_after(sel_start : int, clip_len : int) -> int {
+        if (sel_start < 0) { return 0; }
+        if (clip_len < 0) { return sel_start; }
+        return sel_start + clip_len;
+    }
+
+    pub fn paste_from_clipboard() -> str {
+        return phx_disp_clipboard_get();
+    }
+}
