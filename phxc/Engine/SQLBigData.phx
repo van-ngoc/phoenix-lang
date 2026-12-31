@@ -1,0 +1,114 @@
+// Module standard SQLBigData (phxc/SQLBigData.phx) : optimiseur SQL distribué, jointures, pushdown, shuffle et spill (100 Go à 1+ Po).
+module SQLBigData {
+    pub fn op_scan() -> int { return 1; }
+    pub fn op_filter() -> int { return 2; }
+    pub fn op_project() -> int { return 3; }
+    pub fn op_join() -> int { return 4; }
+    pub fn op_aggregate() -> int { return 5; }
+    pub fn op_sort() -> int { return 6; }
+
+    pub fn join_broadcast() -> int { return 1; }
+    pub fn join_shuffle_hash() -> int { return 2; }
+    pub fn join_sort_merge() -> int { return 3; }
+
+    pub fn tier_small() -> int { return 1; }
+    pub fn tier_hundred_gb() -> int { return 2; }
+    pub fn tier_terabyte() -> int { return 3; }
+    pub fn tier_petabyte() -> int { return 4; }
+
+    pub fn scale_tier(dataset_gb : int) -> int {
+        if (dataset_gb < 100) { return 1; }
+        if (dataset_gb < 1000) { return 2; }
+        if (dataset_gb < 1000000) { return 3; }
+        return 4;
+    }
+
+    pub fn folder_parquet_files_count(folder_gb : int, file_mb : int) -> int {
+        if (folder_gb <= 0 || file_mb <= 0) { return 0; }
+        let total_mb = folder_gb * 1024;
+        return (total_mb + file_mb - 1) / file_mb;
+    }
+
+    pub fn checkpoint_query_needed(scanned_gb : int, last_ckpt_gb : int, interval_gb : int) -> int {
+        if (scanned_gb < 0 || last_ckpt_gb < 0 || interval_gb <= 0) { return 0; }
+        if (scanned_gb - last_ckpt_gb >= interval_gb) { return 1; }
+        return 0;
+    }
+
+    pub fn choose_join_strategy(left_gb : int, right_gb : int, broadcast_limit_gb : int) -> int {
+        if (left_gb <= 0 || right_gb <= 0) { return 1; }
+        let smaller = left_gb;
+        if (right_gb < smaller) { smaller = right_gb; }
+        if (broadcast_limit_gb > 0 && smaller <= broadcast_limit_gb) { return 1; }
+        if (smaller <= 500) { return 2; }
+        return 3;
+    }
+
+    pub fn predicate_pushdown_gain_milli(total_rows_m : int, kept_rows_m : int) -> int {
+        if (total_rows_m <= 0 || kept_rows_m < 0) { return 0; }
+        if (kept_rows_m >= total_rows_m) { return 0; }
+        return ((total_rows_m - kept_rows_m) * 1000) / total_rows_m;
+    }
+
+    pub fn partition_pruning_gb(table_gb : int, matched_parts : int, total_parts : int) -> int {
+        if (table_gb <= 0 || matched_parts <= 0 || total_parts <= 0) { return 0; }
+        if (matched_parts >= total_parts) { return table_gb; }
+        return (table_gb * matched_parts) / total_parts;
+    }
+
+    pub fn column_projection_gb(table_gb : int, select_cols : int, total_cols : int) -> int {
+        if (table_gb <= 0 || select_cols <= 0 || total_cols <= 0) { return 0; }
+        if (select_cols >= total_cols) { return table_gb; }
+        return (table_gb * select_cols) / total_cols;
+    }
+
+    pub fn effective_scan_gb(table_gb : int, matched_parts : int, total_parts : int, select_cols : int, total_cols : int) -> int {
+        let pruned = SQLBigData.partition_pruning_gb(table_gb, matched_parts, total_parts);
+        return SQLBigData.column_projection_gb(pruned, select_cols, total_cols);
+    }
+
+    pub fn shuffle_partitions(scan_gb : int, target_part_mb : int, min_parts : int, max_parts : int) -> int {
+        if (scan_gb <= 0 || target_part_mb <= 0 || min_parts <= 0 || max_parts < min_parts) { return 0; }
+        let p = (scan_gb * 1024) / target_part_mb;
+        if (p < min_parts) { return min_parts; }
+        if (p > max_parts) { return max_parts; }
+        return p;
+    }
+
+    pub fn spill_to_disk_needed(partition_mb : int, exec_mem_mb : int) -> int {
+        if (partition_mb <= 0 || exec_mem_mb <= 0) { return 0; }
+        if (partition_mb > exec_mem_mb) { return 1; }
+        return 0;
+    }
+
+    pub fn map_reduce_stages(has_filter : int, has_join : int, has_agg : int, has_sort : int) -> int {
+        let s = 1;
+        if (has_join != 0) { s = s + 1; }
+        if (has_agg != 0) { s = s + 1; }
+        if (has_sort != 0) { s = s + 1; }
+        if (has_filter != 0 && s == 1) { return 1; }
+        return s;
+    }
+
+    pub fn distributed_sql_eta_sec(scan_gb : int, shuffle_gb : int, executors : int, bw_mb_s : int) -> int {
+        if (scan_gb < 0 || shuffle_gb < 0) { return 0; }
+        if (executors <= 0 || bw_mb_s <= 0) { return -1; }
+        let total_gb = scan_gb + shuffle_gb;
+        if (total_gb <= 0) { return 0; }
+        return (total_gb * 1024) / (executors * bw_mb_s);
+    }
+
+    pub fn skew_detected(max_part_mb : int, avg_part_mb : int, max_ratio_milli : int) -> int {
+        if (max_part_mb <= 0 || avg_part_mb <= 0 || max_ratio_milli <= 0) { return 0; }
+        let ratio = (max_part_mb * 1000) / avg_part_mb;
+        if (ratio > max_ratio_milli) { return 1; }
+        return 0;
+    }
+
+    pub fn query_admission_ok(running_queries : int, max_concurrent : int, needed_mem_gb : int, cluster_free_gb : int) -> int {
+        if (running_queries < 0 || max_concurrent <= 0 || needed_mem_gb < 0 || cluster_free_gb < 0) { return 0; }
+        if (running_queries >= max_concurrent) { return 0; }
+        if (needed_mem_gb > cluster_free_gb) { return 0; }
+        return 1;
+    }
+}
