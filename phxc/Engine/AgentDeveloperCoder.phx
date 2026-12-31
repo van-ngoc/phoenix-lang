@@ -1,0 +1,24 @@
+// Agent Développeur / Codeur (Engine.AgentDeveloperCoder) : dispatch Frontend/Backend/Intégration, budget diff et qualité.
+module Engine.AgentDeveloperCoder {
+    pub fn subagent_frontend() -> int { return 1; }
+    pub fn subagent_backend() -> int { return 2; }
+    pub fn subagent_integration() -> int { return 3; }
+
+    pub fn dispatch_coder_subagent(needs_ui : int, needs_api : int, needs_config : int) -> int {
+        if (needs_config != 0) { return 3; }
+        if (needs_api != 0) { return 2; }
+        if (needs_ui != 0) { return 1; }
+        return 2;
+    }
+
+    pub fn diff_within_budget(files_changed : int, max_files : int, lines_changed : int, max_lines : int) -> int {
+        if (files_changed <= 0 || max_files <= 0 || lines_changed < 0 || max_lines <= 0) { return 0; }
+        if (files_changed > max_files || lines_changed > max_lines) { return 0; }
+        return 1;
+    }
+
+    pub fn code_ready_for_review(lint_ok : int, typecheck_ok : int, unit_tests_ok : int) -> int {
+        if (lint_ok == 0 || typecheck_ok == 0 || unit_tests_ok == 0) { return 0; }
+        return 1;
+    }
+}

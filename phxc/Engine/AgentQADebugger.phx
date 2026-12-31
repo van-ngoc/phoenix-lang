@@ -1,0 +1,30 @@
+// Agent QA / Débogueur (Engine.AgentQADebugger) : orchestration analyse statique, tests/runtime et correcteur.
+module Engine.AgentQADebugger {
+    pub fn subagent_static_analysis() -> int { return 1; }
+    pub fn subagent_test_runtime() -> int { return 2; }
+    pub fn subagent_patch_fixer() -> int { return 3; }
+
+    pub fn stage_passed() -> int { return 0; }
+    pub fn stage_static() -> int { return 1; }
+    pub fn stage_runtime() -> int { return 2; }
+    pub fn stage_fix() -> int { return 3; }
+    pub fn stage_failed() -> int { return 4; }
+
+    pub fn next_qa_stage(static_ok : int, runtime_ok : int, retries_done : int, max_retries : int) -> int {
+        if (static_ok == 0) {
+            if (retries_done < max_retries) { return 3; }
+            return 4;
+        }
+        if (runtime_ok == 0) {
+            if (retries_done < max_retries) { return 3; }
+            return 4;
+        }
+        return 0;
+    }
+
+    pub fn qa_gate_passed(static_errors : int, failed_tests : int, console_errors : int, visual_diff_milli : int, max_visual_diff_milli : int) -> int {
+        if (static_errors != 0 || failed_tests != 0 || console_errors != 0) { return 0; }
+        if (visual_diff_milli < 0 || max_visual_diff_milli < 0 || visual_diff_milli > max_visual_diff_milli) { return 0; }
+        return 1;
+    }
+}

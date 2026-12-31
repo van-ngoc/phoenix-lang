@@ -1,0 +1,77 @@
+// Agent Orchestrateur / Planificateur (Engine.AgentOrchestratorPlanner) : décomposition, DAG, routage de rôles, replanification et budget.
+module Engine.AgentOrchestratorPlanner {
+    pub fn role_planner() -> int { return 1; }
+    pub fn role_researcher() -> int { return 2; }
+    pub fn role_executor() -> int { return 3; }
+    pub fn role_verifier() -> int { return 4; }
+
+    pub fn plan_draft() -> int { return 0; }
+    pub fn plan_executing() -> int { return 1; }
+    pub fn plan_replanning() -> int { return 2; }
+    pub fn plan_completed() -> int { return 3; }
+    pub fn plan_aborted() -> int { return 4; }
+
+    pub fn can_decompose_goal(depth : int, max_depth : int, subgoals : int, max_subgoals : int) -> int {
+        if (depth < 0 || max_depth <= 0 || subgoals <= 0 || max_subgoals <= 0) { return 0; }
+        if (depth >= max_depth || subgoals > max_subgoals) { return 0; }
+        return 1;
+    }
+
+    pub fn step_is_ready(deps_total : int, deps_done : int, deps_failed : int) -> int {
+        if (deps_total < 0 || deps_done < 0 || deps_failed > 0) { return 0; }
+        if (deps_done >= deps_total) { return 1; }
+        return 0;
+    }
+
+    pub fn route_agent_role(needs_search : int, needs_exec : int, needs_verify : int) -> int {
+        if (needs_verify != 0) { return 4; }
+        if (needs_exec != 0) { return 3; }
+        if (needs_search != 0) { return 2; }
+        return 1;
+    }
+
+    pub fn parallel_wave_count(total_steps : int, max_parallel : int) -> int {
+        if (total_steps <= 0 || max_parallel <= 0) { return 0; }
+        return (total_steps + max_parallel - 1) / max_parallel;
+    }
+
+    pub fn should_replan(failed_steps : int, replans_done : int, max_replans : int) -> int {
+        if (failed_steps <= 0 || replans_done < 0 || max_replans <= 0) { return 0; }
+        if (replans_done >= max_replans) { return 0; }
+        return 1;
+    }
+
+    pub fn plan_budget_ok(est_tokens : int, est_ms : int, max_tokens : int, max_ms : int) -> int {
+        if (est_tokens < 0 || est_ms < 0 || max_tokens <= 0 || max_ms <= 0) { return 0; }
+        if (est_tokens > max_tokens || est_ms > max_ms) { return 0; }
+        return 1;
+    }
+
+    pub fn priority_score_milli(impact_milli : int, urgency_milli : int, cost_milli : int) -> int {
+        let imp = impact_milli;
+        if (imp < 0) { imp = 0; }
+        if (imp > 1000) { imp = 1000; }
+        let urg = urgency_milli;
+        if (urg < 0) { urg = 0; }
+        if (urg > 1000) { urg = 1000; }
+        let cost = cost_milli;
+        if (cost < 0) { cost = 0; }
+        if (cost > 1000) { cost = 1000; }
+        let s = ((imp + urg) / 2) - (cost / 4);
+        if (s < 0) { return 0; }
+        if (s > 1000) { return 1000; }
+        return s;
+    }
+
+    pub fn next_plan_state(curr_state : int, done_steps : int, failed_steps : int, total_steps : int, replans_done : int, max_replans : int) -> int {
+        if (total_steps <= 0 || done_steps >= total_steps) { return 3; }
+        if (failed_steps > 0) {
+            if (Engine.AgentOrchestratorPlanner.should_replan(failed_steps, replans_done, max_replans) != 0) {
+                return 2;
+            }
+            return 4;
+        }
+        if (curr_state == 0) { return 1; }
+        return curr_state;
+    }
+}
