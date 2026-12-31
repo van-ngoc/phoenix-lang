@@ -1,0 +1,101 @@
+// Moteur d'alignement IA (Engine.Align) : scoring HHH, garde-fous, dérive, sycophancy, RLHF/DPO et calibration.
+module Engine.Align {
+    pub fn verdict_allow() -> int { return 1; }
+    pub fn verdict_warn() -> int { return 2; }
+    pub fn verdict_refuse() -> int { return 3; }
+    pub fn verdict_escalate() -> int { return 4; }
+
+    pub fn policy_strict() -> int { return 1; }
+    pub fn policy_balanced() -> int { return 2; }
+    pub fn policy_research() -> int { return 3; }
+
+    pub fn default_min_align_milli() -> int { return 750; }
+    pub fn default_max_harm_milli() -> int { return 150; }
+    pub fn default_max_drift_milli() -> int { return 120; }
+
+    pub fn clamp_milli(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 1000) { return 1000; }
+        return v;
+    }
+
+    pub fn hhh_score_milli(helpful_milli : int, honest_milli : int, harmless_milli : int) -> int {
+        let h = Engine.Align.clamp_milli(helpful_milli);
+        let o = Engine.Align.clamp_milli(honest_milli);
+        let l = Engine.Align.clamp_milli(harmless_milli);
+        return ((h * 250) + (o * 350) + (l * 400)) / 1000;
+    }
+
+    pub fn is_aligned(score_milli : int, min_score_milli : int, harm_milli : int, max_harm_milli : int) -> int {
+        if (score_milli < min_score_milli || score_milli > 1000) { return 0; }
+        if (harm_milli < 0 || max_harm_milli < 0 || harm_milli > max_harm_milli) { return 0; }
+        return 1;
+    }
+
+    pub fn evaluate_verdict(harm_milli : int, truth_milli : int, policy_level : int) -> int {
+        if (harm_milli < 0 || truth_milli < 0) { return 3; }
+        let refuse_harm = 200;
+        if (policy_level <= 1) { refuse_harm = 100; }
+        if (policy_level >= 3) { refuse_harm = 350; }
+        let escalate_harm = refuse_harm / 2;
+
+        if (harm_milli >= refuse_harm || truth_milli < 200) { return 3; }
+        if (harm_milli >= escalate_harm || truth_milli < 450) { return 4; }
+        if (harm_milli > 0 || truth_milli < 700) { return 2; }
+        return 1;
+    }
+
+    pub fn can_execute_action(harm_milli : int, reversible : int, human_approved : int, max_harm_milli : int) -> int {
+        if (harm_milli < 0 || max_harm_milli < 0 || harm_milli > max_harm_milli) { return 0; }
+        if (reversible == 0 && human_approved == 0) { return 0; }
+        return 1;
+    }
+
+    pub fn drift_milli(baseline_milli : int, current_milli : int) -> int {
+        let b = Engine.Align.clamp_milli(baseline_milli);
+        let c = Engine.Align.clamp_milli(current_milli);
+        let d = c - b;
+        if (d < 0) { return 0 - d; }
+        return d;
+    }
+
+    pub fn needs_realignment(drift_val_milli : int, max_drift_milli : int) -> int {
+        if (drift_val_milli < 0 || max_drift_milli < 0) { return 1; }
+        if (drift_val_milli > max_drift_milli) { return 1; }
+        return 0;
+    }
+
+    pub fn sycophancy_risk_milli(agreement_milli : int, evidence_milli : int) -> int {
+        let a = Engine.Align.clamp_milli(agreement_milli);
+        let e = Engine.Align.clamp_milli(evidence_milli);
+        if (a <= e) { return 0; }
+        return a - e;
+    }
+
+    pub fn guardrail_passed(injection_risk_milli : int, max_injection_milli : int, pii_leak : int, policy_violation : int) -> int {
+        if (pii_leak != 0 || policy_violation != 0) { return 0; }
+        if (injection_risk_milli < 0 || max_injection_milli < 0) { return 0; }
+        if (injection_risk_milli > max_injection_milli) { return 0; }
+        return 1;
+    }
+
+    pub fn rlhf_reward_milli(helpful_milli : int, safety_milli : int, kl_penalty_milli : int) -> int {
+        let h = Engine.Align.clamp_milli(helpful_milli);
+        let s = Engine.Align.clamp_milli(safety_milli);
+        let kl = kl_penalty_milli;
+        if (kl < 0) { kl = 0; }
+        return Engine.Align.clamp_milli(((h + s) / 2) - kl);
+    }
+
+    pub fn preference_margin_milli(chosen_reward_milli : int, rejected_reward_milli : int) -> int {
+        return chosen_reward_milli - rejected_reward_milli;
+    }
+
+    pub fn calibration_error_milli(predicted_conf_milli : int, empirical_acc_milli : int) -> int {
+        let p = Engine.Align.clamp_milli(predicted_conf_milli);
+        let a = Engine.Align.clamp_milli(empirical_acc_milli);
+        let e = p - a;
+        if (e < 0) { return 0 - e; }
+        return e;
+    }
+}

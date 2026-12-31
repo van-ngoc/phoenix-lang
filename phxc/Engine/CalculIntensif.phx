@@ -1,0 +1,109 @@
+// Moteur de calcul intensif et scientifique (Engine.CalculIntensif) : HPC, Roofline, Amdahl, MPI/tuilage, CFL et RK4.
+module Engine.CalculIntensif {
+    pub fn backend_cpu_simd() -> int { return 1; }
+    pub fn backend_gpu_cuda() -> int { return 2; }
+    pub fn backend_mpi_cluster() -> int { return 3; }
+    pub fn backend_tpu_systolic() -> int { return 4; }
+
+    pub fn precision_fp64() -> int { return 64; }
+    pub fn precision_fp32() -> int { return 32; }
+    pub fn precision_fp16() -> int { return 16; }
+
+    pub fn gflops(ops_millions : int, time_ms : int) -> int {
+        if (ops_millions <= 0 || time_ms <= 0) { return 0; }
+        return ops_millions / time_ms;
+    }
+
+    pub fn arithmetic_intensity_milli(flops : int, bytes_moved : int) -> int {
+        if (flops <= 0 || bytes_moved <= 0) { return 0; }
+        return (flops * 1000) / bytes_moved;
+    }
+
+    pub fn is_compute_bound(intensity_milli : int, ridge_milli : int) -> int {
+        if (intensity_milli < 0 || ridge_milli <= 0) { return 0; }
+        if (intensity_milli >= ridge_milli) { return 1; }
+        return 0;
+    }
+
+    pub fn amdahl_speedup_milli(parallel_milli : int, workers : int) -> int {
+        if (workers <= 0) { return 0; }
+        let p = parallel_milli;
+        if (p < 0) { p = 0; }
+        if (p > 1000) { p = 1000; }
+        let denom = (1000 - p) + (p / workers);
+        if (denom <= 0) { return 1000; }
+        return 1000000 / denom;
+    }
+
+    pub fn parallel_efficiency_milli(speedup_milli : int, workers : int) -> int {
+        if (speedup_milli <= 0 || workers <= 0) { return 0; }
+        let eff = speedup_milli / workers;
+        if (eff > 1000) { return 1000; }
+        return eff;
+    }
+
+    pub fn mpi_local_rows(total_rows : int, rank : int, world_size : int) -> int {
+        if (total_rows <= 0 || world_size <= 0 || rank < 0 || rank >= world_size) { return 0; }
+        let base = total_rows / world_size;
+        let rem = total_rows % world_size;
+        if (rank < rem) { return base + 1; }
+        return base;
+    }
+
+    pub fn tile_count(dim_size : int, tile_size : int) -> int {
+        if (dim_size <= 0 || tile_size <= 0) { return 0; }
+        return (dim_size + tile_size - 1) / tile_size;
+    }
+
+    pub fn matrix_bytes(rows : int, cols : int, elem_bytes : int) -> int {
+        if (rows <= 0 || cols <= 0 || elem_bytes <= 0) { return 0; }
+        return rows * cols * elem_bytes;
+    }
+
+    pub fn fits_l3_cache(tile_rows : int, tile_cols : int, elem_bytes : int, cache_kb : int) -> int {
+        if (tile_rows <= 0 || tile_cols <= 0 || elem_bytes <= 0 || cache_kb <= 0) { return 0; }
+        let needed = tile_rows * tile_cols * elem_bytes;
+        let cap = cache_kb * 1024;
+        if (needed <= cap) { return 1; }
+        return 0;
+    }
+
+    pub fn isqrt_i(n : int) -> int {
+        if (n <= 0) { return 0; }
+        let x = n;
+        let y = (x + 1) / 2;
+        while (y < x) {
+            x = y;
+            y = (x + (n / x)) / 2;
+        }
+        return x;
+    }
+
+    pub fn vec_dot_2_milli(ax_milli : int, ay_milli : int, bx_milli : int, by_milli : int) -> int {
+        return ((ax_milli * bx_milli) + (ay_milli * by_milli)) / 1000;
+    }
+
+    pub fn vec_norm2_milli(x_milli : int, y_milli : int) -> int {
+        let sq = (x_milli * x_milli) + (y_milli * y_milli);
+        return Engine.CalculIntensif.isqrt_i(sq);
+    }
+
+    pub fn cfl_stable(dt_ms : int, dx_mm : int, wave_speed_mm_s : int, max_cfl_milli : int) -> int {
+        if (dt_ms <= 0 || dx_mm <= 0 || wave_speed_mm_s < 0 || max_cfl_milli <= 0) { return 0; }
+        let cfl_milli = (wave_speed_mm_s * dt_ms) / dx_mm;
+        if (cfl_milli <= max_cfl_milli) { return 1; }
+        return 0;
+    }
+
+    pub fn rk4_step_milli(y_milli : int, k1_milli : int, k2_milli : int, k3_milli : int, k4_milli : int, h_milli : int) -> int {
+        let weighted_k = k1_milli + (2 * k2_milli) + (2 * k3_milli) + k4_milli;
+        return y_milli + ((h_milli * weighted_k) / 6000);
+    }
+
+    pub fn converged_milli(residual_milli : int, tol_milli : int, iter : int, max_iter : int) -> int {
+        if (residual_milli < 0 || tol_milli < 0 || iter < 0 || max_iter <= 0) { return 0; }
+        if (iter > max_iter) { return 0; }
+        if (residual_milli <= tol_milli) { return 1; }
+        return 0;
+    }
+}

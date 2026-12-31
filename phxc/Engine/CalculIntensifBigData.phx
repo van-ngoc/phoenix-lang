@@ -1,0 +1,88 @@
+// Moteur de calcul intensif gros volumes (Engine.CalculIntensifBigData) : HPC distribué, out-of-core, MPI/HDF5/DB (100 Go à 1+ To / 1+ Po).
+module Engine.CalculIntensifBigData {
+    pub fn tier_small() -> int { return 1; }
+    pub fn tier_hundred_gb() -> int { return 2; }
+    pub fn tier_terabyte() -> int { return 3; }
+    pub fn tier_petabyte() -> int { return 4; }
+
+    pub fn mode_out_of_core() -> int { return 1; }
+    pub fn mode_mpi_distributed() -> int { return 2; }
+    pub fn mode_gpu_cluster() -> int { return 3; }
+
+    pub fn scale_tier(dataset_gb : int) -> int {
+        if (dataset_gb < 100) { return 1; }
+        if (dataset_gb < 1000) { return 2; }
+        if (dataset_gb < 1000000) { return 3; }
+        return 4;
+    }
+
+    pub fn distributed_blocks_gb(dataset_gb : int, block_gb : int) -> int {
+        if (dataset_gb <= 0 || block_gb <= 0) { return 0; }
+        return (dataset_gb + block_gb - 1) / block_gb;
+    }
+
+    pub fn out_of_core_passes(dataset_gb : int, ram_cache_gb : int) -> int {
+        if (dataset_gb <= 0 || ram_cache_gb <= 0) { return 0; }
+        return (dataset_gb + ram_cache_gb - 1) / ram_cache_gb;
+    }
+
+    pub fn can_fit_cluster_ram(dataset_gb : int, nodes : int, ram_per_node_gb : int, replication : int) -> int {
+        if (dataset_gb <= 0 || nodes <= 0 || ram_per_node_gb <= 0 || replication <= 0) { return 0; }
+        if (dataset_gb * replication <= nodes * ram_per_node_gb) { return 1; }
+        return 0;
+    }
+
+    pub fn optimal_block_mb(ram_free_mb : int, streams : int) -> int {
+        if (ram_free_mb <= 0 || streams <= 0) { return 0; }
+        let b = (ram_free_mb / 2) / streams;
+        if (b < 32) { return 32; }
+        if (b > 8192) { return 8192; }
+        return b;
+    }
+
+    pub fn parallel_io_eta_sec(dataset_gb : int, ost_count : int, mb_per_ost_s : int) -> int {
+        if (dataset_gb <= 0) { return 0; }
+        if (ost_count <= 0 || mb_per_ost_s <= 0) { return -1; }
+        let agg_mb_s = ost_count * mb_per_ost_s;
+        return (dataset_gb * 1024) / agg_mb_s;
+    }
+
+    pub fn mpi_allreduce_ms(payload_mb : int, nodes : int, link_gbps : int) -> int {
+        if (payload_mb <= 0 || nodes <= 1) { return 0; }
+        if (link_gbps <= 0) { return -1; }
+        let ring_num = 2 * (nodes - 1) * payload_mb * 8;
+        let ring_den = nodes * link_gbps;
+        if (ring_den <= 0) { return 0; }
+        return ring_num / ring_den;
+    }
+
+    pub fn compute_to_io_overlap_milli(compute_ms : int, io_ms : int) -> int {
+        if (compute_ms <= 0 || io_ms <= 0) { return 0; }
+        if (compute_ms >= io_ms) { return (io_ms * 1000) / compute_ms; }
+        return (compute_ms * 1000) / io_ms;
+    }
+
+    pub fn hdf5_chunks_count(dataset_gb : int, chunk_mb : int) -> int {
+        if (dataset_gb <= 0 || chunk_mb <= 0) { return 0; }
+        let total_mb = dataset_gb * 1024;
+        return (total_mb + chunk_mb - 1) / chunk_mb;
+    }
+
+    pub fn db_parallel_workers(dataset_gb : int, min_gb_per_worker : int, max_workers : int) -> int {
+        if (dataset_gb <= 0 || min_gb_per_worker <= 0 || max_workers <= 0) { return 0; }
+        let w = (dataset_gb + min_gb_per_worker - 1) / min_gb_per_worker;
+        if (w < 1) { return 1; }
+        if (w > max_workers) { return max_workers; }
+        return w;
+    }
+
+    pub fn checkpoint_overhead_milli(compute_sec : int, ckpt_sec : int) -> int {
+        if (compute_sec < 0 || ckpt_sec <= 0) { return 0; }
+        return (ckpt_sec * 1000) / (compute_sec + ckpt_sec);
+    }
+
+    pub fn total_tflops_budget(dataset_gb : int, flops_per_byte : int) -> int {
+        if (dataset_gb <= 0 || flops_per_byte <= 0) { return 0; }
+        return (dataset_gb * flops_per_byte) / 1000;
+    }
+}

@@ -1,0 +1,72 @@
+// Moteur de traitement AI gros volumes (Engine.TraitementBigDataAI) : dossiers massifs & bases de données (100 Go à 1+ To / 1+ Po).
+module Engine.TraitementBigDataAI {
+    pub fn tier_small() -> int { return 1; }
+    pub fn tier_hundred_gb() -> int { return 2; }
+    pub fn tier_terabyte() -> int { return 3; }
+    pub fn tier_petabyte() -> int { return 4; }
+
+    pub fn one_tb_gb() -> int { return 1000; }
+    pub fn one_pb_gb() -> int { return 1000000; }
+
+    pub fn scale_tier(dataset_gb : int) -> int {
+        if (dataset_gb < 100) { return 1; }
+        if (dataset_gb < 1000) { return 2; }
+        if (dataset_gb < 1000000) { return 3; }
+        return 4;
+    }
+
+    pub fn shard_count_gb(dataset_gb : int, shard_gb : int) -> int {
+        if (dataset_gb <= 0 || shard_gb <= 0) { return 0; }
+        return (dataset_gb + shard_gb - 1) / shard_gb;
+    }
+
+    pub fn can_stream_out_of_core(chunk_mb : int, ram_free_mb : int, safety_margin_mb : int) -> int {
+        if (chunk_mb <= 0 || ram_free_mb <= 0 || safety_margin_mb < 0) { return 0; }
+        if (chunk_mb + safety_margin_mb > ram_free_mb) { return 0; }
+        return 1;
+    }
+
+    pub fn recommended_chunk_mb(ram_free_mb : int, workers : int) -> int {
+        if (ram_free_mb <= 0 || workers <= 0) { return 0; }
+        let c = (ram_free_mb / 2) / workers;
+        if (c < 16) { return 16; }
+        if (c > 4096) { return 4096; }
+        return c;
+    }
+
+    pub fn db_pages_needed(dataset_gb : int, page_mb : int) -> int {
+        if (dataset_gb <= 0 || page_mb <= 0) { return 0; }
+        let total_mb = dataset_gb * 1024;
+        return (total_mb + page_mb - 1) / page_mb;
+    }
+
+    pub fn index_shards_for_vectors(num_vectors_millions : int, max_vectors_per_shard_m : int) -> int {
+        if (num_vectors_millions <= 0 || max_vectors_per_shard_m <= 0) { return 0; }
+        return (num_vectors_millions + max_vectors_per_shard_m - 1) / max_vectors_per_shard_m;
+    }
+
+    pub fn io_eta_sec(dataset_gb : int, bandwidth_mb_s : int) -> int {
+        if (dataset_gb <= 0) { return 0; }
+        if (bandwidth_mb_s <= 0) { return -1; }
+        return (dataset_gb * 1024) / bandwidth_mb_s;
+    }
+
+    pub fn checkpoint_needed(processed_gb : int, last_ckpt_gb : int, interval_gb : int) -> int {
+        if (processed_gb < 0 || last_ckpt_gb < 0 || interval_gb <= 0) { return 0; }
+        if (processed_gb - last_ckpt_gb >= interval_gb) { return 1; }
+        return 0;
+    }
+
+    pub fn dedup_savings_gb(raw_gb : int, dedup_ratio_milli : int) -> int {
+        if (raw_gb <= 0 || dedup_ratio_milli <= 0) { return 0; }
+        let r = dedup_ratio_milli;
+        if (r > 1000) { r = 1000; }
+        return (raw_gb * r) / 1000;
+    }
+
+    pub fn cluster_nodes_needed(dataset_gb : int, node_cap_gb : int, replication : int) -> int {
+        if (dataset_gb <= 0 || node_cap_gb <= 0 || replication <= 0) { return 0; }
+        let effective_gb = dataset_gb * replication;
+        return (effective_gb + node_cap_gb - 1) / node_cap_gb;
+    }
+}

@@ -1,0 +1,68 @@
+// Moteur de génération AI gros volumes (Engine.GenerationBigDataAI) : dossiers & bases de données (100 Go à 1+ To / 1+ Po).
+module Engine.GenerationBigDataAI {
+    pub fn tier_small() -> int { return 1; }
+    pub fn tier_hundred_gb() -> int { return 2; }
+    pub fn tier_terabyte() -> int { return 3; }
+    pub fn tier_petabyte() -> int { return 4; }
+
+    pub fn target_synthetic() -> int { return 1; }
+    pub fn target_db_augment() -> int { return 2; }
+    pub fn target_corpus_transform() -> int { return 3; }
+
+    pub fn scale_tier(target_gb : int) -> int {
+        if (target_gb < 100) { return 1; }
+        if (target_gb < 1000) { return 2; }
+        if (target_gb < 1000000) { return 3; }
+        return 4;
+    }
+
+    pub fn output_shards_gb(target_gb : int, shard_gb : int) -> int {
+        if (target_gb <= 0 || shard_gb <= 0) { return 0; }
+        return (target_gb + shard_gb - 1) / shard_gb;
+    }
+
+    pub fn can_emit_chunk(chunk_mb : int, disk_free_gb : int, buffer_free_mb : int) -> int {
+        if (chunk_mb <= 0 || disk_free_gb <= 0 || buffer_free_mb <= 0) { return 0; }
+        if (chunk_mb > buffer_free_mb) { return 0; }
+        if (chunk_mb > disk_free_gb * 1024) { return 0; }
+        return 1;
+    }
+
+    pub fn estimated_tokens_billions(target_gb : int, bytes_per_token : int) -> int {
+        if (target_gb <= 0 || bytes_per_token <= 0) { return 0; }
+        return target_gb / bytes_per_token;
+    }
+
+    pub fn shard_gen_eta_sec(target_gb : int, write_mb_s : int, gen_mb_s : int) -> int {
+        if (target_gb <= 0) { return 0; }
+        if (write_mb_s <= 0 || gen_mb_s <= 0) { return -1; }
+        let bottleneck = write_mb_s;
+        if (gen_mb_s < bottleneck) { bottleneck = gen_mb_s; }
+        return (target_gb * 1024) / bottleneck;
+    }
+
+    pub fn dedup_filter_kept_gb(generated_gb : int, dup_rate_milli : int) -> int {
+        if (generated_gb <= 0) { return 0; }
+        let d = dup_rate_milli;
+        if (d < 0) { d = 0; }
+        if (d > 1000) { d = 1000; }
+        return (generated_gb * (1000 - d)) / 1000;
+    }
+
+    pub fn rag_grounded_passes(index_shards : int, workers : int) -> int {
+        if (index_shards <= 0 || workers <= 0) { return 0; }
+        return (index_shards + workers - 1) / workers;
+    }
+
+    pub fn checkpoint_shard_needed(written_gb : int, last_ckpt_gb : int, interval_gb : int) -> int {
+        if (written_gb < 0 || last_ckpt_gb < 0 || interval_gb <= 0) { return 0; }
+        if (written_gb - last_ckpt_gb >= interval_gb) { return 1; }
+        return 0;
+    }
+
+    pub fn cluster_gen_nodes(target_gb : int, gb_per_node_hour : int, deadline_hours : int) -> int {
+        if (target_gb <= 0 || gb_per_node_hour <= 0 || deadline_hours <= 0) { return 0; }
+        let cap = gb_per_node_hour * deadline_hours;
+        return (target_gb + cap - 1) / cap;
+    }
+}

@@ -1,0 +1,57 @@
+// Moteur de traitement AI (Engine.TraitementAI) : pipeline, batching VRAM, débit, file d'attente et contrôle qualité.
+module Engine.TraitementAI {
+    pub fn stage_ingest() -> int { return 1; }
+    pub fn stage_preprocess() -> int { return 2; }
+    pub fn stage_embed() -> int { return 3; }
+    pub fn stage_infer() -> int { return 4; }
+    pub fn stage_postprocess() -> int { return 5; }
+
+    pub fn mode_stream() -> int { return 1; }
+    pub fn mode_batch() -> int { return 2; }
+    pub fn mode_realtime() -> int { return 3; }
+
+    pub fn optimal_batch_size(total_items : int, max_batch : int, vram_mb : int, item_vram_mb : int) -> int {
+        if (total_items <= 0 || max_batch <= 0 || vram_mb <= 0 || item_vram_mb <= 0) { return 0; }
+        let by_vram = vram_mb / item_vram_mb;
+        if (by_vram <= 0) { return 0; }
+        let b = by_vram;
+        if (b > max_batch) { b = max_batch; }
+        if (b > total_items) { b = total_items; }
+        return b;
+    }
+
+    pub fn batch_count(total_items : int, batch_size : int) -> int {
+        if (total_items <= 0 || batch_size <= 0) { return 0; }
+        return (total_items + batch_size - 1) / batch_size;
+    }
+
+    pub fn throughput_items_per_sec(items_done : int, elapsed_ms : int) -> int {
+        if (items_done <= 0 || elapsed_ms <= 0) { return 0; }
+        return (items_done * 1000) / elapsed_ms;
+    }
+
+    pub fn eta_ms(remaining_items : int, items_per_sec : int) -> int {
+        if (remaining_items <= 0) { return 0; }
+        if (items_per_sec <= 0) { return -1; }
+        return (remaining_items * 1000) / items_per_sec;
+    }
+
+    pub fn can_admit_job(queue_len : int, max_queue : int, vram_free_mb : int, min_vram_mb : int) -> int {
+        if (queue_len < 0 || max_queue <= 0 || vram_free_mb < 0 || min_vram_mb < 0) { return 0; }
+        if (queue_len >= max_queue) { return 0; }
+        if (vram_free_mb < min_vram_mb) { return 0; }
+        return 1;
+    }
+
+    pub fn quality_gate_passed(conf_milli : int, min_conf_milli : int, hallucination_milli : int, max_hallucination_milli : int) -> int {
+        if (conf_milli < min_conf_milli || conf_milli > 1000) { return 0; }
+        if (hallucination_milli < 0 || max_hallucination_milli < 0 || hallucination_milli > max_hallucination_milli) { return 0; }
+        return 1;
+    }
+
+    pub fn progress_milli(done_items : int, total_items : int) -> int {
+        if (total_items <= 0 || done_items <= 0) { return 0; }
+        if (done_items >= total_items) { return 1000; }
+        return (done_items * 1000) / total_items;
+    }
+}
