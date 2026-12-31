@@ -24,6 +24,8 @@
         https://github.com/van-ngoc/phx_browser.git
 
         https://github.com/van-ngoc/phoenix-wireguard.git
+
+        https://github.com/van-ngoc/phoenix-openvpn.git
   
 
 * Compilation :
