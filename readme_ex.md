@@ -51,6 +51,11 @@ chmod +x build.sh package.sh verify_release.sh release.sh
 ./build.sh
 
 
+. Lancement :
+
+./build/phx_browser
+
+
 =========================
 
 
@@ -78,8 +83,4 @@ Installation automatique (Recommandée)
         phoenix-wireguard
 
 
-
-. Lancement :
-
-./build/phx_browser
 
