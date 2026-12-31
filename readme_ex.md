@@ -54,24 +54,28 @@ chmod +x build.sh package.sh verify_release.sh release.sh
 =========================
 
 
+* Phoenix-wireguard
 
+
+        https://github.com/van-ngoc/phoenix-wireguard.git
 
     Paquets système recommandés :
 
-    sudo apt-get update && sudo apt-get install -y wireguard-tools iproute2 libglfw3 libgl1 libssl3 zenity curl
+        sudo apt-get update && sudo apt-get install -y wireguard-tools iproute2 libglfw3 libgl1 libssl3 zenity curl
 
 Installation automatique (Recommandée)
 
-chmod +x install.sh uninstall.sh
-./install.sh
+        chmod +x install.sh uninstall.sh
+    
+        ./install.sh
 
     Installer :
 
-sudo install -m 0755 build/phoenix-wireguard /usr/local/bin/phoenix-wireguard
+        sudo install -m 0755 build/phoenix-wireguard /usr/local/bin/phoenix-wireguard
 
     Lancer :
 
-phoenix-wireguard
+        phoenix-wireguard
 
 
 
