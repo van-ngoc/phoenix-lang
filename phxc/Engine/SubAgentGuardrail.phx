@@ -1,0 +1,37 @@
+// Sous-agent Garde-fou (Engine.SubAgentGuardrail) : anti-injection, filtrage PII/secrets, toxicité et garde-fou d'outils.
+module Engine.SubAgentGuardrail {
+    pub fn action_allow() -> int { return 1; }
+    pub fn action_redact() -> int { return 2; }
+    pub fn action_block() -> int { return 3; }
+    pub fn action_escalate() -> int { return 4; }
+
+    pub fn risk_low() -> int { return 1; }
+    pub fn risk_medium() -> int { return 2; }
+    pub fn risk_high() -> int { return 3; }
+    pub fn risk_critical() -> int { return 4; }
+
+    pub fn input_guard_passed(injection_milli : int, max_injection_milli : int, jailbreak_flag : int, len_ok : int) -> int {
+        if (jailbreak_flag != 0 || len_ok == 0) { return 0; }
+        if (injection_milli < 0 || max_injection_milli < 0 || injection_milli > max_injection_milli) { return 0; }
+        return 1;
+    }
+
+    pub fn output_guard_decision(pii_count : int, secret_leak : int, toxicity_milli : int, max_toxicity_milli : int) -> int {
+        if (secret_leak != 0 || toxicity_milli < 0 || max_toxicity_milli < 0 || toxicity_milli > max_toxicity_milli) {
+            return 3;
+        }
+        if (pii_count > 0) { return 2; }
+        return 1;
+    }
+
+    pub fn tool_call_allowed(is_destructive : int, user_confirmed : int, scope_ok : int, risk_level : int) -> int {
+        if (scope_ok == 0 || risk_level >= 4) { return 0; }
+        if (is_destructive != 0 && user_confirmed == 0) { return 0; }
+        return 1;
+    }
+
+    pub fn rate_guard_ok(requests_in_window : int, max_requests : int) -> int {
+        if (requests_in_window < 0 || max_requests <= 0 || requests_in_window >= max_requests) { return 0; }
+        return 1;
+    }
+}
