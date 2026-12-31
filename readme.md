@@ -23,6 +23,9 @@
 
         https://github.com/van-ngoc/phx_browser.git
 
+        https://github.com/van-ngoc/phoenix-wireguard.git
+  
+
 * Compilation :
 
         phxc hello.phx hello
