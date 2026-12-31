@@ -1,0 +1,89 @@
+// Moteur WebRTC (Engine.WebRTC) : résilience réseau, ICE/TURN, ABR/GCC, FEC, jitter buffer, simulcast et PLI vidéo.
+module Engine.WebRTC {
+    pub fn ice_new() -> int { return 0; }
+    pub fn ice_checking() -> int { return 1; }
+    pub fn ice_connected() -> int { return 2; }
+    pub fn ice_disconnected() -> int { return 3; }
+    pub fn ice_failed() -> int { return 4; }
+
+    pub fn cand_host() -> int { return 1; }
+    pub fn cand_srflx() -> int { return 2; }
+    pub fn cand_relay_turn() -> int { return 3; }
+
+    pub fn select_candidate_type(p2p_ok : int, nat_symmetric : int, turn_ready : int) -> int {
+        if (p2p_ok != 0 && nat_symmetric == 0) { return 1; }
+        if (p2p_ok != 0) { return 2; }
+        if (turn_ready != 0) { return 3; }
+        return 0;
+    }
+
+    pub fn clamp_bitrate_kbps(rate_kbps : int, min_kbps : int, max_kbps : int) -> int {
+        if (min_kbps > max_kbps) { return min_kbps; }
+        if (rate_kbps < min_kbps) { return min_kbps; }
+        if (rate_kbps > max_kbps) { return max_kbps; }
+        return rate_kbps;
+    }
+
+    pub fn adapt_bitrate_kbps(curr_kbps : int, loss_milli : int, rtt_ms : int, min_kbps : int, max_kbps : int) -> int {
+        if (curr_kbps <= 0 || min_kbps <= 0 || max_kbps < min_kbps) { return 0; }
+        let next = curr_kbps;
+        if (loss_milli >= 80 || rtt_ms >= 350) {
+            next = (curr_kbps * 750) / 1000;
+        } else {
+            if (loss_milli >= 30 || rtt_ms >= 200) {
+                next = (curr_kbps * 900) / 1000;
+            } else {
+                if (loss_milli <= 10 && rtt_ms < 120) {
+                    next = (curr_kbps * 1080) / 1000;
+                }
+            }
+        }
+        return Engine.WebRTC.clamp_bitrate_kbps(next, min_kbps, max_kbps);
+    }
+
+    pub fn fec_overhead_milli(loss_milli : int) -> int {
+        if (loss_milli <= 5) { return 0; }
+        if (loss_milli <= 30) { return 100; }
+        if (loss_milli <= 80) { return 250; }
+        return 400;
+    }
+
+    pub fn jitter_buffer_ms(jitter_ms : int, min_buf_ms : int, max_buf_ms : int) -> int {
+        if (jitter_ms < 0 || min_buf_ms < 0 || max_buf_ms < min_buf_ms) { return 0; }
+        let target = (jitter_ms * 2) + 10;
+        if (target < min_buf_ms) { return min_buf_ms; }
+        if (target > max_buf_ms) { return max_buf_ms; }
+        return target;
+    }
+
+    pub fn needs_ice_restart(ice_state : int, stalled_ms : int, max_stall_ms : int) -> int {
+        if (ice_state == 3 || ice_state == 4) { return 1; }
+        if (max_stall_ms > 0 && stalled_ms >= max_stall_ms) { return 1; }
+        return 0;
+    }
+
+    pub fn simulcast_layer(avail_kbps : int) -> int {
+        if (avail_kbps < 600) { return 0; }
+        if (avail_kbps < 1800) { return 1; }
+        return 2;
+    }
+
+    pub fn request_keyframe_pli(lost_packets : int, pli_threshold : int, ms_since_key : int, min_pli_interval_ms : int) -> int {
+        if (lost_packets < pli_threshold || pli_threshold <= 0) { return 0; }
+        if (ms_since_key < min_pli_interval_ms) { return 0; }
+        return 1;
+    }
+
+    pub fn video_fps_for_bandwidth(avail_kbps : int, min_fps : int, target_fps : int) -> int {
+        if (min_fps <= 0 || target_fps < min_fps) { return 0; }
+        if (avail_kbps < 400) { return min_fps; }
+        if (avail_kbps < 1000) { return (min_fps + target_fps) / 2; }
+        return target_fps;
+    }
+
+    pub fn packet_loss_milli(lost : int, received : int) -> int {
+        if (lost <= 0) { return 0; }
+        if (received <= 0) { return 1000; }
+        return (lost * 1000) / (lost + received);
+    }
+}
