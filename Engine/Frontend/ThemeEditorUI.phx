@@ -1,0 +1,21 @@
+// Composant ThemeEditorUI (Engine.ThemeEditorUI) : aperçu live d'un thème personnalisé.
+module Engine.ThemeEditorUI {
+    pub fn draw_preview_card(
+        x : int,
+        y : int,
+        w : int,
+        h : int,
+        bg_col : int,
+        surf_col : int,
+        accent_col : int,
+        fg_col : int
+    ) -> int {
+        if (w <= 60 || h <= 60) { return 0; }
+        win_rounded_rect(x, y, w, h, 10, bg_col);
+        win_rounded_rect(x + 12, y + 12, w - 24, h - 24, 8, surf_col);
+        win_text(x + 24, y + 26, "Apercu Theme", fg_col, 2);
+        win_rounded_rect(x + 24, y + h - 52, 110, 30, 6, accent_col);
+        win_text(x + 42, y + h - 44, "Action", 0xFFFFFFFF, 1);
+        return 1;
+    }
+}

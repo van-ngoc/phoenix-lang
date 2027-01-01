@@ -1,0 +1,30 @@
+// Moteur d'état UI réactif (Engine.UIState) : navigation focus clavier, onglets, modales et toasts.
+module Engine.UIState {
+    pub fn next_focus(curr_id : int, count : int, shift_held : int) -> int {
+        if (count <= 0) { return 0; }
+        if (shift_held != 0) {
+            if (curr_id <= 0) { return count - 1; }
+            return curr_id - 1;
+        }
+        return (curr_id + 1) % count;
+    }
+
+    pub fn is_focused(curr_id : int, widget_id : int) -> int {
+        if (curr_id == widget_id) { return 1; }
+        return 0;
+    }
+
+    pub fn clamp_tab(idx : int, count : int) -> int {
+        if (count <= 0 || idx < 0) { return 0; }
+        if (idx >= count) { return count - 1; }
+        return idx;
+    }
+
+    pub fn toast_remaining_ms(remaining_ms : int, dt_ms : int) -> int {
+        if (remaining_ms <= 0) { return 0; }
+        if (dt_ms <= 0) { return remaining_ms; }
+        let next = remaining_ms - dt_ms;
+        if (next < 0) { return 0; }
+        return next;
+    }
+}

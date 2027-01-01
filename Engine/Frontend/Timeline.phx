@@ -1,0 +1,26 @@
+// Composant Timeline UI/UX (Engine.Timeline) : fil d'activité vertical chronologique.
+module Engine.Timeline {
+    pub fn draw_timeline_item(
+        x : int,
+        y : int,
+        h : int,
+        title : str,
+        time_label : str,
+        is_last : int,
+        dot_col : int,
+        line_col : int,
+        fg_argb : int,
+        muted_argb : int
+    ) -> int {
+        if (h <= 0) { return 0; }
+        let cx = x + 8;
+        let cy = y + 10;
+        if (is_last == 0) {
+            win_line(cx, cy + 6, cx, y + h, 2, line_col);
+        }
+        win_circle(cx, cy, 5, dot_col);
+        win_text(x + 24, y + 3, title, fg_argb, 1);
+        win_text(x + 24, y + 22, time_label, muted_argb, 1);
+        return 1;
+    }
+}
