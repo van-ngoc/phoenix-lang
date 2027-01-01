@@ -1,0 +1,59 @@
+// Module standard Style (phxc/Style.phx) : spécificité CSS, cascade, héritage, box model, radius et états UI.
+module Style {
+    pub fn state_normal() -> int { return 0; }
+    pub fn state_hover() -> int { return 1; }
+    pub fn state_active() -> int { return 2; }
+    pub fn state_focus() -> int { return 3; }
+    pub fn state_disabled() -> int { return 4; }
+
+    pub fn specificity_score(inline_flag : int, id_count : int, class_count : int, tag_count : int) -> int {
+        let s = 0;
+        if (inline_flag != 0) { s = s + 1000000; }
+        if (id_count > 0) { s = s + (id_count * 10000); }
+        if (class_count > 0) { s = s + (class_count * 100); }
+        if (tag_count > 0) { s = s + tag_count; }
+        return s;
+    }
+
+    pub fn resolve_winner(spec_a : int, order_a : int, spec_b : int, order_b : int) -> int {
+        if (spec_a > spec_b) { return 1; }
+        if (spec_b > spec_a) { return 2; }
+        if (order_a > order_b) { return 1; }
+        return 2;
+    }
+
+    pub fn inherit_or_override(child_val : int, parent_val : int, unset_sentinel : int) -> int {
+        if (child_val == unset_sentinel) { return parent_val; }
+        return child_val;
+    }
+
+    pub fn border_box_w(content_w : int, pad_l : int, pad_r : int, border_l : int, border_r : int) -> int {
+        let w = content_w + pad_l + pad_r + border_l + border_r;
+        if (w < 0) { return 0; }
+        return w;
+    }
+
+    pub fn border_box_h(content_h : int, pad_t : int, pad_b : int, border_t : int, border_b : int) -> int {
+        let h = content_h + pad_t + pad_b + border_t + border_b;
+        if (h < 0) { return 0; }
+        return h;
+    }
+
+    pub fn clamp_radius(radius : int, box_w : int, box_h : int) -> int {
+        if (radius <= 0 || box_w <= 0 || box_h <= 0) { return 0; }
+        let min_dim = box_w;
+        if (box_h < min_dim) { min_dim = box_h; }
+        let max_r = min_dim / 2;
+        if (radius > max_r) { return max_r; }
+        return radius;
+    }
+
+    pub fn state_opacity_milli(base_opacity_milli : int, ui_state : int) -> int {
+        let op = base_opacity_milli;
+        if (op < 0) { op = 0; }
+        if (op > 1000) { op = 1000; }
+        if (ui_state == 4) { return (op * 450) / 1000; }
+        if (ui_state == 2) { return (op * 850) / 1000; }
+        return op;
+    }
+}

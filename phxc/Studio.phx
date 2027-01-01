@@ -1,0 +1,62 @@
+// Module standard Studio (phxc/Studio.phx) : studio photo/3D (schémas d'éclairage 3-points/Rembrandt/Butterfly, modificateurs, ratios Key/Fill, cyclorama et rendu ARGB).
+module Studio {
+    pub fn setup_three_point() -> int { return 1; }
+    pub fn setup_rembrandt() -> int { return 2; }
+    pub fn setup_butterfly() -> int { return 3; }
+    pub fn setup_split() -> int { return 4; }
+    pub fn setup_clamshell() -> int { return 5; }
+
+    pub fn mod_softbox() -> int { return 1; }
+    pub fn mod_octabox() -> int { return 2; }
+    pub fn mod_beauty_dish() -> int { return 3; }
+    pub fn mod_snoot() -> int { return 4; }
+
+    pub fn clamp_u8(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 255) { return 255; }
+        return v;
+    }
+
+    pub fn clamp_milli(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 1000) { return 1000; }
+        return v;
+    }
+
+    pub fn key_fill_ratio_milli(key_milli : int, fill_milli : int) -> int {
+        if (fill_milli <= 0) { return 0; }
+        return (key_milli * 1000) / fill_milli;
+    }
+
+    pub fn fill_from_ratio_milli(key_milli : int, ratio_milli : int) -> int {
+        if (key_milli <= 0 || ratio_milli <= 0) { return 0; }
+        return (key_milli * 1000) / ratio_milli;
+    }
+
+    pub fn modifier_softness_milli(modifier_id : int) -> int {
+        if (modifier_id == 2) { return 850; }
+        if (modifier_id == 1) { return 750; }
+        if (modifier_id == 3) { return 500; }
+        if (modifier_id == 4) { return 150; }
+        return 500;
+    }
+
+    pub fn cyclorama_falloff_milli(dist_cm : int, cyc_depth_cm : int) -> int {
+        if (cyc_depth_cm <= 0) { return 0; }
+        if (dist_cm <= 0) { return 1000; }
+        if (dist_cm >= cyc_depth_cm) { return 0; }
+        return Studio.clamp_milli(((cyc_depth_cm - dist_cm) * 1000) / cyc_depth_cm);
+    }
+
+    pub fn three_point_blend_argb(base_argb : int, key_milli : int, fill_milli : int, rim_milli : int) -> int {
+        let k = Studio.clamp_milli(key_milli);
+        let f = Studio.clamp_milli(fill_milli);
+        let rm = Studio.clamp_milli(rim_milli);
+        let gain = (k * 600 + f * 250 + rm * 150) / 1000;
+        let a = (base_argb >> 24) & 255;
+        let r = Studio.clamp_u8((((base_argb >> 16) & 255) * gain + 500) / 1000);
+        let g = Studio.clamp_u8((((base_argb >> 8) & 255) * gain + 500) / 1000);
+        let b = Studio.clamp_u8(((base_argb & 255) * gain + 500) / 1000);
+        return (a << 24) | (r << 16) | (g << 8) | b;
+    }
+}

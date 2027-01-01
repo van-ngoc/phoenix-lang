@@ -1,0 +1,61 @@
+// Module standard StylusPressure (phxc/StylusPressure.phx) : pression stylet (normalisation 12/13 bits, zone morte, courbes douce/dure, lissage EMA et inclinaison).
+module StylusPressure {
+    pub fn curve_linear() -> int { return 0; }
+    pub fn curve_soft() -> int { return 1; }
+    pub fn curve_hard() -> int { return 2; }
+
+    pub fn clamp_milli(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 1000) { return 1000; }
+        return v;
+    }
+
+    pub fn normalize_raw_milli(raw : int, max_raw : int) -> int {
+        if (max_raw <= 0 || raw <= 0) { return 0; }
+        if (raw >= max_raw) { return 1000; }
+        return (raw * 1000) / max_raw;
+    }
+
+    pub fn apply_deadzone_milli(p_milli : int, threshold_milli : int) -> int {
+        let p = StylusPressure.clamp_milli(p_milli);
+        let th = StylusPressure.clamp_milli(threshold_milli);
+        if (p <= th || th >= 1000) { return 0; }
+        return ((p - th) * 1000) / (1000 - th);
+    }
+
+    pub fn apply_curve_milli(p_milli : int, curve_mode : int) -> int {
+        let p = StylusPressure.clamp_milli(p_milli);
+        if (curve_mode == StylusPressure.curve_hard()) {
+            return (p * p) / 1000;
+        }
+        if (curve_mode == StylusPressure.curve_soft()) {
+            let u = 1000 - p;
+            return 1000 - ((u * u) / 1000);
+        }
+        return p;
+    }
+
+    pub fn smooth_pressure_milli(prev_milli : int, curr_milli : int, alpha_milli : int) -> int {
+        let prev = StylusPressure.clamp_milli(prev_milli);
+        let curr = StylusPressure.clamp_milli(curr_milli);
+        let a = StylusPressure.clamp_milli(alpha_milli);
+        return prev + (((curr - prev) * a) / 1000);
+    }
+
+    pub fn map_to_size_px(p_milli : int, min_px : int, max_px : int) -> int {
+        let p = StylusPressure.clamp_milli(p_milli);
+        return min_px + (((max_px - min_px) * p) / 1000);
+    }
+
+    pub fn map_to_opacity_milli(p_milli : int, min_op_milli : int, max_op_milli : int) -> int {
+        let p = StylusPressure.clamp_milli(p_milli);
+        return StylusPressure.clamp_milli(min_op_milli + (((max_op_milli - min_op_milli) * p) / 1000));
+    }
+
+    pub fn tilt_spread_milli(tilt_deg : int, base_spread_milli : int) -> int {
+        let t = tilt_deg;
+        if (t < 0) { t = -t; }
+        if (t > 90) { t = 90; }
+        return base_spread_milli + ((base_spread_milli * t) / 90);
+    }
+}

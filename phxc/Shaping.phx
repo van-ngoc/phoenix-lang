@@ -1,0 +1,54 @@
+// Module standard Shaping (phxc/Shaping.phx) : OpenType GSUB/GPOS, ligatures, crénage et ancres de diacritiques.
+module Shaping {
+    pub fn feat_liga() -> int { return 1; }
+    pub fn feat_kern() -> int { return 2; }
+    pub fn feat_mark() -> int { return 3; }
+    pub fn feat_smcp() -> int { return 4; }
+    pub fn feat_calt() -> int { return 5; }
+
+    pub fn gsub_lookup_single() -> int { return 1; }
+    pub fn gsub_lookup_multiple() -> int { return 2; }
+    pub fn gsub_lookup_ligature() -> int { return 3; }
+    pub fn gsub_lookup_context() -> int { return 4; }
+
+    pub fn has_feature(feat_mask : int, feat_id : int) -> int {
+        if (feat_id <= 0 || feat_id > 30) { return 0; }
+        let bit = 1 << (feat_id - 1);
+        if ((feat_mask & bit) != 0) { return 1; }
+        return 0;
+    }
+
+    pub fn should_form_ligature(feat_mask : int, cp1 : int, cp2 : int) -> int {
+        if (Shaping.has_feature(feat_mask, 1) == 0) { return 0; }
+        if (cp1 == 0x66 && (cp2 == 0x69 || cp2 == 0x6C || cp2 == 0x66)) { return 1; }
+        return 0;
+    }
+
+    pub fn shaped_glyph_count(input_codepoints : int, ligatures_formed : int, decompositions : int) -> int {
+        if (input_codepoints <= 0) { return 0; }
+        let c = input_codepoints - ligatures_formed + decompositions;
+        if (c < 1) { return 1; }
+        return c;
+    }
+
+    pub fn gpos_advance_x(base_adv : int, kern_dx : int, tracking : int) -> int {
+        let adv = base_adv + kern_dx + tracking;
+        if (adv < 0) { return 0; }
+        return adv;
+    }
+
+    pub fn mark_anchor_x(base_anchor_x : int, mark_anchor_x : int, base_pen_x : int) -> int {
+        return base_pen_x + base_anchor_x - mark_anchor_x;
+    }
+
+    pub fn mark_anchor_y(base_anchor_y : int, mark_anchor_y : int, base_pen_y : int) -> int {
+        return base_pen_y + base_anchor_y - mark_anchor_y;
+    }
+
+    pub fn total_run_advance(glyph_count : int, avg_adv : int, total_kern : int) -> int {
+        if (glyph_count <= 0 || avg_adv <= 0) { return 0; }
+        let w = (glyph_count * avg_adv) + total_kern;
+        if (w < 0) { return 0; }
+        return w;
+    }
+}

@@ -1,0 +1,59 @@
+// Module standard Shortcuts (phxc/Shortcuts.phx) : raccourcis clavier (modificateurs Shift/Ctrl/Alt/Meta, packing de raccourcis, correspondance, normalisation ASCII et conflits).
+module Shortcuts {
+    pub fn mod_none() -> int { return 0; }
+    pub fn mod_shift() -> int { return 1; }
+    pub fn mod_ctrl() -> int { return 2; }
+    pub fn mod_alt() -> int { return 4; }
+    pub fn mod_meta() -> int { return 8; }
+
+    pub fn normalize_ascii_key(key_code : int) -> int {
+        if (key_code >= 65 && key_code <= 90) {
+            return key_code + 32;
+        }
+        return key_code;
+    }
+
+    pub fn pack_binding(mods : int, key_code : int) -> int {
+        let m = mods & 15;
+        let k = Shortcuts.normalize_ascii_key(key_code) & 65535;
+        return (m << 16) | k;
+    }
+
+    pub fn binding_mods(binding : int) -> int {
+        return (binding >> 16) & 15;
+    }
+
+    pub fn binding_key(binding : int) -> int {
+        return binding & 65535;
+    }
+
+    pub fn has_modifier(mods : int, flag : int) -> int {
+        if ((mods & flag) == flag) { return 1; }
+        return 0;
+    }
+
+    pub fn matches_binding(binding : int, pressed_mods : int, pressed_key : int) -> int {
+        let target = Shortcuts.pack_binding(pressed_mods, pressed_key);
+        if (binding == target) { return 1; }
+        return 0;
+    }
+
+    pub fn pack_action_binding(action_id : int, mods : int, key_code : int) -> int {
+        let act = action_id & 65535;
+        let b = Shortcuts.pack_binding(mods, key_code) & 0xFFFFF;
+        return (act << 20) | b;
+    }
+
+    pub fn action_from_entry(entry : int) -> int {
+        return (entry >> 20) & 65535;
+    }
+
+    pub fn binding_from_entry(entry : int) -> int {
+        return entry & 0xFFFFF;
+    }
+
+    pub fn is_chord_conflict(binding_a : int, binding_b : int) -> int {
+        if (binding_a != 0 && binding_a == binding_b) { return 1; }
+        return 0;
+    }
+}
