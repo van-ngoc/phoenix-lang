@@ -1,0 +1,15 @@
+module Engine.Geophysics.RichterEnergy {
+    // Seismic energy multiplier for +2.0 Richter magnitude steps (1000^steps)
+    pub fn energy_ratio_steps2(steps_of_2mag: int) -> int {
+        if (steps_of_2mag <= 0) {
+            return 1;
+        }
+        let ratio: int = 1;
+        let i: int = 0;
+        while (i < steps_of_2mag) {
+            ratio = ratio * 1000;
+            i = i + 1;
+        }
+        return ratio;
+    }
+}

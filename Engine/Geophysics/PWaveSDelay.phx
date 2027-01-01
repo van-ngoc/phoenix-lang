@@ -1,0 +1,9 @@
+module Engine.Geophysics.PWaveSDelay {
+    // Epicentral distance in km from S-P wave arrival delay (dt_s * ~8 km/s)
+    pub fn epicenter_dist_km(dt_s: int) -> int {
+        if (dt_s <= 0) {
+            return 0;
+        }
+        return dt_s * 8;
+    }
+}

@@ -1,0 +1,6 @@
+module Engine.Geophysics.GeothermalGrad {
+    // Subsurface temperature in Celsius from surface temp, gradient (C/km), and depth (m)
+    pub fn temp_at_depth_c(surface_c: int, grad_c_per_km: int, depth_m: int) -> int {
+        return surface_c + ((grad_c_per_km * depth_m) / 1000);
+    }
+}

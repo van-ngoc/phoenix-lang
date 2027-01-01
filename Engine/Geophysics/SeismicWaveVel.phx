@@ -1,0 +1,17 @@
+module Engine.Geophysics.SeismicWaveVel {
+    // P-wave to S-wave velocity ratio in milli-units (e.g. 1732 = sqrt(3))
+    pub fn vp_vs_ratio_milli(vp_m_s: int, vs_m_s: int) -> int {
+        if (vs_m_s <= 0 || vp_m_s <= 0) {
+            return 0;
+        }
+        return (vp_m_s * 1000) / vs_m_s;
+    }
+
+    // High Vp/Vs fluid-saturation anomaly check
+    pub fn is_fluid_saturated(vp_vs_milli: int, thresh_milli: int) -> int {
+        if (vp_vs_milli >= thresh_milli) {
+            return 1;
+        }
+        return 0;
+    }
+}
