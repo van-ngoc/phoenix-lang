@@ -1,0 +1,9 @@
+module Engine.SatelliteCom.FreeSpacePathLoss {
+    // Parabolic dish linear antenna gain: eta * (pi * D / lambda)^2
+    pub fn dish_gain_ratio(diam_mm: int, wavelength_mm: int, eff_pm: int) -> int {
+        if (diam_mm <= 0 || wavelength_mm <= 0 || eff_pm <= 0) {
+            return 0;
+        }
+        return (eff_pm * 987 * diam_mm * diam_mm) / (100000 * wavelength_mm * wavelength_mm);
+    }
+}

@@ -1,0 +1,17 @@
+module Engine.SatelliteCom.CCSDSFrameSync {
+    // Valid CCSDS 11-bit Application Process Identifier [0..2047]
+    pub fn is_valid_apid(apid: int) -> int {
+        if (apid >= 0 && apid <= 2047) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // CCSDS 14-bit packet sequence count continuity check (mod 16384)
+    pub fn is_seq_contiguous(prev_seq: int, curr_seq: int) -> int {
+        if (((prev_seq + 1) % 16384) == curr_seq) {
+            return 1;
+        }
+        return 0;
+    }
+}

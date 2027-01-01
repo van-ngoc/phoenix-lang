@@ -1,0 +1,16 @@
+module Engine.SatelliteCom.SolarPanelDegrad {
+    // End-Of-Life (EOL) solar array power in Watts after annual radiation degradation
+    pub fn eol_power_w(bol_power_w: int, loss_per_year_pm: int, years: int) -> int {
+        if (bol_power_w <= 0) {
+            return 0;
+        }
+        let p: int = bol_power_w;
+        let keep_pm: int = 1000 - loss_per_year_pm;
+        let i: int = 0;
+        while (i < years) {
+            p = (p * keep_pm) / 1000;
+            i = i + 1;
+        }
+        return p;
+    }
+}

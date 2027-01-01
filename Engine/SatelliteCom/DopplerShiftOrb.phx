@@ -1,0 +1,6 @@
+module Engine.SatelliteCom.DopplerShiftOrb {
+    // Carrier Doppler frequency shift in Hz from carrier (MHz) and radial velocity (m/s)
+    pub fn doppler_shift_hz(carrier_mhz: int, radial_vel_m_s: int) -> int {
+        return (carrier_mhz * radial_vel_m_s) / 300;
+    }
+}
