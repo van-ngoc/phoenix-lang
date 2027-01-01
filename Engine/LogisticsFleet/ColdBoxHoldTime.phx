@@ -1,0 +1,8 @@
+module Engine.LogisticsFleet.ColdBoxHoldTime {
+    // Insulated cold-box thermal hold time in hours from PCM capacity (Wh) and heat loss (mW/C)
+    pub fn hold_hours(pcm_wh: int, loss_mw_per_c: int, delta_t_c: int) -> int {
+        if (pcm_wh <= 0 || loss_mw_per_c <= 0 || delta_t_c <= 0) { return 0; }
+        let loss_mw: int = loss_mw_per_c * delta_t_c;
+        return (pcm_wh * 1000) / loss_mw;
+    }
+}

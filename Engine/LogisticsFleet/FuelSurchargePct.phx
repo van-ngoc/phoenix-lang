@@ -1,0 +1,7 @@
+module Engine.LogisticsFleet.FuelSurchargePct {
+    // Fuel surcharge in basis points (bps) above base fuel price per step
+    pub fn surcharge_bps(current_price_cent: int, base_price_cent: int, step_cent: int, step_bps: int) -> int {
+        if (current_price_cent <= base_price_cent || step_cent <= 0 || step_bps <= 0) { return 0; }
+        return ((current_price_cent - base_price_cent) / step_cent) * step_bps;
+    }
+}

@@ -1,0 +1,8 @@
+module Engine.LogisticsFleet.DockTurnaround {
+    // Estimate dock turnaround duration in minutes from pallet count and handling rate
+    pub fn turnaround_min(pallets: int, mins_per_pallet: int, setup_min: int) -> int {
+        if (setup_min < 0 || mins_per_pallet < 0) { return 0; }
+        if (pallets <= 0) { return setup_min; }
+        return setup_min + (pallets * mins_per_pallet);
+    }
+}

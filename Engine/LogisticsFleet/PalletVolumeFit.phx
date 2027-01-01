@@ -1,0 +1,10 @@
+module Engine.LogisticsFleet.PalletVolumeFit {
+    // Max boxes per pallet layer testing both 0-deg and 90-deg orientations
+    pub fn max_boxes_layer(pal_w: int, pal_l: int, box_w: int, box_l: int) -> int {
+        if (pal_w <= 0 || pal_l <= 0 || box_w <= 0 || box_l <= 0) { return 0; }
+        let fit_a: int = (pal_w / box_w) * (pal_l / box_l);
+        let fit_b: int = (pal_w / box_l) * (pal_l / box_w);
+        if (fit_b > fit_a) { return fit_b; }
+        return fit_a;
+    }
+}
