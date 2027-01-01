@@ -1,0 +1,13 @@
+module Engine.Quantum.QKDProtocol {
+    // BB84 eavesdropping check: abort if QBER_permille > max_qber_pm (typically 110 = 11%)
+    pub fn is_qber_safe(mismatched_bits: int, sample_bits: int, max_qber_pm: int) -> int {
+        if (sample_bits <= 0) { return 0; }
+        if ((mismatched_bits * 1000) / sample_bits <= max_qber_pm) { return 1; }
+        return 0;
+    }
+
+    pub fn bases_match(alice_basis: int, bob_basis: int) -> int {
+        if (alice_basis == bob_basis) { return 1; }
+        return 0;
+    }
+}

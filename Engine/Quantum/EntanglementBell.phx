@@ -1,0 +1,7 @@
+module Engine.Quantum.EntanglementBell {
+    // Bell state |Phi+> correlation: both measured qubits match
+    pub fn is_bell_correlated(m0: int, m1: int) -> int {
+        if (m0 == m1) { return 1; }
+        return 0;
+    }
+}

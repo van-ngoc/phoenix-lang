@@ -1,0 +1,8 @@
+module Engine.Quantum.QuantumAnnealing {
+    // Accept uphill transition if delta_energy <= 0 or tunnel_prob_pm >= rand_pm
+    pub fn accept_transition(delta_e: int, tunnel_prob_pm: int, rand_pm: int) -> int {
+        if (delta_e <= 0) { return 1; }
+        if (tunnel_prob_pm >= rand_pm) { return 1; }
+        return 0;
+    }
+}

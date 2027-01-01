@@ -1,0 +1,15 @@
+module Engine.Quantum.ShorPeriod {
+    // Classic Euclidean GCD helper used in Shor post-processing
+    pub fn gcd(a: int, b: int) -> int {
+        let x: int = a;
+        let y: int = b;
+        if (x < 0) { x = -x; }
+        if (y < 0) { y = -y; }
+        while (y != 0) {
+            let t: int = x % y;
+            x = y;
+            y = t;
+        }
+        return x;
+    }
+}

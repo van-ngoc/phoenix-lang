@@ -1,0 +1,8 @@
+module Engine.Quantum.QuantumCircuit {
+    // Approximate overall circuit fidelity permille: max(0, 1000 - num_gates * gate_err_pm)
+    pub fn approx_fidelity_pm(num_gates: int, gate_err_pm: int) -> int {
+        let loss: int = num_gates * gate_err_pm;
+        if (loss >= 1000) { return 0; }
+        return 1000 - loss;
+    }
+}

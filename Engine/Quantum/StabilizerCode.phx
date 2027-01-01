@@ -1,0 +1,7 @@
+module Engine.Quantum.StabilizerCode {
+    // Number of correctable errors t = (distance - 1) / 2
+    pub fn correctable_errors(code_distance: int) -> int {
+        if (code_distance < 3) { return 0; }
+        return (code_distance - 1) / 2;
+    }
+}

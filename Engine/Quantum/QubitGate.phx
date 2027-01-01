@@ -1,0 +1,13 @@
+module Engine.Quantum.QubitGate {
+    // Pauli-X bit flip on computational basis |0> <-> |1>
+    pub fn pauli_x(state_0_1: int) -> int {
+        if (state_0_1 == 0) { return 1; }
+        return 0;
+    }
+
+    // CNOT gate: flip target if control == 1
+    pub fn cnot_target(control: int, target: int) -> int {
+        if (control != 0) { return target ^ 1; }
+        return target;
+    }
+}

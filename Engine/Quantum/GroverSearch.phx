@@ -1,0 +1,7 @@
+module Engine.Quantum.GroverSearch {
+    // Phase oracle flip on marked target item
+    pub fn oracle_phase(item_idx: int, target_idx: int) -> int {
+        if (item_idx == target_idx) { return -1; }
+        return 1;
+    }
+}

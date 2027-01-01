@@ -1,0 +1,11 @@
+module Engine.Quantum.ErrorSyndromeQEC {
+    // 3-qubit bit-flip code majority vote
+    pub fn decode_majority3(q0: int, q1: int, q2: int) -> int {
+        if (q0 + q1 + q2 >= 2) { return 1; }
+        return 0;
+    }
+
+    pub fn parity_syndrome(q0: int, q1: int) -> int {
+        return q0 ^ q1;
+    }
+}

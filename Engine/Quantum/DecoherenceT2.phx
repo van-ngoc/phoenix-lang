@@ -1,0 +1,7 @@
+module Engine.Quantum.DecoherenceT2 {
+    // Coherence budget check: gate_duration_us * depth <= t2_us
+    pub fn fits_coherence_time(gate_us: int, depth: int, t2_us: int) -> int {
+        if (gate_us * depth <= t2_us) { return 1; }
+        return 0;
+    }
+}
