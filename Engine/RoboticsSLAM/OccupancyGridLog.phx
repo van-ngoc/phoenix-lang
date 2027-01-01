@@ -1,0 +1,17 @@
+module Engine.RoboticsSLAM.OccupancyGridLog {
+    // Clamped Bayesian log-odds occupancy grid cell update
+    pub fn update_log_odds(prev_lo: int, delta_lo: int, lo_min: int, lo_max: int) -> int {
+        let next_lo: int = prev_lo + delta_lo;
+        if (next_lo < lo_min) { return lo_min; }
+        if (next_lo > lo_max) { return lo_max; }
+        return next_lo;
+    }
+
+    // Cell occupancy classification
+    pub fn is_occupied(lo_val: int, thresh: int) -> int {
+        if (lo_val >= thresh) {
+            return 1;
+        }
+        return 0;
+    }
+}

@@ -1,0 +1,11 @@
+module Engine.RoboticsSLAM.PoseLoopClosure {
+    // Geometric loop-closure candidate check (position radius + heading tolerance)
+    pub fn is_loop_candidate(dx: int, dy: int, d_yaw_deg: int, max_r: int, max_yaw_deg: int) -> int {
+        let ay: int = d_yaw_deg;
+        if (ay < 0) { ay = -ay; }
+        if (((dx * dx) + (dy * dy)) <= (max_r * max_r) && ay <= max_yaw_deg) {
+            return 1;
+        }
+        return 0;
+    }
+}

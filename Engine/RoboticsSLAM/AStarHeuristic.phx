@@ -1,0 +1,20 @@
+module Engine.RoboticsSLAM.AStarHeuristic {
+    // 4-connected grid Manhattan heuristic
+    pub fn manhattan(dx: int, dy: int) -> int {
+        let ax: int = dx;
+        let ay: int = dy;
+        if (ax < 0) { ax = -ax; }
+        if (ay < 0) { ay = -ay; }
+        return ax + ay;
+    }
+
+    // 8-connected grid Chebyshev heuristic
+    pub fn chebyshev(dx: int, dy: int) -> int {
+        let ax: int = dx;
+        let ay: int = dy;
+        if (ax < 0) { ax = -ax; }
+        if (ay < 0) { ay = -ay; }
+        if (ax > ay) { return ax; }
+        return ay;
+    }
+}

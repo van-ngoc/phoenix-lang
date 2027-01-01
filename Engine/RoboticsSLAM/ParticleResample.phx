@@ -1,0 +1,9 @@
+module Engine.RoboticsSLAM.ParticleResample {
+    // Adaptive particle filter resampling trigger based on Effective Sample Size (ESS)
+    pub fn needs_resample(ess: int, n_particles: int, thresh_pm: int) -> int {
+        if ((ess * 1000) < (n_particles * thresh_pm)) {
+            return 1;
+        }
+        return 0;
+    }
+}
