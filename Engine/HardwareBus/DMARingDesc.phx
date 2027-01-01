@@ -1,0 +1,9 @@
+module Engine.HardwareBus.DMARingDesc {
+    // Number of scatter-gather DMA descriptors required for a buffer
+    pub fn sg_desc_count(buf_bytes: int, page_bytes: int) -> int {
+        if (buf_bytes <= 0 || page_bytes <= 0) {
+            return 0;
+        }
+        return (buf_bytes + page_bytes - 1) / page_bytes;
+    }
+}

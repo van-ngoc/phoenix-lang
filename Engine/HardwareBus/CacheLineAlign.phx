@@ -1,0 +1,17 @@
+module Engine.HardwareBus.CacheLineAlign {
+    // Align size up to 64-byte CPU cache line
+    pub fn align_up_64(bytes: int) -> int {
+        if (bytes <= 0) {
+            return 0;
+        }
+        return ((bytes + 63) / 64) * 64;
+    }
+
+    // False sharing check: two addresses reside in the same 64-byte cache line
+    pub fn shares_cache_line(addr_a: int, addr_b: int) -> int {
+        if ((addr_a / 64) == (addr_b / 64)) {
+            return 1;
+        }
+        return 0;
+    }
+}

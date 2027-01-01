@@ -1,0 +1,9 @@
+module Engine.HardwareBus.DDRMemoryBW {
+    // Peak theoretical DRAM bandwidth in MB/s: MT/s * bus_bytes * channels
+    pub fn peak_bw_mb_s(mt_per_s: int, bus_width_bytes: int, channels: int) -> int {
+        if (mt_per_s <= 0 || bus_width_bytes <= 0 || channels <= 0) {
+            return 0;
+        }
+        return mt_per_s * bus_width_bytes * channels;
+    }
+}

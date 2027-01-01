@@ -1,0 +1,13 @@
+module Engine.HardwareBus.PCIeLaneBW {
+    // Effective unidirectional PCIe bandwidth in MB/s (128b/130b encoding)
+    pub fn pcie_mb_per_s(gen: int, lanes: int) -> int {
+        if (lanes <= 0) {
+            return 0;
+        }
+        let per_lane: int = 0;
+        if (gen == 3) { per_lane = 985; }
+        if (gen == 4) { per_lane = 1969; }
+        if (gen == 5) { per_lane = 3938; }
+        return per_lane * lanes;
+    }
+}
