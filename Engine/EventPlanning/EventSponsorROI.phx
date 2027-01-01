@@ -1,0 +1,13 @@
+module Engine.EventPlanning.EventSponsorROI {
+    // Cost Per Lead (CPL) in cents from event sponsorship spend
+    pub fn cpl_cents(sponsor_cost_cents: int, qualified_leads: int) -> int {
+        if (sponsor_cost_cents <= 0 || qualified_leads <= 0) { return 0; }
+        return sponsor_cost_cents / qualified_leads;
+    }
+
+    // Net event sponsorship ROI in basis points (bps)
+    pub fn sponsor_roi_bps(pipeline_won_cents: int, sponsor_cost_cents: int) -> int {
+        if (sponsor_cost_cents <= 0) { return 0; }
+        return ((pipeline_won_cents - sponsor_cost_cents) * 10000) / sponsor_cost_cents;
+    }
+}

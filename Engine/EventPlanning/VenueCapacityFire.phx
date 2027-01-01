@@ -1,0 +1,9 @@
+module Engine.EventPlanning.VenueCapacityFire {
+    // Maximum fire-code venue capacity from floor area (m2) and layout (0=standing, 1=theater, 2=banquet)
+    pub fn max_guests(area_m2: int, layout_code: int) -> int {
+        if (area_m2 <= 0) { return 0; }
+        if (layout_code == 1) { return (area_m2 * 10) / 7; }
+        if (layout_code == 2) { return (area_m2 * 10) / 15; }
+        return area_m2 * 2;
+    }
+}

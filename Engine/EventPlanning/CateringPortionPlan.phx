@@ -1,0 +1,8 @@
+module Engine.EventPlanning.CateringPortionPlan {
+    // Catering portions required from invitations, expected attendance (bps), and safety buffer (bps)
+    pub fn portions_needed(invited: int, attend_bps: int, buffer_bps: int) -> int {
+        if (invited <= 0 || attend_bps <= 0) { return 0; }
+        let expected: int = (invited * attend_bps) / 10000;
+        return (expected * (10000 + buffer_bps)) / 10000;
+    }
+}

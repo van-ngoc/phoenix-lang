@@ -1,0 +1,8 @@
+module Engine.EventPlanning.TicketTierRevenue {
+    // Net box office revenue across 3 ticket tiers after ticketing platform fee (bps)
+    pub fn net_box_office(eb_qty: int, eb_px: int, std_qty: int, std_px: int, vip_qty: int, vip_px: int, fee_bps: int) -> int {
+        let gross: int = (eb_qty * eb_px) + (std_qty * std_px) + (vip_qty * vip_px);
+        if (gross <= 0 || fee_bps >= 10000) { return 0; }
+        return (gross * (10000 - fee_bps)) / 10000;
+    }
+}
