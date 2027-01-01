@@ -1,0 +1,11 @@
+module Engine.StructuredProducts.CapitalProtectedNote {
+    // Capital Protected Note payoff in cents: floor + upside participation above 100%
+    pub fn cpn_payoff_cents(notional_cents: int, underlying_perf_bps: int, participation_bps: int, floor_bps: int) -> int {
+        if (notional_cents <= 0) { return 0; }
+        let upside_bps: int = 0;
+        if (underlying_perf_bps > 10000) {
+            upside_bps = ((underlying_perf_bps - 10000) * participation_bps) / 10000;
+        }
+        return (notional_cents * (floor_bps + upside_bps)) / 10000;
+    }
+}

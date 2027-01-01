@@ -1,0 +1,13 @@
+module Engine.StructuredProducts.ReverseConvertible {
+    // Barrier Reverse Convertible payoff in cents (always pays guaranteed coupon; knock-in exposes to downside)
+    pub fn rc_payoff_cents(notional_cents: int, final_perf_bps: int, barrier_hit: int, coupon_bps: int) -> int {
+        if (notional_cents <= 0) { return 0; }
+        let coupon: int = (notional_cents * coupon_bps) / 10000;
+        if (barrier_hit != 0 && final_perf_bps < 10000) {
+            let principal: int = (notional_cents * final_perf_bps) / 10000;
+            if (principal < 0) { principal = 0; }
+            return principal + coupon;
+        }
+        return notional_cents + coupon;
+    }
+}

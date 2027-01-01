@@ -1,0 +1,11 @@
+module Engine.StructuredProducts.BonusCertificate {
+    // Bonus Certificate payoff in cents: pays at least bonus_level_bps if barrier not breached
+    pub fn bonus_payoff_cents(notional_cents: int, final_perf_bps: int, bonus_level_bps: int, barrier_breached: int) -> int {
+        if (notional_cents <= 0) { return 0; }
+        if (barrier_breached == 0 && final_perf_bps < bonus_level_bps) {
+            return (notional_cents * bonus_level_bps) / 10000;
+        }
+        if (final_perf_bps <= 0) { return 0; }
+        return (notional_cents * final_perf_bps) / 10000;
+    }
+}

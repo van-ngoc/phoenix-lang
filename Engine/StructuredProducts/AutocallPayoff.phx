@@ -1,0 +1,14 @@
+module Engine.StructuredProducts.AutocallPayoff {
+    // Autocallable Phoenix Note payoff in cents at maturity or early call (perf in bps: 10000 = 100%)
+    pub fn autocall_redemption_cents(notional_cents: int, final_perf_bps: int, autocall_barrier_bps: int, protection_barrier_bps: int, coupon_bps: int, periods: int) -> int {
+        if (notional_cents <= 0) { return 0; }
+        if (final_perf_bps >= autocall_barrier_bps) {
+            return notional_cents + ((notional_cents * coupon_bps * periods) / 10000);
+        }
+        if (final_perf_bps >= protection_barrier_bps) {
+            return notional_cents;
+        }
+        if (final_perf_bps <= 0) { return 0; }
+        return (notional_cents * final_perf_bps) / 10000;
+    }
+}
