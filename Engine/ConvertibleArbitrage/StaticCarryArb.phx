@@ -1,0 +1,6 @@
+module Engine.ConvertibleArbitrage.StaticCarryArb {
+    // Convertible arbitrage static net carry in cents: Coupon + Short Rebate - Dividends - Stock Borrow
+    pub fn net_carry_cents(coupon_cents: int, short_rebate_cents: int, div_paid_cents: int, borrow_cost_cents: int) -> int {
+        return coupon_cents + short_rebate_cents - div_paid_cents - borrow_cost_cents;
+    }
+}

@@ -1,0 +1,6 @@
+module Engine.ConvertibleArbitrage.ImpliedCreditSpread {
+    // Implied credit spread in bps over risk-free benchmark
+    pub fn implied_spread_bps(cb_yield_bps: int, risk_free_bps: int) -> int {
+        return cb_yield_bps - risk_free_bps;
+    }
+}

@@ -1,0 +1,7 @@
+module Engine.ConvertibleArbitrage.DeltaHedgeShares {
+    // Delta-neutral underlying shares to short against convertible bonds (conv_ratio in permille, delta in bps)
+    pub fn hedge_short_shares(num_bonds: int, conv_ratio_pm: int, delta_bps: int) -> int {
+        if (num_bonds <= 0 || conv_ratio_pm <= 0 || delta_bps <= 0) { return 0; }
+        return (num_bonds * conv_ratio_pm * delta_bps) / 10000000;
+    }
+}

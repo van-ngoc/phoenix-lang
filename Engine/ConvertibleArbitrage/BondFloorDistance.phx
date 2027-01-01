@@ -1,0 +1,7 @@
+module Engine.ConvertibleArbitrage.BondFloorDistance {
+    // Convertible bond premium over straight Bond Floor in bps (downside protection measure)
+    pub fn premium_to_floor_bps(cb_px_cents: int, bond_floor_cents: int) -> int {
+        if (bond_floor_cents <= 0) { return 0; }
+        return ((cb_px_cents - bond_floor_cents) * 10000) / bond_floor_cents;
+    }
+}
