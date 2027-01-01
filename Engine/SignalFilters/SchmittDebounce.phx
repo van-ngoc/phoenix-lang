@@ -1,0 +1,9 @@
+module Engine.SignalFilters.SchmittDebounce {
+    // Software GPIO debouncer state transition
+    pub fn debounce_step(raw_pin: int, stable_state: int, count: int, thresh: int) -> int {
+        if (raw_pin != stable_state && (count + 1) >= thresh) {
+            return raw_pin;
+        }
+        return stable_state;
+    }
+}

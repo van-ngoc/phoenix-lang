@@ -1,0 +1,9 @@
+module Engine.SignalFilters.ZeroCrossRate {
+    // Zero-crossing detector between consecutive signed samples
+    pub fn is_zero_cross(prev: int, curr: int) -> int {
+        if ((prev < 0 && curr >= 0) || (prev >= 0 && curr < 0)) {
+            return 1;
+        }
+        return 0;
+    }
+}

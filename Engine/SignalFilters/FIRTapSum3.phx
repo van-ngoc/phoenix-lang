@@ -1,0 +1,6 @@
+module Engine.SignalFilters.FIRTapSum3 {
+    // 3-tap FIR convolution with permille weights
+    pub fn convolve3_pm(x0: int, x1: int, x2: int, w0_pm: int, w1_pm: int, w2_pm: int) -> int {
+        return ((x0 * w0_pm) + (x1 * w1_pm) + (x2 * w2_pm)) / 1000;
+    }
+}
