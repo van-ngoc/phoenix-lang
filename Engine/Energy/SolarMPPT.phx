@@ -1,0 +1,24 @@
+module Engine.Energy.SolarMPPT {
+    // Perturb & Observe MPPT: returns next voltage setpoint in mV
+    pub fn mppt_step_mv(v_mv: int, step_mv: int, p_prev_mw: int, p_curr_mw: int, v_prev_mv: int) -> int {
+        if (p_curr_mw >= p_prev_mw) {
+            if (v_mv >= v_prev_mv) {
+                return v_mv + step_mv;
+            }
+            return v_mv - step_mv;
+        }
+        if (v_mv >= v_prev_mv) {
+            return v_mv - step_mv;
+        }
+        return v_mv + step_mv;
+    }
+
+    // Conversion efficiency in permille (1000 = 100.0%)
+    pub fn efficiency_permille(p_out_mw: int, irradiance_w_m2: int, area_cm2: int) -> int {
+        let p_in_mw: int = (irradiance_w_m2 * area_cm2) / 10;
+        if (p_in_mw <= 0 || p_out_mw <= 0) {
+            return 0;
+        }
+        return (p_out_mw * 1000) / p_in_mw;
+    }
+}

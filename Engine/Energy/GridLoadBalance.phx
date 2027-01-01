@@ -1,0 +1,22 @@
+module Engine.Energy.GridLoadBalance {
+    // Grid frequency deviation in mHz (e.g. 49950 - 50000 = -50)
+    pub fn freq_deviation_mhz(actual_mhz: int, nominal_mhz: int) -> int {
+        return actual_mhz - nominal_mhz;
+    }
+
+    // Returns 1 if emergency load shedding is required
+    pub fn needs_load_shedding(freq_mhz: int, min_freq_mhz: int, reserve_mw: int) -> int {
+        if (freq_mhz < min_freq_mhz || reserve_mw <= 0) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Available spinning reserve in MW
+    pub fn spinning_reserve_mw(online_cap_mw: int, load_mw: int) -> int {
+        if (online_cap_mw <= load_mw) {
+            return 0;
+        }
+        return online_cap_mw - load_mw;
+    }
+}

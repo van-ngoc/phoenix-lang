@@ -1,0 +1,44 @@
+module Engine.Energy.BatteryBMS {
+    // State of Charge in permille [0, 1000]
+    pub fn soc_permille(remaining_mah: int, full_mah: int) -> int {
+        if (full_mah <= 0 || remaining_mah <= 0) {
+            return 0;
+        }
+        let val: int = (remaining_mah * 1000) / full_mah;
+        if (val > 1000) {
+            return 1000;
+        }
+        return val;
+    }
+
+    // State of Health in permille [0, 1000]
+    pub fn soh_permille(full_mah: int, design_mah: int) -> int {
+        if (design_mah <= 0 || full_mah <= 0) {
+            return 0;
+        }
+        let val: int = (full_mah * 1000) / design_mah;
+        if (val > 1000) {
+            return 1000;
+        }
+        return val;
+    }
+
+    // Linear thermal derating percentage [0, 100]
+    pub fn thermal_derate_pct(temp_c: int, max_safe_c: int, cutoff_c: int) -> int {
+        if (temp_c <= max_safe_c) {
+            return 100;
+        }
+        if (temp_c >= cutoff_c || cutoff_c <= max_safe_c) {
+            return 0;
+        }
+        return ((cutoff_c - temp_c) * 100) / (cutoff_c - max_safe_c);
+    }
+
+    // Cell voltage imbalance in mV
+    pub fn cell_imbalance_mv(v_max_mv: int, v_min_mv: int) -> int {
+        if (v_max_mv <= v_min_mv) {
+            return 0;
+        }
+        return v_max_mv - v_min_mv;
+    }
+}

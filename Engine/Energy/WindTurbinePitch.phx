@@ -1,0 +1,30 @@
+module Engine.Energy.WindTurbinePitch {
+    // Extracted wind power in Watts: 0.5 * rho(g/m3) * A(m2) * v^3 * Cp(permille) / 2e6
+    pub fn wind_power_w(air_density_g_m3: int, swept_area_m2: int, wind_m_s: int, cp_permille: int) -> int {
+        if (wind_m_s <= 0 || swept_area_m2 <= 0 || cp_permille <= 0) {
+            return 0;
+        }
+        let v3: int = wind_m_s * wind_m_s * wind_m_s;
+        return (air_density_g_m3 * swept_area_m2 * v3 * cp_permille) / 2000000;
+    }
+
+    // Betz limit check: Cp <= 59.3% (593 permille)
+    pub fn is_within_betz_limit(cp_permille: int) -> int {
+        if (cp_permille >= 0 && cp_permille <= 593) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Blade pitch angle in degrees above rated wind speed
+    pub fn pitch_angle_deg(wind_m_s: int, rated_m_s: int, max_pitch_deg: int) -> int {
+        if (wind_m_s <= rated_m_s) {
+            return 0;
+        }
+        let angle: int = (wind_m_s - rated_m_s) * 2;
+        if (angle > max_pitch_deg) {
+            return max_pitch_deg;
+        }
+        return angle;
+    }
+}
