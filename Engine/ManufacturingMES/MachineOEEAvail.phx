@@ -1,0 +1,8 @@
+module Engine.ManufacturingMES.MachineOEEAvail {
+    // Overall Equipment Effectiveness (OEE) in basis points (bps): Availability * Performance * Quality
+    pub fn oee_bps(avail_pm: int, perf_pm: int, qual_pm: int) -> int {
+        if (avail_pm <= 0 || perf_pm <= 0 || qual_pm <= 0) { return 0; }
+        let ap: int = (avail_pm * perf_pm) / 1000;
+        return (ap * qual_pm) / 100;
+    }
+}

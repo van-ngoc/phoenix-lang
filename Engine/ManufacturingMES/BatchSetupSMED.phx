@@ -1,0 +1,13 @@
+module Engine.ManufacturingMES.BatchSetupSMED {
+    // SMED changeover time reduction in basis points (bps)
+    pub fn smed_reduction_bps(old_setup_min: int, new_setup_min: int) -> int {
+        if (old_setup_min <= 0 || new_setup_min >= old_setup_min) { return 0; }
+        return ((old_setup_min - new_setup_min) * 10000) / old_setup_min;
+    }
+
+    // Production hours reclaimed per month from SMED setup reduction
+    pub fn reclaimed_hours_mo(old_setup_min: int, new_setup_min: int, changeovers_mo: int) -> int {
+        if (old_setup_min <= new_setup_min || changeovers_mo <= 0) { return 0; }
+        return ((old_setup_min - new_setup_min) * changeovers_mo) / 60;
+    }
+}

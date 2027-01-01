@@ -1,0 +1,13 @@
+module Engine.ManufacturingMES.ScrapRateCost {
+    // Manufacturing scrap rate in basis points (bps)
+    pub fn scrap_rate_bps(scrapped_units: int, total_produced: int) -> int {
+        if (scrapped_units <= 0 || total_produced <= 0) { return 0; }
+        return (scrapped_units * 10000) / total_produced;
+    }
+
+    // Cost of Poor Quality (COPQ) from scrap units minus salvage value
+    pub fn net_scrap_cost_cents(scrapped_units: int, unit_cost_cents: int, salvage_cents: int) -> int {
+        if (scrapped_units <= 0 || unit_cost_cents <= salvage_cents) { return 0; }
+        return scrapped_units * (unit_cost_cents - salvage_cents);
+    }
+}

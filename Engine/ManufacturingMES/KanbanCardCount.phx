@@ -1,0 +1,8 @@
+module Engine.ManufacturingMES.KanbanCardCount {
+    // Lean Kanban card count (ceiling): N = (Demand/day * LeadDays * (1 + Safety_pm)) / ContainerSize
+    pub fn kanban_cards(daily_demand: int, lead_days: int, safety_pm: int, container_qty: int) -> int {
+        if (daily_demand <= 0 || lead_days <= 0 || container_qty <= 0) { return 0; }
+        let num: int = (daily_demand * lead_days * (1000 + safety_pm)) / 1000;
+        return ((num + container_qty) - 1) / container_qty;
+    }
+}
