@@ -1,0 +1,8 @@
+module Engine.WebMapTileEngine.ScaleBarMeters {
+    pub fn scale_bar_meters(bar_px: int, meters_per_px: int) -> int {
+        if (bar_px <= 0 || meters_per_px <= 0) {
+            return 0;
+        }
+        return bar_px * meters_per_px;
+    }
+}

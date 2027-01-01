@@ -1,0 +1,15 @@
+module Engine.WebLiveStreaming.ViewerCountCompact {
+    pub fn compact_thousands(viewers: int) -> int {
+        if (viewers < 1000) {
+            return 0;
+        }
+        return viewers / 1000;
+    }
+
+    pub fn update_peak(cur_peak: int, viewers: int) -> int {
+        if (viewers > cur_peak) {
+            return viewers;
+        }
+        return cur_peak;
+    }
+}

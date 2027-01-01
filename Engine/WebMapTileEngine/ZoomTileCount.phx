@@ -1,0 +1,14 @@
+module Engine.WebMapTileEngine.ZoomTileCount {
+    pub fn tiles_per_axis(zoom: int) -> int {
+        let z: int = zoom;
+        if (z < 0) { z = 0; }
+        if (z > 22) { z = 22; }
+        let n: int = 1;
+        let i: int = 0;
+        while (i < z) {
+            n = n * 2;
+            i = i + 1;
+        }
+        return n;
+    }
+}

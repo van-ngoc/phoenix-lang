@@ -1,0 +1,11 @@
+module Engine.WebMarkdownPreview.ScrollSyncRatio {
+    pub fn target_scroll_top(src_scroll: int, src_max: int, dst_max: int) -> int {
+        if (src_max <= 0 || dst_max <= 0 || src_scroll <= 0) {
+            return 0;
+        }
+        if (src_scroll >= src_max) {
+            return dst_max;
+        }
+        return (src_scroll * dst_max) / src_max;
+    }
+}

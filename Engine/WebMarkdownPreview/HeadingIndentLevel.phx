@@ -1,0 +1,12 @@
+module Engine.WebMarkdownPreview.HeadingIndentLevel {
+    pub fn toc_indent_px(heading_level: int, step_px: int) -> int {
+        let lvl: int = heading_level;
+        if (lvl < 1) {
+            lvl = 1;
+        }
+        if (lvl > 6) {
+            lvl = 6;
+        }
+        return (lvl - 1) * step_px;
+    }
+}

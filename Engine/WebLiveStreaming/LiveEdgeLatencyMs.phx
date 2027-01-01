@@ -1,0 +1,9 @@
+module Engine.WebLiveStreaming.LiveEdgeLatencyMs {
+    pub fn latency_to_live_ms(live_edge_ms: int, playhead_ms: int) -> int {
+        let diff: int = live_edge_ms - playhead_ms;
+        if (diff < 0) {
+            return 0;
+        }
+        return diff;
+    }
+}

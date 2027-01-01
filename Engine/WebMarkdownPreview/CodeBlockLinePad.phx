@@ -1,0 +1,14 @@
+module Engine.WebMarkdownPreview.CodeBlockLinePad {
+    pub fn gutter_digits(line_count: int) -> int {
+        if (line_count < 10) {
+            return 1;
+        }
+        let digits: int = 0;
+        let n: int = line_count;
+        while (n > 0) {
+            digits = digits + 1;
+            n = n / 10;
+        }
+        return digits;
+    }
+}

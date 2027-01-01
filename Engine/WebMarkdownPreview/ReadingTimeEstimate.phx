@@ -1,0 +1,12 @@
+module Engine.WebMarkdownPreview.ReadingTimeEstimate {
+    pub fn estimate_minutes(word_count: int, wpm: int) -> int {
+        if (word_count <= 0) {
+            return 0;
+        }
+        let speed: int = wpm;
+        if (speed <= 0) {
+            speed = 200;
+        }
+        return (word_count + speed - 1) / speed;
+    }
+}

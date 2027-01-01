@@ -1,0 +1,8 @@
+module Engine.WebLiveStreaming.BufferStallRisk {
+    pub fn is_stall_risk(buffered_ms: int, min_safe_ms: int) -> int {
+        if (buffered_ms < min_safe_ms) {
+            return 1;
+        }
+        return 0;
+    }
+}

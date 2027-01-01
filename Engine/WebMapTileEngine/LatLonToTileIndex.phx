@@ -1,0 +1,13 @@
+module Engine.WebMapTileEngine.LatLonToTileIndex {
+    pub fn lon_deg_to_tile_x(lon_mdeg: int, tiles_axis: int) -> int {
+        if (tiles_axis <= 1) {
+            return 0;
+        }
+        let shifted: int = lon_mdeg + 180000;
+        if (shifted <= 0) { return 0; }
+        let idx: int = (shifted * tiles_axis) / 360000;
+        let max_idx: int = tiles_axis - 1;
+        if (idx > max_idx) { return max_idx; }
+        return idx;
+    }
+}

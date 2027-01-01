@@ -1,0 +1,8 @@
+module Engine.WebMapTileEngine.TileViewportGrid {
+    pub fn tiles_needed_for_span(span_px: int, tile_size_px: int) -> int {
+        if (span_px <= 0 || tile_size_px <= 0) {
+            return 0;
+        }
+        return ((span_px + tile_size_px - 1) / tile_size_px) + 1;
+    }
+}

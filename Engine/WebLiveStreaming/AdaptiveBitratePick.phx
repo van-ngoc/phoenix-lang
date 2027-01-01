@@ -1,0 +1,8 @@
+module Engine.WebLiveStreaming.AdaptiveBitratePick {
+    pub fn safe_target_bitrate_kbps(bandwidth_kbps: int, safety_pm: int) -> int {
+        if (bandwidth_kbps <= 0 || safety_pm <= 0) {
+            return 0;
+        }
+        return (bandwidth_kbps * safety_pm) / 1000;
+    }
+}
