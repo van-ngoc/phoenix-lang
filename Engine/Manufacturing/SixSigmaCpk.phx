@@ -1,0 +1,34 @@
+module Engine.Manufacturing.SixSigmaCpk {
+    // Process potential index Cp in milli-units (1330 = 1.33)
+    pub fn cp_milli(usl: int, lsl: int, sigma: int) -> int {
+        if (sigma <= 0 || usl <= lsl) {
+            return 0;
+        }
+        return ((usl - lsl) * 1000) / (6 * sigma);
+    }
+
+    // Process capability index Cpk in milli-units
+    pub fn cpk_milli(mean: int, usl: int, lsl: int, sigma: int) -> int {
+        if (sigma <= 0) {
+            return 0;
+        }
+        let upper: int = usl - mean;
+        let lower: int = mean - lsl;
+        let min_dist: int = upper;
+        if (lower < upper) {
+            min_dist = lower;
+        }
+        if (min_dist <= 0) {
+            return 0;
+        }
+        return (min_dist * 1000) / (3 * sigma);
+    }
+
+    // Capable process threshold: Cpk >= 1.33 (1330 milli-units)
+    pub fn is_capable(cpk_milli_val: int) -> int {
+        if (cpk_milli_val >= 1330) {
+            return 1;
+        }
+        return 0;
+    }
+}

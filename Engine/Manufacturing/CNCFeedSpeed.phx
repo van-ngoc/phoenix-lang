@@ -1,0 +1,25 @@
+module Engine.Manufacturing.CNCFeedSpeed {
+    // Spindle speed in RPM: (Vc_m_min * 1000) / (pi * D_mm)
+    pub fn spindle_rpm(vc_m_min: int, diam_mm: int) -> int {
+        if (vc_m_min <= 0 || diam_mm <= 0) {
+            return 0;
+        }
+        return (vc_m_min * 1000000) / (3142 * diam_mm);
+    }
+
+    // Table feed rate in mm/min from RPM, tooth count, and chip load (um/tooth)
+    pub fn feed_rate_mm_min(rpm: int, teeth: int, fz_um: int) -> int {
+        if (rpm <= 0 || teeth <= 0 || fz_um <= 0) {
+            return 0;
+        }
+        return (rpm * teeth * fz_um) / 1000;
+    }
+
+    // Material Removal Rate in cm3/min
+    pub fn mrr_cm3_min(ap_mm: int, ae_mm: int, vf_mm_min: int) -> int {
+        if (ap_mm <= 0 || ae_mm <= 0 || vf_mm_min <= 0) {
+            return 0;
+        }
+        return (ap_mm * ae_mm * vf_mm_min) / 1000;
+    }
+}

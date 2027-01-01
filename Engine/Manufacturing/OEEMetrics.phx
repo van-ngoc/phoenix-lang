@@ -1,0 +1,22 @@
+module Engine.Manufacturing.OEEMetrics {
+    // Availability ratio in permille
+    pub fn availability_pm(run_min: int, planned_min: int) -> int {
+        if (planned_min <= 0 || run_min <= 0) {
+            return 0;
+        }
+        return (run_min * 1000) / planned_min;
+    }
+
+    // Quality ratio in permille
+    pub fn quality_pm(good_units: int, total_units: int) -> int {
+        if (total_units <= 0 || good_units <= 0) {
+            return 0;
+        }
+        return (good_units * 1000) / total_units;
+    }
+
+    // Overall Equipment Effectiveness (OEE) in permille
+    pub fn oee_permille(avail_pm: int, perf_pm: int, qual_pm: int) -> int {
+        return (avail_pm * perf_pm * qual_pm) / 1000000;
+    }
+}
