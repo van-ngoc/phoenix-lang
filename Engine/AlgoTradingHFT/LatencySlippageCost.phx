@@ -1,0 +1,7 @@
+module Engine.AlgoTradingHFT.LatencySlippageCost {
+    // Execution opportunity cost in cents from network latency (ms) and price drift (bps/ms)
+    pub fn latency_cost_cents(notional_cents: int, latency_ms: int, drift_bps_per_ms: int) -> int {
+        if (notional_cents <= 0 || latency_ms <= 0 || drift_bps_per_ms <= 0) { return 0; }
+        return (notional_cents * latency_ms * drift_bps_per_ms) / 10000;
+    }
+}

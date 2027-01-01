@@ -1,0 +1,8 @@
+module Engine.AlgoTradingHFT.SpreadCaptureMM {
+    // Market Maker net PnL in cents across round-trips (spread + maker rebates - adverse selection)
+    pub fn mm_net_pnl_cents(round_trips: int, qty_per_rt: int, half_spread_cents: int, adverse_cost_cents: int, rebate_cents: int) -> int {
+        if (round_trips <= 0 || qty_per_rt <= 0) { return 0; }
+        let edge: int = (2 * half_spread_cents) + (2 * rebate_cents) - adverse_cost_cents;
+        return round_trips * qty_per_rt * edge;
+    }
+}

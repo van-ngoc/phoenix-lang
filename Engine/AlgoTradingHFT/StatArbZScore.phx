@@ -1,0 +1,15 @@
+module Engine.AlgoTradingHFT.StatArbZScore {
+    // Statistical arbitrage cointegration spread Z-score in permille (2000 = +2.0 sigma)
+    pub fn zscore_pm(spread: int, mean: int, std_dev: int) -> int {
+        if (std_dev <= 0) { return 0; }
+        return ((spread - mean) * 1000) / std_dev;
+    }
+
+    // Pairs trading signal: -1=short spread, 1=long spread, 0=neutral
+    pub fn pairs_signal(z_pm: int, entry_thresh_pm: int) -> int {
+        if (entry_thresh_pm <= 0) { return 0; }
+        if (z_pm >= entry_thresh_pm) { return -1; }
+        if (z_pm <= -entry_thresh_pm) { return 1; }
+        return 0;
+    }
+}

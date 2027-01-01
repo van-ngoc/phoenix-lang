@@ -1,0 +1,9 @@
+module Engine.AlgoTradingHFT.TriangularFXArb {
+    // Triangular FX arbitrage edge in basis points (bps) across 3 rates in permille
+    pub fn cross_arb_bps(rate_ab_pm: int, rate_bc_pm: int, rate_ca_pm: int) -> int {
+        if (rate_ab_pm <= 0 || rate_bc_pm <= 0 || rate_ca_pm <= 0) { return 0; }
+        let p1: int = (rate_ab_pm * rate_bc_pm) / 1000;
+        let p2: int = (p1 * rate_ca_pm) / 1000;
+        return (p2 - 1000) * 10;
+    }
+}
