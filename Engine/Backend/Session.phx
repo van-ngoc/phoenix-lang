@@ -1,0 +1,42 @@
+module Engine.Backend.Session {
+    // Check both absolute expiration and idle (sliding) timeout
+    pub fn is_active(created_at: int, last_seen: int, max_age_sec: int, idle_timeout_sec: int, now: int) -> int {
+        if (now < created_at || now < last_seen) {
+            return 0;
+        }
+        if (now >= created_at + max_age_sec) {
+            return 0;
+        }
+        if (now >= last_seen + idle_timeout_sec) {
+            return 0;
+        }
+        return 1;
+    }
+
+    // Sliding expiration: new expiry timestamp clamped by absolute max_age
+    pub fn next_expiry(created_at: int, max_age_sec: int, idle_timeout_sec: int, now: int) -> int {
+        let abs_end: int = created_at + max_age_sec;
+        let idle_end: int = now + idle_timeout_sec;
+        if (idle_end < abs_end) {
+            return idle_end;
+        }
+        return abs_end;
+    }
+
+    // Rotate session token id deterministically
+    pub fn rotate_id(session_id: int, rotation_count: int) -> int {
+        let x: int = (session_id * 1103515245 + 12345 + rotation_count * 2654435761) & 2147483647;
+        return x;
+    }
+
+    // 1 if session should be refreshed (remaining < threshold)
+    pub fn needs_refresh(expires_at: int, now: int, refresh_window_sec: int) -> int {
+        if (now >= expires_at) {
+            return 0;
+        }
+        if (expires_at - now <= refresh_window_sec) {
+            return 1;
+        }
+        return 0;
+    }
+}

@@ -1,0 +1,27 @@
+module Engine.Backend.SLOTracker {
+    // Remaining error budget in events
+    pub fn error_budget_remaining(total_requests: int, slo_target_permille: int, actual_errors: int) -> int {
+        let allowed_errors: int = (total_requests * (1000 - slo_target_permille)) / 1000;
+        if (actual_errors >= allowed_errors) {
+            return 0;
+        }
+        return allowed_errors - actual_errors;
+    }
+
+    // Burn rate (scaled by 1000): actual_error_rate / allowed_error_rate * 1000
+    pub fn burn_rate_milli(error_rate_permille: int, slo_target_permille: int) -> int {
+        let allowed_permille: int = 1000 - slo_target_permille;
+        if (allowed_permille <= 0) {
+            return 0;
+        }
+        return (error_rate_permille * 1000) / allowed_permille;
+    }
+
+    // Page alert if burn rate exceeds threshold (e.g. 14400 milli = 14.4x)
+    pub fn is_fast_burn_alert(burn_milli: int, threshold_milli: int) -> int {
+        if (burn_milli >= threshold_milli) {
+            return 1;
+        }
+        return 0;
+    }
+}
