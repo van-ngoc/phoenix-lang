@@ -1,0 +1,26 @@
+module Engine.Enterprise.SalesPipeline {
+    // Probability-weighted sales pipeline value
+    pub fn weighted_pipeline(deal_value: int, win_prob_bps: int) -> int {
+        if (deal_value <= 0 || win_prob_bps <= 0) { return 0; }
+        let p: int = win_prob_bps;
+        if (p > 10000) { p = 10000; }
+        return (deal_value * p) / 10000;
+    }
+
+    // Lead-to-close conversion rate in basis points (bps)
+    pub fn conversion_rate_bps(closed_won: int, total_leads: int) -> int {
+        if (closed_won <= 0 || total_leads <= 0) { return 0; }
+        return (closed_won * 10000) / total_leads;
+    }
+
+    // Sales commission in cents with accelerator above quota
+    pub fn sales_commission_cents(sales_cents: int, quota_cents: int, base_bps: int, accel_bps: int) -> int {
+        if (sales_cents <= 0 || base_bps <= 0) { return 0; }
+        if (quota_cents <= 0 || sales_cents <= quota_cents) {
+            return (sales_cents * base_bps) / 10000;
+        }
+        let base_comm: int = (quota_cents * base_bps) / 10000;
+        let over_comm: int = ((sales_cents - quota_cents) * accel_bps) / 10000;
+        return base_comm + over_comm;
+    }
+}

@@ -1,0 +1,17 @@
+module Engine.Enterprise.AccountingLedger {
+    // Trial balance check: debits minus credits (0 means balanced)
+    pub fn trial_balance_diff(total_debits: int, total_credits: int) -> int {
+        return total_debits - total_credits;
+    }
+
+    // Net Income = Revenue - COGS - OpEx - Taxes
+    pub fn net_income(revenue: int, cogs: int, opex: int, taxes: int) -> int {
+        return revenue - cogs - opex - taxes;
+    }
+
+    // Acid-test / Quick Ratio in permille: (Cash + Receivables) / Current Liabilities
+    pub fn quick_ratio_pm(cash: int, receivables: int, curr_liab: int) -> int {
+        if (curr_liab <= 0) { return 0; }
+        return ((cash + receivables) * 1000) / curr_liab;
+    }
+}

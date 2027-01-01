@@ -1,0 +1,20 @@
+module Engine.Enterprise.CorpCommsPR {
+    // Cost Per Mille (CPM) in cents for media/PR campaign reach
+    pub fn reach_cpm_cents(spend_cents: int, impressions: int) -> int {
+        if (spend_cents <= 0 || impressions <= 0) { return 0; }
+        return (spend_cents * 1000) / impressions;
+    }
+
+    // Audience engagement rate in basis points (bps)
+    pub fn engagement_bps(interactions: int, impressions: int) -> int {
+        if (interactions <= 0 || impressions <= 0) { return 0; }
+        return (interactions * 10000) / impressions;
+    }
+
+    // Net Promoter Score (NPS) in [-100..100]
+    pub fn nps_score(promoters: int, passives: int, detractors: int) -> int {
+        let total: int = promoters + passives + detractors;
+        if (total <= 0) { return 0; }
+        return ((promoters - detractors) * 100) / total;
+    }
+}

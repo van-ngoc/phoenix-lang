@@ -1,0 +1,19 @@
+module Engine.Enterprise.ProductionPlan {
+    // Factory capacity utilization rate in basis points (bps)
+    pub fn capacity_util_bps(actual_units: int, max_units: int) -> int {
+        if (actual_units <= 0 || max_units <= 0) { return 0; }
+        return (actual_units * 10000) / max_units;
+    }
+
+    // Unit manufacturing cost = (Direct Materials + Direct Labor + Overhead) / Units
+    pub fn unit_mfg_cost(materials: int, labor: int, overhead: int, units: int) -> int {
+        if (units <= 0) { return 0; }
+        return (materials + labor + overhead) / units;
+    }
+
+    // Lean Takt Time in seconds per unit = Available Net Seconds / Customer Demand Units
+    pub fn takt_time_sec(avail_sec: int, demand_units: int) -> int {
+        if (avail_sec <= 0 || demand_units <= 0) { return 0; }
+        return avail_sec / demand_units;
+    }
+}

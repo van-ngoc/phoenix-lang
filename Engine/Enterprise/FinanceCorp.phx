@@ -1,0 +1,24 @@
+module Engine.Enterprise.FinanceCorp {
+    // Net Working Capital = Current Assets - Current Liabilities
+    pub fn working_capital(curr_assets: int, curr_liab: int) -> int {
+        return curr_assets - curr_liab;
+    }
+
+    // EBITDA margin in basis points (bps)
+    pub fn ebitda_margin_bps(ebitda: int, revenue: int) -> int {
+        if (revenue <= 0) { return 0; }
+        return (ebitda * 10000) / revenue;
+    }
+
+    // Return on Equity (ROE) in basis points (bps)
+    pub fn roe_bps(net_income: int, equity: int) -> int {
+        if (equity <= 0) { return 0; }
+        return (net_income * 10000) / equity;
+    }
+
+    // Debt-to-Equity ratio in basis points (bps)
+    pub fn debt_to_equity_bps(total_debt: int, equity: int) -> int {
+        if (equity <= 0 || total_debt < 0) { return 0; }
+        return (total_debt * 10000) / equity;
+    }
+}

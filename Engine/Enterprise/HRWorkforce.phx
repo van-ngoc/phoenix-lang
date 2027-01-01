@@ -1,0 +1,19 @@
+module Engine.Enterprise.HRWorkforce {
+    // Annual employee turnover rate in basis points (bps)
+    pub fn turnover_rate_bps(separations: int, avg_headcount: int) -> int {
+        if (separations <= 0 || avg_headcount <= 0) { return 0; }
+        return (separations * 10000) / avg_headcount;
+    }
+
+    // Workforce absenteeism rate in basis points (bps)
+    pub fn absenteeism_bps(absent_days: int, scheduled_days: int) -> int {
+        if (absent_days <= 0 || scheduled_days <= 0) { return 0; }
+        return (absent_days * 10000) / scheduled_days;
+    }
+
+    // Revenue per Full-Time Equivalent (FTE) employee
+    pub fn revenue_per_fte(total_revenue: int, fte_count: int) -> int {
+        if (total_revenue <= 0 || fte_count <= 0) { return 0; }
+        return total_revenue / fte_count;
+    }
+}

@@ -1,0 +1,25 @@
+module Engine.Enterprise.InventoryStock {
+    // Safety stock units = (max_daily_use - avg_daily_use) * lead_days
+    pub fn safety_stock(max_daily: int, avg_daily: int, lead_days: int) -> int {
+        if (max_daily <= avg_daily || lead_days <= 0) { return 0; }
+        return (max_daily - avg_daily) * lead_days;
+    }
+
+    // Reorder Point (ROP) = (avg_daily_use * lead_days) + safety_stock_units
+    pub fn reorder_point(avg_daily: int, lead_days: int, safety_units: int) -> int {
+        if (avg_daily < 0 || lead_days < 0 || safety_units < 0) { return 0; }
+        return (avg_daily * lead_days) + safety_units;
+    }
+
+    // Inventory turnover ratio * 10 (e.g. 65 = 6.5x) = (COGS * 10) / Avg Inventory
+    pub fn stock_turnover_x10(cogs: int, avg_inventory: int) -> int {
+        if (cogs <= 0 || avg_inventory <= 0) { return 0; }
+        return (cogs * 10) / avg_inventory;
+    }
+
+    // Days of Inventory on Hand (DOH) = (Avg Inventory * 365) / COGS
+    pub fn days_of_supply(avg_inventory: int, annual_cogs: int) -> int {
+        if (avg_inventory <= 0 || annual_cogs <= 0) { return 0; }
+        return (avg_inventory * 365) / annual_cogs;
+    }
+}

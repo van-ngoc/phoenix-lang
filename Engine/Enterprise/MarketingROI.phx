@@ -1,0 +1,25 @@
+module Engine.Enterprise.MarketingROI {
+    // Customer Acquisition Cost (CAC) in cents
+    pub fn cac_cents(ad_spend_cents: int, new_customers: int) -> int {
+        if (ad_spend_cents <= 0 || new_customers <= 0) { return 0; }
+        return ad_spend_cents / new_customers;
+    }
+
+    // LTV / CAC ratio in permille (3000 = 3.0x)
+    pub fn ltv_cac_ratio_pm(ltv_cents: int, cac_val_cents: int) -> int {
+        if (ltv_cents <= 0 || cac_val_cents <= 0) { return 0; }
+        return (ltv_cents * 1000) / cac_val_cents;
+    }
+
+    // Return On Ad Spend (ROAS) in basis points (bps)
+    pub fn roas_bps(attributed_rev: int, ad_spend: int) -> int {
+        if (attributed_rev <= 0 || ad_spend <= 0) { return 0; }
+        return (attributed_rev * 10000) / ad_spend;
+    }
+
+    // Monthly customer churn rate in basis points (bps)
+    pub fn churn_rate_bps(lost_customers: int, start_customers: int) -> int {
+        if (lost_customers <= 0 || start_customers <= 0) { return 0; }
+        return (lost_customers * 10000) / start_customers;
+    }
+}
