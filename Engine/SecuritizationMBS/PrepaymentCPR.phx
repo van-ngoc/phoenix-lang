@@ -1,0 +1,15 @@
+module Engine.SecuritizationMBS.PrepaymentCPR {
+    // PSA benchmark Conditional Prepayment Rate (CPR) in bps (100% PSA = 0.2%/mo up to 6.0% at mo 30)
+    pub fn psa_cpr_bps(month: int, psa_pct: int) -> int {
+        if (month <= 0 || psa_pct <= 0) { return 0; }
+        let base_cpr_bps: int = month * 20;
+        if (base_cpr_bps > 600) { base_cpr_bps = 600; }
+        return (base_cpr_bps * psa_pct) / 100;
+    }
+
+    // Monthly unscheduled principal prepayment in cents from Single Monthly Mortality (SMM in bps)
+    pub fn prepay_amount_cents(pool_bal_cents: int, smm_bps: int) -> int {
+        if (pool_bal_cents <= 0 || smm_bps <= 0) { return 0; }
+        return (pool_bal_cents * smm_bps) / 10000;
+    }
+}

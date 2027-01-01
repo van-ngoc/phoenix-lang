@@ -1,0 +1,14 @@
+module Engine.SecuritizationMBS.MBSPassThrough {
+    // Net pass-through coupon in bps: WAC - servicing fee - guarantee fee
+    pub fn net_coupon_bps(wac_bps: int, servicing_fee_bps: int, g_fee_bps: int) -> int {
+        let net: int = wac_bps - servicing_fee_bps - g_fee_bps;
+        if (net < 0) { return 0; }
+        return net;
+    }
+
+    // Monthly pass-through interest distribution in cents
+    pub fn monthly_interest_cents(pool_bal_cents: int, net_coup_bps: int) -> int {
+        if (pool_bal_cents <= 0 || net_coup_bps <= 0) { return 0; }
+        return (pool_bal_cents * net_coup_bps) / 120000;
+    }
+}

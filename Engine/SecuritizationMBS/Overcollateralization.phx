@@ -1,0 +1,13 @@
+module Engine.SecuritizationMBS.Overcollateralization {
+    // Overcollateralization (OC) ratio in bps (10500 = 105% collateral / notes)
+    pub fn oc_ratio_bps(collateral_bal_cents: int, notes_bal_cents: int) -> int {
+        if (collateral_bal_cents <= 0 || notes_bal_cents <= 0) { return 0; }
+        return (collateral_bal_cents * 10000) / notes_bal_cents;
+    }
+
+    // Returns 1 if OC ratio falls below minimum trigger threshold (turbo amortization)
+    pub fn is_oc_trigger_breached(collateral_bal_cents: int, notes_bal_cents: int, min_oc_bps: int) -> int {
+        if (oc_ratio_bps(collateral_bal_cents, notes_bal_cents) < min_oc_bps) { return 1; }
+        return 0;
+    }
+}

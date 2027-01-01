@@ -1,0 +1,6 @@
+module Engine.SecuritizationMBS.ABSExcessSpread {
+    // ABS vehicle annualized Excess Spread in bps: Asset Yield - Note Coupon - Charge-offs - Servicing
+    pub fn excess_spread_bps(asset_yield_bps: int, note_coupon_bps: int, chargeoff_bps: int, servicing_bps: int) -> int {
+        return asset_yield_bps - note_coupon_bps - chargeoff_bps - servicing_bps;
+    }
+}
