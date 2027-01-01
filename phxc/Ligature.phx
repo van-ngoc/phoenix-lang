@@ -1,0 +1,59 @@
+// Module standard Ligature (phxc/Ligature.phx) : ligatures typographiques (fi/fl/ff/ffi/ffl), code (->/=>/!=/==) et caret.
+module Ligature {
+    pub fn kind_standard() -> int { return 1; }
+    pub fn kind_discretionary() -> int { return 2; }
+    pub fn kind_programming() -> int { return 3; }
+
+    pub fn code_none() -> int { return 0; }
+    pub fn code_ff() -> int { return 1; }
+    pub fn code_fi() -> int { return 2; }
+    pub fn code_fl() -> int { return 3; }
+    pub fn code_ffi() -> int { return 4; }
+    pub fn code_ffl() -> int { return 5; }
+    pub fn code_arrow() -> int { return 10; }
+    pub fn code_fat_arrow() -> int { return 11; }
+    pub fn code_neq() -> int { return 12; }
+    pub fn code_eq() -> int { return 13; }
+    pub fn code_le() -> int { return 14; }
+    pub fn code_ge() -> int { return 15; }
+
+    pub fn match_pair(cp1 : int, cp2 : int, allow_prog : int) -> int {
+        if (cp1 == 0x66 && cp2 == 0x66) { return 1; }
+        if (cp1 == 0x66 && cp2 == 0x69) { return 2; }
+        if (cp1 == 0x66 && cp2 == 0x6C) { return 3; }
+        if (allow_prog != 0) {
+            if (cp1 == 0x2D && cp2 == 0x3E) { return 10; }
+            if (cp1 == 0x3D && cp2 == 0x3E) { return 11; }
+            if (cp1 == 0x21 && cp2 == 0x3D) { return 12; }
+            if (cp1 == 0x3D && cp2 == 0x3D) { return 13; }
+            if (cp1 == 0x3C && cp2 == 0x3D) { return 14; }
+            if (cp1 == 0x3E && cp2 == 0x3D) { return 15; }
+        }
+        return 0;
+    }
+
+    pub fn match_triple(cp1 : int, cp2 : int, cp3 : int) -> int {
+        if (cp1 == 0x66 && cp2 == 0x66 && cp3 == 0x69) { return 4; }
+        if (cp1 == 0x66 && cp2 == 0x66 && cp3 == 0x6C) { return 5; }
+        return 0;
+    }
+
+    pub fn component_count(lig_code : int) -> int {
+        if (lig_code == 4 || lig_code == 5) { return 3; }
+        if (lig_code > 0) { return 2; }
+        return 1;
+    }
+
+    pub fn caret_x_inside(lig_x : int, lig_w : int, sub_index : int, components : int) -> int {
+        if (components <= 1 || sub_index <= 0 || lig_w <= 0) { return lig_x; }
+        if (sub_index >= components) { return lig_x + lig_w; }
+        return lig_x + ((lig_w * sub_index) / components);
+    }
+
+    pub fn hit_sub_index(click_x : int, lig_x : int, lig_w : int, components : int) -> int {
+        if (components <= 1 || lig_w <= 0 || click_x <= lig_x) { return 0; }
+        let idx = ((click_x - lig_x) * components) / lig_w;
+        if (idx >= components) { return components - 1; }
+        return idx;
+    }
+}

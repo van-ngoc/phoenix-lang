@@ -1,0 +1,66 @@
+// Module standard Mapping (phxc/Mapping.phx) : mappage linéaire, mappage 1D/2D/3D, coordonnées UV (repeat/mirror/texel) et tone mapping Reinhard.
+module Mapping {
+    pub fn clamp(v : int, min_v : int, max_v : int) -> int {
+        if (min_v > max_v) { return min_v; }
+        if (v < min_v) { return min_v; }
+        if (v > max_v) { return max_v; }
+        return v;
+    }
+
+    pub fn map_unclamped(v : int, in_min : int, in_max : int, out_min : int, out_max : int) -> int {
+        let in_span = in_max - in_min;
+        if (in_span == 0) { return out_min; }
+        return out_min + (((v - in_min) * (out_max - out_min)) / in_span);
+    }
+
+    pub fn map_linear(v : int, in_min : int, in_max : int, out_min : int, out_max : int) -> int {
+        let c = Mapping.clamp(v, in_min, in_max);
+        return Mapping.map_unclamped(c, in_min, in_max, out_min, out_max);
+    }
+
+    pub fn map_2d_to_1d(x : int, y : int, width : int) -> int {
+        if (x < 0 || y < 0 || x >= width || width <= 0) { return -1; }
+        return (y * width) + x;
+    }
+
+    pub fn unmap_1d_to_x(idx : int, width : int) -> int {
+        if (idx < 0 || width <= 0) { return -1; }
+        return idx % width;
+    }
+
+    pub fn unmap_1d_to_y(idx : int, width : int) -> int {
+        if (idx < 0 || width <= 0) { return -1; }
+        return idx / width;
+    }
+
+    pub fn map_3d_to_1d(x : int, y : int, z : int, width : int, height : int) -> int {
+        if (x < 0 || y < 0 || z < 0 || x >= width || y >= height || width <= 0 || height <= 0) { return -1; }
+        return ((z * height + y) * width) + x;
+    }
+
+    pub fn uv_wrap_repeat_milli(u_milli : int) -> int {
+        let m = u_milli % 1000;
+        if (m < 0) { m = m + 1000; }
+        return m;
+    }
+
+    pub fn uv_wrap_mirror_milli(u_milli : int) -> int {
+        let m = u_milli % 2000;
+        if (m < 0) { m = m + 2000; }
+        if (m <= 1000) { return m; }
+        return 2000 - m;
+    }
+
+    pub fn uv_to_texel(u_milli : int, size : int) -> int {
+        if (size <= 0) { return 0; }
+        let u = Mapping.clamp(u_milli, 0, 1000);
+        let idx = (u * size) / 1000;
+        if (idx >= size) { return size - 1; }
+        return idx;
+    }
+
+    pub fn reinhard_tonemap_u8(hdr_milli : int) -> int {
+        if (hdr_milli <= 0) { return 0; }
+        return Mapping.clamp((hdr_milli * 255) / (1000 + hdr_milli), 0, 255);
+    }
+}

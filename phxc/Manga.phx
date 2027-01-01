@@ -1,0 +1,64 @@
+// Module standard Manga (phxc/Manga.phx) : rendu manga (trames screentone/halftone, encrage, lignes de vitesse radiales et mise en page RTL).
+module Manga {
+    pub fn dir_rtl() -> int { return 1; }
+    pub fn dir_ltr() -> int { return 2; }
+
+    pub fn clamp_u8(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 255) { return 255; }
+        return v;
+    }
+
+    pub fn luma_u8(argb : int) -> int {
+        let r = (argb >> 16) & 255;
+        let g = (argb >> 8) & 255;
+        let b = argb & 255;
+        return Manga.clamp_u8((2126 * r + 7152 * g + 722 * b) / 10000);
+    }
+
+    pub fn screentone_dot(x : int, y : int, luma : int, cell_px : int) -> int {
+        let c = cell_px;
+        if (c < 2) { c = 2; }
+        let lx = x % c;
+        let ly = y % c;
+        if (lx < 0) { lx = lx + c; }
+        if (ly < 0) { ly = ly + c; }
+        let cx = c / 2;
+        let cy = c / 2;
+        let dx = lx - cx;
+        let dy = ly - cy;
+        let d2 = dx * dx + dy * dy;
+        let max_r2 = cx * cx + cy * cy;
+        let dark_milli = ((255 - Manga.clamp_u8(luma)) * 1000) / 255;
+        if (dark_milli > 0 && (d2 * 1000) <= (max_r2 * dark_milli)) { return 0; }
+        return 255;
+    }
+
+    pub fn ink_line_u8(luma : int, edge_mag : int, ink_cutoff : int, edge_threshold : int) -> int {
+        if (Manga.clamp_u8(luma) < ink_cutoff || edge_mag >= edge_threshold) { return 0; }
+        return 255;
+    }
+
+    pub fn speedline_mask(px : int, py : int, cx : int, cy : int, inner_radius : int, stripe_period : int) -> int {
+        let dx = px - cx;
+        let dy = py - cy;
+        if ((dx * dx + dy * dy) < (inner_radius * inner_radius)) { return 0; }
+        if (stripe_period <= 1) { return 1; }
+        let v = dx * 7 + dy * 13;
+        if (v < 0) { v = -v; }
+        if ((v % stripe_period) == 0) { return 1; }
+        return 0;
+    }
+
+    pub fn panel_order_rtl(col : int, row : int, cols : int) -> int {
+        if (cols <= 0 || col < 0 || col >= cols || row < 0) { return 0; }
+        return row * cols + (cols - 1 - col);
+    }
+
+    pub fn gutter_panel_size(total_px : int, panels : int, gutter_px : int) -> int {
+        if (panels <= 0 || total_px <= 0) { return 0; }
+        let avail = total_px - (panels - 1) * gutter_px;
+        if (avail <= 0) { return 0; }
+        return avail / panels;
+    }
+}

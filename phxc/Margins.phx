@@ -1,0 +1,59 @@
+// Module standard Margins (phxc/Margins.phx) : marges, retraits (inset), débordements/fonds perdus (outset/bleed), fusion de marges CSS et zone de sécurité.
+module Margins {
+    pub fn max_i(a : int, b : int) -> int {
+        if (a > b) { return a; }
+        return b;
+    }
+
+    pub fn min_i(a : int, b : int) -> int {
+        if (a < b) { return a; }
+        return b;
+    }
+
+    pub fn horizontal_total(left : int, right : int) -> int { return left + right; }
+    pub fn vertical_total(top : int, bottom : int) -> int { return top + bottom; }
+
+    pub fn inset_x(x : int, left : int) -> int { return x + left; }
+    pub fn inset_y(y : int, top : int) -> int { return y + top; }
+
+    pub fn inset_width(w : int, left : int, right : int) -> int {
+        let res = w - left - right;
+        if (res < 0) { return 0; }
+        return res;
+    }
+
+    pub fn inset_height(h : int, top : int, bottom : int) -> int {
+        let res = h - top - bottom;
+        if (res < 0) { return 0; }
+        return res;
+    }
+
+    pub fn outset_x(x : int, left : int) -> int { return x - left; }
+    pub fn outset_y(y : int, top : int) -> int { return y - top; }
+
+    pub fn outset_width(w : int, left : int, right : int) -> int {
+        let res = w + left + right;
+        if (res < 0) { return 0; }
+        return res;
+    }
+
+    pub fn outset_height(h : int, top : int, bottom : int) -> int {
+        let res = h + top + bottom;
+        if (res < 0) { return 0; }
+        return res;
+    }
+
+    pub fn collapse_margins(m1 : int, m2 : int) -> int {
+        if (m1 >= 0 && m2 >= 0) { return Margins.max_i(m1, m2); }
+        if (m1 < 0 && m2 < 0) { return Margins.min_i(m1, m2); }
+        return m1 + m2;
+    }
+
+    pub fn in_safe_area(px : int, py : int, w : int, h : int, left : int, top : int, right : int, bottom : int) -> int {
+        let x1 = w - right;
+        let y1 = h - bottom;
+        if (x1 <= left || y1 <= top) { return 0; }
+        if (px >= left && px < x1 && py >= top && py < y1) { return 1; }
+        return 0;
+    }
+}

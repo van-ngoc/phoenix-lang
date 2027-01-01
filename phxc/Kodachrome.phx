@@ -1,0 +1,63 @@
+// Module standard Kodachrome (phxc/Kodachrome.phx) : émulation pellicule Kodachrome (K25/K64/K200, courbe tonale contrastée, richesse rouge/or, ombres froides et grain nominal).
+module Kodachrome {
+    pub fn preset_k25() -> int { return 25; }
+    pub fn preset_k64() -> int { return 64; }
+    pub fn preset_k200() -> int { return 200; }
+
+    pub fn clamp_u8(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 255) { return 255; }
+        return v;
+    }
+
+    pub fn clamp_milli(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 1000) { return 1000; }
+        return v;
+    }
+
+    pub fn grain_amount_milli(preset : int) -> int {
+        if (preset == 25) { return 120; }
+        if (preset == 200) { return 380; }
+        return 200;
+    }
+
+    pub fn contrast_curve_u8(v : int, strength_milli : int) -> int {
+        let c = Kodachrome.clamp_u8(v);
+        let st = Kodachrome.clamp_milli(strength_milli);
+        let t = (c * 1000) / 255;
+        let t2 = (t * t) / 1000;
+        let t3 = (t2 * t) / 1000;
+        let sc = ((3 * t2 - 2 * t3) * 255 + 500) / 1000;
+        return Kodachrome.clamp_u8(c + (((sc - c) * st) / 1000));
+    }
+
+    pub fn grade_argb(argb : int, preset : int, strength_milli : int) -> int {
+        let st = Kodachrome.clamp_milli(strength_milli);
+        let a = (argb >> 24) & 255;
+        let r = (argb >> 16) & 255;
+        let g = (argb >> 8) & 255;
+        let b = argb & 255;
+
+        let curve_str = 450;
+        if (preset == 25) { curve_str = 550; }
+        if (preset == 200) { curve_str = 350; }
+
+        let cr = Kodachrome.contrast_curve_u8(r, curve_str);
+        let cg = Kodachrome.contrast_curve_u8(g, curve_str);
+        let cb = Kodachrome.contrast_curve_u8(b, curve_str);
+
+        let luma = (77 * cr + 150 * cg + 29 * cb) >> 8;
+        let kr = Kodachrome.clamp_u8((cr * 1080) / 1000);
+        let kg = Kodachrome.clamp_u8((cg * 1020) / 1000);
+        let kb = Kodachrome.clamp_u8((cb * 940) / 1000);
+        if (luma < 72) {
+            kb = Kodachrome.clamp_u8(kb + 8);
+        }
+
+        let nr = Kodachrome.clamp_u8(r + (((kr - r) * st) / 1000));
+        let ng = Kodachrome.clamp_u8(g + (((kg - g) * st) / 1000));
+        let nb = Kodachrome.clamp_u8(b + (((kb - b) * st) / 1000));
+        return (a << 24) | (nr << 16) | (ng << 8) | nb;
+    }
+}

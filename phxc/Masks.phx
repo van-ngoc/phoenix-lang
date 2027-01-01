@@ -1,0 +1,79 @@
+// Module standard Masks (phxc/Masks.phx) : masques (alpha, luminance, écrêtage, inversion, seuillage, adoucissement, algèbre et masques de bits).
+module Masks {
+    pub fn type_alpha() -> int { return 1; }
+    pub fn type_luminance() -> int { return 2; }
+    pub fn type_clipping() -> int { return 3; }
+    pub fn type_vector() -> int { return 4; }
+
+    pub fn clamp_u8(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 255) { return 255; }
+        return v;
+    }
+
+    pub fn invert_u8(mask : int) -> int {
+        return 255 - Masks.clamp_u8(mask);
+    }
+
+    pub fn threshold_u8(mask : int, cutoff : int) -> int {
+        if (Masks.clamp_u8(mask) >= cutoff) { return 255; }
+        return 0;
+    }
+
+    pub fn feather_u8(mask : int, low : int, high : int) -> int {
+        let m = Masks.clamp_u8(mask);
+        if (high <= low) { return Masks.threshold_u8(m, low); }
+        if (m <= low) { return 0; }
+        if (m >= high) { return 255; }
+        return ((m - low) * 255) / (high - low);
+    }
+
+    pub fn luminance_mask_u8(argb : int) -> int {
+        let r = (argb >> 16) & 255;
+        let g = (argb >> 8) & 255;
+        let b = argb & 255;
+        return Masks.clamp_u8((2126 * r + 7152 * g + 722 * b) / 10000);
+    }
+
+    pub fn intersect_u8(m1 : int, m2 : int) -> int {
+        return (Masks.clamp_u8(m1) * Masks.clamp_u8(m2)) / 255;
+    }
+
+    pub fn union_u8(m1 : int, m2 : int) -> int {
+        let a = Masks.clamp_u8(m1);
+        let b = Masks.clamp_u8(m2);
+        return Masks.clamp_u8(a + b - ((a * b) / 255));
+    }
+
+    pub fn subtract_u8(m1 : int, m2 : int) -> int {
+        let a = Masks.clamp_u8(m1);
+        let b = Masks.clamp_u8(m2);
+        return (a * (255 - b)) / 255;
+    }
+
+    pub fn apply_mask_argb(fg_argb : int, bg_argb : int, mask_u8 : int) -> int {
+        let m = Masks.clamp_u8(mask_u8);
+        let inv = 255 - m;
+        let a = (bg_argb >> 24) & 255;
+        let nr = (((fg_argb >> 16) & 255) * m + ((bg_argb >> 16) & 255) * inv) / 255;
+        let ng = (((fg_argb >> 8) & 255) * m + ((bg_argb >> 8) & 255) * inv) / 255;
+        let nb = ((fg_argb & 255) * m + (bg_argb & 255) * inv) / 255;
+        return (a << 24) | (Masks.clamp_u8(nr) << 16) | (Masks.clamp_u8(ng) << 8) | Masks.clamp_u8(nb);
+    }
+
+    pub fn bit_set(bits : int, idx : int) -> int {
+        if (idx < 0 || idx >= 63) { return bits; }
+        return bits | (1 << idx);
+    }
+
+    pub fn bit_clear(bits : int, idx : int) -> int {
+        if (idx < 0 || idx >= 63) { return bits; }
+        return bits & (~(1 << idx));
+    }
+
+    pub fn bit_has(bits : int, idx : int) -> int {
+        if (idx < 0 || idx >= 63) { return 0; }
+        if ((bits & (1 << idx)) != 0) { return 1; }
+        return 0;
+    }
+}

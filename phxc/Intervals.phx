@@ -1,0 +1,48 @@
+// Module standard Intervals (phxc/Intervals.phx) : intervalles 1D (longueur, milieu, appartenance, bornage, chevauchement, distance et arithmétique d'intervalles).
+module Intervals {
+    pub fn is_empty(lo : int, hi : int) -> int {
+        if (hi < lo) { return 1; }
+        return 0;
+    }
+
+    pub fn length(lo : int, hi : int) -> int {
+        if (hi <= lo) { return 0; }
+        return hi - lo;
+    }
+
+    pub fn midpoint(lo : int, hi : int) -> int {
+        return (lo + hi) / 2;
+    }
+
+    pub fn contains(lo : int, hi : int, x : int) -> int {
+        if (x >= lo && x <= hi) { return 1; }
+        return 0;
+    }
+
+    pub fn contains_interval(alo : int, ahi : int, blo : int, bhi : int) -> int {
+        if (blo >= alo && bhi <= ahi) { return 1; }
+        return 0;
+    }
+
+    pub fn clamp(lo : int, hi : int, x : int) -> int {
+        if (x < lo) { return lo; }
+        if (x > hi) { return hi; }
+        return x;
+    }
+
+    pub fn overlaps(alo : int, ahi : int, blo : int, bhi : int) -> int {
+        if (ahi >= blo && bhi >= alo) { return 1; }
+        return 0;
+    }
+
+    pub fn distance(alo : int, ahi : int, blo : int, bhi : int) -> int {
+        if (ahi < blo) { return blo - ahi; }
+        if (bhi < alo) { return alo - bhi; }
+        return 0;
+    }
+
+    pub fn add_lo(alo : int, blo : int) -> int { return alo + blo; }
+    pub fn add_hi(ahi : int, bhi : int) -> int { return ahi + bhi; }
+    pub fn sub_lo(alo : int, bhi : int) -> int { return alo - bhi; }
+    pub fn sub_hi(ahi : int, blo : int) -> int { return ahi - blo; }
+}
