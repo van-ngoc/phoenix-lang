@@ -1,0 +1,14 @@
+module Engine.Semiconductor.ClockTreeSkew {
+    // Static Timing Analysis (STA) setup slack in picoseconds
+    pub fn setup_slack_ps(period_ps: int, skew_ps: int, launch_ps: int, logic_ps: int, setup_ps: int) -> int {
+        return (period_ps + skew_ps) - (launch_ps + logic_ps + setup_ps);
+    }
+
+    // Maximum clock frequency in MHz from minimum period in picoseconds
+    pub fn max_freq_mhz(min_period_ps: int) -> int {
+        if (min_period_ps <= 0) {
+            return 0;
+        }
+        return 1000000 / min_period_ps;
+    }
+}

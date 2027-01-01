@@ -1,0 +1,17 @@
+module Engine.Semiconductor.LithoResolution {
+    // Rayleigh critical dimension in nm: CD = k1 * lambda / NA
+    pub fn rayleigh_cd_nm(k1_pm: int, wavelength_nm: int, na_pm: int) -> int {
+        if (k1_pm <= 0 || wavelength_nm <= 0 || na_pm <= 0) {
+            return 0;
+        }
+        return (k1_pm * wavelength_nm) / na_pm;
+    }
+
+    // Depth of Focus in nm: DOF = k2 * lambda / NA^2
+    pub fn dof_nm(k2_pm: int, wavelength_nm: int, na_pm: int) -> int {
+        if (k2_pm <= 0 || wavelength_nm <= 0 || na_pm <= 0) {
+            return 0;
+        }
+        return (k2_pm * wavelength_nm * 1000) / (na_pm * na_pm);
+    }
+}

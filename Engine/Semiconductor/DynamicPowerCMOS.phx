@@ -1,0 +1,10 @@
+module Engine.Semiconductor.DynamicPowerCMOS {
+    // CMOS dynamic switching power in mW: alpha * C(pF) * V^2 * f(MHz)
+    pub fn dynamic_power_mw(cap_pf: int, vdd_mv: int, freq_mhz: int, alpha_pm: int) -> int {
+        if (cap_pf <= 0 || vdd_mv <= 0 || freq_mhz <= 0 || alpha_pm <= 0) {
+            return 0;
+        }
+        let v_sq_scaled: int = (vdd_mv * vdd_mv) / 1000;
+        return (alpha_pm * cap_pf * v_sq_scaled * freq_mhz) / 1000000000;
+    }
+}
