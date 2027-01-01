@@ -1,0 +1,7 @@
+module Engine.Thermodynamics.FourierHeatFlux {
+    // Fourier 1D steady-state conduction heat transfer in Watts
+    pub fn conduction_w(k_mw_mk: int, area_cm2: int, dt_k: int, thick_mm: int) -> int {
+        if (k_mw_mk <= 0 || area_cm2 <= 0 || thick_mm <= 0) { return 0; }
+        return (k_mw_mk * area_cm2 * dt_k) / (thick_mm * 10000);
+    }
+}

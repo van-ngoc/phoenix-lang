@@ -1,0 +1,7 @@
+module Engine.Thermodynamics.ConvectionNewton {
+    // Newton's law of convective cooling heat flux in Watts
+    pub fn convection_w(h_w_m2k: int, area_cm2: int, dt_k: int) -> int {
+        if (h_w_m2k <= 0 || area_cm2 <= 0) { return 0; }
+        return (h_w_m2k * area_cm2 * dt_k) / 10000;
+    }
+}

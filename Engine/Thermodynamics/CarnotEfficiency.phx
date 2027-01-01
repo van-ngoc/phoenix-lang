@@ -1,0 +1,7 @@
+module Engine.Thermodynamics.CarnotEfficiency {
+    // Ideal Carnot heat engine thermal efficiency in permille: 1 - Tc / Th
+    pub fn carnot_eff_pm(t_cold_k: int, t_hot_k: int) -> int {
+        if (t_hot_k <= t_cold_k || t_cold_k < 0) { return 0; }
+        return ((t_hot_k - t_cold_k) * 1000) / t_hot_k;
+    }
+}
