@@ -1,0 +1,8 @@
+module Engine.ReinsuranceCAT.BurnCostPricing {
+    // Burning Cost technical reinsurance rate on line in bps with risk/expense loading
+    pub fn technical_rate_bps(total_hist_losses_cents: int, total_subject_prem_cents: int, loading_bps: int) -> int {
+        if (total_hist_losses_cents <= 0 || total_subject_prem_cents <= 0) { return 0; }
+        let pure_rate: int = (total_hist_losses_cents * 10000) / total_subject_prem_cents;
+        return pure_rate + ((pure_rate * loading_bps) / 10000);
+    }
+}

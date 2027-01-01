@@ -1,0 +1,14 @@
+module Engine.ReinsuranceCAT.QuotaShareTreaty {
+    // Reinsurer share of gross loss in cents under Quota Share treaty (cession_bps)
+    pub fn ceded_loss_cents(gross_loss_cents: int, cession_bps: int) -> int {
+        if (gross_loss_cents <= 0 || cession_bps <= 0) { return 0; }
+        return (gross_loss_cents * cession_bps) / 10000;
+    }
+
+    // Net premium remitted to reinsurer in cents after ceding commission
+    pub fn net_ceded_premium_cents(gross_prem_cents: int, cession_bps: int, ceding_comm_bps: int) -> int {
+        if (gross_prem_cents <= 0 || cession_bps <= 0) { return 0; }
+        let ceded: int = (gross_prem_cents * cession_bps) / 10000;
+        return (ceded * (10000 - ceding_comm_bps)) / 10000;
+    }
+}

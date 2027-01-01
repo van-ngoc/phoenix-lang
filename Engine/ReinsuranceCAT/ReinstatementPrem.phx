@@ -1,0 +1,9 @@
+module Engine.ReinsuranceCAT.ReinstatementPrem {
+    // Pro-rata in amount reinstatement premium in cents (10000 = 100% reinstatement rate)
+    pub fn reinstatement_premium_cents(layer_prem_cents: int, loss_used_cents: int, layer_limit_cents: int, reinst_pct_bps: int) -> int {
+        if (layer_prem_cents <= 0 || loss_used_cents <= 0 || layer_limit_cents <= 0 || reinst_pct_bps <= 0) { return 0; }
+        let used: int = loss_used_cents;
+        if (used > layer_limit_cents) { used = layer_limit_cents; }
+        return (((layer_prem_cents * used) / layer_limit_cents) * reinst_pct_bps) / 10000;
+    }
+}

@@ -1,0 +1,9 @@
+module Engine.ReinsuranceCAT.XoLLayerPayoff {
+    // Excess-of-Loss (XoL) reinsurance treaty recovery in cents: min(limit, max(0, loss - retention))
+    pub fn xol_recovery_cents(gross_loss_cents: int, retention_cents: int, limit_cents: int) -> int {
+        if (gross_loss_cents <= retention_cents || limit_cents <= 0) { return 0; }
+        let excess: int = gross_loss_cents - retention_cents;
+        if (excess > limit_cents) { return limit_cents; }
+        return excess;
+    }
+}
