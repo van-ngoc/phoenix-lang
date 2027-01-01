@@ -1,0 +1,15 @@
+module Engine.MusicTheory.ChordIntervalSemis {
+    // Transpose pitch class [0..11] by signed semitones (mod 12)
+    pub fn transpose_pc(pitch_class: int, semitones: int) -> int {
+        let r: int = (pitch_class + semitones) % 12;
+        if (r < 0) { r = r + 12; }
+        return r;
+    }
+
+    // Ascending semitone interval [0..11] from root pitch class to note pitch class
+    pub fn interval_semis(root_pc: int, note_pc: int) -> int {
+        let d: int = (note_pc - root_pc) % 12;
+        if (d < 0) { d = d + 12; }
+        return d;
+    }
+}

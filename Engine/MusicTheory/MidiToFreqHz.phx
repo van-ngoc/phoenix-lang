@@ -1,0 +1,30 @@
+module Engine.MusicTheory.MidiToFreqHz {
+    // Convert MIDI note number [0..127] to frequency in milliHertz (mHz) using A4=69 -> 440000 mHz
+    pub fn midi_to_mhz(note: int) -> int {
+        if (note < 0 || note > 127) { return 0; }
+        let oct: int = note / 12;
+        let semi: int = note % 12;
+        let base: int = 261626;
+        if (semi == 1) { base = 277183; }
+        else if (semi == 2) { base = 293665; }
+        else if (semi == 3) { base = 311127; }
+        else if (semi == 4) { base = 329628; }
+        else if (semi == 5) { base = 349228; }
+        else if (semi == 6) { base = 369994; }
+        else if (semi == 7) { base = 391995; }
+        else if (semi == 8) { base = 415305; }
+        else if (semi == 9) { base = 440000; }
+        else if (semi == 10) { base = 466164; }
+        else if (semi == 11) { base = 493883; }
+
+        while (oct > 5) {
+            base = base * 2;
+            oct = oct - 1;
+        }
+        while (oct < 5) {
+            base = base / 2;
+            oct = oct + 1;
+        }
+        return base;
+    }
+}

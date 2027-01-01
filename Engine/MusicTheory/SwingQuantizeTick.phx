@@ -1,0 +1,13 @@
+module Engine.MusicTheory.SwingQuantizeTick {
+    // Quantize MIDI tick to grid_ticks with swing percentage (50=straight, 75=dotted)
+    pub fn quantize_swing_tick(tick: int, grid_ticks: int, swing_pct: int) -> int {
+        if (tick < 0 || grid_ticks <= 0) { return 0; }
+        let idx: int = (tick + (grid_ticks / 2)) / grid_ticks;
+        let snapped: int = idx * grid_ticks;
+        if ((idx % 2) == 1) {
+            snapped = snapped + (((swing_pct - 50) * grid_ticks) / 50);
+        }
+        if (snapped < 0) { return 0; }
+        return snapped;
+    }
+}
