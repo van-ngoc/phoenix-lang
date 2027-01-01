@@ -1,0 +1,59 @@
+// Module standard Framing (phxc/Framing.phx) : cadrage et composition (ratios 16:9/4:3/3:2/1:1/21:9, fit/contain, règle des tiers, marges de sécurité et letterbox).
+module Framing {
+    pub fn ratio_16_9() -> int { return 1; }
+    pub fn ratio_4_3() -> int { return 2; }
+    pub fn ratio_3_2() -> int { return 3; }
+    pub fn ratio_1_1() -> int { return 4; }
+    pub fn ratio_21_9() -> int { return 5; }
+
+    pub fn aspect_milli(ratio_id : int) -> int {
+        if (ratio_id == 2) { return 1333; }
+        if (ratio_id == 3) { return 1500; }
+        if (ratio_id == 4) { return 1000; }
+        if (ratio_id == 5) { return 2333; }
+        return 1777;
+    }
+
+    pub fn fit_width(src_w : int, src_h : int, dst_w : int, dst_h : int) -> int {
+        if (src_w <= 0 || src_h <= 0 || dst_w <= 0 || dst_h <= 0) { return 0; }
+        if ((src_w * dst_h) >= (dst_w * src_h)) {
+            return dst_w;
+        }
+        return (dst_h * src_w) / src_h;
+    }
+
+    pub fn fit_height(src_w : int, src_h : int, dst_w : int, dst_h : int) -> int {
+        if (src_w <= 0 || src_h <= 0 || dst_w <= 0 || dst_h <= 0) { return 0; }
+        if ((src_w * dst_h) >= (dst_w * src_h)) {
+            return (dst_w * src_h) / src_w;
+        }
+        return dst_h;
+    }
+
+    pub fn thirds_line_1(size : int) -> int {
+        if (size <= 0) { return 0; }
+        return size / 3;
+    }
+
+    pub fn thirds_line_2(size : int) -> int {
+        if (size <= 0) { return 0; }
+        return (size * 2) / 3;
+    }
+
+    pub fn safe_margin_px(size : int, safe_pct : int) -> int {
+        if (size <= 0 || safe_pct >= 100) { return 0; }
+        if (safe_pct <= 0) { return size / 2; }
+        return (size * (100 - safe_pct)) / 200;
+    }
+
+    pub fn center_offset(container_size : int, content_size : int) -> int {
+        return (container_size - content_size) / 2;
+    }
+
+    pub fn letterbox_bar_height(frame_w : int, frame_h : int, target_aspect_milli : int) -> int {
+        if (frame_w <= 0 || frame_h <= 0 || target_aspect_milli <= 0) { return 0; }
+        let content_h = (frame_w * 1000) / target_aspect_milli;
+        if (content_h >= frame_h) { return 0; }
+        return (frame_h - content_h) / 2;
+    }
+}

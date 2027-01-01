@@ -1,0 +1,60 @@
+// Module standard Grain (phxc/Grain.phx) : grain (grain de film photo, texture papier, hachage spatial 2D, courbe de réponse tons moyens et application ARGB).
+module Grain {
+    pub fn mode_film_mono() -> int { return 1; }
+    pub fn mode_film_color() -> int { return 2; }
+    pub fn mode_paper_tooth() -> int { return 3; }
+
+    pub fn clamp_u8(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 255) { return 255; }
+        return v;
+    }
+
+    pub fn clamp_milli(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 1000) { return 1000; }
+        return v;
+    }
+
+    pub fn hash2d_signed(x : int, y : int, seed : int) -> int {
+        let h = x * 374761393 + y * 668265263 + seed * 1442695041;
+        h = (h ^ (h >> 13)) * 1274126177;
+        h = h ^ (h >> 16);
+        return (h & 255) - 128;
+    }
+
+    pub fn grain_size_coord(coord : int, size_px : int) -> int {
+        if (size_px <= 1) { return coord; }
+        return coord / size_px;
+    }
+
+    pub fn midtone_weight_milli(luma_u8 : int) -> int {
+        let y = Grain.clamp_u8(luma_u8);
+        let d = y - 128;
+        if (d < 0) { d = -d; }
+        let w = 1000 - ((d * 800) / 128);
+        if (w < 200) { return 200; }
+        return w;
+    }
+
+    pub fn apply_grain_u8(val : int, noise_signed : int, strength_milli : int) -> int {
+        let st = Grain.clamp_milli(strength_milli);
+        return Grain.clamp_u8(Grain.clamp_u8(val) + ((noise_signed * st) / 1000));
+    }
+
+    pub fn apply_film_grain_argb(argb : int, x : int, y : int, frame_seed : int, strength_milli : int, size_px : int) -> int {
+        let a = (argb >> 24) & 255;
+        let r = (argb >> 16) & 255;
+        let g = (argb >> 8) & 255;
+        let b = argb & 255;
+        let luma = (2126 * r + 7152 * g + 722 * b) / 10000;
+        let gx = Grain.grain_size_coord(x, size_px);
+        let gy = Grain.grain_size_coord(y, size_px);
+        let n = Grain.hash2d_signed(gx, gy, frame_seed);
+        let eff_st = (Grain.clamp_milli(strength_milli) * Grain.midtone_weight_milli(luma)) / 1000;
+        let nr = Grain.apply_grain_u8(r, n, eff_st);
+        let ng = Grain.apply_grain_u8(g, n, eff_st);
+        let nb = Grain.apply_grain_u8(b, n, eff_st);
+        return (a << 24) | (nr << 16) | (ng << 8) | nb;
+    }
+}
