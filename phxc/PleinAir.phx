@@ -1,0 +1,93 @@
+// Module standard PleinAir (phxc/PleinAir.phx) : lumière extérieure et perspective atmosphérique (ciel clair/couvert/heure dorée/heure bleue, élévation solaire et brume de distance ARGB).
+module PleinAir {
+    pub fn sky_clear() -> int { return 1; }
+    pub fn sky_overcast() -> int { return 2; }
+    pub fn sky_golden_hour() -> int { return 3; }
+    pub fn sky_blue_hour() -> int { return 4; }
+
+    pub fn clamp_u8(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 255) { return 255; }
+        return v;
+    }
+
+    pub fn clamp_milli(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 1000) { return 1000; }
+        return v;
+    }
+
+    pub fn sun_intensity_milli(elevation_deg : int) -> int {
+        if (elevation_deg <= 0) { return 0; }
+        let e = elevation_deg;
+        if (e >= 90) { e = 90; }
+        let p = e * (180 - e);
+        let den = 40500 - p;
+        if (den <= 0) { return 1000; }
+        return PleinAir.clamp_milli((4 * p * 1000) / den);
+    }
+
+    pub fn sky_ambient_ratio_milli(condition : int) -> int {
+        if (condition == 2) { return 850; }
+        if (condition == 3) { return 350; }
+        if (condition == 4) { return 900; }
+        return 250;
+    }
+
+    pub fn aerial_haze_milli(distance_m : int, visibility_m : int) -> int {
+        if (distance_m <= 0) { return 0; }
+        if (visibility_m <= 0) { return 1000; }
+        return PleinAir.clamp_milli((distance_m * 1000) / (distance_m + visibility_m));
+    }
+
+    pub fn apply_aerial_perspective_argb(argb : int, sky_argb : int, distance_m : int, visibility_m : int) -> int {
+        let t = PleinAir.aerial_haze_milli(distance_m, visibility_m);
+        let a = (argb >> 24) & 255;
+        let r = (argb >> 16) & 255;
+        let g = (argb >> 8) & 255;
+        let b = argb & 255;
+        let sr = (sky_argb >> 16) & 255;
+        let sg = (sky_argb >> 8) & 255;
+        let sb = sky_argb & 255;
+        let nr = PleinAir.clamp_u8(r + (((sr - r) * t) / 1000));
+        let ng = PleinAir.clamp_u8(g + (((sg - g) * t) / 1000));
+        let nb = PleinAir.clamp_u8(b + (((sb - b) * t) / 1000));
+        return (a << 24) | (nr << 16) | (ng << 8) | nb;
+    }
+
+    pub fn plein_air_grade_argb(argb : int, condition : int, sun_elev_deg : int) -> int {
+        let sun = PleinAir.sun_intensity_milli(sun_elev_deg);
+        let a = (argb >> 24) & 255;
+        let r = (argb >> 16) & 255;
+        let g = (argb >> 8) & 255;
+        let b = argb & 255;
+        let kr = 1000;
+        let kg = 1000;
+        let kb = 1000;
+        if (condition == 2) {
+            kr = 940;
+            kg = 950;
+            kb = 980;
+        } else {
+            if (condition == 3) {
+                kr = 1150;
+                kg = 1000;
+                kb = 800;
+            } else {
+                if (condition == 4) {
+                    kr = 820;
+                    kg = 920;
+                    kb = 1160;
+                } else {
+                    kr = 1000 + (sun / 20);
+                    kg = 1000 + (sun / 40);
+                    kb = 980 + (sun / 50);
+                }
+            }
+        }
+        let nr = PleinAir.clamp_u8((r * kr) / 1000);
+        let ng = PleinAir.clamp_u8((g * kg) / 1000);
+        let nb = PleinAir.clamp_u8((b * kb) / 1000);
+        return (a << 24) | (nr << 16) | (ng << 8) | nb;
+    }
+}
