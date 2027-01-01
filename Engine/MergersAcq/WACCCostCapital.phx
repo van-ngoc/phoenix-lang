@@ -1,0 +1,9 @@
+module Engine.MergersAcq.WACCCostCapital {
+    // Weighted Average Cost of Capital (WACC) in basis points (bps) with debt tax shield
+    pub fn wacc_bps(equity_val: int, debt_val: int, ke_bps: int, kd_bps: int, tax_bps: int) -> int {
+        let total: int = equity_val + debt_val;
+        if (total <= 0 || equity_val < 0 || debt_val < 0) { return 0; }
+        let kd_net: int = (kd_bps * (10000 - tax_bps)) / 10000;
+        return ((equity_val * ke_bps) + (debt_val * kd_net)) / total;
+    }
+}

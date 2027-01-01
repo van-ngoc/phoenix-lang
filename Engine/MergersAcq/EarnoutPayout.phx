@@ -1,0 +1,9 @@
+module Engine.MergersAcq.EarnoutPayout {
+    // Linear earn-out payout between floor and cap performance thresholds
+    pub fn earnout_cents(actual_metric: int, floor_metric: int, cap_metric: int, max_payout: int) -> int {
+        if (max_payout <= 0 || cap_metric <= floor_metric) { return 0; }
+        if (actual_metric <= floor_metric) { return 0; }
+        if (actual_metric >= cap_metric) { return max_payout; }
+        return ((actual_metric - floor_metric) * max_payout) / (cap_metric - floor_metric);
+    }
+}

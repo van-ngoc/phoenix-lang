@@ -1,0 +1,14 @@
+module Engine.MergersAcq.EVMultiplesVal {
+    // Enterprise Value from EBITDA and valuation multiple*10 (e.g. 125 = 12.5x)
+    pub fn enterprise_value(ebitda: int, mult_x10: int) -> int {
+        if (ebitda <= 0 || mult_x10 <= 0) { return 0; }
+        return (ebitda * mult_x10) / 10;
+    }
+
+    // Implied Equity Value = EV - Total Debt + Cash
+    pub fn equity_value(ev: int, total_debt: int, cash: int) -> int {
+        let eq: int = ev - total_debt + cash;
+        if (eq < 0) { return 0; }
+        return eq;
+    }
+}

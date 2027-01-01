@@ -1,0 +1,8 @@
+module Engine.MergersAcq.SynergyAccretion {
+    // Pro-forma combined EPS (cents) including after-tax M&A synergies
+    pub fn proforma_eps_cents(earn_a: int, earn_b: int, synergies_pretax: int, tax_bps: int, new_shares: int) -> int {
+        if (new_shares <= 0) { return 0; }
+        let syn_net: int = (synergies_pretax * (10000 - tax_bps)) / 10000;
+        return (earn_a + earn_b + syn_net) / new_shares;
+    }
+}
