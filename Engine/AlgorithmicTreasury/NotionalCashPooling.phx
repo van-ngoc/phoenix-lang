@@ -1,0 +1,7 @@
+module Engine.AlgorithmicTreasury.NotionalCashPooling {
+    // Interest spread saved in cents via notional cash pooling of debit and credit balances (ACT/360)
+    pub fn pooling_interest_saved_cents(matched_bal_cents: int, borrow_rate_bps: int, deposit_rate_bps: int, days: int) -> int {
+        if (matched_bal_cents <= 0 || days <= 0 || borrow_rate_bps <= deposit_rate_bps) { return 0; }
+        return (matched_bal_cents * (borrow_rate_bps - deposit_rate_bps) * days) / 3600000;
+    }
+}

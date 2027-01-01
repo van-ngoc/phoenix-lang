@@ -1,0 +1,6 @@
+module Engine.AlgorithmicTreasury.CashConversionCycle {
+    // Corporate Cash Conversion Cycle (CCC) in days: DIO + DSO - DPO
+    pub fn ccc_days(dio_days: int, dso_days: int, dpo_days: int) -> int {
+        return dio_days + dso_days - dpo_days;
+    }
+}

@@ -1,0 +1,11 @@
+module Engine.AlgorithmicTreasury.CommercialPaperCost {
+    // Commercial Paper (CP) net issuance proceeds in cents on discount basis (ACT/360)
+    pub fn cp_discount_proceeds_cents(face_cents: int, discount_bps: int, days: int) -> int {
+        if (face_cents <= 0) { return 0; }
+        if (discount_bps <= 0 || days <= 0) { return face_cents; }
+        let disc: int = (face_cents * discount_bps * days) / 3600000;
+        let proceeds: int = face_cents - disc;
+        if (proceeds < 0) { return 0; }
+        return proceeds;
+    }
+}

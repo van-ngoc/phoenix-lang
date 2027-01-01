@@ -1,0 +1,8 @@
+module Engine.AlgorithmicTreasury.MultilateralFXNetting {
+    // FX transaction spread savings in cents from multilateral intercompany netting
+    pub fn netting_savings_cents(gross_volume_cents: int, net_settlement_cents: int, fx_spread_bps: int) -> int {
+        let eliminated: int = gross_volume_cents - net_settlement_cents;
+        if (eliminated <= 0 || fx_spread_bps <= 0) { return 0; }
+        return (eliminated * fx_spread_bps) / 10000;
+    }
+}
