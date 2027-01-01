@@ -1,0 +1,38 @@
+// Carrousel & Pagination UI (Engine.Carousel) : navigation de diapositives et indicateurs circulaires.
+module Engine.Carousel {
+    pub fn next_slide(idx : int, count : int, wrap : int) -> int {
+        if (count <= 0) { return 0; }
+        if (idx + 1 >= count) {
+            if (wrap != 0) { return 0; }
+            return count - 1;
+        }
+        return idx + 1;
+    }
+
+    pub fn prev_slide(idx : int, count : int, wrap : int) -> int {
+        if (count <= 0) { return 0; }
+        if (idx <= 0) {
+            if (wrap != 0) { return count - 1; }
+            return 0;
+        }
+        return idx - 1;
+    }
+
+    pub fn draw_dots(cx : int, y : int, count : int, active_idx : int, active_argb : int, muted_argb : int) -> int {
+        if (count <= 0) { return 0; }
+        let spacing = 16;
+        let start_x = cx - (((count - 1) * spacing) / 2);
+        let i = 0;
+        while (i < count) {
+            let col = muted_argb;
+            let rad = 4;
+            if (i == active_idx) {
+                col = active_argb;
+                rad = 5;
+            }
+            win_circle(start_x + (i * spacing), y, rad, col);
+            i = i + 1;
+        }
+        return 1;
+    }
+}

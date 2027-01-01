@@ -1,0 +1,26 @@
+// Moteur de visualisation & graphiques UI (Engine.Charts) : barres, sparklines et mise à l'échelle.
+module Engine.Charts {
+    pub fn scale_y(val : int, min_v : int, max_v : int, plot_y : int, plot_h : int) -> int {
+        if (max_v <= min_v || plot_h <= 0) { return plot_y + plot_h; }
+        let clamped = val;
+        if (clamped < min_v) { clamped = min_v; }
+        if (clamped > max_v) { clamped = max_v; }
+        let ratio = ((clamped - min_v) * plot_h) / (max_v - min_v);
+        return (plot_y + plot_h) - ratio;
+    }
+
+    pub fn bar_item(x : int, plot_y : int, plot_h : int, w : int, val : int, max_val : int, argb : int) -> int {
+        if (w <= 0 || plot_h <= 0 || max_val <= 0 || val <= 0) { return 0; }
+        let v = val;
+        if (v > max_val) { v = max_val; }
+        let bh = (v * plot_h) / max_val;
+        if (bh > 0) {
+            win_rounded_rect(x, (plot_y + plot_h) - bh, w, bh, 3, argb);
+        }
+        return bh;
+    }
+
+    pub fn sparkline_segment(x1 : int, y1 : int, x2 : int, y2 : int, argb : int) -> int {
+        return win_line(x1, y1, x2, y2, 2, argb);
+    }
+}
