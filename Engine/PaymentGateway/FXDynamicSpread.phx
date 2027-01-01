@@ -1,0 +1,8 @@
+module Engine.PaymentGateway.FXDynamicSpread {
+    // Dynamic Currency Conversion (DCC) target amount with FX markup spread (bps)
+    pub fn convert_with_dcc(src_cents: int, mid_rate_pm: int, markup_bps: int) -> int {
+        if (src_cents <= 0 || mid_rate_pm <= 0) { return 0; }
+        let raw: int = (src_cents * mid_rate_pm) / 1000;
+        return (raw * (10000 + markup_bps)) / 10000;
+    }
+}

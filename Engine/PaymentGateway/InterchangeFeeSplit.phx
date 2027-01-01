@@ -1,0 +1,8 @@
+module Engine.PaymentGateway.InterchangeFeeSplit {
+    // Card acquiring IC++ processing fee in cents (interchange + scheme + acquirer bps + fixed)
+    pub fn total_fee_cents(amt_cents: int, ic_bps: int, scheme_bps: int, acq_bps: int, fixed_cents: int) -> int {
+        if (amt_cents <= 0) { return 0; }
+        let tot_bps: int = ic_bps + scheme_bps + acq_bps;
+        return ((amt_cents * tot_bps) / 10000) + fixed_cents;
+    }
+}

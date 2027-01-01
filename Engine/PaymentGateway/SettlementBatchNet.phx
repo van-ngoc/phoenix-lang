@@ -1,0 +1,7 @@
+module Engine.PaymentGateway.SettlementBatchNet {
+    // Net merchant payout in cents from gross captures, refunds, fees, and rolling reserve (bps)
+    pub fn net_payout_cents(gross_cents: int, refunds_cents: int, fees_cents: int, reserve_bps: int) -> int {
+        let reserve: int = (gross_cents * reserve_bps) / 10000;
+        return gross_cents - refunds_cents - fees_cents - reserve;
+    }
+}
