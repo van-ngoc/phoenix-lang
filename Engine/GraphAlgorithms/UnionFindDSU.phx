@@ -1,0 +1,17 @@
+module Engine.GraphAlgorithms.UnionFindDSU {
+    // Remaining connected components after union(u, v)
+    pub fn components_after_union(components: int, root_u: int, root_v: int) -> int {
+        if (root_u != root_v && components > 1) {
+            return components - 1;
+        }
+        return components;
+    }
+
+    // Union-by-rank parent selection
+    pub fn pick_union_root(root_u: int, rank_u: int, root_v: int, rank_v: int) -> int {
+        if (rank_u >= rank_v) {
+            return root_u;
+        }
+        return root_v;
+    }
+}

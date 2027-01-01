@@ -1,0 +1,17 @@
+module Engine.GraphAlgorithms.TarjanSCCBridge {
+    // Tarjan bridge condition on DFS tree edge (u -> v): low[v] > disc[u]
+    pub fn is_bridge_edge(disc_u: int, low_v: int) -> int {
+        if (low_v > disc_u) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Non-root articulation point condition: low[v] >= disc[u]
+    pub fn is_articulation_child(disc_u: int, low_v: int) -> int {
+        if (low_v >= disc_u) {
+            return 1;
+        }
+        return 0;
+    }
+}
