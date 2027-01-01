@@ -1,0 +1,19 @@
+module Engine.WebCollaborativeDoc.CursorTransformShift {
+    pub fn shift_on_insert(cursor_pos: int, edit_pos: int, insert_len: int) -> int {
+        if (edit_pos <= cursor_pos) {
+            return cursor_pos + insert_len;
+        }
+        return cursor_pos;
+    }
+
+    pub fn shift_on_delete(cursor_pos: int, edit_pos: int, del_len: int) -> int {
+        if (cursor_pos <= edit_pos) {
+            return cursor_pos;
+        }
+        let edit_end: int = edit_pos + del_len;
+        if (cursor_pos < edit_end) {
+            return edit_pos;
+        }
+        return cursor_pos - del_len;
+    }
+}

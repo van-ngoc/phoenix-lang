@@ -1,0 +1,11 @@
+module Engine.WebCodeEditorIDE.MinimapScrollSync {
+    // Synchronizes code editor Minimap slider Y position with editor scroll_y
+    pub fn minimap_top_px(scroll_y: int, max_scroll_y: int, minimap_h: int, slider_h: int) -> int {
+        if (max_scroll_y <= 0 || scroll_y <= 0) { return 0; }
+        let track: int = minimap_h - slider_h;
+        if (track <= 0) { return 0; }
+        let pos: int = (scroll_y * track) / max_scroll_y;
+        if (pos > track) { return track; }
+        return pos;
+    }
+}

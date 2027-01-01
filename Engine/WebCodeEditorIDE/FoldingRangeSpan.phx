@@ -1,0 +1,8 @@
+module Engine.WebCodeEditorIDE.FoldingRangeSpan {
+    // Number of lines hidden below header when code folding block [start_line..end_line] collapses
+    pub fn hidden_lines(start_line: int, end_line: int) -> int {
+        let d: int = end_line - start_line;
+        if (d <= 0) { return 0; }
+        return d;
+    }
+}

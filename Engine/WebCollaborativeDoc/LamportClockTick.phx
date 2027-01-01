@@ -1,0 +1,9 @@
+module Engine.WebCollaborativeDoc.LamportClockTick {
+    pub fn next_clock(local_ts: int, remote_ts: int) -> int {
+        let m: int = local_ts;
+        if (remote_ts > m) {
+            m = remote_ts;
+        }
+        return m + 1;
+    }
+}

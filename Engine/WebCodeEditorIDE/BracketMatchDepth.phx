@@ -1,0 +1,10 @@
+module Engine.WebCodeEditorIDE.BracketMatchDepth {
+    // Tracks bracket pair nesting depth for rainbow bracket colorization
+    pub fn next_depth(cur_depth: int, is_open: int, is_close: int) -> int {
+        let d: int = cur_depth;
+        if (is_open != 0) { d = d + 1; }
+        if (is_close != 0) { d = d - 1; }
+        if (d < 0) { return 0; }
+        return d;
+    }
+}

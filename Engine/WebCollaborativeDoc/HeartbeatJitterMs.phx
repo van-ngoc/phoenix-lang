@@ -1,0 +1,12 @@
+module Engine.WebCollaborativeDoc.HeartbeatJitterMs {
+    pub fn heartbeat_delay_ms(base_ms: int, client_seed: int, max_jitter_ms: int) -> int {
+        if (max_jitter_ms <= 0) {
+            return base_ms;
+        }
+        let jitter: int = client_seed % (max_jitter_ms + 1);
+        if (jitter < 0) {
+            jitter = -jitter;
+        }
+        return base_ms + jitter;
+    }
+}
