@@ -1,0 +1,13 @@
+module Engine.RoboticsArm.ServoPIDClamp {
+    // Discrete PID controller step with symmetric actuator output saturation [-max_out..max_out]
+    pub fn pid_step(err: int, prev_err: int, integral: int, kp_pm: int, ki_pm: int, kd_pm: int, max_out: int) -> int {
+        if (max_out <= 0) { return 0; }
+        let p: int = (kp_pm * err) / 1000;
+        let i: int = (ki_pm * integral) / 1000;
+        let d: int = (kd_pm * (err - prev_err)) / 1000;
+        let out: int = p + i + d;
+        if (out > max_out) { return max_out; }
+        if (out < -max_out) { return -max_out; }
+        return out;
+    }
+}

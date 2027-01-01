@@ -1,0 +1,24 @@
+module Engine.RoboticsArm.TrapezoidMotion {
+    fn isqrt(n: int) -> int {
+        if (n <= 0) { return 0; }
+        let x: int = n;
+        let y: int = (x + 1) / 2;
+        while (y < x) {
+            x = y;
+            y = (x + (n / x)) / 2;
+        }
+        return x;
+    }
+
+    // Trapezoidal (or triangular) motion profile total duration in milliseconds
+    pub fn trapezoid_time_ms(dist_mm: int, v_max_mm_s: int, accel_mm_s2: int) -> int {
+        if (dist_mm <= 0 || v_max_mm_s <= 0 || accel_mm_s2 <= 0) { return 0; }
+        let ramp_dist: int = (v_max_mm_s * v_max_mm_s) / accel_mm_s2;
+        if (ramp_dist >= dist_mm) {
+            return 2 * isqrt((1000000 * dist_mm) / accel_mm_s2);
+        }
+        let t_ramp_ms: int = (1000 * v_max_mm_s) / accel_mm_s2;
+        let t_total_ms: int = t_ramp_ms + ((1000 * dist_mm) / v_max_mm_s);
+        return t_total_ms;
+    }
+}

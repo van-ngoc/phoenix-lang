@@ -1,0 +1,13 @@
+module Engine.RoboticsArm.JointGearTorque {
+    // Gearbox output torque in mN*m from motor torque, ratio*10, and efficiency (permille)
+    pub fn output_torque_mnm(motor_mnm: int, ratio_x10: int, eff_pm: int) -> int {
+        if (motor_mnm <= 0 || ratio_x10 <= 0 || eff_pm <= 0) { return 0; }
+        return (motor_mnm * ratio_x10 * eff_pm) / 10000;
+    }
+
+    // Gearbox output speed in RPM
+    pub fn output_rpm(motor_rpm: int, ratio_x10: int) -> int {
+        if (motor_rpm <= 0 || ratio_x10 <= 0) { return 0; }
+        return (motor_rpm * 10) / ratio_x10;
+    }
+}

@@ -1,0 +1,12 @@
+module Engine.RoboticsArm.InverseKin2Link {
+    // Check if target (x_mm, y_mm) is within 2-link planar arm annular workspace
+    pub fn is_reachable(x_mm: int, y_mm: int, l1_mm: int, l2_mm: int) -> int {
+        if (l1_mm <= 0 || l2_mm <= 0) { return 0; }
+        let r2: int = (x_mm * x_mm) + (y_mm * y_mm);
+        let diff: int = l1_mm - l2_mm;
+        if (diff < 0) { diff = -diff; }
+        let sum: int = l1_mm + l2_mm;
+        if (r2 >= (diff * diff) && r2 <= (sum * sum)) { return 1; }
+        return 0;
+    }
+}
