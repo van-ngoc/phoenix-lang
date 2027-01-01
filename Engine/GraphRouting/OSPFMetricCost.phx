@@ -1,0 +1,9 @@
+module Engine.GraphRouting.OSPFMetricCost {
+    // OSPF interface cost: max(1, ref_bw_mbps / link_bw_mbps)
+    pub fn ospf_cost(ref_bw_mbps: int, link_bw_mbps: int) -> int {
+        if (link_bw_mbps <= 0) { return 65535; }
+        let c: int = ref_bw_mbps / link_bw_mbps;
+        if (c < 1) { return 1; }
+        return c;
+    }
+}

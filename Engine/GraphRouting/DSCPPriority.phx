@@ -1,0 +1,9 @@
+module Engine.GraphRouting.DSCPPriority {
+    // DiffServ DSCP to QoS queue tier: 3=EF(46), 2=AF4x, 1=AF1x-3x, 0=BE
+    pub fn qos_queue_tier(dscp: int) -> int {
+        if (dscp == 46) { return 3; }
+        if (dscp >= 34 && dscp <= 38) { return 2; }
+        if (dscp >= 10 && dscp <= 28) { return 1; }
+        return 0;
+    }
+}

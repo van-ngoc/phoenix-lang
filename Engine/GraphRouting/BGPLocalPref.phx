@@ -1,0 +1,15 @@
+module Engine.GraphRouting.BGPLocalPref {
+    // BGP best-path comparison (returns 1 if route A is preferred over route B)
+    pub fn prefer_route_a(lp_a: int, aslen_a: int, med_a: int, lp_b: int, aslen_b: int, med_b: int) -> int {
+        if (lp_a != lp_b) {
+            if (lp_a > lp_b) { return 1; }
+            return 0;
+        }
+        if (aslen_a != aslen_b) {
+            if (aslen_a < aslen_b) { return 1; }
+            return 0;
+        }
+        if (med_a < med_b) { return 1; }
+        return 0;
+    }
+}

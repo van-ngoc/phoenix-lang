@@ -1,0 +1,9 @@
+module Engine.GraphRouting.ECMPHashSelect {
+    // Equal-Cost Multi-Path next-hop selection [0..num_paths-1]
+    pub fn ecmp_next_hop(flow_hash: int, num_paths: int) -> int {
+        if (num_paths <= 0) { return 0; }
+        let idx: int = flow_hash % num_paths;
+        if (idx < 0) { idx = idx + num_paths; }
+        return idx;
+    }
+}
