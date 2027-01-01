@@ -1,0 +1,10 @@
+module Engine.BioChemistry.CaloricBMRCalc {
+    // Mifflin-St Jeor Basal Metabolic Rate (BMR) in kcal/day
+    pub fn mifflin_bmr_kcal(weight_kg: int, height_cm: int, age_yrs: int, is_male: int) -> int {
+        let base: int = (10 * weight_kg) + ((625 * height_cm) / 100) - (5 * age_yrs);
+        if (is_male == 1) {
+            return base + 5;
+        }
+        return base - 161;
+    }
+}

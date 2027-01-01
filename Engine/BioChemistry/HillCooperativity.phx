@@ -1,0 +1,9 @@
+module Engine.BioChemistry.HillCooperativity {
+    // Order-2 cooperative Hill binding saturation in permille [0..1000]
+    pub fn hill_saturation_pm(substrate: int, k_half: int) -> int {
+        if (substrate <= 0 || k_half <= 0) { return 0; }
+        let s2: int = substrate * substrate;
+        let k2: int = k_half * k_half;
+        return (s2 * 1000) / (k2 + s2);
+    }
+}

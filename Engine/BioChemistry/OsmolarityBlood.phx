@@ -1,0 +1,14 @@
+module Engine.BioChemistry.OsmolarityBlood {
+    // Calculated serum osmolarity in mOsm/L: 2*Na + Glucose + Urea (all in mmol/L)
+    pub fn plasma_osm_mosm_l(na_mmol: int, glucose_mmol: int, bun_mmol: int) -> int {
+        return (2 * na_mmol) + glucose_mmol + bun_mmol;
+    }
+
+    // Normal physiological serum osmolarity range [275..295] mOsm/L
+    pub fn is_osm_normal(osm: int) -> int {
+        if (osm >= 275 && osm <= 295) {
+            return 1;
+        }
+        return 0;
+    }
+}

@@ -1,0 +1,9 @@
+module Engine.BioChemistry.MichaelisMenten {
+    // Michaelis-Menten enzyme reaction velocity: Vmax * [S] / (Km + [S])
+    pub fn reaction_rate(v_max: int, substrate: int, km: int) -> int {
+        if (substrate <= 0 || v_max <= 0 || (km + substrate) <= 0) {
+            return 0;
+        }
+        return (v_max * substrate) / (km + substrate);
+    }
+}
