@@ -1,0 +1,7 @@
+module Engine.QuantExecution.AlmgrenChrissImpact {
+    // Almgren-Chriss market impact estimate in bps: coeff * daily_vol_bps * (Q / ADV)
+    pub fn total_impact_bps(order_shares: int, adv_shares: int, daily_vol_bps: int, impact_coeff_pm: int) -> int {
+        if (order_shares <= 0 || adv_shares <= 0 || daily_vol_bps <= 0 || impact_coeff_pm <= 0) { return 0; }
+        return (impact_coeff_pm * daily_vol_bps * order_shares) / (adv_shares * 1000);
+    }
+}

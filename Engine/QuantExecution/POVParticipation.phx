@@ -1,0 +1,9 @@
+module Engine.QuantExecution.POVParticipation {
+    // Percentage-of-Volume (POV) child order slice capped by remaining parent order size
+    pub fn target_slice_shares(market_vol_shares: int, pov_bps: int, remaining_shares: int) -> int {
+        if (market_vol_shares <= 0 || pov_bps <= 0 || remaining_shares <= 0) { return 0; }
+        let slice: int = (market_vol_shares * pov_bps) / 10000;
+        if (slice > remaining_shares) { return remaining_shares; }
+        return slice;
+    }
+}

@@ -1,0 +1,10 @@
+module Engine.QuantExecution.VWAPTrackingError {
+    // Execution VWAP slippage vs market VWAP benchmark in bps (positive = adverse slippage)
+    pub fn vwap_slippage_bps(exec_vwap_cents: int, market_vwap_cents: int, is_buy: int) -> int {
+        if (market_vwap_cents <= 0) { return 0; }
+        if (is_buy != 0) {
+            return ((exec_vwap_cents - market_vwap_cents) * 10000) / market_vwap_cents;
+        }
+        return ((market_vwap_cents - exec_vwap_cents) * 10000) / market_vwap_cents;
+    }
+}
