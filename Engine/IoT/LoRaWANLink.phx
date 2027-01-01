@@ -1,0 +1,28 @@
+module Engine.IoT.LoRaWANLink {
+    // Valid LoRa Spreading Factor [7, 12]
+    pub fn is_valid_sf(sf: int) -> int {
+        if (sf >= 7 && sf <= 12) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Minimum off-air wait time in ms to respect duty cycle (e.g. 10 permille = 1%)
+    pub fn duty_cycle_min_wait_ms(airtime_ms: int, duty_permille: int) -> int {
+        if (airtime_ms <= 0 || duty_permille <= 0 || duty_permille >= 1000) {
+            return 0;
+        }
+        return (airtime_ms * (1000 - duty_permille)) / duty_permille;
+    }
+
+    // Demodulation SNR margin in dB for SF7..SF12
+    pub fn snr_margin_db(snr_db: int, sf: int) -> int {
+        let floor_db: int = -7;
+        if (sf == 8) { floor_db = -10; }
+        if (sf == 9) { floor_db = -12; }
+        if (sf == 10) { floor_db = -15; }
+        if (sf == 11) { floor_db = -17; }
+        if (sf >= 12) { floor_db = -20; }
+        return snr_db - floor_db;
+    }
+}

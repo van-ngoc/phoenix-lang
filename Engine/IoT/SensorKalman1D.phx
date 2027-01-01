@@ -1,0 +1,16 @@
+module Engine.IoT.SensorKalman1D {
+    // 1D integer Kalman measurement update
+    pub fn kalman_update(est: int, err_est: int, meas: int, err_meas: int) -> int {
+        let denom: int = err_est + err_meas;
+        if (denom <= 0) {
+            return meas;
+        }
+        let gain_pm: int = (err_est * 1000) / denom;
+        return est + (gain_pm * (meas - est)) / 1000;
+    }
+
+    // Exponential Moving Average filter with alpha in permille [0, 1000]
+    pub fn ema_filter(prev: int, sample: int, alpha_pm: int) -> int {
+        return (alpha_pm * sample + (1000 - alpha_pm) * prev) / 1000;
+    }
+}
