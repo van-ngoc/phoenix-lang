@@ -1,0 +1,13 @@
+module Engine.PowerGrid.TransformerRatio {
+    // Ideal transformer secondary voltage: V2 = V1 * (N2 / N1)
+    pub fn secondary_voltage(v1: int, n1: int, n2: int) -> int {
+        if (n1 <= 0) { return 0; }
+        return (v1 * n2) / n1;
+    }
+
+    // Winding copper I^2*R loss in Watts (R in mOhm)
+    pub fn copper_loss_w(i_rms_a: int, r_mohm: int) -> int {
+        if (i_rms_a <= 0 || r_mohm <= 0) { return 0; }
+        return (i_rms_a * i_rms_a * r_mohm) / 1000;
+    }
+}

@@ -1,0 +1,13 @@
+module Engine.PowerGrid.FaultOvercurrent {
+    // Thermal let-through energy I^2 * t in A^2*s
+    pub fn i2t_energy(current_a: int, fault_ms: int) -> int {
+        if (current_a <= 0 || fault_ms <= 0) { return 0; }
+        return (current_a * current_a * fault_ms) / 1000;
+    }
+
+    // Inverse-time overcurrent breaker trip trigger
+    pub fn should_trip(i2t_val: int, max_i2t: int) -> int {
+        if (i2t_val >= max_i2t) { return 1; }
+        return 0;
+    }
+}

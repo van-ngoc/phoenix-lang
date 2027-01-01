@@ -1,0 +1,24 @@
+module Engine.PowerGrid.PowerFactorCorr {
+    pub fn isqrt(n: int) -> int {
+        if (n <= 0) { return 0; }
+        let x: int = n;
+        let y: int = (x + 1) / 2;
+        while (y < x) {
+            x = y;
+            y = (x + n / x) / 2;
+        }
+        return x;
+    }
+
+    // Reactive power in VAR: sqrt(S^2 - P^2)
+    pub fn reactive_var(s_va: int, p_w: int) -> int {
+        if (s_va <= p_w) { return 0; }
+        return isqrt((s_va * s_va) - (p_w * p_w));
+    }
+
+    // Capacitor bank compensation trigger
+    pub fn needs_pf_correction(pf_pm: int, min_pf_pm: int) -> int {
+        if (pf_pm < min_pf_pm) { return 1; }
+        return 0;
+    }
+}

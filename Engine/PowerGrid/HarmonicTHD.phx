@@ -1,0 +1,13 @@
+module Engine.PowerGrid.HarmonicTHD {
+    // Total Harmonic Distortion in permille: V_harm_rms / V_1_rms
+    pub fn thd_permille(harm_rms: int, fund_rms: int) -> int {
+        if (fund_rms <= 0 || harm_rms <= 0) { return 0; }
+        return (harm_rms * 1000) / fund_rms;
+    }
+
+    // IEEE 519 harmonic distortion compliance check
+    pub fn is_ieee519_ok(thd_pm: int, max_thd_pm: int) -> int {
+        if (thd_pm <= max_thd_pm) { return 1; }
+        return 0;
+    }
+}
