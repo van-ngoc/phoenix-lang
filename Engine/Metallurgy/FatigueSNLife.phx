@@ -1,0 +1,17 @@
+module Engine.Metallurgy.FatigueSNLife {
+    // Palmgren-Miner damage fraction in permille (1000 = failure)
+    pub fn miner_damage_pm(cycles_n: int, endurance_n: int) -> int {
+        if (endurance_n <= 0 || cycles_n <= 0) {
+            return 0;
+        }
+        return (cycles_n * 1000) / endurance_n;
+    }
+
+    // Returns 1 if cumulative Miner damage is below 1.0 (1000 permille)
+    pub fn is_fatigue_safe(cum_damage_pm: int) -> int {
+        if (cum_damage_pm < 1000) {
+            return 1;
+        }
+        return 0;
+    }
+}

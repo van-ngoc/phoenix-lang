@@ -1,0 +1,14 @@
+module Engine.Metallurgy.ThermalExpansion {
+    // Linear thermal expansion in micrometers from alpha (ppm/K), L0 (mm), delta_T (K)
+    pub fn delta_length_um(alpha_ppm_k: int, len_mm: int, dt_k: int) -> int {
+        return (alpha_ppm_k * len_mm * dt_k) / 1000;
+    }
+
+    // Assembly thermal clearance check
+    pub fn is_clearance_ok(gap_um: int, expansion_um: int) -> int {
+        if (gap_um > expansion_um) {
+            return 1;
+        }
+        return 0;
+    }
+}

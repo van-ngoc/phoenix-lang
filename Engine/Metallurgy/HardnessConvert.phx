@@ -1,0 +1,17 @@
+module Engine.Metallurgy.HardnessConvert {
+    // Approximate Ultimate Tensile Strength (MPa) from Vickers hardness (HV) for steels
+    pub fn approx_uts_mpa(hv: int) -> int {
+        if (hv <= 0) {
+            return 0;
+        }
+        return (hv * 33) / 10;
+    }
+
+    // Yield safety factor check (sf_pm e.g. 1500 = SF 1.5)
+    pub fn is_yield_safe(applied_mpa: int, yield_mpa: int, sf_pm: int) -> int {
+        if (applied_mpa * sf_pm <= yield_mpa * 1000) {
+            return 1;
+        }
+        return 0;
+    }
+}

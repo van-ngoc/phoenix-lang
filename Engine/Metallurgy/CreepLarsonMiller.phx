@@ -1,0 +1,17 @@
+module Engine.Metallurgy.CreepLarsonMiller {
+    // Larson-Miller Parameter: P = T(K) * (C + log10(hours))
+    pub fn lmp_value(temp_k: int, c_const: int, log10_hours: int) -> int {
+        if (temp_k <= 0) {
+            return 0;
+        }
+        return temp_k * (c_const + log10_hours);
+    }
+
+    // High-temperature creep rupture limit check
+    pub fn is_creep_within_limit(lmp: int, max_lmp: int) -> int {
+        if (lmp <= max_lmp) {
+            return 1;
+        }
+        return 0;
+    }
+}
