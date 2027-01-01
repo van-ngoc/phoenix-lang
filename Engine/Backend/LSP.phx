@@ -1,0 +1,45 @@
+// Module LSP (Language Server Protocol) : requêtes, positions, plages, diagnostics et complétion.
+module Engine.LSP {
+    pub fn req_initialize() -> int { return 1; }
+    pub fn req_completion() -> int { return 2; }
+    pub fn req_hover() -> int { return 3; }
+    pub fn req_definition() -> int { return 4; }
+    pub fn req_diagnostics() -> int { return 5; }
+    pub fn req_formatting() -> int { return 6; }
+
+    pub fn diag_error() -> int { return 1; }
+    pub fn diag_warning() -> int { return 2; }
+    pub fn diag_info() -> int { return 3; }
+    pub fn diag_hint() -> int { return 4; }
+
+    pub fn is_valid_position(line : int, col : int) -> int {
+        if (line < 0 || col < 0) { return 0; }
+        return 1;
+    }
+
+    pub fn is_valid_range(start_line : int, start_col : int, end_line : int, end_col : int) -> int {
+        if (is_valid_position(start_line, start_col) == 0) { return 0; }
+        if (is_valid_position(end_line, end_col) == 0) { return 0; }
+        if (end_line < start_line) { return 0; }
+        if (end_line == start_line && end_col < start_col) { return 0; }
+        return 1;
+    }
+
+    pub fn can_serve_request(initialized : int, doc_version : int, req_kind : int) -> int {
+        if (req_kind < 1 || req_kind > 6) { return 0; }
+        if (req_kind != 1 && initialized == 0) { return 0; }
+        if (doc_version < 0) { return 0; }
+        return 1;
+    }
+
+    pub fn completion_budget_ok(items : int, max_items : int) -> int {
+        if (items < 0 || max_items <= 0 || items > max_items) { return 0; }
+        return 1;
+    }
+
+    pub fn clamp_diagnostics(count : int, max_diags : int) -> int {
+        if (count <= 0 || max_diags <= 0) { return 0; }
+        if (count > max_diags) { return max_diags; }
+        return count;
+    }
+}

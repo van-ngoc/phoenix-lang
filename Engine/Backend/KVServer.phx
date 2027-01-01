@@ -1,0 +1,36 @@
+module Engine.Backend.KVServer {
+    // Eviction policy: 1 if memory_used > max_memory
+    pub fn needs_eviction(memory_used_bytes: int, max_memory_bytes: int) -> int {
+        if (memory_used_bytes > max_memory_bytes) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // TTL check: -1=no_ttl (valid), 0=expired, >0=remaining_sec
+    pub fn ttl_remaining(expires_at: int, now: int) -> int {
+        if (expires_at < 0) {
+            return -1;
+        }
+        if (now >= expires_at) {
+            return 0;
+        }
+        return expires_at - now;
+    }
+
+    // RDB snapshot trigger: changes_since_save >= min_changes && elapsed >= save_interval_sec
+    pub fn should_save_snapshot(changes_since_save: int, min_changes: int, elapsed_sec: int, save_interval_sec: int) -> int {
+        if (changes_since_save >= min_changes && elapsed_sec >= save_interval_sec) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // LFU frequency counter increment (capped at 255)
+    pub fn lfu_increment(freq: int) -> int {
+        if (freq >= 255) {
+            return 255;
+        }
+        return freq + 1;
+    }
+}

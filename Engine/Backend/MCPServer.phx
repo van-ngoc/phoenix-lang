@@ -1,0 +1,78 @@
+module Engine.Backend.MCPServer {
+    // --- 1. JSON-RPC 2.0 & Protocol Handshake ---
+    // Protocol version negotiation: returns 1 if client_version <= server_version && client_version >= min_version
+    pub fn is_protocol_compatible(client_version: int, min_version: int, server_version: int) -> int {
+        if (client_version >= min_version && client_version <= server_version) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Capabilities bitmask: 1=TOOLS, 2=RESOURCES, 4=PROMPTS, 8=LOGGING, 16=SAMPLING
+    pub fn has_capability(cap_mask: int, required_cap: int) -> int {
+        if (required_cap <= 0) {
+            return 0;
+        }
+        if ((cap_mask & required_cap) == required_cap) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // JSON-RPC error codes: -32700=Parse, -32600=InvalidReq, -32601=MethodNotFound, -32602=InvalidParams, -32603=Internal
+    pub fn is_standard_rpc_error(code: int) -> int {
+        if (code == -32700 || code == -32600 || code == -32601 || code == -32602 || code == -32603) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // --- 2. Tool Invocation & Guardrails ---
+    pub fn can_invoke_tool(initialized: int, tool_allowed_mask: int, tool_bit: int, inflight_calls: int, max_concurrent_calls: int) -> int {
+        if (initialized == 0) {
+            return 0;
+        }
+        if (inflight_calls >= max_concurrent_calls) {
+            return 0;
+        }
+        if ((tool_allowed_mask & tool_bit) == tool_bit && tool_bit > 0) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Clamp tool execution timeout in ms
+    pub fn resolve_tool_timeout_ms(requested_ms: int, default_ms: int, max_ms: int) -> int {
+        if (requested_ms <= 0) {
+            return default_ms;
+        }
+        if (requested_ms > max_ms) {
+            return max_ms;
+        }
+        return requested_ms;
+    }
+
+    // --- 3. Resource Subscriptions & Transport ---
+    // Transport types: 1=STDIO, 2=SSE, 3=STREAMABLE_HTTP
+    pub fn supports_streaming(transport: int) -> int {
+        if (transport == 2 || transport == 3) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Notification debounce: 1 if enough time elapsed since last resource update
+    pub fn should_notify_resource_update(last_notify_ms: int, debounce_ms: int, now_ms: int) -> int {
+        if (now_ms >= last_notify_ms + debounce_ms) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn validate_payload_bytes(payload_bytes: int, max_frame_bytes: int) -> int {
+        if (payload_bytes < 0 || payload_bytes > max_frame_bytes) {
+            return 0;
+        }
+        return 1;
+    }
+}
