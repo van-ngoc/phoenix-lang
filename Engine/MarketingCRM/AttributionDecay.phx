@@ -1,0 +1,17 @@
+module Engine.MarketingCRM.AttributionDecay {
+    // Multi-touch marketing attribution time-decay weight in permille [0..1000]
+    pub fn time_decay_weight_pm(days_ago: int, half_life_days: int) -> int {
+        if (days_ago <= 0) { return 1000; }
+        if (half_life_days <= 0) { return 0; }
+        let w: int = 1000;
+        let d: int = days_ago;
+        while (d >= half_life_days) {
+            w = w / 2;
+            d = d - half_life_days;
+        }
+        if (d > 0) {
+            w = (w * (1000 - ((500 * d) / half_life_days))) / 1000;
+        }
+        return w;
+    }
+}

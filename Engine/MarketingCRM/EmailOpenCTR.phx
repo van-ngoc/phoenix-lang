@@ -1,0 +1,13 @@
+module Engine.MarketingCRM.EmailOpenCTR {
+    // Email campaign open rate in basis points (bps)
+    pub fn open_rate_bps(opens: int, delivered: int) -> int {
+        if (opens <= 0 || delivered <= 0) { return 0; }
+        return (opens * 10000) / delivered;
+    }
+
+    // Email Click-to-Open Rate (CTOR) in basis points (bps)
+    pub fn ctor_bps(clicks: int, opens: int) -> int {
+        if (clicks <= 0 || opens <= 0) { return 0; }
+        return (clicks * 10000) / opens;
+    }
+}

@@ -1,0 +1,10 @@
+module Engine.MarketingCRM.PromoCodeBurn {
+    // Capped promo code discount in cents bounded by max_disc_cents and remaining campaign budget
+    pub fn promo_discount_cents(cart_cents: int, disc_bps: int, max_disc_cents: int, rem_budget_cents: int) -> int {
+        if (cart_cents <= 0 || disc_bps <= 0 || rem_budget_cents <= 0) { return 0; }
+        let d: int = (cart_cents * disc_bps) / 10000;
+        if (max_disc_cents > 0 && d > max_disc_cents) { d = max_disc_cents; }
+        if (d > rem_budget_cents) { d = rem_budget_cents; }
+        return d;
+    }
+}

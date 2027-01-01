@@ -1,0 +1,13 @@
+module Engine.MarketingCRM.AbTestZScore {
+    // Conversion rate in basis points (bps)
+    pub fn conv_rate_bps(convs: int, visits: int) -> int {
+        if (convs <= 0 || visits <= 0) { return 0; }
+        return (convs * 10000) / visits;
+    }
+
+    // Relative A/B test uplift in basis points (bps) of B over A
+    pub fn uplift_bps(rate_b_bps: int, rate_a_bps: int) -> int {
+        if (rate_a_bps <= 0) { return 0; }
+        return ((rate_b_bps - rate_a_bps) * 10000) / rate_a_bps;
+    }
+}
