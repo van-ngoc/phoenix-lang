@@ -1,0 +1,8 @@
+module Engine.AviationFlight.TrueAirspeedTAS {
+    // Approximate True Airspeed (kt) from Indicated Airspeed (kt) and altitude (ft) (+2% per 1000 ft)
+    pub fn tas_approx_kt(ias_kt: int, alt_ft: int) -> int {
+        if (ias_kt <= 0) { return 0; }
+        if (alt_ft <= 0) { return ias_kt; }
+        return ias_kt + ((ias_kt * 2 * alt_ft) / 100000);
+    }
+}

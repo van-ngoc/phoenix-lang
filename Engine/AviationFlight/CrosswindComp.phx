@@ -1,0 +1,15 @@
+module Engine.AviationFlight.CrosswindComp {
+    // Runway headwind component in knots from wind speed and cos(angle) in permille
+    pub fn headwind_kt(wind_kt: int, cos_pm: int) -> int {
+        if (wind_kt <= 0) { return 0; }
+        return (wind_kt * cos_pm) / 1000;
+    }
+
+    // Absolute crosswind component in knots from wind speed and sin(angle) in permille
+    pub fn crosswind_kt(wind_kt: int, sin_pm: int) -> int {
+        if (wind_kt <= 0) { return 0; }
+        let s: int = sin_pm;
+        if (s < 0) { s = -s; }
+        return (wind_kt * s) / 1000;
+    }
+}

@@ -1,0 +1,7 @@
+module Engine.AviationFlight.DensityAltitude {
+    // Aviation density altitude in feet from pressure altitude (ft) and OAT (C)
+    pub fn density_alt_ft(press_alt_ft: int, oat_c: int) -> int {
+        let isa_c: int = 15 - ((2 * press_alt_ft) / 1000);
+        return press_alt_ft + (120 * (oat_c - isa_c));
+    }
+}
