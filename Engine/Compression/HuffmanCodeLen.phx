@@ -1,0 +1,23 @@
+module Engine.Compression.HuffmanCodeLen {
+    // Compression ratio in permille (lower is better, 500 = 2:1)
+    pub fn compression_ratio_pm(compressed_bytes: int, raw_bytes: int) -> int {
+        if (raw_bytes <= 0 || compressed_bytes <= 0) {
+            return 0;
+        }
+        return (compressed_bytes * 1000) / raw_bytes;
+    }
+
+    // Kraft inequality term scaled by 1024: 1024 * 2^(-bit_len)
+    pub fn kraft_term_1024(bit_len: int) -> int {
+        if (bit_len < 0 || bit_len > 10) {
+            return 0;
+        }
+        let val: int = 1024;
+        let i: int = 0;
+        while (i < bit_len) {
+            val = val / 2;
+            i = i + 1;
+        }
+        return val;
+    }
+}

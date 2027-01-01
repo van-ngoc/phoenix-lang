@@ -1,0 +1,29 @@
+module Engine.Compression.DeltaZigZagVarint {
+    // ZigZag encode signed integer to non-negative integer
+    pub fn zigzag_encode(n: int) -> int {
+        if (n >= 0) {
+            return 2 * n;
+        }
+        return (-2 * n) - 1;
+    }
+
+    // ZigZag decode non-negative integer back to signed integer
+    pub fn zigzag_decode(z: int) -> int {
+        if ((z % 2) == 0) {
+            return z / 2;
+        }
+        return -((z + 1) / 2);
+    }
+
+    // LEB128 / Varint encoded byte count for non-negative integer
+    pub fn varint_bytes(u: int) -> int {
+        if (u < 128) { return 1; }
+        let v: int = u;
+        let count: int = 0;
+        while (v > 0) {
+            v = v / 128;
+            count = count + 1;
+        }
+        return count;
+    }
+}

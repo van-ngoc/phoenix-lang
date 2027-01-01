@@ -1,0 +1,17 @@
+module Engine.Compression.LZ77WindowMatch {
+    // Validate LZ77 back-reference token (offset, length)
+    pub fn is_valid_match(offset: int, length: int, max_window: int, min_match: int) -> int {
+        if (offset >= 1 && offset <= max_window && length >= min_match) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Net bytes saved by emitting a back-reference token instead of literals
+    pub fn net_bytes_saved(match_len: int, token_bytes: int) -> int {
+        if (match_len <= token_bytes) {
+            return 0;
+        }
+        return match_len - token_bytes;
+    }
+}
