@@ -1,0 +1,14 @@
+module Engine.Videos.AVSync {
+    // Lip-sync drift = audio_pts_ms - video_pts_ms
+    pub fn sync_offset_ms(audio_pts_ms: int, video_pts_ms: int) -> int {
+        return audio_pts_ms - video_pts_ms;
+    }
+
+    // ITU-R BT.1359 lip-sync tolerance: [-45ms, +15ms] or symmetric +/- max_drift_ms
+    pub fn is_lip_sync_ok(offset_ms: int, max_lead_ms: int, max_lag_ms: int) -> int {
+        if (offset_ms < -max_lag_ms || offset_ms > max_lead_ms) {
+            return 0;
+        }
+        return 1;
+    }
+}

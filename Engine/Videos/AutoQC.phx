@@ -1,0 +1,18 @@
+module Engine.Videos.AutoQC {
+    // PSE (Photosensitive Epilepsy) Harding flash check: > 3 flashes/sec fails
+    pub fn passes_pse_flash_check(flashes_per_sec: int, max_flashes_per_sec: int) -> int {
+        if (flashes_per_sec <= max_flashes_per_sec) { return 1; }
+        return 0;
+    }
+
+    // Detect unexpected freeze or black run exceeding max_consecutive_frames
+    pub fn has_run_violation(consecutive_frames: int, max_allowed_frames: int) -> int {
+        if (consecutive_frames > max_allowed_frames) { return 1; }
+        return 0;
+    }
+
+    pub fn is_audio_silence_violation(silent_ms: int, max_silent_ms: int) -> int {
+        if (silent_ms > max_silent_ms) { return 1; }
+        return 0;
+    }
+}

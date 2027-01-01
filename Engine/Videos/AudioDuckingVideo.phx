@@ -1,0 +1,21 @@
+module Engine.Videos.AudioDuckingVideo {
+    // Attenuate music gain (permille) when dialogue is active
+    pub fn target_music_gain_pm(dialogue_active: int, normal_gain_pm: int, ducked_gain_pm: int) -> int {
+        if (dialogue_active != 0) { return ducked_gain_pm; }
+        return normal_gain_pm;
+    }
+
+    pub fn smooth_gain_pm(curr_gain_pm: int, target_gain_pm: int, step_pm: int) -> int {
+        if (curr_gain_pm < target_gain_pm) {
+            let g: int = curr_gain_pm + step_pm;
+            if (g > target_gain_pm) { return target_gain_pm; }
+            return g;
+        }
+        if (curr_gain_pm > target_gain_pm) {
+            let g2: int = curr_gain_pm - step_pm;
+            if (g2 < target_gain_pm) { return target_gain_pm; }
+            return g2;
+        }
+        return curr_gain_pm;
+    }
+}

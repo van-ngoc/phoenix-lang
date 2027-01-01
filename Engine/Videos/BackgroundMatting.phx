@@ -1,0 +1,15 @@
+module Engine.Videos.BackgroundMatting {
+    // Temporal alpha stabilization: suppress flicker if |curr - prev| < flicker_thresh
+    pub fn stabilize_alpha(curr_alpha: int, prev_alpha: int, flicker_thresh: int) -> int {
+        let diff: int = curr_alpha - prev_alpha;
+        if (diff < 0) { diff = -diff; }
+        if (diff < flicker_thresh) {
+            return (curr_alpha + prev_alpha) / 2;
+        }
+        return curr_alpha;
+    }
+
+    pub fn composite_over_bg(fg: int, bg: int, alpha_0_255: int) -> int {
+        return (fg * alpha_0_255 + bg * (255 - alpha_0_255)) / 255;
+    }
+}

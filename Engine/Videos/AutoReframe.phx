@@ -1,0 +1,17 @@
+module Engine.Videos.AutoReframe {
+    // Target crop width for aspect ratio num/den given height (e.g. 9/16 for vertical)
+    pub fn target_crop_width(src_height: int, aspect_num: int, aspect_den: int) -> int {
+        if (src_height <= 0 || aspect_den <= 0) { return 0; }
+        return (src_height * aspect_num) / aspect_den;
+    }
+
+    // Center crop X around subject_cx clamped within [0, src_width - crop_width]
+    pub fn clamp_crop_x(subject_cx: int, crop_width: int, src_width: int) -> int {
+        let x: int = subject_cx - (crop_width / 2);
+        if (x < 0) { return 0; }
+        let max_x: int = src_width - crop_width;
+        if (max_x < 0) { return 0; }
+        if (x > max_x) { return max_x; }
+        return x;
+    }
+}

@@ -1,0 +1,15 @@
+module Engine.Videos.BroadcastGraphics {
+    // Lower-third visibility window
+    pub fn is_lower_third_visible(frame_idx: int, in_frame: int, out_frame: int) -> int {
+        if (frame_idx >= in_frame && frame_idx < out_frame) { return 1; }
+        return 0;
+    }
+
+    // Bug/logo top-right X inside 5% action safe margin
+    pub fn bug_top_right_x(frame_w: int, bug_w: int) -> int {
+        let margin: int = (frame_w * 50) / 1000;
+        let x: int = frame_w - bug_w - margin;
+        if (x < 0) { return 0; }
+        return x;
+    }
+}
