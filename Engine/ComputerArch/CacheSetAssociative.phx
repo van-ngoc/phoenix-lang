@@ -1,0 +1,13 @@
+module Engine.ComputerArch.CacheSetAssociative {
+    // Extract cache set index from memory address
+    pub fn set_index(addr: int, line_bytes: int, num_sets: int) -> int {
+        if (addr < 0 || line_bytes <= 0 || num_sets <= 0) { return 0; }
+        return (addr / line_bytes) % num_sets;
+    }
+
+    // Extract cache tag from memory address
+    pub fn cache_tag(addr: int, line_bytes: int, num_sets: int) -> int {
+        if (addr < 0 || line_bytes <= 0 || num_sets <= 0) { return 0; }
+        return addr / (line_bytes * num_sets);
+    }
+}

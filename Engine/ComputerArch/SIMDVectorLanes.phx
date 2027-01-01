@@ -1,0 +1,17 @@
+module Engine.ComputerArch.SIMDVectorLanes {
+    // Number of SIMD vector iterations for count elements
+    pub fn vec_iterations(count: int, vec_bits: int, elem_bits: int) -> int {
+        if (count <= 0 || vec_bits <= 0 || elem_bits <= 0) { return 0; }
+        let lanes: int = vec_bits / elem_bits;
+        if (lanes <= 0) { return 0; }
+        return count / lanes;
+    }
+
+    // Remaining scalar tail elements after SIMD loop
+    pub fn scalar_tail(count: int, vec_bits: int, elem_bits: int) -> int {
+        if (count <= 0 || vec_bits <= 0 || elem_bits <= 0) { return 0; }
+        let lanes: int = vec_bits / elem_bits;
+        if (lanes <= 0) { return count; }
+        return count % lanes;
+    }
+}

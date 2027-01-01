@@ -1,0 +1,13 @@
+module Engine.ComputerArch.DRAMRefreshBudget {
+    // DRAM refresh bandwidth overhead in basis points (bps) from tRFC and tREFI (ns)
+    pub fn refresh_overhead_bps(t_rfc_ns: int, t_refi_ns: int) -> int {
+        if (t_rfc_ns <= 0 || t_refi_ns <= 0) { return 0; }
+        return (t_rfc_ns * 10000) / t_refi_ns;
+    }
+
+    pub fn usable_bw_bps(t_rfc_ns: int, t_refi_ns: int) -> int {
+        let ov: int = refresh_overhead_bps(t_rfc_ns, t_refi_ns);
+        if (ov >= 10000) { return 0; }
+        return 10000 - ov;
+    }
+}

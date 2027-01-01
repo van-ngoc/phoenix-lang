@@ -1,0 +1,9 @@
+module Engine.ComputerArch.PipelineCPIHazard {
+    // Effective CPU Cycles Per Instruction in permille (1000 = 1.000 CPI)
+    pub fn effective_cpi_pm(base_cpi_pm: int, branch_freq_pm: int, mispredict_pm: int, branch_pen: int, l1_miss_pm: int, l1_pen: int) -> int {
+        if (base_cpi_pm <= 0) { return 0; }
+        let br_stall: int = (branch_freq_pm * mispredict_pm * branch_pen) / 1000;
+        let mem_stall: int = l1_miss_pm * l1_pen;
+        return base_cpi_pm + br_stall + mem_stall;
+    }
+}
