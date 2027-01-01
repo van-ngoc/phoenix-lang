@@ -1,0 +1,8 @@
+module Engine.WebRTCMedia.SimulcastLayerSelect {
+    // Selects optimal WebRTC Simulcast layer: 0=low(<=320px), 1=mid(<=640px), 2=high(>640px)
+    pub fn select_layer(player_w_px: int) -> int {
+        if (player_w_px <= 320) { return 0; }
+        if (player_w_px <= 640) { return 1; }
+        return 2;
+    }
+}

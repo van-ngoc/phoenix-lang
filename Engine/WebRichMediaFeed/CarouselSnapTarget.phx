@@ -1,0 +1,13 @@
+module Engine.WebRichMediaFeed.CarouselSnapTarget {
+    pub fn nearest_card_idx(scroll_x: int, card_stride_px: int, total_cards: int) -> int {
+        if (card_stride_px <= 0 || total_cards <= 0 || scroll_x <= 0) {
+            return 0;
+        }
+        let idx: int = (scroll_x + (card_stride_px / 2)) / card_stride_px;
+        let max_idx: int = total_cards - 1;
+        if (idx > max_idx) {
+            return max_idx;
+        }
+        return idx;
+    }
+}

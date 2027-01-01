@@ -1,0 +1,9 @@
+module Engine.WebRichMediaFeed.FeedPrefetchTrigger {
+    pub fn should_prefetch_next(scroll_top: int, view_h: int, content_h: int, threshold_px: int) -> int {
+        let remaining: int = content_h - (scroll_top + view_h);
+        if (remaining <= threshold_px) {
+            return 1;
+        }
+        return 0;
+    }
+}

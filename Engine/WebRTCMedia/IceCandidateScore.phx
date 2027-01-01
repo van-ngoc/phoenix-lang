@@ -1,0 +1,6 @@
+module Engine.WebRTCMedia.IceCandidateScore {
+    // RFC 8445 WebRTC ICE candidate priority formula (host=126, srflx=100, relay=0)
+    pub fn candidate_priority(type_pref: int, local_pref: int) -> int {
+        return (type_pref << 24) + (local_pref << 8) + 255;
+    }
+}

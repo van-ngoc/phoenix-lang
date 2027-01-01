@@ -1,0 +1,17 @@
+module Engine.WebRichMediaFeed.AutoplayVisibilityPct {
+    pub fn visible_percent(item_top: int, item_bottom: int, view_top: int, view_bottom: int) -> int {
+        let item_h: int = item_bottom - item_top;
+        if (item_h <= 0) {
+            return 0;
+        }
+        let vis_top: int = item_top;
+        if (view_top > vis_top) { vis_top = view_top; }
+        let vis_bot: int = item_bottom;
+        if (view_bottom < vis_bot) { vis_bot = view_bottom; }
+        let vis_h: int = vis_bot - vis_top;
+        if (vis_h <= 0) {
+            return 0;
+        }
+        return (vis_h * 100) / item_h;
+    }
+}

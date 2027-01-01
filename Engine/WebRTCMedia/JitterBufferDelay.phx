@@ -1,0 +1,9 @@
+module Engine.WebRTCMedia.JitterBufferDelay {
+    // Adaptive WebRTC jitter buffer target delay in ms
+    pub fn buffer_target_ms(jitter_ms: int, rtt_ms: int, min_ms: int, max_ms: int) -> int {
+        let target: int = (jitter_ms * 2) + (rtt_ms / 4);
+        if (target < min_ms) { return min_ms; }
+        if (max_ms > 0 && target > max_ms) { return max_ms; }
+        return target;
+    }
+}

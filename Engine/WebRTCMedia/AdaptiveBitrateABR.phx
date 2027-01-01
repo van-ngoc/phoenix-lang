@@ -1,0 +1,9 @@
+module Engine.WebRTCMedia.AdaptiveBitrateABR {
+    // Adaptive Bitrate (ABR) video target in kbps with safety margin and bounds
+    pub fn target_bitrate_kbps(bw_kbps: int, safety_bps: int, min_kbps: int, max_kbps: int) -> int {
+        let br: int = (bw_kbps * safety_bps) / 10000;
+        if (br < min_kbps) { return min_kbps; }
+        if (max_kbps > 0 && br > max_kbps) { return max_kbps; }
+        return br;
+    }
+}
