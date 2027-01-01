@@ -1,0 +1,38 @@
+module Engine.Telecom.MIMOBeamform {
+    // Approximate beamforming array gain in dB: 10 * log10(N) (~3 dB per doubling)
+    pub fn array_gain_db_approx(num_antennas: int) -> int {
+        if (num_antennas <= 1) {
+            return 0;
+        }
+        let gain: int = 0;
+        let n: int = num_antennas;
+        while (n >= 2) {
+            gain = gain + 3;
+            n = n / 2;
+        }
+        return gain;
+    }
+
+    // Maximum spatial multiplexing streams: min(Tx, Rx)
+    pub fn spatial_streams(tx_ant: int, rx_ant: int) -> int {
+        if (tx_ant <= 0 || rx_ant <= 0) {
+            return 0;
+        }
+        if (tx_ant < rx_ant) {
+            return tx_ant;
+        }
+        return rx_ant;
+    }
+
+    // Returns 1 if target angle lies within half-power beamwidth
+    pub fn is_beam_aligned(steer_deg: int, target_deg: int, beamwidth_deg: int) -> int {
+        let diff: int = steer_deg - target_deg;
+        if (diff < 0) {
+            diff = -diff;
+        }
+        if (diff * 2 <= beamwidth_deg) {
+            return 1;
+        }
+        return 0;
+    }
+}

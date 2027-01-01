@@ -1,0 +1,26 @@
+module Engine.Telecom.OFDMModulator {
+    // Total OFDM symbol duration including cyclic prefix in nanoseconds
+    pub fn symbol_duration_ns(fft_size: int, cp_len: int, sample_ns: int) -> int {
+        if (fft_size <= 0 || sample_ns <= 0) {
+            return 0;
+        }
+        return (fft_size + cp_len) * sample_ns;
+    }
+
+    // Cyclic prefix overhead in permille
+    pub fn cp_overhead_permille(fft_size: int, cp_len: int) -> int {
+        let total: int = fft_size + cp_len;
+        if (total <= 0 || cp_len <= 0) {
+            return 0;
+        }
+        return (cp_len * 1000) / total;
+    }
+
+    // Raw PHY throughput in kbps
+    pub fn raw_kbps(active_subcarriers: int, bits_per_symbol: int, symbols_per_ms: int) -> int {
+        if (active_subcarriers <= 0 || bits_per_symbol <= 0 || symbols_per_ms <= 0) {
+            return 0;
+        }
+        return active_subcarriers * bits_per_symbol * symbols_per_ms;
+    }
+}

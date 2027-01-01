@@ -1,0 +1,29 @@
+module Engine.Telecom.ReedSolomonFEC {
+    // Maximum correctable symbol errors: floor((n - k) / 2)
+    pub fn max_correctable_errors(n_total: int, k_data: int) -> int {
+        if (n_total <= k_data || k_data <= 0) {
+            return 0;
+        }
+        return (n_total - k_data) / 2;
+    }
+
+    // Code rate k/n in permille
+    pub fn code_rate_permille(k_data: int, n_total: int) -> int {
+        if (n_total <= 0 || k_data <= 0) {
+            return 0;
+        }
+        return (k_data * 1000) / n_total;
+    }
+
+    // Returns 1 if error count is within Reed-Solomon correction capacity
+    pub fn is_decodable(err_count: int, n_total: int, k_data: int) -> int {
+        if (err_count < 0) {
+            return 0;
+        }
+        let max_err: int = max_correctable_errors(n_total, k_data);
+        if (err_count <= max_err) {
+            return 1;
+        }
+        return 0;
+    }
+}

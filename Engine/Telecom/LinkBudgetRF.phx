@@ -1,0 +1,16 @@
+module Engine.Telecom.LinkBudgetRF {
+    // Effective Isotropic Radiated Power (dBm)
+    pub fn eirp_dbm(tx_power_dbm: int, tx_gain_dbi: int, cable_loss_db: int) -> int {
+        return tx_power_dbm + tx_gain_dbi - cable_loss_db;
+    }
+
+    // Received signal power (dBm)
+    pub fn rx_power_dbm(eirp: int, path_loss_db: int, rx_gain_dbi: int) -> int {
+        return eirp - path_loss_db + rx_gain_dbi;
+    }
+
+    // Link fade margin above receiver sensitivity (dB)
+    pub fn fade_margin_db(rx_dbm: int, sensitivity_dbm: int) -> int {
+        return rx_dbm - sensitivity_dbm;
+    }
+}
