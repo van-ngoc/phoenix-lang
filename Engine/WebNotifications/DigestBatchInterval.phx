@@ -1,0 +1,7 @@
+module Engine.WebNotifications.DigestBatchInterval {
+    // Returns 1 if batched notification digest is ready to dispatch
+    pub fn should_send_digest(pending_alerts: int, mins_since_last: int, interval_mins: int) -> int {
+        if (pending_alerts > 0 && mins_since_last >= interval_mins) { return 1; }
+        return 0;
+    }
+}

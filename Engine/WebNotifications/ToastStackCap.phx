@@ -1,0 +1,8 @@
+module Engine.WebNotifications.ToastStackCap {
+    // Caps simultaneous visible UI toast notifications to max_visible
+    pub fn visible_toasts(queued_count: int, max_visible: int) -> int {
+        if (queued_count <= 0 || max_visible <= 0) { return 0; }
+        if (queued_count > max_visible) { return max_visible; }
+        return queued_count;
+    }
+}

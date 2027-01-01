@@ -1,0 +1,8 @@
+module Engine.WebNotifications.UnreadBadgeCounter {
+    // Unread notification badge count capped at display limit (e.g. 99+)
+    pub fn display_badge(unread: int, cap: int) -> int {
+        if (unread <= 0) { return 0; }
+        if (cap > 0 && unread > cap) { return cap; }
+        return unread;
+    }
+}

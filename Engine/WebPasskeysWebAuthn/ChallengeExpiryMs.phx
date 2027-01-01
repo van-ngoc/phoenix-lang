@@ -1,0 +1,11 @@
+module Engine.WebPasskeysWebAuthn.ChallengeExpiryMs {
+    pub fn is_challenge_active(issued_ms: int, now_ms: int, timeout_ms: int) -> int {
+        if (now_ms < issued_ms || timeout_ms <= 0) {
+            return 0;
+        }
+        if ((now_ms - issued_ms) <= timeout_ms) {
+            return 1;
+        }
+        return 0;
+    }
+}

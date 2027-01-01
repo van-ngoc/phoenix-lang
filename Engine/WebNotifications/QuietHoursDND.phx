@@ -1,0 +1,11 @@
+module Engine.WebNotifications.QuietHoursDND {
+    // Do-Not-Disturb quiet hours check supporting overnight windows (e.g. 22..7)
+    pub fn is_quiet_hour(cur_hour: int, start_hour: int, end_hour: int) -> int {
+        if (start_hour <= end_hour) {
+            if (cur_hour >= start_hour && cur_hour < end_hour) { return 1; }
+            return 0;
+        }
+        if (cur_hour >= start_hour || cur_hour < end_hour) { return 1; }
+        return 0;
+    }
+}

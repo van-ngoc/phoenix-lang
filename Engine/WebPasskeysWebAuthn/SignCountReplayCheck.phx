@@ -1,0 +1,11 @@
+module Engine.WebPasskeysWebAuthn.SignCountReplayCheck {
+    pub fn is_sign_count_valid(prev_count: int, new_count: int) -> int {
+        if (prev_count == 0 && new_count == 0) {
+            return 1;
+        }
+        if (new_count > prev_count) {
+            return 1;
+        }
+        return 0;
+    }
+}
