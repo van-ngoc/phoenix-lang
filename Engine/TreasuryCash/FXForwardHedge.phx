@@ -1,0 +1,10 @@
+module Engine.TreasuryCash.FXForwardHedge {
+    // FX forward exchange rate (ppm) via covered interest rate parity (ACT/360)
+    pub fn forward_rate_ppm(spot_ppm: int, r_dom_bps: int, r_for_bps: int, days: int) -> int {
+        if (spot_ppm <= 0 || days < 0) { return 0; }
+        let num: int = 3600000 + (r_dom_bps * days);
+        let den: int = 3600000 + (r_for_bps * days);
+        if (den <= 0) { return 0; }
+        return (spot_ppm * num) / den;
+    }
+}

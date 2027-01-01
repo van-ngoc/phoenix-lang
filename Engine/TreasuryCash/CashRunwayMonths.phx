@@ -1,0 +1,9 @@
+module Engine.TreasuryCash.CashRunwayMonths {
+    // Cash runway in months (-1 indicates cash-flow positive / infinite runway)
+    pub fn runway_months(cash_balance: int, monthly_inflow: int, monthly_outflow: int) -> int {
+        if (cash_balance <= 0) { return 0; }
+        let net_burn: int = monthly_outflow - monthly_inflow;
+        if (net_burn <= 0) { return -1; }
+        return cash_balance / net_burn;
+    }
+}

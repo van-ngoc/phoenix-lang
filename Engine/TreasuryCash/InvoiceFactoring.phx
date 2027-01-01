@@ -1,0 +1,7 @@
+module Engine.TreasuryCash.InvoiceFactoring {
+    // Net cash advance in cents from invoice factoring (advance rate minus factoring fee in bps)
+    pub fn net_advance_cents(invoice_cents: int, advance_bps: int, fee_bps: int) -> int {
+        if (invoice_cents <= 0 || advance_bps <= fee_bps) { return 0; }
+        return (invoice_cents * (advance_bps - fee_bps)) / 10000;
+    }
+}
