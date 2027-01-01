@@ -1,0 +1,7 @@
+module Engine.PaymentCardNetworks.CrossBorderDCCMargin {
+    // Dynamic Currency Conversion (DCC) FX markup revenue in cents
+    pub fn dcc_fx_revenue_cents(tx_amount_cents: int, dcc_markup_bps: int) -> int {
+        if (tx_amount_cents <= 0 || dcc_markup_bps <= 0) { return 0; }
+        return (tx_amount_cents * dcc_markup_bps) / 10000;
+    }
+}

@@ -1,0 +1,15 @@
+module Engine.PaymentCardNetworks.InterchangeMerchantFee {
+    // Total Merchant Discount Rate (MDR) in bps: Interchange + Card Scheme + Acquirer Markup
+    pub fn total_mdr_bps(interchange_bps: int, scheme_bps: int, acquirer_bps: int) -> int {
+        return interchange_bps + scheme_bps + acquirer_bps;
+    }
+
+    // Net merchant settlement in cents after percentage MDR and fixed per-transaction fee
+    pub fn merchant_net_cents(gross_tx_cents: int, mdr_bps: int, fixed_tx_cents: int) -> int {
+        if (gross_tx_cents <= 0) { return 0; }
+        let fee: int = ((gross_tx_cents * mdr_bps) / 10000) + fixed_tx_cents;
+        let net: int = gross_tx_cents - fee;
+        if (net < 0) { return 0; }
+        return net;
+    }
+}

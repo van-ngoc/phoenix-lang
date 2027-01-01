@@ -1,0 +1,7 @@
+module Engine.PaymentCardNetworks.SettlementReserve {
+    // Acquirer rolling reserve holdback in cents on gross card processing volume
+    pub fn rolling_reserve_cents(gross_vol_cents: int, reserve_bps: int) -> int {
+        if (gross_vol_cents <= 0 || reserve_bps <= 0) { return 0; }
+        return (gross_vol_cents * reserve_bps) / 10000;
+    }
+}

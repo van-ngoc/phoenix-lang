@@ -1,0 +1,13 @@
+module Engine.PaymentCardNetworks.ChargebackMonitor {
+    // Merchant chargeback ratio in bps (90 bps = 0.90% Visa/Mastercard monitoring threshold)
+    pub fn chargeback_ratio_bps(chargeback_count: int, total_tx_count: int) -> int {
+        if (chargeback_count <= 0 || total_tx_count <= 0) { return 0; }
+        return (chargeback_count * 10000) / total_tx_count;
+    }
+
+    // Returns 1 if chargeback ratio breaches card network threshold
+    pub fn is_vamp_breached(chargeback_count: int, total_tx_count: int, threshold_bps: int) -> int {
+        if (chargeback_ratio_bps(chargeback_count, total_tx_count) >= threshold_bps) { return 1; }
+        return 0;
+    }
+}
