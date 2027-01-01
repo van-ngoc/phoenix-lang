@@ -1,0 +1,22 @@
+module Engine.Web.FeedbackStatus {
+    // Progress bar completion percentage [0..100]
+    pub fn progress_percent(value: int, max_val: int) -> int {
+        if (max_val <= 0 || value <= 0) { return 0; }
+        if (value >= max_val) { return 100; }
+        return (value * 100) / max_val;
+    }
+
+    // Toast / Alert visibility with auto-hide timer and manual dismiss
+    pub fn toast_is_visible(elapsed_ms: int, autohide_delay_ms: int, manually_closed: int) -> int {
+        if (manually_closed != 0) { return 0; }
+        if (autohide_delay_ms > 0 && elapsed_ms >= autohide_delay_ms) { return 0; }
+        return 1;
+    }
+
+    // Notification Badge count capped at max_display (e.g. 99+)
+    pub fn badge_capped_count(count: int, max_display: int) -> int {
+        if (count <= 0) { return 0; }
+        if (max_display > 0 && count > max_display) { return max_display; }
+        return count;
+    }
+}

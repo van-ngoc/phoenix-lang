@@ -1,0 +1,23 @@
+module Engine.Web.SizingSpacing {
+    // Bootstrap spacing scale (0..5) in px given base 1rem in px (e.g. 16px)
+    pub fn spacing_px(scale: int, base_rem_px: int) -> int {
+        if (scale <= 0 || base_rem_px <= 0) { return 0; }
+        if (scale == 1) { return base_rem_px / 4; }
+        if (scale == 2) { return base_rem_px / 2; }
+        if (scale == 3) { return base_rem_px; }
+        if (scale == 4) { return (base_rem_px * 3) / 2; }
+        return base_rem_px * 3;
+    }
+
+    // Percentage sizing utility (w-25, w-50, w-75, w-100) in px
+    pub fn size_pct_px(parent_px: int, pct: int) -> int {
+        if (parent_px <= 0 || pct <= 0) { return 0; }
+        return (parent_px * pct) / 100;
+    }
+
+    // mx-auto horizontal centering offset in px
+    pub fn margin_auto_x(parent_w: int, child_w: int) -> int {
+        if (parent_w <= child_w) { return 0; }
+        return (parent_w - child_w) / 2;
+    }
+}

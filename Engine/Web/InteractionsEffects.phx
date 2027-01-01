@@ -1,0 +1,36 @@
+module Engine.Web.InteractionsEffects {
+    // Box-shadow blur radius in px: 0=none, 1=shadow-sm, 2=shadow, 3=shadow-lg
+    pub fn shadow_blur_px(tier: int) -> int {
+        if (tier <= 0) { return 0; }
+        if (tier == 1) { return 4; }
+        if (tier == 2) { return 16; }
+        return 48;
+    }
+
+    // Opacity utility (0..100%) converted to 0..255 alpha byte
+    pub fn opacity_alpha_255(pct: int) -> int {
+        if (pct <= 0) { return 0; }
+        if (pct >= 100) { return 255; }
+        return (pct * 255) / 100;
+    }
+
+    // Bootstrap z-index stack layers (0=dropdown..8=tooltip)
+    pub fn zindex_layer(layer: int) -> int {
+        if (layer == 0) { return 1000; }
+        if (layer == 1) { return 1020; }
+        if (layer == 2) { return 1030; }
+        if (layer == 3) { return 1040; }
+        if (layer == 4) { return 1045; }
+        if (layer == 5) { return 1050; }
+        if (layer == 6) { return 1055; }
+        if (layer == 7) { return 1070; }
+        if (layer == 8) { return 1080; }
+        return 0;
+    }
+
+    // Pointer-events interaction gate (pe-none / disabled)
+    pub fn pointer_can_hit(pointer_events_none: int, disabled: int) -> int {
+        if (pointer_events_none != 0 || disabled != 0) { return 0; }
+        return 1;
+    }
+}

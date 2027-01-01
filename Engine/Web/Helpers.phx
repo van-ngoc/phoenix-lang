@@ -1,0 +1,26 @@
+module Engine.Web.Helpers {
+    // Aspect ratio height in px (e.g. 16:9 -> num=16, den=9)
+    pub fn aspect_ratio_height(width_px: int, num: int, den: int) -> int {
+        if (width_px <= 0 || num <= 0 || den <= 0) { return 0; }
+        return (width_px * den) / num;
+    }
+
+    // Total size in px for vstack/hstack with N items and gap
+    pub fn stack_gap_total(count: int, item_size: int, gap_px: int) -> int {
+        if (count <= 0) { return 0; }
+        return (count * item_size) + ((count - 1) * gap_px);
+    }
+
+    // Outer bounding box size including focus ring thickness
+    pub fn focus_ring_outer_box(box_size: int, ring_width_px: int) -> int {
+        if (box_size <= 0) { return 0; }
+        return box_size + (2 * ring_width_px);
+    }
+
+    // Clamped character count for text-truncate helper
+    pub fn text_truncate_len(len: int, max_chars: int) -> int {
+        if (len <= 0 || max_chars <= 0) { return 0; }
+        if (len > max_chars) { return max_chars; }
+        return len;
+    }
+}

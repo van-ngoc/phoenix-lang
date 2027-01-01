@@ -1,0 +1,25 @@
+module Engine.Web.ContainerLayout {
+    // Bootstrap 6 responsive breakpoint tier: 0=xs(<576), 1=sm(>=576), 2=md(>=768), 3=lg(>=1024), 4=xl(>=1280), 5=2xl(>=1536)
+    pub fn breakpoint_tier(viewport_w: int) -> int {
+        if (viewport_w >= 1536) { return 5; }
+        if (viewport_w >= 1280) { return 4; }
+        if (viewport_w >= 1024) { return 3; }
+        if (viewport_w >= 768) { return 2; }
+        if (viewport_w >= 576) { return 1; }
+        return 0;
+    }
+
+    // Computes Bootstrap 6 .container / .{bp}:container / .container-fluid width in px
+    pub fn container_max_width(viewport_w: int, min_tier: int, is_fluid: int) -> int {
+        if (viewport_w <= 0) { return 0; }
+        if (is_fluid != 0) { return viewport_w; }
+        let tier: int = breakpoint_tier(viewport_w);
+        if (tier < min_tier) { return viewport_w; }
+        if (tier == 1) { return 540; }
+        if (tier == 2) { return 720; }
+        if (tier == 3) { return 960; }
+        if (tier == 4) { return 1200; }
+        if (tier == 5) { return 1440; }
+        return viewport_w;
+    }
+}

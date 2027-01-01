@@ -1,0 +1,32 @@
+module Engine.Web.ContentDisplay {
+    // Accordion (<details>) bitmask toggle (single-open or multi-open)
+    pub fn accordion_toggle(active_mask: int, item_idx: int, allow_multiple: int) -> int {
+        if (item_idx < 0 || item_idx >= 30) { return active_mask; }
+        let bit: int = 1 << item_idx;
+        if (allow_multiple != 0) {
+            return active_mask ^ bit;
+        }
+        if ((active_mask & bit) != 0) { return 0; }
+        return bit;
+    }
+
+    // Carousel wrap-around slide index navigation
+    pub fn carousel_step(current_slide: int, delta: int, total_slides: int) -> int {
+        if (total_slides <= 0) { return 0; }
+        let next: int = (current_slide + delta) % total_slides;
+        if (next < 0) { next = next + total_slides; }
+        return next;
+    }
+
+    // Chips component item count after dismiss
+    pub fn chip_remove_count(current_count: int) -> int {
+        if (current_count <= 1) { return 0; }
+        return current_count - 1;
+    }
+
+    // ButtonGroup active button selection
+    pub fn button_group_select(clicked_idx: int, total_buttons: int) -> int {
+        if (clicked_idx < 0 || clicked_idx >= total_buttons) { return 0; }
+        return clicked_idx;
+    }
+}

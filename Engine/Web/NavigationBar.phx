@@ -1,0 +1,29 @@
+module Engine.Web.NavigationBar {
+    // Pagination total pages calculation
+    pub fn pagination_total_pages(total_items: int, page_size: int) -> int {
+        if (total_items <= 0 || page_size <= 0) { return 0; }
+        return (total_items + page_size - 1) / page_size;
+    }
+
+    // Clamps active page index within [1..total_pages]
+    pub fn pagination_clamp_page(page: int, total_pages: int) -> int {
+        if (total_pages <= 0 || page < 1) { return 1; }
+        if (page > total_pages) { return total_pages; }
+        return page;
+    }
+
+    // Advances Bootstrap 6 Stepper component index
+    pub fn stepper_next(current_step: int, total_steps: int) -> int {
+        if (total_steps <= 0) { return 0; }
+        if (current_step + 1 >= total_steps) { return total_steps - 1; }
+        return current_step + 1;
+    }
+
+    // Scrollspy active section index (0..3) based on scroll_y offset
+    pub fn scrollspy_active_index(scroll_y: int, sec1_y: int, sec2_y: int, sec3_y: int) -> int {
+        if (scroll_y >= sec3_y) { return 3; }
+        if (scroll_y >= sec2_y) { return 2; }
+        if (scroll_y >= sec1_y) { return 1; }
+        return 0;
+    }
+}

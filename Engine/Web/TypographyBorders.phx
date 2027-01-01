@@ -1,0 +1,32 @@
+module Engine.Web.TypographyBorders {
+    // Bootstrap font-size scale fs-1..fs-6 in px (base 16px -> 40, 32, 28, 24, 20, 16)
+    pub fn type_scale_px(fs_level: int, base_px: int) -> int {
+        if (base_px <= 0) { return 0; }
+        if (fs_level == 1) { return (base_px * 250) / 100; }
+        if (fs_level == 2) { return base_px * 2; }
+        if (fs_level == 3) { return (base_px * 175) / 100; }
+        if (fs_level == 4) { return (base_px * 150) / 100; }
+        if (fs_level == 5) { return (base_px * 125) / 100; }
+        return base_px;
+    }
+
+    // Line-height in px: 0=lh-1(1.0), 1=lh-sm(1.25), 2=lh-base(1.5), 3=lh-lg(2.0)
+    pub fn line_height_px(font_px: int, lh_mode: int) -> int {
+        if (font_px <= 0) { return 0; }
+        if (lh_mode == 1) { return (font_px * 125) / 100; }
+        if (lh_mode == 2) { return (font_px * 150) / 100; }
+        if (lh_mode == 3) { return font_px * 2; }
+        return font_px;
+    }
+
+    // Border radius tier (0..5) and 6=rounded-pill/circle
+    pub fn border_radius_px(size_px: int, radius_tier: int) -> int {
+        if (radius_tier <= 0) { return 0; }
+        if (radius_tier == 1) { return 2; }
+        if (radius_tier == 2) { return 4; }
+        if (radius_tier == 3) { return 6; }
+        if (radius_tier == 4) { return 8; }
+        if (radius_tier == 5) { return 16; }
+        return size_px / 2;
+    }
+}

@@ -1,0 +1,21 @@
+module Engine.Web.FlexGrid {
+    // 12-column grid span width in px
+    pub fn grid_col_width(container_w: int, cols_span: int, total_cols: int) -> int {
+        if (container_w <= 0 || cols_span <= 0 || total_cols <= 0) { return 0; }
+        return (container_w * cols_span) / total_cols;
+    }
+
+    // Flex justify-content horizontal offset: 0=start, 1=center, 2=end
+    pub fn flex_justify_offset(container_w: int, content_w: int, mode: int) -> int {
+        let rem: int = container_w - content_w;
+        if (rem <= 0 || mode <= 0) { return 0; }
+        if (mode == 1) { return rem / 2; }
+        return rem;
+    }
+
+    // Number of wrapped flex rows needed
+    pub fn flex_wrap_rows(total_items_w: int, container_w: int) -> int {
+        if (total_items_w <= 0 || container_w <= 0) { return 0; }
+        return (total_items_w + container_w - 1) / container_w;
+    }
+}

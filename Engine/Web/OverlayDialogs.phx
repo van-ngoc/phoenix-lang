@@ -1,0 +1,27 @@
+module Engine.Web.OverlayDialogs {
+    // Native <dialog> / Offcanvas / Drawer / Menu state transition (action: 1=open, 0=close, 2=toggle)
+    pub fn dialog_toggle(is_open: int, action: int) -> int {
+        if (action == 1) { return 1; }
+        if (action == 0) { return 0; }
+        if (is_open != 0) { return 0; }
+        return 1;
+    }
+
+    // Responsive Drawer / Offcanvas panel width clamped to viewport
+    pub fn drawer_width_px(viewport_w: int, drawer_pref_w: int) -> int {
+        if (viewport_w <= 0 || drawer_pref_w <= 0) { return 0; }
+        if (drawer_pref_w > viewport_w) { return viewport_w; }
+        return drawer_pref_w;
+    }
+
+    // Clamps Popover / Tooltip / Dropdown Menu horizontal coordinate inside viewport
+    pub fn popover_clamp_x(anchor_x: int, pop_w: int, viewport_w: int) -> int {
+        if (anchor_x < 0) { return 0; }
+        if (anchor_x + pop_w > viewport_w) {
+            let res: int = viewport_w - pop_w;
+            if (res < 0) { return 0; }
+            return res;
+        }
+        return anchor_x;
+    }
+}
