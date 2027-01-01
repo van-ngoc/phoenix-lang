@@ -1,0 +1,7 @@
+module Engine.SmartBuilding.ThermalMassPreCool {
+    // Thermal energy (kWh) stored in building mass (tons) across temperature swing dt_c
+    pub fn precool_kwh(mass_ton: int, cp_j_kgk: int, dt_c: int) -> int {
+        if (mass_ton <= 0 || cp_j_kgk <= 0 || dt_c <= 0) { return 0; }
+        return (mass_ton * cp_j_kgk * dt_c) / 3600;
+    }
+}

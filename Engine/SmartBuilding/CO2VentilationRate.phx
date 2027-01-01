@@ -1,0 +1,10 @@
+module Engine.SmartBuilding.CO2VentilationRate {
+    // ASHRAE 62.1 outdoor ventilation airflow in m3/h (people + floor area components)
+    pub fn required_airflow_m3_h(occupants: int, m3_h_per_person: int, base_area_m2: int, m3_h_per_m2: int) -> int {
+        let p: int = occupants;
+        if (p < 0) { p = 0; }
+        let a: int = base_area_m2;
+        if (a < 0) { a = 0; }
+        return (p * m3_h_per_person) + (a * m3_h_per_m2);
+    }
+}

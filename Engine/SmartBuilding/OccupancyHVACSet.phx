@@ -1,0 +1,10 @@
+module Engine.SmartBuilding.OccupancyHVACSet {
+    // Adaptive HVAC setpoint in deci-Celsius (0=eco, 1=occupied comfort, 2=frost protection)
+    pub fn target_temp_dc(mode: int, comfort_dc: int, setback_dc: int) -> int {
+        if (mode == 1) { return comfort_dc; }
+        if (mode == 2) { return 70; }
+        let eco: int = comfort_dc - setback_dc;
+        if (eco < 70) { return 70; }
+        return eco;
+    }
+}

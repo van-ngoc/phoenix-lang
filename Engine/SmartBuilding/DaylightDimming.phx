@@ -1,0 +1,12 @@
+module Engine.SmartBuilding.DaylightDimming {
+    // Daylight-harvesting LED dimming level [0..100%] from ambient lux and target lux
+    pub fn led_dim_pct(daylight_lux: int, target_lux: int, min_dim_pct: int) -> int {
+        if (target_lux <= 0) { return 0; }
+        if (daylight_lux >= target_lux) { return 0; }
+        let d: int = daylight_lux;
+        if (d < 0) { d = 0; }
+        let pct: int = ((target_lux - d) * 100) / target_lux;
+        if (pct < min_dim_pct) { return min_dim_pct; }
+        return pct;
+    }
+}
