@@ -1,0 +1,63 @@
+// Module standard WYSIWYG (phxc/WYSIWYG.phx) : éditeur visuel fidèle écran/impression, styles, alignement, caret et undo/redo.
+module WYSIWYG {
+    pub fn view_print_layout() -> int { return 1; }
+    pub fn view_web_layout() -> int { return 2; }
+    pub fn view_outline() -> int { return 3; }
+
+    pub fn align_left() -> int { return 0; }
+    pub fn align_center() -> int { return 1; }
+    pub fn align_right() -> int { return 2; }
+    pub fn align_justify() -> int { return 3; }
+
+    pub fn style_bold() -> int { return 1; }
+    pub fn style_italic() -> int { return 2; }
+    pub fn style_underline() -> int { return 4; }
+    pub fn style_strike() -> int { return 8; }
+
+    pub fn a4_width_px_96dpi() -> int { return 794; }
+    pub fn a4_height_px_96dpi() -> int { return 1123; }
+
+    pub fn screen_to_print_px(screen_px : int, screen_dpi : int, print_dpi : int) -> int {
+        if (screen_px <= 0 || screen_dpi <= 0 || print_dpi <= 0) { return 0; }
+        return (screen_px * print_dpi) / screen_dpi;
+    }
+
+    pub fn content_area_w(page_w : int, margin_left : int, margin_right : int) -> int {
+        let w = page_w - margin_left - margin_right;
+        if (w < 0) { return 0; }
+        return w;
+    }
+
+    pub fn aligned_line_x(area_x : int, area_w : int, line_w : int, align : int) -> int {
+        if (align == 1 && area_w > line_w) { return area_x + ((area_w - line_w) / 2); }
+        if (align == 2 && area_w > line_w) { return area_x + (area_w - line_w); }
+        return area_x;
+    }
+
+    pub fn toggle_style_mask(curr_mask : int, style_bit : int) -> int {
+        if ((curr_mask & style_bit) != 0) { return curr_mask - style_bit; }
+        return curr_mask | style_bit;
+    }
+
+    pub fn has_style(mask : int, style_bit : int) -> int {
+        if ((mask & style_bit) != 0) { return 1; }
+        return 0;
+    }
+
+    pub fn caret_hit_index(click_x : int, line_x : int, avg_char_w : int, line_len : int) -> int {
+        if (avg_char_w <= 0 || line_len <= 0 || click_x <= line_x) { return 0; }
+        let idx = ((click_x - line_x) + (avg_char_w / 2)) / avg_char_w;
+        if (idx > line_len) { return line_len; }
+        return idx;
+    }
+
+    pub fn can_undo(undo_depth : int) -> int {
+        if (undo_depth > 0) { return 1; }
+        return 0;
+    }
+
+    pub fn can_redo(redo_depth : int) -> int {
+        if (redo_depth > 0) { return 1; }
+        return 0;
+    }
+}

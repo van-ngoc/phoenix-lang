@@ -1,0 +1,65 @@
+// Module standard TrueScript (phxc/TrueScript.phx) : détection de scripts Unicode, BiDi LTR/RTL, shaping et graphèmes.
+module TrueScript {
+    pub fn script_common() -> int { return 0; }
+    pub fn script_latin() -> int { return 1; }
+    pub fn script_greek() -> int { return 2; }
+    pub fn script_cyrillic() -> int { return 3; }
+    pub fn script_arabic() -> int { return 4; }
+    pub fn script_hebrew() -> int { return 5; }
+    pub fn script_cjk() -> int { return 6; }
+
+    pub fn dir_ltr() -> int { return 0; }
+    pub fn dir_rtl() -> int { return 1; }
+
+    pub fn form_isolated() -> int { return 0; }
+    pub fn form_initial() -> int { return 1; }
+    pub fn form_medial() -> int { return 2; }
+    pub fn form_final() -> int { return 3; }
+
+    pub fn detect_script(codepoint : int) -> int {
+        if ((codepoint >= 0x0041 && codepoint <= 0x005A) || (codepoint >= 0x0061 && codepoint <= 0x024F)) {
+            return 1;
+        }
+        if (codepoint >= 0x0370 && codepoint <= 0x03FF) { return 2; }
+        if (codepoint >= 0x0400 && codepoint <= 0x04FF) { return 3; }
+        if (codepoint >= 0x0600 && codepoint <= 0x06FF) { return 4; }
+        if (codepoint >= 0x0590 && codepoint <= 0x05FF) { return 5; }
+        if (codepoint >= 0x4E00 && codepoint <= 0x9FFF) { return 6; }
+        return 0;
+    }
+
+    pub fn is_rtl_script(script_id : int) -> int {
+        if (script_id == 4 || script_id == 5) { return 1; }
+        return 0;
+    }
+
+    pub fn visual_x_for_run(line_x : int, line_w : int, run_x : int, run_w : int, rtl : int) -> int {
+        if (rtl == 0) { return line_x + run_x; }
+        return line_x + line_w - run_x - run_w;
+    }
+
+    pub fn needs_complex_shaping(script_id : int) -> int {
+        if (script_id == 4) { return 1; }
+        return 0;
+    }
+
+    pub fn arabic_form(has_prev_join : int, has_next_join : int) -> int {
+        if (has_prev_join != 0 && has_next_join != 0) { return 2; }
+        if (has_next_join != 0) { return 1; }
+        if (has_prev_join != 0) { return 3; }
+        return 0;
+    }
+
+    pub fn ligature_width_px(w1 : int, w2 : int, kern_px : int) -> int {
+        let w = w1 + w2 + kern_px;
+        if (w < 0) { return 0; }
+        return w;
+    }
+
+    pub fn grapheme_cluster_count(codepoints : int, combining_marks : int, zwj_count : int) -> int {
+        if (codepoints <= 0) { return 0; }
+        let c = codepoints - combining_marks - (2 * zwj_count);
+        if (c < 1) { return 1; }
+        return c;
+    }
+}

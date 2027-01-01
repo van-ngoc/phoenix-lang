@@ -1,0 +1,73 @@
+// Module standard Types (phxc/Types.phx) : descripteurs de types primitifs, tailles, alignements, compatibilité et élargissement.
+module Types {
+    pub fn kind_void() -> int { return 0; }
+    pub fn kind_bool() -> int { return 1; }
+    pub fn kind_i8() -> int { return 2; }
+    pub fn kind_u8() -> int { return 3; }
+    pub fn kind_i16() -> int { return 4; }
+    pub fn kind_u16() -> int { return 5; }
+    pub fn kind_i32() -> int { return 6; }
+    pub fn kind_u32() -> int { return 7; }
+    pub fn kind_i64() -> int { return 8; }
+    pub fn kind_u64() -> int { return 9; }
+    pub fn kind_f32() -> int { return 10; }
+    pub fn kind_f64() -> int { return 11; }
+    pub fn kind_ptr() -> int { return 12; }
+    pub fn kind_str() -> int { return 13; }
+    pub fn kind_struct() -> int { return 14; }
+    pub fn kind_array() -> int { return 15; }
+
+    pub fn size_bytes(kind : int) -> int {
+        if (kind == Types.kind_bool() || kind == Types.kind_i8() || kind == Types.kind_u8()) { return 1; }
+        if (kind == Types.kind_i16() || kind == Types.kind_u16()) { return 2; }
+        if (kind == Types.kind_i32() || kind == Types.kind_u32() || kind == Types.kind_f32()) { return 4; }
+        if (kind == Types.kind_i64() || kind == Types.kind_u64() || kind == Types.kind_f64() || kind == Types.kind_ptr()) { return 8; }
+        if (kind == Types.kind_str()) { return 16; }
+        return 0;
+    }
+
+    pub fn align_bytes(kind : int) -> int {
+        let s = Types.size_bytes(kind);
+        if (s > 8) { return 8; }
+        return s;
+    }
+
+    pub fn is_integer(kind : int) -> int {
+        if (kind >= Types.kind_i8() && kind <= Types.kind_u64()) { return 1; }
+        return 0;
+    }
+
+    pub fn is_signed(kind : int) -> int {
+        if (kind == Types.kind_i8() || kind == Types.kind_i16() || kind == Types.kind_i32() || kind == Types.kind_i64()) { return 1; }
+        if (kind == Types.kind_f32() || kind == Types.kind_f64()) { return 1; }
+        return 0;
+    }
+
+    pub fn is_float(kind : int) -> int {
+        if (kind == Types.kind_f32() || kind == Types.kind_f64()) { return 1; }
+        return 0;
+    }
+
+    pub fn is_numeric(kind : int) -> int {
+        if (Types.is_integer(kind) == 1 || Types.is_float(kind) == 1) { return 1; }
+        return 0;
+    }
+
+    pub fn is_assignable(dst_kind : int, src_kind : int) -> int {
+        if (dst_kind == src_kind) { return 1; }
+        if (Types.is_integer(dst_kind) == 1 && Types.is_integer(src_kind) == 1) {
+            if (Types.is_signed(dst_kind) == Types.is_signed(src_kind) && Types.size_bytes(dst_kind) >= Types.size_bytes(src_kind)) {
+                return 1;
+            }
+            return 0;
+        }
+        if (dst_kind == Types.kind_f64() && (src_kind == Types.kind_f32() || Types.is_integer(src_kind) == 1)) { return 1; }
+        return 0;
+    }
+
+    pub fn align_offset(offset : int, align : int) -> int {
+        if (align <= 1) { return offset; }
+        if (offset < 0) { return 0; }
+        return ((offset + align - 1) / align) * align;
+    }
+}

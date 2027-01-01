@@ -1,0 +1,50 @@
+// Module standard Units (phxc/Units.phx) : unités de mesure (px, pt, mm, cm, pouces, DPI, temps ms/s/Hz et ratios).
+module Units {
+    pub fn unit_px() -> int { return 1; }
+    pub fn unit_pt() -> int { return 2; }
+    pub fn unit_mm() -> int { return 3; }
+    pub fn unit_cm() -> int { return 4; }
+    pub fn unit_inch_milli() -> int { return 5; }
+    pub fn unit_percent_milli() -> int { return 6; }
+    pub fn unit_ms() -> int { return 7; }
+    pub fn unit_sec() -> int { return 8; }
+
+    pub fn mm_to_um(mm : int) -> int { return mm * 1000; }
+    pub fn cm_to_mm(cm : int) -> int { return cm * 10; }
+
+    pub fn inch_milli_to_mm_milli(inch_milli : int) -> int {
+        return (inch_milli * 254) / 10;
+    }
+
+    pub fn mm_to_px(mm : int, dpi : int) -> int {
+        if (dpi <= 0) { return 0; }
+        return (mm * dpi * 10 + 127) / 254;
+    }
+
+    pub fn px_to_mm_milli(px : int, dpi : int) -> int {
+        if (dpi <= 0) { return 0; }
+        return (px * 25400) / dpi;
+    }
+
+    pub fn pt_to_px(pt : int, dpi : int) -> int {
+        if (dpi <= 0) { return 0; }
+        return (pt * dpi + 36) / 72;
+    }
+
+    pub fn px_to_pt_milli(px : int, dpi : int) -> int {
+        if (dpi <= 0) { return 0; }
+        return (px * 72000) / dpi;
+    }
+
+    pub fn sec_to_ms(sec : int) -> int { return sec * 1000; }
+
+    pub fn hz_to_period_us(hz : int) -> int {
+        if (hz <= 0) { return 0; }
+        return 1000000 / hz;
+    }
+
+    pub fn ratio_milli(part : int, total : int) -> int {
+        if (total == 0) { return 0; }
+        return (part * 1000) / total;
+    }
+}

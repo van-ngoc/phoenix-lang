@@ -1,0 +1,64 @@
+// Module standard Validation (phxc/Validation.phx) : validation de plages, alignements, puissances de deux, dimensions, couleurs ARGB, bornes de buffers et codes d'erreur.
+module Validation {
+    pub fn status_ok() -> int { return 0; }
+    pub fn status_out_of_range() -> int { return 1; }
+    pub fn status_null_or_zero() -> int { return 2; }
+    pub fn status_invalid_dimensions() -> int { return 3; }
+    pub fn status_bounds_error() -> int { return 4; }
+
+    pub fn in_range(v : int, min_v : int, max_v : int) -> int {
+        if (v >= min_v && v <= max_v) { return 1; }
+        return 0;
+    }
+
+    pub fn is_positive(v : int) -> int {
+        if (v > 0) { return 1; }
+        return 0;
+    }
+
+    pub fn is_non_negative(v : int) -> int {
+        if (v >= 0) { return 1; }
+        return 0;
+    }
+
+    pub fn is_power_of_two(v : int) -> int {
+        if (v <= 0) { return 0; }
+        if ((v & (v - 1)) == 0) { return 1; }
+        return 0;
+    }
+
+    pub fn is_aligned(val : int, align : int) -> int {
+        if (align <= 0) { return 0; }
+        if ((val % align) == 0) { return 1; }
+        return 0;
+    }
+
+    pub fn valid_dimensions(w : int, h : int, max_w : int, max_h : int) -> int {
+        if (w > 0 && h > 0 && w <= max_w && h <= max_h) { return 1; }
+        return 0;
+    }
+
+    pub fn valid_u8_rgba(a : int, r : int, g : int, b : int) -> int {
+        if (a < 0 || a > 255) { return 0; }
+        if (r < 0 || r > 255) { return 0; }
+        if (g < 0 || g > 255) { return 0; }
+        if (b < 0 || b > 255) { return 0; }
+        return 1;
+    }
+
+    pub fn valid_buffer_bounds(offset : int, len : int, capacity : int) -> int {
+        if (offset < 0 || len < 0 || capacity < 0) { return 0; }
+        if ((offset + len) <= capacity) { return 1; }
+        return 0;
+    }
+
+    pub fn validate_range_code(v : int, min_v : int, max_v : int) -> int {
+        if (Validation.in_range(v, min_v, max_v) == 1) { return Validation.status_ok(); }
+        return Validation.status_out_of_range();
+    }
+
+    pub fn validate_buffer_code(offset : int, len : int, capacity : int) -> int {
+        if (Validation.valid_buffer_bounds(offset, len, capacity) == 1) { return Validation.status_ok(); }
+        return Validation.status_bounds_error();
+    }
+}

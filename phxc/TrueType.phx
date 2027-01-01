@@ -1,0 +1,57 @@
+// Module standard TrueType (phxc/TrueType.phx) : SFNT/TTF, FUnits->px, métriques, Bézier quadratique et grid-fitting.
+module TrueType {
+    pub fn sfnt_version_ttf() -> int { return 0x00010000; }
+    pub fn default_units_per_em() -> int { return 2048; }
+
+    pub fn table_head() -> int { return 1; }
+    pub fn table_hhea() -> int { return 2; }
+    pub fn table_hmtx() -> int { return 3; }
+    pub fn table_cmap() -> int { return 4; }
+    pub fn table_glyf() -> int { return 5; }
+    pub fn table_loca() -> int { return 6; }
+    pub fn table_kern() -> int { return 7; }
+
+    pub fn funits_to_px_milli(funits : int, px_size : int, units_per_em : int) -> int {
+        if (px_size <= 0 || units_per_em <= 0) { return 0; }
+        return (funits * px_size * 1000) / units_per_em;
+    }
+
+    pub fn funits_to_px_round(funits : int, px_size : int, units_per_em : int) -> int {
+        let m = TrueType.funits_to_px_milli(funits, px_size, units_per_em);
+        if (m >= 0) { return (m + 500) / 1000; }
+        return (m - 500) / 1000;
+    }
+
+    pub fn line_height_px(ascender_fu : int, descender_fu : int, line_gap_fu : int, px_size : int, units_per_em : int) -> int {
+        let total_fu = ascender_fu - descender_fu + line_gap_fu;
+        return TrueType.funits_to_px_round(total_fu, px_size, units_per_em);
+    }
+
+    pub fn baseline_y(top_y : int, ascender_fu : int, px_size : int, units_per_em : int) -> int {
+        return top_y + TrueType.funits_to_px_round(ascender_fu, px_size, units_per_em);
+    }
+
+    pub fn quad_bezier_eval(p0 : int, p1 : int, p2 : int, t_milli : int) -> int {
+        let t = t_milli;
+        if (t < 0) { t = 0; }
+        if (t > 1000) { t = 1000; }
+        let u = 1000 - t;
+        let w0 = (u * u) / 1000;
+        let w1 = (2 * u * t) / 1000;
+        let w2 = (t * t) / 1000;
+        return ((p0 * w0) + (p1 * w1) + (p2 * w2)) / 1000;
+    }
+
+    pub fn implied_oncurve_mid(c1 : int, c2 : int) -> int {
+        return (c1 + c2) / 2;
+    }
+
+    pub fn hint_snap_px(coord_milli : int) -> int {
+        if (coord_milli >= 0) { return ((coord_milli + 500) / 1000) * 1000; }
+        return ((coord_milli - 500) / 1000) * 1000;
+    }
+
+    pub fn glyph_advance_px(advance_fu : int, kern_fu : int, px_size : int, units_per_em : int) -> int {
+        return TrueType.funits_to_px_round(advance_fu + kern_fu, px_size, units_per_em);
+    }
+}
