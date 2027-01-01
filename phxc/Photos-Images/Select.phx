@@ -1,0 +1,44 @@
+// Module standard Select (phxc/Select.phx) : sélection de plage texte, rectangle, tout sélectionner et bornes.
+module Select {
+    pub fn mode_single() -> int { return 1; }
+    pub fn mode_range() -> int { return 2; }
+    pub fn mode_rect() -> int { return 3; }
+    pub fn mode_all() -> int { return 4; }
+
+    pub fn clamp_range_start(a : int, b : int, len : int) -> int {
+        let lo = a;
+        if (b < lo) { lo = b; }
+        if (lo < 0) { return 0; }
+        if (len > 0 && lo > len) { return len; }
+        return lo;
+    }
+
+    pub fn clamp_range_end(a : int, b : int, len : int) -> int {
+        let hi = a;
+        if (b > hi) { hi = b; }
+        if (hi < 0) { return 0; }
+        if (len >= 0 && hi > len) { return len; }
+        return hi;
+    }
+
+    pub fn selection_len(start : int, end : int) -> int {
+        if (end <= start) { return 0; }
+        return end - start;
+    }
+
+    pub fn has_selection(start : int, end : int) -> int {
+        if (end > start && start >= 0) { return 1; }
+        return 0;
+    }
+
+    pub fn select_all_end(total_len : int) -> int {
+        if (total_len <= 0) { return 0; }
+        return total_len;
+    }
+
+    pub fn rect_contains(px : int, py : int, rx : int, ry : int, rw : int, rh : int) -> int {
+        if (rw <= 0 || rh <= 0) { return 0; }
+        if (px >= rx && px < rx + rw && py >= ry && py < ry + rh) { return 1; }
+        return 0;
+    }
+}

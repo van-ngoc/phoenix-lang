@@ -1,0 +1,57 @@
+// Module standard Sharpness (phxc/Sharpness.phx) : netteté (Unsharp Mask avec seuil, Laplacien, High-Pass et mesure).
+module Sharpness {
+    pub fn mode_unsharp_mask() -> int { return 1; }
+    pub fn mode_laplacian() -> int { return 2; }
+    pub fn mode_high_pass() -> int { return 3; }
+    pub fn mode_clarity() -> int { return 4; }
+
+    pub fn clamp_u8(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 255) { return 255; }
+        return v;
+    }
+
+    pub fn unsharp_mask_u8(orig : int, blurred : int, amount_milli : int, threshold : int) -> int {
+        let o = Sharpness.clamp_u8(orig);
+        let b = Sharpness.clamp_u8(blurred);
+        let diff = o - b;
+        let abs_diff = diff;
+        if (abs_diff < 0) { abs_diff = 0 - abs_diff; }
+        if (threshold > 0 && abs_diff < threshold) { return o; }
+        let amt = amount_milli;
+        if (amt < 0) { amt = 0; }
+        return Sharpness.clamp_u8(o + ((diff * amt) / 1000));
+    }
+
+    pub fn unsharp_mask_argb(orig_argb : int, blurred_argb : int, amount_milli : int, threshold : int) -> int {
+        let a = (orig_argb >> 24) & 255;
+        let r = Sharpness.unsharp_mask_u8((orig_argb >> 16) & 255, (blurred_argb >> 16) & 255, amount_milli, threshold);
+        let g = Sharpness.unsharp_mask_u8((orig_argb >> 8) & 255, (blurred_argb >> 8) & 255, amount_milli, threshold);
+        let b = Sharpness.unsharp_mask_u8(orig_argb & 255, blurred_argb & 255, amount_milli, threshold);
+        return (a << 24) | (r << 16) | (g << 8) | b;
+    }
+
+    pub fn laplacian_3x3_u8(center : int, top : int, bottom : int, left : int, right : int, strength_milli : int) -> int {
+        let c = Sharpness.clamp_u8(center);
+        let lap = (4 * c) - Sharpness.clamp_u8(top) - Sharpness.clamp_u8(bottom) - Sharpness.clamp_u8(left) - Sharpness.clamp_u8(right);
+        let st = strength_milli;
+        if (st < 0) { st = 0; }
+        return Sharpness.clamp_u8(c + ((lap * st) / 1000));
+    }
+
+    pub fn high_pass_u8(orig : int, blurred : int) -> int {
+        return Sharpness.clamp_u8(128 + (Sharpness.clamp_u8(orig) - Sharpness.clamp_u8(blurred)));
+    }
+
+    pub fn laplacian_energy(center : int, top : int, bottom : int, left : int, right : int) -> int {
+        let lap = (4 * center) - top - bottom - left - right;
+        if (lap < 0) { return 0 - lap; }
+        return lap;
+    }
+
+    pub fn is_image_sharp(avg_lap_energy : int, min_sharp_energy : int) -> int {
+        if (avg_lap_energy < 0 || min_sharp_energy <= 0) { return 0; }
+        if (avg_lap_energy >= min_sharp_energy) { return 1; }
+        return 0;
+    }
+}
