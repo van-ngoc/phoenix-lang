@@ -1,0 +1,7 @@
+module Engine.FacilityMgmt.WorkspaceDeskCap {
+    // Maximum hybrid headcount supported by desks given desk-sharing ratio (permille)
+    pub fn supported_headcount(desks: int, flex_ratio_pm: int) -> int {
+        if (desks <= 0 || flex_ratio_pm <= 0) { return 0; }
+        return (desks * flex_ratio_pm) / 1000;
+    }
+}

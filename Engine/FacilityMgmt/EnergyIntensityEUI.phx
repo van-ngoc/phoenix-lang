@@ -1,0 +1,18 @@
+module Engine.FacilityMgmt.EnergyIntensityEUI {
+    // Building Energy Use Intensity (kWh/m2/year)
+    pub fn eui_kwh_m2_yr(annual_kwh: int, floor_m2: int) -> int {
+        if (annual_kwh <= 0 || floor_m2 <= 0) { return 0; }
+        return annual_kwh / floor_m2;
+    }
+
+    // Energy performance grade [1=A .. 7=G]
+    pub fn dpe_grade(eui: int) -> int {
+        if (eui <= 70) { return 1; }
+        if (eui <= 110) { return 2; }
+        if (eui <= 180) { return 3; }
+        if (eui <= 250) { return 4; }
+        if (eui <= 330) { return 5; }
+        if (eui <= 420) { return 6; }
+        return 7;
+    }
+}

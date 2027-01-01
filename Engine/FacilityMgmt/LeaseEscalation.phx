@@ -1,0 +1,14 @@
+module Engine.FacilityMgmt.LeaseEscalation {
+    // Commercial lease rent after N years of compounded index escalation (bps/year)
+    pub fn escalated_rent(base_rent: int, annual_bps: int, years: int) -> int {
+        if (base_rent <= 0) { return 0; }
+        if (years <= 0 || annual_bps <= 0) { return base_rent; }
+        let rent: int = base_rent;
+        let y: int = 0;
+        while (y < years) {
+            rent = (rent * (10000 + annual_bps)) / 10000;
+            y = y + 1;
+        }
+        return rent;
+    }
+}

@@ -1,0 +1,7 @@
+module Engine.FacilityMgmt.MaintPreventiveMtbf {
+    // Equipment inherent availability in basis points: MTBF / (MTBF + MTTR)
+    pub fn availability_bps(mtbf_hr: int, mttr_hr: int) -> int {
+        if (mtbf_hr <= 0 || mttr_hr < 0) { return 0; }
+        return (mtbf_hr * 10000) / (mtbf_hr + mttr_hr);
+    }
+}
