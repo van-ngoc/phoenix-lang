@@ -1,0 +1,8 @@
+module Engine.SmartGridDER.TransformerLoadKVA {
+    // Distribution transformer apparent-power loading in basis points (bps)
+    pub fn load_bps(real_kw: int, pf_pm: int, rated_kva: int) -> int {
+        if (real_kw <= 0 || pf_pm <= 0 || rated_kva <= 0) { return 0; }
+        let kva: int = (real_kw * 1000) / pf_pm;
+        return (kva * 10000) / rated_kva;
+    }
+}

@@ -1,0 +1,8 @@
+module Engine.SmartGridDER.BatteryArbitrage {
+    // Grid-scale battery arbitrage cycle profit in cents accounting for round-trip efficiency (pm)
+    pub fn cycle_profit_cents(kwh_stored: int, buy_cents: int, sell_cents: int, rte_pm: int) -> int {
+        if (kwh_stored <= 0 || rte_pm <= 0) { return 0; }
+        let delivered_kwh: int = (kwh_stored * rte_pm) / 1000;
+        return (delivered_kwh * sell_cents) - (kwh_stored * buy_cents);
+    }
+}

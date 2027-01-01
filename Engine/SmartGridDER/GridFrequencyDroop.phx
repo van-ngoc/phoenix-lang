@@ -1,0 +1,11 @@
+module Engine.SmartGridDER.GridFrequencyDroop {
+    // Primary frequency droop response in kW (positive=inject on under-frequency)
+    pub fn droop_power_kw(rated_kw: int, freq_mhz: int, nom_freq_mhz: int, droop_pct: int) -> int {
+        if (rated_kw <= 0 || nom_freq_mhz <= 0 || droop_pct <= 0) { return 0; }
+        let df: int = nom_freq_mhz - freq_mhz;
+        let p: int = (rated_kw * df * 100) / (nom_freq_mhz * droop_pct);
+        if (p > rated_kw) { return rated_kw; }
+        if (p < -rated_kw) { return -rated_kw; }
+        return p;
+    }
+}

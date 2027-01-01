@@ -1,0 +1,6 @@
+module Engine.SmartGridDER.NetMeteringBill {
+    // Net-metering utility electricity bill in cents with solar feed-in export credit
+    pub fn net_bill_cents(imported_kwh: int, exported_kwh: int, import_rate_cents: int, feed_in_cents: int, fixed_fee_cents: int) -> int {
+        return fixed_fee_cents + (imported_kwh * import_rate_cents) - (exported_kwh * feed_in_cents);
+    }
+}
