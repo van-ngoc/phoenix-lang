@@ -1,0 +1,18 @@
+module Engine.Marine.TidalHarmonic {
+    // Tidal height in cm via Rule of Twelfths (hour_after_lw in [0..6])
+    pub fn twelfths_height_cm(low_cm: int, range_cm: int, hour_after_lw: int) -> int {
+        let twelfths: int = 0;
+        if (hour_after_lw == 1) { twelfths = 1; }
+        if (hour_after_lw == 2) { twelfths = 3; }
+        if (hour_after_lw == 3) { twelfths = 6; }
+        if (hour_after_lw == 4) { twelfths = 9; }
+        if (hour_after_lw == 5) { twelfths = 11; }
+        if (hour_after_lw >= 6) { twelfths = 12; }
+        return low_cm + ((range_cm * twelfths) / 12);
+    }
+
+    // Under-Keel Clearance in cm
+    pub fn ukc_cm(charted_depth_cm: int, tide_cm: int, draft_cm: int) -> int {
+        return charted_depth_cm + tide_cm - draft_cm;
+    }
+}

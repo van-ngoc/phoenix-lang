@@ -1,0 +1,25 @@
+module Engine.Marine.HullBuoyancy {
+    // Archimedes buoyant force in kN (seawater ~1025 kg/m3)
+    pub fn buoyant_force_kn(submerged_m3: int, water_density_kg_m3: int) -> int {
+        if (submerged_m3 <= 0 || water_density_kg_m3 <= 0) {
+            return 0;
+        }
+        return (submerged_m3 * water_density_kg_m3 * 981) / 100000;
+    }
+
+    // Returns 1 if displaced water mass supports vessel mass
+    pub fn is_floating(displacement_kg: int, vessel_mass_kg: int) -> int {
+        if (displacement_kg >= vessel_mass_kg) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Vessel freeboard in mm
+    pub fn freeboard_mm(hull_depth_mm: int, draft_mm: int) -> int {
+        if (hull_depth_mm <= draft_mm) {
+            return 0;
+        }
+        return hull_depth_mm - draft_mm;
+    }
+}

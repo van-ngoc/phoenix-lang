@@ -1,0 +1,17 @@
+module Engine.Marine.PropellerSlip {
+    // Theoretical propeller advance speed in m/hour
+    pub fn theoretical_speed_m_h(rpm: int, pitch_mm: int) -> int {
+        if (rpm <= 0 || pitch_mm <= 0) {
+            return 0;
+        }
+        return (rpm * 60 * pitch_mm) / 1000;
+    }
+
+    // Apparent propeller slip in permille
+    pub fn slip_permille(theo_speed: int, actual_speed: int) -> int {
+        if (theo_speed <= 0) {
+            return 0;
+        }
+        return ((theo_speed - actual_speed) * 1000) / theo_speed;
+    }
+}

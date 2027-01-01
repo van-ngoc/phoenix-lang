@@ -1,0 +1,30 @@
+module Engine.Marine.AISCollisionCPA {
+    // Time to Closest Point of Approach in seconds (clamped >= 0)
+    pub fn tcpa_sec(rx: int, ry: int, vx: int, vy: int) -> int {
+        let v2: int = (vx * vx) + (vy * vy);
+        if (v2 <= 0) {
+            return 0;
+        }
+        let dot: int = (rx * vx) + (ry * vy);
+        let t: int = (-dot) / v2;
+        if (t < 0) {
+            return 0;
+        }
+        return t;
+    }
+
+    // Squared distance at CPA in m^2
+    pub fn cpa_sq_m(rx: int, ry: int, vx: int, vy: int, t_s: int) -> int {
+        let cx: int = rx + (vx * t_s);
+        let cy: int = ry + (vy * t_s);
+        return (cx * cx) + (cy * cy);
+    }
+
+    // Collision alert if CPA <= min_safe_m
+    pub fn is_cpa_alarm(cpa_sq: int, min_safe_m: int) -> int {
+        if (cpa_sq <= min_safe_m * min_safe_m) {
+            return 1;
+        }
+        return 0;
+    }
+}
