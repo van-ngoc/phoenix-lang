@@ -1,0 +1,83 @@
+// Module standard ASA (phxc/ASA.phx) : sensibilité ASA/ISO (presets, stops EV, gain linéaire, conversion DIN, bruit/grain et vitesse d'obturation).
+module ASA {
+    pub fn asa_50() -> int { return 50; }
+    pub fn asa_100() -> int { return 100; }
+    pub fn asa_200() -> int { return 200; }
+    pub fn asa_400() -> int { return 400; }
+    pub fn asa_800() -> int { return 800; }
+    pub fn asa_1600() -> int { return 1600; }
+    pub fn asa_3200() -> int { return 3200; }
+
+    pub fn isqrt(n : int) -> int {
+        if (n <= 0) { return 0; }
+        let x = n;
+        let y = (x + 1) / 2;
+        while (y < x) {
+            x = y;
+            y = (x + (n / x)) / 2;
+        }
+        return x;
+    }
+
+    pub fn clamp_u8(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 255) { return 255; }
+        return v;
+    }
+
+    pub fn clamp_asa(asa : int) -> int {
+        if (asa < 25) { return 25; }
+        if (asa > 102400) { return 102400; }
+        return asa;
+    }
+
+    pub fn stops_from_base(asa : int, base_asa : int) -> int {
+        let a = ASA.clamp_asa(asa);
+        let b = ASA.clamp_asa(base_asa);
+        let stops = 0;
+        let cur = b;
+        while (cur * 2 <= a && stops < 20) {
+            cur = cur * 2;
+            stops = stops + 1;
+        }
+        while (a * 2 <= cur && stops > -20) {
+            cur = cur / 2;
+            stops = stops - 1;
+        }
+        return stops;
+    }
+
+    pub fn gain_milli(asa : int, base_asa : int) -> int {
+        let a = ASA.clamp_asa(asa);
+        let b = ASA.clamp_asa(base_asa);
+        return (a * 1000) / b;
+    }
+
+    pub fn din_from_asa(asa : int) -> int {
+        return 21 + (ASA.stops_from_base(asa, 100) * 3);
+    }
+
+    pub fn grain_scale_milli(asa : int, base_asa : int) -> int {
+        let a = ASA.clamp_asa(asa);
+        let b = ASA.clamp_asa(base_asa);
+        return ASA.isqrt((a * 1000000) / b);
+    }
+
+    pub fn recommended_shutter_denom(asa : int, base_shutter_denom : int, base_asa : int) -> int {
+        if (base_shutter_denom <= 0) { return 1; }
+        let a = ASA.clamp_asa(asa);
+        let b = ASA.clamp_asa(base_asa);
+        let res = (base_shutter_denom * a) / b;
+        if (res < 1) { return 1; }
+        return res;
+    }
+
+    pub fn apply_asa_gain_argb(argb : int, asa : int, base_asa : int) -> int {
+        let g = ASA.gain_milli(asa, base_asa);
+        let a = (argb >> 24) & 255;
+        let r = ASA.clamp_u8((((argb >> 16) & 255) * g + 500) / 1000);
+        let gr = ASA.clamp_u8((((argb >> 8) & 255) * g + 500) / 1000);
+        let b = ASA.clamp_u8(((argb & 255) * g + 500) / 1000);
+        return (a << 24) | (r << 16) | (gr << 8) | b;
+    }
+}

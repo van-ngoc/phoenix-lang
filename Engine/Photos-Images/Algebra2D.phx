@@ -1,0 +1,60 @@
+// Module standard Algebra2D (phxc/Algebra2D.phx) : algèbre linéaire 2D (vecteurs, matrices 2x2, déterminant, rotation, projection et réflexion).
+module Algebra2D {
+    pub fn vec_dot(ax : int, ay : int, bx : int, by : int) -> int {
+        return ax * bx + ay * by;
+    }
+
+    pub fn vec_cross(ax : int, ay : int, bx : int, by : int) -> int {
+        return ax * by - ay * bx;
+    }
+
+    pub fn vec_norm_sq(x : int, y : int) -> int {
+        return x * x + y * y;
+    }
+
+    pub fn vec_perp_cw_x(x : int, y : int) -> int { return y; }
+    pub fn vec_perp_cw_y(x : int, y : int) -> int { return -x; }
+    pub fn vec_perp_ccw_x(x : int, y : int) -> int { return -y; }
+    pub fn vec_perp_ccw_y(x : int, y : int) -> int { return x; }
+
+    pub fn mat2_det(a : int, b : int, c : int, d : int) -> int {
+        return a * d - b * c;
+    }
+
+    pub fn mat2_is_invertible(a : int, b : int, c : int, d : int) -> int {
+        if (Algebra2D.mat2_det(a, b, c, d) != 0) { return 1; }
+        return 0;
+    }
+
+    pub fn mat2_mul_x_milli(x : int, y : int, a_milli : int, b_milli : int) -> int {
+        return (a_milli * x + b_milli * y) / 1000;
+    }
+
+    pub fn mat2_mul_y_milli(x : int, y : int, c_milli : int, d_milli : int) -> int {
+        return (c_milli * x + d_milli * y) / 1000;
+    }
+
+    pub fn proj_scale_milli(ax : int, ay : int, bx : int, by : int) -> int {
+        let denom = Algebra2D.vec_norm_sq(bx, by);
+        if (denom == 0) { return 0; }
+        return (Algebra2D.vec_dot(ax, ay, bx, by) * 1000) / denom;
+    }
+
+    pub fn reflect_x(vx : int, vy : int, nx_milli : int, ny_milli : int) -> int {
+        let dot_m = vx * nx_milli + vy * ny_milli;
+        return vx - ((2 * dot_m * nx_milli) / 1000000);
+    }
+
+    pub fn reflect_y(vx : int, vy : int, nx_milli : int, ny_milli : int) -> int {
+        let dot_m = vx * nx_milli + vy * ny_milli;
+        return vy - ((2 * dot_m * ny_milli) / 1000000);
+    }
+
+    pub fn rotate_x_milli(x : int, y : int, cos_milli : int, sin_milli : int) -> int {
+        return (x * cos_milli - y * sin_milli) / 1000;
+    }
+
+    pub fn rotate_y_milli(x : int, y : int, cos_milli : int, sin_milli : int) -> int {
+        return (x * sin_milli + y * cos_milli) / 1000;
+    }
+}
