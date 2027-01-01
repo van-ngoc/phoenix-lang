@@ -1,0 +1,35 @@
+// Composant SplitInputUI (Engine.SplitInputUI) : champ de saisie avec préfixe et suffixe fixes.
+module Engine.SplitInputUI {
+    pub fn draw_affix_input(
+        x : int,
+        y : int,
+        w : int,
+        h : int,
+        prefix : str,
+        value_text : str,
+        suffix : str,
+        bg_argb : int,
+        border_argb : int,
+        affix_bg : int,
+        fg_argb : int,
+        muted_argb : int
+    ) -> int {
+        if (w <= 100 || h <= 0) { return 0; }
+        win_rounded_rect(x, y, w, h, 6, border_argb);
+        win_rounded_rect(x + 1, y + 1, w - 2, h - 2, 5, bg_argb);
+        let pw = 0;
+        if (prefix != "") {
+            pw = win_text_width(prefix, 1) + 16;
+            win_rect(x + 1, y + 1, pw, h - 2, affix_bg);
+            win_text(x + 8, y + (h / 2) - 7, prefix, muted_argb, 1);
+        }
+        let sw = 0;
+        if (suffix != "") {
+            sw = win_text_width(suffix, 1) + 16;
+            win_rect(x + w - sw - 1, y + 1, sw, h - 2, affix_bg);
+            win_text(x + w - sw + 7, y + (h / 2) - 7, suffix, muted_argb, 1);
+        }
+        win_text(x + pw + 10, y + (h / 2) - 7, value_text, fg_argb, 1);
+        return 1;
+    }
+}

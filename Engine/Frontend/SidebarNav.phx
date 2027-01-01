@@ -1,0 +1,41 @@
+// Composant SidebarNav UI/UX (Engine.SidebarNav) : navigation latérale avec indicateur actif et survol.
+module Engine.SidebarNav {
+    pub fn draw_sidebar_bg(x : int, y : int, w : int, h : int, bg_argb : int, border_argb : int) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        win_rect(x, y, w, h, bg_argb);
+        win_line(x + w - 1, y, x + w - 1, y + h, 1, border_argb);
+        return 1;
+    }
+
+    pub fn draw_nav_item(
+        x : int,
+        y : int,
+        w : int,
+        h : int,
+        label_text : str,
+        active : int,
+        active_bg : int,
+        accent_col : int,
+        fg_argb : int,
+        muted_argb : int,
+        clicked_mask : int
+    ) -> int {
+        if (w <= 12 || h <= 0) { return 0; }
+        let mx = win_mx();
+        let my = win_my();
+        let hov = 0;
+        if (mx >= x && my >= y && mx < x + w && my < y + h) { hov = 1; }
+        let tc = muted_argb;
+        if (active != 0) {
+            win_rounded_rect(x + 6, y, w - 12, h, 8, active_bg);
+            win_rect(x + 6, y + 6, 3, h - 12, accent_col);
+            tc = fg_argb;
+        } else if (hov != 0) {
+            win_rounded_rect(x + 6, y, w - 12, h, 8, 0x18FFFFFF);
+            tc = fg_argb;
+        }
+        win_text(x + 20, y + (h / 2) - 7, label_text, tc, 1);
+        if (hov != 0 && ((clicked_mask & 1) != 0)) { return 1; }
+        return 0;
+    }
+}
