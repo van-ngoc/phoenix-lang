@@ -1,0 +1,10 @@
+module Engine.WebPaymentsCheckout.PromoCouponStack {
+    // Net checkout subtotal in cents after stacked percentage discount and fixed promo voucher
+    pub fn net_after_promos_cents(subtotal_cents: int, pct_off_bps: int, fixed_off_cents: int) -> int {
+        if (subtotal_cents <= 0) { return 0; }
+        let after_pct: int = (subtotal_cents * (10000 - pct_off_bps)) / 10000;
+        let res: int = after_pct - fixed_off_cents;
+        if (res < 0) { return 0; }
+        return res;
+    }
+}

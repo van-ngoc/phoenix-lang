@@ -1,0 +1,10 @@
+module Engine.WebPaymentsCheckout.CartTaxShipping {
+    // E-commerce checkout total in cents with free-shipping threshold and sales tax/VAT
+    pub fn checkout_total_cents(subtotal_cents: int, free_ship_thresh_cents: int, shipping_cents: int, tax_bps: int) -> int {
+        if (subtotal_cents <= 0) { return 0; }
+        let ship: int = 0;
+        if (subtotal_cents < free_ship_thresh_cents) { ship = shipping_cents; }
+        let tax: int = (subtotal_cents * tax_bps) / 10000;
+        return subtotal_cents + ship + tax;
+    }
+}

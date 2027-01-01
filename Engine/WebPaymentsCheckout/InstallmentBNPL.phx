@@ -1,0 +1,13 @@
+module Engine.WebPaymentsCheckout.InstallmentBNPL {
+    // Buy-Now-Pay-Later (BNPL) first installment in cents absorbing integer remainder
+    pub fn bnpl_first_payment_cents(total_cents: int, num_installments: int) -> int {
+        if (total_cents <= 0 || num_installments <= 0) { return 0; }
+        return (total_cents / num_installments) + (total_cents % num_installments);
+    }
+
+    // BNPL subsequent equal installments in cents
+    pub fn bnpl_subsequent_cents(total_cents: int, num_installments: int) -> int {
+        if (total_cents <= 0 || num_installments <= 0) { return 0; }
+        return total_cents / num_installments;
+    }
+}

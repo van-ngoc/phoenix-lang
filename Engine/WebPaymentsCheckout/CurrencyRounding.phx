@@ -1,0 +1,7 @@
+module Engine.WebPaymentsCheckout.CurrencyRounding {
+    // Swedish/Swiss commercial 5-cent rounding (nearest 0.05)
+    pub fn round_to_5_cents(amount_cents: int) -> int {
+        if (amount_cents <= 0) { return 0; }
+        return ((amount_cents + 2) / 5) * 5;
+    }
+}
