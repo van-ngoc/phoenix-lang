@@ -1,0 +1,17 @@
+module Engine.PowerElec.PWMSinusoid {
+    // PWM timer auto-reload ticks from clock (kHz) and carrier frequency (kHz)
+    pub fn timer_period_ticks(clk_khz: int, pwm_khz: int) -> int {
+        if (clk_khz <= 0 || pwm_khz <= 0) {
+            return 0;
+        }
+        return clk_khz / pwm_khz;
+    }
+
+    // Half-bridge shoot-through prevention dead-time check
+    pub fn is_deadtime_safe(dead_ns: int, switch_off_ns: int) -> int {
+        if (dead_ns >= switch_off_ns) {
+            return 1;
+        }
+        return 0;
+    }
+}

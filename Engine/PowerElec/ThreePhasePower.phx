@@ -1,0 +1,17 @@
+module Engine.PowerElec.ThreePhasePower {
+    // Three-phase apparent power in VA: sqrt(3) * V_L * I_L
+    pub fn apparent_power_va(v_line_v: int, i_line_a: int) -> int {
+        if (v_line_v <= 0 || i_line_a <= 0) {
+            return 0;
+        }
+        return (1732 * v_line_v * i_line_a) / 1000;
+    }
+
+    // Three-phase active power in Watts: S * cos(phi)
+    pub fn active_power_w(s_va: int, pf_pm: int) -> int {
+        if (s_va <= 0 || pf_pm <= 0) {
+            return 0;
+        }
+        return (s_va * pf_pm) / 1000;
+    }
+}

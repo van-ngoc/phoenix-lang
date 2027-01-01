@@ -1,0 +1,17 @@
+module Engine.PowerElec.MOSFETLosses {
+    // MOSFET conduction loss in mW: I^2 * Rds_on(mOhm) * D(permille) / 1000
+    pub fn conduction_loss_mw(i_rms_a: int, rds_on_mohm: int, duty_pm: int) -> int {
+        if (i_rms_a <= 0 || rds_on_mohm <= 0 || duty_pm <= 0) {
+            return 0;
+        }
+        return (i_rms_a * i_rms_a * rds_on_mohm * duty_pm) / 1000;
+    }
+
+    // MOSFET switching loss in mW: 0.5 * Vds * Id * t_sw(ns) * f_sw(kHz) / 1000
+    pub fn switching_loss_mw(v_ds_v: int, i_d_a: int, t_sw_ns: int, f_sw_khz: int) -> int {
+        if (v_ds_v <= 0 || i_d_a <= 0 || t_sw_ns <= 0 || f_sw_khz <= 0) {
+            return 0;
+        }
+        return (v_ds_v * i_d_a * t_sw_ns * f_sw_khz) / 2000;
+    }
+}

@@ -1,0 +1,21 @@
+module Engine.PowerElec.BuckBoostDuty {
+    // Buck converter ideal duty cycle in permille: D = Vout / Vin
+    pub fn buck_duty_pm(v_out_mv: int, v_in_mv: int) -> int {
+        if (v_in_mv <= 0 || v_out_mv <= 0) {
+            return 0;
+        }
+        let d: int = (v_out_mv * 1000) / v_in_mv;
+        if (d > 1000) {
+            return 1000;
+        }
+        return d;
+    }
+
+    // Boost converter ideal duty cycle in permille: D = 1 - Vin / Vout
+    pub fn boost_duty_pm(v_out_mv: int, v_in_mv: int) -> int {
+        if (v_out_mv <= v_in_mv || v_in_mv <= 0) {
+            return 0;
+        }
+        return ((v_out_mv - v_in_mv) * 1000) / v_out_mv;
+    }
+}
