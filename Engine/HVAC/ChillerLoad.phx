@@ -1,0 +1,17 @@
+module Engine.HVAC.ChillerLoad {
+    // Chilled water cooling load in Watts from flow (mL/s) and delta-T (deci-K)
+    pub fn cooling_load_w(flow_ml_s: int, dt_dc: int) -> int {
+        if (flow_ml_s <= 0 || dt_dc <= 0) {
+            return 0;
+        }
+        return (flow_ml_s * 4184 * dt_dc) / 10000;
+    }
+
+    // Part Load Ratio (PLR) in permille
+    pub fn part_load_ratio_pm(actual_w: int, rated_w: int) -> int {
+        if (rated_w <= 0 || actual_w <= 0) {
+            return 0;
+        }
+        return (actual_w * 1000) / rated_w;
+    }
+}

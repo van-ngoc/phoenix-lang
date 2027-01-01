@@ -1,0 +1,17 @@
+module Engine.HVAC.DuctAirflow {
+    // Duct air velocity in cm/s from flow (m^3/h) and cross-section (cm^2)
+    pub fn velocity_cm_s(flow_m3_h: int, area_cm2: int) -> int {
+        if (flow_m3_h <= 0 || area_cm2 <= 0) {
+            return 0;
+        }
+        return (flow_m3_h * 278) / area_cm2;
+    }
+
+    // Acoustic velocity limit check
+    pub fn is_quiet_velocity(vel_cm_s: int, max_cm_s: int) -> int {
+        if (vel_cm_s <= max_cm_s) {
+            return 1;
+        }
+        return 0;
+    }
+}

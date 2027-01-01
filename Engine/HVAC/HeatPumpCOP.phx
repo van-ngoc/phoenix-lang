@@ -1,0 +1,17 @@
+module Engine.HVAC.HeatPumpCOP {
+    // Carnot heating COP in milli-units (e.g. 5000 = COP 5.0)
+    pub fn carnot_cop_milli(t_hot_k: int, t_cold_k: int) -> int {
+        if (t_hot_k <= t_cold_k) {
+            return 0;
+        }
+        return (t_hot_k * 1000) / (t_hot_k - t_cold_k);
+    }
+
+    // Thermal output power in Watts
+    pub fn heating_output_w(elec_input_w: int, cop_milli: int) -> int {
+        if (elec_input_w <= 0 || cop_milli <= 0) {
+            return 0;
+        }
+        return (elec_input_w * cop_milli) / 1000;
+    }
+}

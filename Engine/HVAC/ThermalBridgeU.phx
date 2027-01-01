@@ -1,0 +1,17 @@
+module Engine.HVAC.ThermalBridgeU {
+    // Thermal resistance R in milli-(m^2*K/W) from thickness (mm) and lambda (mW/mK)
+    pub fn layer_r_milli(thickness_mm: int, lambda_mw_mk: int) -> int {
+        if (thickness_mm <= 0 || lambda_mw_mk <= 0) {
+            return 0;
+        }
+        return (thickness_mm * 1000) / lambda_mw_mk;
+    }
+
+    // Thermal transmittance U in milli-(W/m^2*K)
+    pub fn u_value_milli(total_r_milli: int) -> int {
+        if (total_r_milli <= 0) {
+            return 0;
+        }
+        return 1000000 / total_r_milli;
+    }
+}
