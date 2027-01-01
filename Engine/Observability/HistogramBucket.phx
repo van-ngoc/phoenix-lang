@@ -1,0 +1,23 @@
+module Engine.Observability.HistogramBucket {
+    // Apdex satisfaction score in permille [0..1000]
+    pub fn apdex_permille(satisfied: int, tolerating: int, total: int) -> int {
+        if (total <= 0) {
+            return 0;
+        }
+        return ((satisfied * 1000) + (tolerating * 500)) / total;
+    }
+
+    // Base-2 exponential histogram bucket index
+    pub fn log2_bucket(val: int) -> int {
+        if (val <= 1) {
+            return 0;
+        }
+        let b: int = 0;
+        let v: int = val;
+        while (v >= 2) {
+            v = v / 2;
+            b = b + 1;
+        }
+        return b;
+    }
+}

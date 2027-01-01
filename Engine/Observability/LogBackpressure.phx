@@ -1,0 +1,12 @@
+module Engine.Observability.LogBackpressure {
+    // Log ingestion backpressure level: 0=accept all, 1=shed debug, 2=errors only
+    pub fn drop_policy(queue_fill_pm: int, warn_pm: int, crit_pm: int) -> int {
+        if (queue_fill_pm >= crit_pm) {
+            return 2;
+        }
+        if (queue_fill_pm >= warn_pm) {
+            return 1;
+        }
+        return 0;
+    }
+}

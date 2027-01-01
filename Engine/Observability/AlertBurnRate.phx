@@ -1,0 +1,17 @@
+module Engine.Observability.AlertBurnRate {
+    // SRE Error Budget burn rate in milli-units (1000 = 1.0x nominal burn)
+    pub fn burn_rate_milli(error_rate_ppm: int, allowed_err_ppm: int) -> int {
+        if (allowed_err_ppm <= 0 || error_rate_ppm <= 0) {
+            return 0;
+        }
+        return (error_rate_ppm * 1000) / allowed_err_ppm;
+    }
+
+    // Multi-window (5m + 1h) fast-burn paging condition
+    pub fn is_fast_burn_page(burn_5m_milli: int, burn_1h_milli: int, thresh_milli: int) -> int {
+        if (burn_5m_milli >= thresh_milli && burn_1h_milli >= thresh_milli) {
+            return 1;
+        }
+        return 0;
+    }
+}

@@ -1,0 +1,15 @@
+module Engine.Observability.W3CTraceContext {
+    // W3C TraceContext bit-0 sampled flag check
+    pub fn is_sampled(trace_flags: int) -> int {
+        return trace_flags % 2;
+    }
+
+    // Set or clear W3C TraceContext sampled bit
+    pub fn set_sampled(trace_flags: int, sampled: int) -> int {
+        let base: int = (trace_flags / 2) * 2;
+        if (sampled == 1) {
+            return base + 1;
+        }
+        return base;
+    }
+}
