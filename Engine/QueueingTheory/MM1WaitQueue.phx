@@ -1,0 +1,13 @@
+module Engine.QueueingTheory.MM1WaitQueue {
+    // M/M/1 server utilization rho in permille
+    pub fn utilization_pm(lambda_rate: int, mu_rate: int) -> int {
+        if (lambda_rate <= 0 || mu_rate <= 0) { return 0; }
+        return (lambda_rate * 1000) / mu_rate;
+    }
+
+    // M/M/1 average queue length Lq in permille (stable only when lambda < mu)
+    pub fn avg_queue_len_pm(lambda_rate: int, mu_rate: int) -> int {
+        if (lambda_rate <= 0 || mu_rate <= lambda_rate) { return 0; }
+        return (lambda_rate * lambda_rate * 1000) / (mu_rate * (mu_rate - lambda_rate));
+    }
+}

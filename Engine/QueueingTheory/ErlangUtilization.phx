@@ -1,0 +1,14 @@
+module Engine.QueueingTheory.ErlangUtilization {
+    // Per-server utilization in permille across c parallel servers
+    pub fn per_server_util_pm(lambda_rate: int, mu_rate: int, servers: int) -> int {
+        if (lambda_rate <= 0 || mu_rate <= 0 || servers <= 0) { return 0; }
+        return (lambda_rate * 1000) / (servers * mu_rate);
+    }
+
+    // Minimum number of servers to keep utilization <= max_util_pm
+    pub fn min_servers_for_target(lambda_rate: int, mu_rate: int, max_util_pm: int) -> int {
+        if (lambda_rate <= 0 || mu_rate <= 0 || max_util_pm <= 0) { return 0; }
+        let denom: int = mu_rate * max_util_pm;
+        return ((lambda_rate * 1000) + denom - 1) / denom;
+    }
+}

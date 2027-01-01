@@ -1,0 +1,13 @@
+module Engine.QueueingTheory.LittlesLawWIP {
+    // Little's Law: average work-in-progress L = lambda * W
+    pub fn wip_items(arrival_per_min: int, wait_sec: int) -> int {
+        if (arrival_per_min <= 0 || wait_sec <= 0) { return 0; }
+        return (arrival_per_min * wait_sec) / 60;
+    }
+
+    // Little's Law: average wait time in seconds W = L / lambda
+    pub fn avg_wait_sec(wip: int, arrival_per_min: int) -> int {
+        if (wip <= 0 || arrival_per_min <= 0) { return 0; }
+        return (wip * 60) / arrival_per_min;
+    }
+}

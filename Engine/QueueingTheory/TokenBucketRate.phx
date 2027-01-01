@@ -1,0 +1,14 @@
+module Engine.QueueingTheory.TokenBucketRate {
+    // Token bucket refill & consume step: returns remaining tokens, or -1 if rejected
+    pub fn consume_tokens(tokens: int, elapsed_ms: int, rate_per_sec: int, burst_cap: int, req_tokens: int) -> int {
+        if (burst_cap <= 0 || req_tokens < 0) { return -1; }
+        let cur: int = tokens;
+        if (cur < 0) { cur = 0; }
+        if (elapsed_ms > 0 && rate_per_sec > 0) {
+            cur = cur + ((elapsed_ms * rate_per_sec) / 1000);
+        }
+        if (cur > burst_cap) { cur = burst_cap; }
+        if (cur < req_tokens) { return -1; }
+        return cur - req_tokens;
+    }
+}
