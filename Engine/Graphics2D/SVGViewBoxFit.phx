@@ -1,0 +1,14 @@
+module Engine.Graphics2D.SVGViewBoxFit {
+    // Uniform "contain" scale factor in permille (1000 = 1.0x)
+    pub fn contain_scale_pm(src_w: int, src_h: int, dst_w: int, dst_h: int) -> int {
+        if (src_w <= 0 || src_h <= 0) {
+            return 0;
+        }
+        let sx: int = (dst_w * 1000) / src_w;
+        let sy: int = (dst_h * 1000) / src_h;
+        if (sx < sy) {
+            return sx;
+        }
+        return sy;
+    }
+}

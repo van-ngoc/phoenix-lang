@@ -1,0 +1,17 @@
+module Engine.Graphics2D.BresenhamSlope {
+    // Bresenham line rasterizer Y-step trigger (dy <= 0, dx >= 0)
+    pub fn should_step_y(err: int, dx: int) -> int {
+        if ((2 * err) <= dx) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Bresenham X-step trigger (dy <= 0)
+    pub fn should_step_x(err: int, dy: int) -> int {
+        if ((2 * err) >= dy) {
+            return 1;
+        }
+        return 0;
+    }
+}

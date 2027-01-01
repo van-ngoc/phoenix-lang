@@ -1,0 +1,8 @@
+module Engine.Graphics2D.AlphaBlendPremul {
+    // Porter-Duff Source-Over alpha blend on 8-bit channel [0..255]
+    pub fn blend_over_u8(src: int, dst: int, alpha_u8: int) -> int {
+        if (alpha_u8 <= 0) { return dst; }
+        if (alpha_u8 >= 255) { return src; }
+        return ((src * alpha_u8) + (dst * (255 - alpha_u8))) / 255;
+    }
+}

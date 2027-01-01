@@ -1,0 +1,7 @@
+module Engine.Graphics2D.BezierQuad2D {
+    // Evaluate 1D quadratic Bezier curve at t in permille [0..1000]
+    pub fn eval_quad(p0: int, p1: int, p2: int, t_pm: int) -> int {
+        let omt: int = 1000 - t_pm;
+        return ((omt * omt * p0) + (2 * omt * t_pm * p1) + (t_pm * t_pm * p2)) / 1000000;
+    }
+}
