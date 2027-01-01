@@ -1,0 +1,33 @@
+// Composant Chip / Tag UI/UX (Engine.Chip) : étiquette sélectionnable et supprimable.
+module Engine.Chip {
+    pub fn draw_chip(
+        x : int,
+        y : int,
+        label_text : str,
+        selected : int,
+        removable : int,
+        bg_argb : int,
+        sel_bg : int,
+        fg_argb : int,
+        clicked_mask : int
+    ) -> int {
+        let tw = win_text_width(label_text, 1);
+        let w = tw + 20;
+        if (removable != 0) { w = w + 16; }
+        let h = 26;
+        let col = bg_argb;
+        if (selected != 0) { col = sel_bg; }
+        win_rounded_rect(x, y, w, h, h / 2, col);
+        win_text(x + 10, y + 6, label_text, fg_argb, 1);
+        if (removable != 0) {
+            win_text(x + w - 16, y + 6, "x", fg_argb, 1);
+        }
+        let mx = win_mx();
+        let my = win_my();
+        if ((clicked_mask & 1) != 0 && mx >= x && my >= y && mx < x + w && my < y + h) {
+            if (removable != 0 && mx >= x + w - 20) { return 2; }
+            return 1;
+        }
+        return 0;
+    }
+}

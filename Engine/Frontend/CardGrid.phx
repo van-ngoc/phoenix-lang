@@ -1,0 +1,28 @@
+// Composant CardGrid UI/UX (Engine.CardGrid) : grille auto-adaptative pour dashboards et galeries.
+module Engine.CardGrid {
+    pub fn cols_for_width(viewport_w : int, min_card_w : int, gap : int) -> int {
+        if (viewport_w <= 0 || min_card_w <= 0) { return 1; }
+        let c = (viewport_w + gap) / (min_card_w + gap);
+        if (c < 1) { return 1; }
+        return c;
+    }
+
+    pub fn card_w(container_w : int, cols : int, gap : int) -> int {
+        if (container_w <= 0 || cols <= 0) { return 0; }
+        let avail = container_w - ((cols - 1) * gap);
+        if (avail <= 0) { return 0; }
+        return avail / cols;
+    }
+
+    pub fn card_x(origin_x : int, index : int, cols : int, cw : int, gap : int) -> int {
+        if (cols <= 0) { return origin_x; }
+        let col = index % cols;
+        return origin_x + (col * (cw + gap));
+    }
+
+    pub fn card_y(origin_y : int, index : int, cols : int, ch : int, gap : int) -> int {
+        if (cols <= 0) { return origin_y; }
+        let row = index / cols;
+        return origin_y + (row * (ch + gap));
+    }
+}

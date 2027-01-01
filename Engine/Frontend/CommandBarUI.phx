@@ -1,0 +1,21 @@
+// Composant CommandBarUI (Engine.CommandBarUI) : barre d'actions flottante contextuelle.
+module Engine.CommandBarUI {
+    pub fn draw_floating_bar(
+        cx : int,
+        y : int,
+        w : int,
+        h : int,
+        count_label : str,
+        bg_argb : int,
+        border_argb : int,
+        fg_argb : int
+    ) -> int {
+        if (w <= 60 || h <= 0) { return 0; }
+        let x = cx - (w / 2);
+        win_shadow_rect(x, y, w, h, h / 2, 12, 0x65000000);
+        win_rounded_rect(x, y, w, h, h / 2, border_argb);
+        win_rounded_rect(x + 1, y + 1, w - 2, h - 2, (h - 2) / 2, bg_argb);
+        win_text(x + 18, y + (h / 2) - 7, count_label, fg_argb, 1);
+        return 1;
+    }
+}
