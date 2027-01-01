@@ -1,0 +1,17 @@
+module Engine.EconMicro.PriceElasticity {
+    // Price elasticity of demand in permille
+    pub fn arc_elasticity_pm(dq_pct_pm: int, dp_pct_pm: int) -> int {
+        if (dp_pct_pm == 0) {
+            return 0;
+        }
+        return (dq_pct_pm * 1000) / dp_pct_pm;
+    }
+
+    // Elastic demand check (|E_d| > 1.0)
+    pub fn is_elastic(abs_elas_pm: int) -> int {
+        if (abs_elas_pm > 1000) {
+            return 1;
+        }
+        return 0;
+    }
+}

@@ -1,0 +1,22 @@
+module Engine.EconMicro.GiniInequality {
+    // Two-bracket progressive income tax
+    pub fn progressive_tax(income: int, thresh: int, rate_low_pct: int, rate_high_pct: int) -> int {
+        if (income <= 0) {
+            return 0;
+        }
+        if (income <= thresh) {
+            return (income * rate_low_pct) / 100;
+        }
+        let base_tax: int = (thresh * rate_low_pct) / 100;
+        let top_tax: int = ((income - thresh) * rate_high_pct) / 100;
+        return base_tax + top_tax;
+    }
+
+    // Effective tax rate in permille
+    pub fn effective_rate_pm(tax: int, income: int) -> int {
+        if (income <= 0 || tax <= 0) {
+            return 0;
+        }
+        return (tax * 1000) / income;
+    }
+}

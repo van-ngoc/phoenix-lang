@@ -1,0 +1,20 @@
+module Engine.EconMicro.VickreyAuction {
+    // Second-price sealed-bid Vickrey auction clearing price
+    pub fn winner_pays(highest_bid: int, second_bid: int, reserve: int) -> int {
+        if (highest_bid < reserve) {
+            return 0;
+        }
+        if (second_bid > reserve) {
+            return second_bid;
+        }
+        return reserve;
+    }
+
+    // Truthful bidder surplus
+    pub fn buyer_surplus(valuation: int, price_paid: int) -> int {
+        if (valuation <= price_paid) {
+            return 0;
+        }
+        return valuation - price_paid;
+    }
+}

@@ -1,0 +1,16 @@
+module Engine.EconMicro.NashCournotEq {
+    // Symmetric Cournot duopoly Nash equilibrium quantity per firm: (a - c) / (3 * b)
+    pub fn cournot_qty_each(demand_a: int, slope_b: int, mc_c: int) -> int {
+        if (demand_a <= mc_c || slope_b <= 0) {
+            return 0;
+        }
+        return (demand_a - mc_c) / (3 * slope_b);
+    }
+
+    // Cournot duopoly market clearing price: P = a - b * (2 * q)
+    pub fn cournot_market_price(demand_a: int, slope_b: int, q_each: int) -> int {
+        let p: int = demand_a - (2 * slope_b * q_each);
+        if (p < 0) { return 0; }
+        return p;
+    }
+}
