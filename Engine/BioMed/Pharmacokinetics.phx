@@ -1,0 +1,13 @@
+module Engine.BioMed.Pharmacokinetics {
+    // First-order half-life decay: after n half-lives, conc = init_conc >> n
+    pub fn conc_after_half_lives(init_conc: int, n_half_lives: int) -> int {
+        if (n_half_lives <= 0) { return init_conc; }
+        if (n_half_lives >= 30) { return 0; }
+        return init_conc >> n_half_lives;
+    }
+
+    pub fn in_therapeutic_window(conc: int, min_eff: int, max_safe: int) -> int {
+        if (conc >= min_eff && conc <= max_safe) { return 1; }
+        return 0;
+    }
+}

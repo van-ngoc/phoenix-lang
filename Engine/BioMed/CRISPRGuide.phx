@@ -1,0 +1,7 @@
+module Engine.BioMed.CRISPRGuide {
+    // Base codes: 1=A, 2=C, 3=G, 4=T -> PAM NGG requires b1==3 && b2==3
+    pub fn is_ngg_pam(b1: int, b2: int) -> int {
+        if (b1 == 3 && b2 == 3) { return 1; }
+        return 0;
+    }
+}

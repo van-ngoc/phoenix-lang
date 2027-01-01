@@ -1,0 +1,11 @@
+module Engine.BioMed.DICOMWindowing {
+    // Map Hounsfield Unit (hu) to 8-bit grayscale [0..255] using window center & width
+    pub fn hu_to_gray8(hu: int, win_center: int, win_width: int) -> int {
+        if (win_width <= 0) { return 0; }
+        let lo: int = win_center - (win_width / 2);
+        let hi: int = win_center + (win_width / 2);
+        if (hu <= lo) { return 0; }
+        if (hu >= hi) { return 255; }
+        return ((hu - lo) * 255) / win_width;
+    }
+}

@@ -1,0 +1,12 @@
+module Engine.BioMed.VentilatorCtrl {
+    // Lung-protective tidal volume (6-8 mL/kg ideal body weight)
+    pub fn target_tidal_vol_ml(ibw_kg: int, ml_per_kg: int) -> int {
+        if (ibw_kg <= 0 || ml_per_kg <= 0) { return 0; }
+        return ibw_kg * ml_per_kg;
+    }
+
+    pub fn is_overpressure_alarm(peak_pressure_cmh2o: int, max_cmh2o: int) -> int {
+        if (peak_pressure_cmh2o >= max_cmh2o) { return 1; }
+        return 0;
+    }
+}

@@ -1,0 +1,14 @@
+module Engine.BioMed.PulseOximeter {
+    // Linearized SpO2 estimate from R-ratio_pm (e.g. R=500 -> ~98%)
+    pub fn spo2_percent(r_ratio_pm: int) -> int {
+        let s: int = 110 - (25 * r_ratio_pm) / 1000;
+        if (s > 100) { return 100; }
+        if (s < 0) { return 0; }
+        return s;
+    }
+
+    pub fn is_hypoxic(spo2_pct: int) -> int {
+        if (spo2_pct < 90) { return 1; }
+        return 0;
+    }
+}

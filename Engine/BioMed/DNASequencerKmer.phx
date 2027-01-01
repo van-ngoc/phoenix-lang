@@ -1,0 +1,13 @@
+module Engine.BioMed.DNASequencerKmer {
+    // Number of k-mers in a sequence of length L
+    pub fn kmer_count(seq_len: int, k: int) -> int {
+        if (seq_len < k || k <= 0) { return 0; }
+        return (seq_len - k) + 1;
+    }
+
+    // GC content in permille
+    pub fn gc_content_pm(gc_bases: int, total_bases: int) -> int {
+        if (total_bases <= 0) { return 0; }
+        return (gc_bases * 1000) / total_bases;
+    }
+}

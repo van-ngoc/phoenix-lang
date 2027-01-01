@@ -1,0 +1,6 @@
+module Engine.BioMed.ProteinFolding {
+    // HP lattice energy: -1 per non-bonded H-H hydrophobic contact
+    pub fn hp_energy(hh_contacts: int) -> int {
+        return -hh_contacts;
+    }
+}
