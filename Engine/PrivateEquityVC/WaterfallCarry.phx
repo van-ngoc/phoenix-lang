@@ -1,0 +1,8 @@
+module Engine.PrivateEquityVC.WaterfallCarry {
+    // GP Carried Interest in cents above LP paid-in capital and preferred hurdle
+    pub fn gp_carry_cents(total_proceeds_cents: int, paid_in_cents: int, hurdle_cents: int, carry_bps: int) -> int {
+        let threshold: int = paid_in_cents + hurdle_cents;
+        if (total_proceeds_cents <= threshold || carry_bps <= 0) { return 0; }
+        return ((total_proceeds_cents - threshold) * carry_bps) / 10000;
+    }
+}

@@ -1,0 +1,10 @@
+module Engine.PrivateEquityVC.LBODebtPaydown {
+    // LBO exit equity value in cents: Exit EBITDA * Multiple (pm) - Remaining Net Debt
+    pub fn lbo_exit_equity_cents(ebitda_exit_cents: int, exit_mult_pm: int, remaining_debt_cents: int) -> int {
+        if (ebitda_exit_cents <= 0 || exit_mult_pm <= 0) { return 0; }
+        let ev: int = (ebitda_exit_cents * exit_mult_pm) / 1000;
+        let eq: int = ev - remaining_debt_cents;
+        if (eq < 0) { return 0; }
+        return eq;
+    }
+}

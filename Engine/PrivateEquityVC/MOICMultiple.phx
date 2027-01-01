@@ -1,0 +1,13 @@
+module Engine.PrivateEquityVC.MOICMultiple {
+    // Multiple on Invested Capital (MOIC) in permille (2500 = 2.5x)
+    pub fn moic_pm(exit_equity_cents: int, invested_equity_cents: int) -> int {
+        if (invested_equity_cents <= 0) { return 0; }
+        return (exit_equity_cents * 1000) / invested_equity_cents;
+    }
+
+    // Total Value to Paid-In (TVPI) in permille for PE/VC funds
+    pub fn tvpi_pm(distributed_cents: int, nav_cents: int, paid_in_cents: int) -> int {
+        if (paid_in_cents <= 0) { return 0; }
+        return ((distributed_cents + nav_cents) * 1000) / paid_in_cents;
+    }
+}

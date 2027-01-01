@@ -1,0 +1,13 @@
+module Engine.PrivateEquityVC.CapTableDilution {
+    // Post-money valuation in cents
+    pub fn post_money_cents(pre_money_cents: int, new_investment_cents: int) -> int {
+        return pre_money_cents + new_investment_cents;
+    }
+
+    // New investor ownership percentage in bps after funding round
+    pub fn investor_ownership_bps(pre_money_cents: int, new_investment_cents: int) -> int {
+        let post: int = pre_money_cents + new_investment_cents;
+        if (post <= 0 || new_investment_cents <= 0) { return 0; }
+        return (new_investment_cents * 10000) / post;
+    }
+}
