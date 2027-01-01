@@ -1,0 +1,18 @@
+module Engine.Backend.DeadLetterQueue {
+    pub fn can_redrive(attempts: int, max_redrives: int, quarantined_until: int, now: int) -> int {
+        if (attempts >= max_redrives) {
+            return 0;
+        }
+        if (now >= quarantined_until) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn should_purge(enqueued_at: int, retention_sec: int, now: int) -> int {
+        if (now >= enqueued_at + retention_sec) {
+            return 1;
+        }
+        return 0;
+    }
+}

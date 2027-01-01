@@ -1,0 +1,45 @@
+module Engine.Backend.CORS {
+    // Origin hash match against allowlist bitmask or wildcard
+    pub fn is_origin_allowed(origin_id: int, allowed_mask: int, allow_wildcard: int) -> int {
+        if (allow_wildcard != 0) {
+            return 1;
+        }
+        if (origin_id < 0 || origin_id >= 30) {
+            return 0;
+        }
+        let bit: int = 1 << origin_id;
+        if ((allowed_mask & bit) != 0) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Method bitmask: 1=GET, 2=POST, 4=PUT, 8=DELETE, 16=PATCH, 32=OPTIONS
+    pub fn is_method_allowed(method_bit: int, allowed_methods_mask: int) -> int {
+        if (method_bit <= 0) {
+            return 0;
+        }
+        if ((allowed_methods_mask & method_bit) == method_bit) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Credentials cannot be used with wildcard origin (returns 1 if valid config, 0 if invalid)
+    pub fn validate_credentials_policy(allow_credentials: int, allow_wildcard: int) -> int {
+        if (allow_credentials != 0 && allow_wildcard != 0) {
+            return 0;
+        }
+        return 1;
+    }
+
+    pub fn clamp_max_age(max_age_sec: int, cap_sec: int) -> int {
+        if (max_age_sec < 0) {
+            return 0;
+        }
+        if (max_age_sec > cap_sec) {
+            return cap_sec;
+        }
+        return max_age_sec;
+    }
+}

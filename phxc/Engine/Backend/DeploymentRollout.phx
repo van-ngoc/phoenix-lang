@@ -1,0 +1,29 @@
+module Engine.Backend.DeploymentRollout {
+    pub fn rolling_batch_size(desired_replicas: int, max_surge: int) -> int {
+        if (desired_replicas <= 0) {
+            return 0;
+        }
+        if (max_surge <= 0) {
+            return 1;
+        }
+        return max_surge;
+    }
+
+    pub fn should_auto_rollback(error_rate_permille: int, max_error_permille: int, min_samples: int, samples: int) -> int {
+        if (samples < min_samples) {
+            return 0;
+        }
+        if (error_rate_permille > max_error_permille) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Blue/Green active slot toggle (0=BLUE, 1=GREEN)
+    pub fn inactive_slot(active_slot: int) -> int {
+        if (active_slot == 0) {
+            return 1;
+        }
+        return 0;
+    }
+}

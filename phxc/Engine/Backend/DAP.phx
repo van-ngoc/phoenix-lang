@@ -1,0 +1,42 @@
+// Module DAP (Debug Adapter Protocol) : états de session, points d'arrêt, pas-à-pas et pile d'appels.
+module Engine.DAP {
+    pub fn state_idle() -> int { return 0; }
+    pub fn state_running() -> int { return 1; }
+    pub fn state_paused() -> int { return 2; }
+    pub fn state_terminated() -> int { return 3; }
+
+    pub fn step_over() -> int { return 1; }
+    pub fn step_into() -> int { return 2; }
+    pub fn step_out() -> int { return 3; }
+
+    pub fn stop_breakpoint() -> int { return 1; }
+    pub fn stop_step() -> int { return 2; }
+    pub fn stop_exception() -> int { return 3; }
+
+    pub fn can_set_breakpoint(line : int, total_lines : int, active_bps : int, max_bps : int) -> int {
+        if (line <= 0 || total_lines <= 0 || line > total_lines) { return 0; }
+        if (active_bps < 0 || max_bps <= 0 || active_bps >= max_bps) { return 0; }
+        return 1;
+    }
+
+    pub fn can_step(state : int, thread_id : int) -> int {
+        if (state != 2 || thread_id <= 0) { return 0; }
+        return 1;
+    }
+
+    pub fn can_continue(state : int) -> int {
+        if (state == 2) { return 1; }
+        return 0;
+    }
+
+    pub fn is_valid_frame(frame_id : int, stack_depth : int) -> int {
+        if (frame_id < 0 || stack_depth <= 0 || frame_id >= stack_depth) { return 0; }
+        return 1;
+    }
+
+    pub fn clamp_watch_evals(evals : int, max_evals : int) -> int {
+        if (evals <= 0 || max_evals <= 0) { return 0; }
+        if (evals > max_evals) { return max_evals; }
+        return evals;
+    }
+}
