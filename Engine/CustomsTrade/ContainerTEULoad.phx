@@ -1,0 +1,12 @@
+module Engine.CustomsTrade.ContainerTEULoad {
+    // Minimum 20-ft TEU shipping containers required (33 m3 max volume, 21700 kg max payload)
+    pub fn teu_required(vol_m3: int, mass_kg: int) -> int {
+        if (vol_m3 <= 0 && mass_kg <= 0) { return 0; }
+        let by_vol: int = 0;
+        if (vol_m3 > 0) { by_vol = (vol_m3 + 32) / 33; }
+        let by_mass: int = 0;
+        if (mass_kg > 0) { by_mass = (mass_kg + 21699) / 21700; }
+        if (by_mass > by_vol) { return by_mass; }
+        return by_vol;
+    }
+}

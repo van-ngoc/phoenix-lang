@@ -1,0 +1,13 @@
+module Engine.CustomsTrade.CIFDutyCalc {
+    // Customs CIF valuation = FOB + Freight + Insurance
+    pub fn cif_value(fob: int, freight: int, insurance: int) -> int {
+        if (fob < 0 || freight < 0 || insurance < 0) { return 0; }
+        return fob + freight + insurance;
+    }
+
+    // Import customs duty from CIF value and tariff rate (bps)
+    pub fn customs_duty(cif: int, duty_bps: int) -> int {
+        if (cif <= 0 || duty_bps <= 0) { return 0; }
+        return (cif * duty_bps) / 10000;
+    }
+}

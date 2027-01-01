@@ -1,0 +1,8 @@
+module Engine.CustomsTrade.ExportCreditIns {
+    // Export credit insurance premium in cents from base rate (bps) and country risk multiplier (pm)
+    pub fn premium_cents(insured_amt_cents: int, rate_bps: int, risk_mult_pm: int) -> int {
+        if (insured_amt_cents <= 0 || rate_bps <= 0 || risk_mult_pm <= 0) { return 0; }
+        let base_p: int = (insured_amt_cents * rate_bps) / 10000;
+        return (base_p * risk_mult_pm) / 1000;
+    }
+}

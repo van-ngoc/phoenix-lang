@@ -1,0 +1,13 @@
+module Engine.CustomsTrade.TariffQuotaRate {
+    // Two-tier Tariff-Rate Quota (TRQ) customs duty (in-quota vs over-quota rate in bps)
+    pub fn quota_duty(qty: int, unit_val: int, quota_rem: int, in_bps: int, out_bps: int) -> int {
+        if (qty <= 0 || unit_val <= 0) { return 0; }
+        let in_qty: int = qty;
+        if (quota_rem < 0) { in_qty = 0; }
+        else if (in_qty > quota_rem) { in_qty = quota_rem; }
+        let out_qty: int = qty - in_qty;
+        let in_duty: int = (in_qty * unit_val * in_bps) / 10000;
+        let out_duty: int = (out_qty * unit_val * out_bps) / 10000;
+        return in_duty + out_duty;
+    }
+}
