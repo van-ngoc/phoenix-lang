@@ -1,0 +1,14 @@
+module Engine.WebFeatureFlags.PercentageRolloutGate {
+    pub fn is_flag_enabled(bucket_0_99: int, rollout_pct: int) -> int {
+        if (rollout_pct <= 0) {
+            return 0;
+        }
+        if (rollout_pct >= 100) {
+            return 1;
+        }
+        if (bucket_0_99 < rollout_pct) {
+            return 1;
+        }
+        return 0;
+    }
+}

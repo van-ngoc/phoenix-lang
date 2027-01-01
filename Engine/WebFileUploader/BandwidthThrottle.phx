@@ -1,0 +1,7 @@
+module Engine.WebFileUploader.BandwidthThrottle {
+    // Minimum pacing delay in ms per uploaded chunk to respect client bandwidth cap
+    pub fn chunk_delay_ms(chunk_bytes: int, max_bytes_per_sec: int) -> int {
+        if (chunk_bytes <= 0 || max_bytes_per_sec <= 0) { return 0; }
+        return (chunk_bytes * 1000) / max_bytes_per_sec;
+    }
+}

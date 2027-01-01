@@ -1,0 +1,9 @@
+module Engine.WebFeatureFlags.RolloutBucketHash {
+    pub fn user_bucket_100(user_id: int, flag_salt: int) -> int {
+        let h: int = ((user_id * 31) + flag_salt) % 100;
+        if (h < 0) {
+            h = h + 100;
+        }
+        return h;
+    }
+}

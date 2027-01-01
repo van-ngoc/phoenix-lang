@@ -1,0 +1,8 @@
+module Engine.WebFeatureFlags.StaleFlagAgeDays {
+    pub fn is_flag_stale(age_days: int, max_age_days: int) -> int {
+        if (age_days > max_age_days) {
+            return 1;
+        }
+        return 0;
+    }
+}

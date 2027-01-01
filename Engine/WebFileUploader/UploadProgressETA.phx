@@ -1,0 +1,8 @@
+module Engine.WebFileUploader.UploadProgressETA {
+    // Estimated remaining upload time in seconds
+    pub fn eta_seconds(remaining_bytes: int, speed_bytes_per_sec: int) -> int {
+        if (remaining_bytes <= 0) { return 0; }
+        if (speed_bytes_per_sec <= 0) { return 999999; }
+        return (remaining_bytes + speed_bytes_per_sec - 1) / speed_bytes_per_sec;
+    }
+}

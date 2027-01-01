@@ -1,0 +1,11 @@
+module Engine.WebFileUploader.MultipartChunkOffset {
+    // Byte length of multipart upload chunk at part_idx (0-indexed)
+    pub fn chunk_size_at(part_idx: int, chunk_bytes: int, total_bytes: int) -> int {
+        if (part_idx < 0 || chunk_bytes <= 0 || total_bytes <= 0) { return 0; }
+        let start: int = part_idx * chunk_bytes;
+        if (start >= total_bytes) { return 0; }
+        let rem: int = total_bytes - start;
+        if (rem > chunk_bytes) { return chunk_bytes; }
+        return rem;
+    }
+}
