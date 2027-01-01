@@ -1,0 +1,7 @@
+module Engine.WealthAsset.SharpeRatioCalc {
+    // Annualized portfolio Sharpe Ratio in permille (1500 = 1.50)
+    pub fn sharpe_pm(port_ret_bps: int, rf_bps: int, vol_bps: int) -> int {
+        if (vol_bps <= 0) { return 0; }
+        return ((port_ret_bps - rf_bps) * 1000) / vol_bps;
+    }
+}

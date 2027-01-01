@@ -1,0 +1,15 @@
+module Engine.WealthAsset.FeeDragCompound {
+    // Compounded terminal portfolio value net of annual management fee (bps)
+    pub fn net_terminal_val(initial_val: int, gross_ret_bps: int, fee_bps: int, years: int) -> int {
+        if (initial_val <= 0) { return 0; }
+        if (years <= 0) { return initial_val; }
+        let v: int = initial_val;
+        let net_bps: int = 10000 + gross_ret_bps - fee_bps;
+        let y: int = 0;
+        while (y < years) {
+            v = (v * net_bps) / 10000;
+            y = y + 1;
+        }
+        return v;
+    }
+}

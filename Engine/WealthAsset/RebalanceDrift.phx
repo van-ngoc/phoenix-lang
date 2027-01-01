@@ -1,0 +1,8 @@
+module Engine.WealthAsset.RebalanceDrift {
+    // Portfolio rebalance trade amount (positive=buy, negative=sell) to restore target weight (bps)
+    pub fn rebalance_trade_amt(holding_val: int, total_port_val: int, target_bps: int) -> int {
+        if (total_port_val <= 0 || target_bps < 0 || target_bps > 10000) { return 0; }
+        let target_val: int = (total_port_val * target_bps) / 10000;
+        return target_val - holding_val;
+    }
+}
