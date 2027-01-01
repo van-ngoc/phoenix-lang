@@ -1,0 +1,15 @@
+module Engine.HRPayroll.OvertimeTierPay {
+    // Gross pay in cents with regular hours and overtime multiplier (permille, e.g. 1500=1.5x)
+    pub fn gross_pay_cents(hours_x10: int, rate_cents: int, std_hours_x10: int, ot_mult_pm: int) -> int {
+        if (hours_x10 <= 0 || rate_cents <= 0) { return 0; }
+        let reg_h: int = hours_x10;
+        let ot_h: int = 0;
+        if (hours_x10 > std_hours_x10) {
+            reg_h = std_hours_x10;
+            ot_h = hours_x10 - std_hours_x10;
+        }
+        let reg_pay: int = (reg_h * rate_cents) / 10;
+        let ot_pay: int = (ot_h * rate_cents * ot_mult_pm) / 10000;
+        return reg_pay + ot_pay;
+    }
+}

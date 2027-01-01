@@ -1,0 +1,15 @@
+module Engine.HRPayroll.PTOAccrualHours {
+    // Accrue PTO balance (x100 hours) from worked hours, capped at max balance
+    pub fn accrued_pto_x100(current_x100: int, worked_hrs: int, rate_x100_per_hr: int, cap_x100: int) -> int {
+        if (cap_x100 <= 0) { return 0; }
+        let cur: int = current_x100;
+        if (cur < 0) { cur = 0; }
+        if (worked_hrs <= 0 || rate_x100_per_hr <= 0) {
+            if (cur > cap_x100) { return cap_x100; }
+            return cur;
+        }
+        let next_bal: int = cur + (worked_hrs * rate_x100_per_hr);
+        if (next_bal > cap_x100) { return cap_x100; }
+        return next_bal;
+    }
+}

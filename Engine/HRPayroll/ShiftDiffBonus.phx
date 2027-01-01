@@ -1,0 +1,9 @@
+module Engine.HRPayroll.ShiftDiffBonus {
+    // Shift pay in cents with stacked night and weekend differentials in basis points (bps)
+    pub fn shift_pay_cents(base_rate_cents: int, hours: int, night_bonus_bps: int, weekend_bonus_bps: int) -> int {
+        if (base_rate_cents <= 0 || hours <= 0) { return 0; }
+        let mult_bps: int = 10000 + night_bonus_bps + weekend_bonus_bps;
+        if (mult_bps < 0) { return 0; }
+        return (hours * base_rate_cents * mult_bps) / 10000;
+    }
+}

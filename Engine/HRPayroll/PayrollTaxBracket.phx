@@ -1,0 +1,16 @@
+module Engine.HRPayroll.PayrollTaxBracket {
+    // Three-bracket marginal progressive tax calculation
+    pub fn progressive_tax(income: int, b1: int, r1_bps: int, b2: int, r2_bps: int, r3_bps: int) -> int {
+        if (income <= 0) { return 0; }
+        let tax: int = 0;
+        if (income <= b1) {
+            return (income * r1_bps) / 10000;
+        }
+        tax = (b1 * r1_bps) / 10000;
+        if (income <= b2) {
+            return tax + (((income - b1) * r2_bps) / 10000);
+        }
+        tax = tax + (((b2 - b1) * r2_bps) / 10000);
+        return tax + (((income - b2) * r3_bps) / 10000);
+    }
+}
