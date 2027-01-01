@@ -1,0 +1,21 @@
+module Engine.BioInformatics.GWASPValueFilter {
+    // Minor Allele Frequency (MAF) common variant filter (in permille)
+    pub fn is_common_variant(maf_pm: int, min_maf_pm: int) -> int {
+        if (maf_pm >= min_maf_pm) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Genome-wide significance check (-log10(p) in milli-units; 7301 = 5e-8)
+    pub fn is_bonferroni_sig(neg_log10_p_milli: int, num_tests: int) -> int {
+        let thresh: int = 6000;
+        if (num_tests >= 1000000) {
+            thresh = 7301;
+        }
+        if (neg_log10_p_milli >= thresh) {
+            return 1;
+        }
+        return 0;
+    }
+}

@@ -1,0 +1,14 @@
+module Engine.BioInformatics.NeedlemanScore {
+    // Global sequence alignment score
+    pub fn alignment_score(matches: int, mismatches: int, gaps: int, match_pts: int, mismatch_pen: int, gap_pen: int) -> int {
+        return (matches * match_pts) - (mismatches * mismatch_pen) - (gaps * gap_pen);
+    }
+
+    // Sequence identity ratio in permille
+    pub fn identity_permille(matches: int, aligned_len: int) -> int {
+        if (aligned_len <= 0 || matches <= 0) {
+            return 0;
+        }
+        return (matches * 1000) / aligned_len;
+    }
+}

@@ -1,0 +1,24 @@
+module Engine.BioInformatics.CodonTranslate {
+    // Triplet encoding: A=0, C=1, G=2, T=3 -> b1*16 + b2*4 + b3
+    // Start codon ATG = 14
+    pub fn is_start_codon(triplet: int) -> int {
+        if (triplet == 14) { return 1; }
+        return 0;
+    }
+
+    // Stop codons: TAA=48, TAG=50, TGA=56
+    pub fn is_stop_codon(triplet: int) -> int {
+        if (triplet == 48 || triplet == 50 || triplet == 56) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Polypeptide length in amino acids (excluding terminal stop codon)
+    pub fn orf_amino_acids(orf_bases: int) -> int {
+        if (orf_bases < 6) {
+            return 0;
+        }
+        return (orf_bases / 3) - 1;
+    }
+}
