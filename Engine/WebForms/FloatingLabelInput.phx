@@ -1,0 +1,12 @@
+module Engine.WebForms.FloatingLabelInput {
+    // Returns 1 if form-floating label should animate to top position (focused or non-empty)
+    pub fn is_label_floated(is_focused: int, char_count: int) -> int {
+        if (is_focused != 0 || char_count > 0) { return 1; }
+        return 0;
+    }
+
+    // Total width of input-group with prefix and suffix addons in px
+    pub fn input_group_total_w(input_w: int, prefix_w: int, suffix_w: int) -> int {
+        return input_w + prefix_w + suffix_w;
+    }
+}

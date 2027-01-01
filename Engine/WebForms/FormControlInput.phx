@@ -1,0 +1,15 @@
+module Engine.WebForms.FormControlInput {
+    // Returns 1 if form-control input is editable (neither readonly nor disabled)
+    pub fn can_edit_input(is_readonly: int, is_disabled: int) -> int {
+        if (is_readonly != 0 || is_disabled != 0) { return 0; }
+        return 1;
+    }
+
+    // Remaining character budget before maxlength limit
+    pub fn remaining_chars(current_len: int, max_len: int) -> int {
+        if (max_len <= 0) { return 0; }
+        let rem: int = max_len - current_len;
+        if (rem < 0) { return 0; }
+        return rem;
+    }
+}

@@ -1,0 +1,11 @@
+module Engine.WebForms.SelectRangeSlider {
+    // Snaps form-range slider value to nearest step within [min_val..max_val]
+    pub fn snap_range_value(raw_val: int, min_val: int, max_val: int, step: int) -> int {
+        if (raw_val <= min_val) { return min_val; }
+        if (raw_val >= max_val) { return max_val; }
+        if (step <= 1) { return raw_val; }
+        let snapped: int = (((raw_val - min_val + (step / 2)) / step) * step) + min_val;
+        if (snapped > max_val) { return max_val; }
+        return snapped;
+    }
+}
