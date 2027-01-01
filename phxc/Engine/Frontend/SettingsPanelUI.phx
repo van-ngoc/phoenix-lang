@@ -1,0 +1,20 @@
+// Composant SettingsPanelUI (Engine.SettingsPanelUI) : lignes de paramètres structurées.
+module Engine.SettingsPanelUI {
+    pub fn draw_setting_row(
+        x : int,
+        y : int,
+        w : int,
+        h : int,
+        title : str,
+        desc : str,
+        fg_argb : int,
+        muted_argb : int,
+        border_argb : int
+    ) -> int {
+        if (w <= 80 || h <= 30) { return 0; }
+        win_text(x, y + 8, title, fg_argb, 1);
+        win_text(x, y + 28, desc, muted_argb, 1);
+        win_line(x, y + h - 1, x + w, y + h - 1, 1, border_argb);
+        return 1;
+    }
+}

@@ -1,0 +1,32 @@
+// Composant StatCard UI/UX (Engine.StatCard) : carte KPI Dashboard avec valeur et badge de tendance.
+module Engine.StatCard {
+    pub fn draw_stat_card(
+        x : int,
+        y : int,
+        w : int,
+        h : int,
+        title : str,
+        value_text : str,
+        delta_text : str,
+        positive : int,
+        bg_argb : int,
+        border_argb : int,
+        fg_argb : int,
+        muted_argb : int
+    ) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        win_shadow_rect(x, y, w, h, 10, 10, 0x45000000);
+        win_rounded_rect(x, y, w, h, 10, border_argb);
+        if (w > 2 && h > 2) {
+            win_rounded_rect(x + 1, y + 1, w - 2, h - 2, 9, bg_argb);
+        }
+        win_text(x + 16, y + 14, title, muted_argb, 1);
+        win_text(x + 16, y + 40, value_text, fg_argb, 3);
+        let dcol = 0xFFEF4444;
+        if (positive != 0) { dcol = 0xFF22C55E; }
+        let dw = win_text_width(delta_text, 1) + 16;
+        win_rounded_rect(x + w - dw - 14, y + 14, dw, 22, 11, 0x22FFFFFF);
+        win_text(x + w - dw - 6, y + 18, delta_text, dcol, 1);
+        return 1;
+    }
+}

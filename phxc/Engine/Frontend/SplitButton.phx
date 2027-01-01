@@ -1,0 +1,28 @@
+// Composant SplitButton UI/UX (Engine.SplitButton) : bouton à action principale + menu déroulant.
+module Engine.SplitButton {
+    pub fn draw_split_button(
+        x : int,
+        y : int,
+        w : int,
+        h : int,
+        label_text : str,
+        bg_argb : int,
+        div_argb : int,
+        fg_argb : int,
+        clicked_mask : int
+    ) -> int {
+        if (w <= 40 || h <= 0) { return 0; }
+        let drop_w = 28;
+        win_rounded_rect(x, y, w, h, 8, bg_argb);
+        win_line(x + w - drop_w, y + 4, x + w - drop_w, y + h - 4, 1, div_argb);
+        win_text(x + 14, y + (h / 2) - 7, label_text, fg_argb, 1);
+        win_text(x + w - 18, y + (h / 2) - 7, "v", fg_argb, 1);
+        let mx = win_mx();
+        let my = win_my();
+        if ((clicked_mask & 1) != 0 && mx >= x && my >= y && mx < x + w && my < y + h) {
+            if (mx >= x + w - drop_w) { return 2; }
+            return 1;
+        }
+        return 0;
+    }
+}

@@ -1,0 +1,20 @@
+// Composant SplitView UI/UX (Engine.SplitView) : disposition à 2 panneaux redimensionnables.
+module Engine.SplitView {
+    pub fn clamp_split(split_px : int, min_left : int, min_right : int, total_w : int) -> int {
+        if (total_w <= 0) { return 0; }
+        let s = split_px;
+        if (s < min_left) { s = min_left; }
+        if (total_w > min_right && s > total_w - min_right) { s = total_w - min_right; }
+        return s;
+    }
+
+    pub fn right_pane_x(origin_x : int, left_w : int, divider_w : int) -> int {
+        return origin_x + left_w + divider_w;
+    }
+
+    pub fn right_pane_w(total_w : int, left_w : int, divider_w : int) -> int {
+        let rw = total_w - left_w - divider_w;
+        if (rw < 0) { return 0; }
+        return rw;
+    }
+}

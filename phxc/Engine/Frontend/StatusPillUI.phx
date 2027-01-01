@@ -1,0 +1,12 @@
+// Composant StatusPillUI (Engine.StatusPillUI) : pastille de statut système compacte.
+module Engine.StatusPillUI {
+    pub fn draw_status_pill(x : int, y : int, label_text : str, dot_col : int, bg_argb : int, fg_argb : int) -> int {
+        let tw = win_text_width(label_text, 1);
+        let w = tw + 30;
+        let h = 24;
+        win_rounded_rect(x, y, w, h, 12, bg_argb);
+        win_circle(x + 12, y + 12, 4, dot_col);
+        win_text(x + 22, y + 5, label_text, fg_argb, 1);
+        return w;
+    }
+}
