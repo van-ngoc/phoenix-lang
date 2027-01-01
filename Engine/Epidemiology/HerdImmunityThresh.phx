@@ -1,0 +1,7 @@
+module Engine.Epidemiology.HerdImmunityThresh {
+    // Herd immunity threshold in permille: 1 - 1/R0 (r0_pm in permille, 2500 = 2.50)
+    pub fn hit_permille(r0_pm: int) -> int {
+        if (r0_pm <= 1000) { return 0; }
+        return ((r0_pm - 1000) * 1000) / r0_pm;
+    }
+}

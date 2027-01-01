@@ -1,0 +1,7 @@
+module Engine.Epidemiology.DoublingTimeDays {
+    // Epidemic doubling time in days from daily growth rate in basis points (bps)
+    pub fn doubling_days(daily_growth_bps: int) -> int {
+        if (daily_growth_bps <= 0) { return 0; }
+        return 6931 / daily_growth_bps;
+    }
+}

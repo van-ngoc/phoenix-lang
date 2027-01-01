@@ -1,0 +1,13 @@
+module Engine.Epidemiology.SIRStepModel {
+    // Discrete SIR step: compute next infected count from S, I, total N, beta (permille), gamma (permille)
+    pub fn next_infected(s: int, inf: int, pop_n: int, beta_pm: int, gamma_pm: int) -> int {
+        if (pop_n <= 0 || inf <= 0 || s < 0) { return 0; }
+        let new_cases: int = (beta_pm * s * inf) / (1000 * pop_n);
+        if (new_cases > s) { new_cases = s; }
+        let recov: int = (gamma_pm * inf) / 1000;
+        let next_i: int = inf + new_cases - recov;
+        if (next_i < 0) { return 0; }
+        if (next_i > pop_n) { return pop_n; }
+        return next_i;
+    }
+}

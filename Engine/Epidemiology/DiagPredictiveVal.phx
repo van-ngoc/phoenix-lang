@@ -1,0 +1,10 @@
+module Engine.Epidemiology.DiagPredictiveVal {
+    // Bayesian Positive Predictive Value (PPV) in permille [0..1000]
+    pub fn ppv_permille(sens_pm: int, spec_pm: int, prev_pm: int) -> int {
+        if (sens_pm <= 0 || prev_pm <= 0) { return 0; }
+        let tp: int = sens_pm * prev_pm;
+        let fp: int = (1000 - spec_pm) * (1000 - prev_pm);
+        if ((tp + fp) <= 0) { return 0; }
+        return (tp * 1000) / (tp + fp);
+    }
+}
