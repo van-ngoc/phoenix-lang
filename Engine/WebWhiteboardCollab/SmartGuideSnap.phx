@@ -1,0 +1,12 @@
+module Engine.WebWhiteboardCollab.SmartGuideSnap {
+    pub fn snap_to_guide(pos: int, guide_pos: int, snap_dist: int) -> int {
+        let diff: int = pos - guide_pos;
+        if (diff < 0) {
+            diff = -diff;
+        }
+        if (diff <= snap_dist) {
+            return guide_pos;
+        }
+        return pos;
+    }
+}

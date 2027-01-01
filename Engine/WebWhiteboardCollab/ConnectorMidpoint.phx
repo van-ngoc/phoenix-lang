@@ -1,0 +1,9 @@
+module Engine.WebWhiteboardCollab.ConnectorMidpoint {
+    pub fn box_right_anchor_x(x: int, w: int) -> int {
+        return x + w;
+    }
+
+    pub fn box_center_y(y: int, h: int) -> int {
+        return y + (h / 2);
+    }
+}

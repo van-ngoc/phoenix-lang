@@ -1,0 +1,17 @@
+module Engine.WebWorkflowBuilder.NodeRetryDelay {
+    pub fn retry_wait_ms(attempt: int, base_ms: int, is_exponential: int) -> int {
+        if (attempt <= 0) {
+            return 0;
+        }
+        if (is_exponential == 0) {
+            return base_ms * attempt;
+        }
+        let mult: int = 1;
+        let i: int = 1;
+        while (i < attempt) {
+            mult = mult * 2;
+            i = i + 1;
+        }
+        return base_ms * mult;
+    }
+}

@@ -1,0 +1,5 @@
+module Engine.WebWorkflowBuilder.NodePortPosition {
+    pub fn port_y_px(node_top_y: int, header_h: int, port_idx: int, port_step_h: int) -> int {
+        return node_top_y + header_h + (port_idx * port_step_h);
+    }
+}

@@ -1,0 +1,13 @@
+module Engine.WebWorkflowBuilder.BezierEdgeControl {
+    pub fn control_offset_px(dx: int, min_offset: int) -> int {
+        let abs_dx: int = dx;
+        if (abs_dx < 0) {
+            abs_dx = -abs_dx;
+        }
+        let half: int = abs_dx / 2;
+        if (half < min_offset) {
+            return min_offset;
+        }
+        return half;
+    }
+}

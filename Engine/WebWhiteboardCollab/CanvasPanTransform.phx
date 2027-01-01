@@ -1,0 +1,8 @@
+module Engine.WebWhiteboardCollab.CanvasPanTransform {
+    pub fn screen_to_world(screen_px: int, pan_px: int, zoom_pm: int) -> int {
+        if (zoom_pm <= 0) {
+            return screen_px - pan_px;
+        }
+        return ((screen_px - pan_px) * 1000) / zoom_pm;
+    }
+}

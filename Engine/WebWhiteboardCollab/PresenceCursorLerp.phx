@@ -1,0 +1,5 @@
+module Engine.WebWhiteboardCollab.PresenceCursorLerp {
+    pub fn lerp_coord(cur: int, target: int, alpha_pm: int) -> int {
+        return cur + (((target - cur) * alpha_pm) / 1000);
+    }
+}
