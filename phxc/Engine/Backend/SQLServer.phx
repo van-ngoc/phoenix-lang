@@ -1,0 +1,110 @@
+module Engine.Backend.SQLServer {
+    // --- 1. Query Planner & Cost Model ---
+    // Sequential scan vs index scan cost comparison (1=index_scan, 0=seq_scan)
+    pub fn prefer_index_scan(total_rows: int, selectivity_permille: int, index_height: int) -> int {
+        if (total_rows <= 0) {
+            return 0;
+        }
+        let seq_cost: int = total_rows / 10;
+        if (seq_cost < 1) { seq_cost = 1; }
+        let matched_rows: int = (total_rows * selectivity_permille) / 1000;
+        let idx_cost: int = index_height * 4 + matched_rows;
+        if (idx_cost < seq_cost) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Join strategy: 0=nested_loop, 1=hash_join
+    pub fn select_join_strategy(left_rows: int, right_rows: int, work_mem_rows: int) -> int {
+        if (left_rows <= 100 && right_rows <= 100) {
+            return 0;
+        }
+        let smaller: int = left_rows;
+        if (right_rows < smaller) {
+            smaller = right_rows;
+        }
+        if (smaller <= work_mem_rows) {
+            return 1;
+        }
+        return 1;
+    }
+
+    // --- 2. Buffer Pool & Page Cache ---
+    pub fn buffer_hit_ratio_permille(buffer_hits: int, disk_reads: int) -> int {
+        let total: int = buffer_hits + disk_reads;
+        if (total <= 0) {
+            return 0;
+        }
+        return (buffer_hits * 1000) / total;
+    }
+
+    pub fn dirty_flush_needed(dirty_pages: int, total_pages: int, max_dirty_permille: int) -> int {
+        if (total_pages <= 0) {
+            return 0;
+        }
+        if ((dirty_pages * 1000) / total_pages >= max_dirty_permille) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // --- 3. WAL (Write-Ahead Log) & Checkpoints ---
+    pub fn wal_segments_needed(wal_bytes: int, segment_size_bytes: int) -> int {
+        if (wal_bytes <= 0 || segment_size_bytes <= 0) {
+            return 0;
+        }
+        return (wal_bytes + segment_size_bytes - 1) / segment_size_bytes;
+    }
+
+    pub fn should_checkpoint_wal(wal_bytes_since_ckpt: int, max_wal_bytes: int, elapsed_sec: int, ckpt_timeout_sec: int) -> int {
+        if (wal_bytes_since_ckpt >= max_wal_bytes) {
+            return 1;
+        }
+        if (elapsed_sec >= ckpt_timeout_sec) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // --- 4. Lock Manager & MVCC Visibility ---
+    // Lock modes: 0=NONE, 1=SHARED, 2=EXCLUSIVE
+    pub fn is_lock_compatible(held_mode: int, requested_mode: int) -> int {
+        if (held_mode == 0 || requested_mode == 0) {
+            return 1;
+        }
+        if (held_mode == 1 && requested_mode == 1) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // MVCC snapshot visibility: xmin <= snapshot_xmax and (xmax == 0 || xmax > snapshot_xmax)
+    pub fn is_tuple_visible(xmin: int, xmax: int, snapshot_xmax: int) -> int {
+        if (xmin > snapshot_xmax) {
+            return 0;
+        }
+        if (xmax == 0 || xmax > snapshot_xmax) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // --- 5. Wire Protocol & Statement Timeout ---
+    pub fn is_query_timed_out(elapsed_ms: int, statement_timeout_ms: int) -> int {
+        if (statement_timeout_ms <= 0) {
+            return 0;
+        }
+        if (elapsed_ms >= statement_timeout_ms) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn validate_wire_packet_bytes(packet_bytes: int, max_packet_bytes: int) -> int {
+        if (packet_bytes < 0 || packet_bytes > max_packet_bytes) {
+            return 0;
+        }
+        return 1;
+    }
+}

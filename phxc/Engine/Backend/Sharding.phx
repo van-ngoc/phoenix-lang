@@ -1,0 +1,42 @@
+module Engine.Backend.Sharding {
+    // Hash-based shard routing
+    pub fn shard_for_key(key_hash: int, shard_count: int) -> int {
+        if (shard_count <= 0) {
+            return 0;
+        }
+        let h: int = key_hash;
+        if (h < 0) {
+            h = -h;
+        }
+        return h % shard_count;
+    }
+
+    // Range-based shard routing (uniform range_size per shard)
+    pub fn range_shard(id: int, range_size: int, shard_count: int) -> int {
+        if (shard_count <= 1 || range_size <= 0 || id <= 0) {
+            return 0;
+        }
+        let idx: int = id / range_size;
+        if (idx >= shard_count) {
+            return shard_count - 1;
+        }
+        return idx;
+    }
+
+    // Replica node index for replica_idx in [0, replication_factor)
+    pub fn replica_node(primary_shard: int, replica_idx: int, node_count: int) -> int {
+        if (node_count <= 0) {
+            return 0;
+        }
+        return (primary_shard + replica_idx) % node_count;
+    }
+
+    // Rebalance delta: target items per shard minus current
+    pub fn rebalance_delta(total_items: int, shard_count: int, current_items: int) -> int {
+        if (shard_count <= 0) {
+            return 0;
+        }
+        let target: int = total_items / shard_count;
+        return target - current_items;
+    }
+}

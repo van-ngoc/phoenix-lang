@@ -1,0 +1,41 @@
+module Engine.Backend.Scheduler {
+    // Next aligned run timestamp for a fixed interval
+    pub fn next_run_ts(last_run_ts: int, interval_sec: int, now: int) -> int {
+        if (interval_sec <= 0) {
+            return now;
+        }
+        let next: int = last_run_ts + interval_sec;
+        if (next <= now) {
+            let missed: int = (now - last_run_ts) / interval_sec;
+            return last_run_ts + (missed + 1) * interval_sec;
+        }
+        return next;
+    }
+
+    pub fn is_due(next_run_ts_val: int, now: int) -> int {
+        if (now >= next_run_ts_val) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Misfire policy: 1 if within grace_sec, 0 if skipped
+    pub fn should_misfire_run(scheduled_ts: int, now: int, grace_sec: int) -> int {
+        if (now < scheduled_ts) {
+            return 0;
+        }
+        if (now - scheduled_ts <= grace_sec) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Deterministic jitter offset in [0, max_jitter_sec)
+    pub fn jitter_sec(job_id: int, max_jitter_sec: int) -> int {
+        if (max_jitter_sec <= 0) {
+            return 0;
+        }
+        let j: int = (job_id * 2654435761) & 2147483647;
+        return j % max_jitter_sec;
+    }
+}

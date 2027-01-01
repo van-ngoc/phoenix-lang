@@ -1,0 +1,31 @@
+module Engine.Backend.SearchEngine {
+    // Simplified integer BM25 term score (scaled by 1000)
+    // tf=term freq, doc_len, avg_doc_len, idf_milli
+    pub fn bm25_term_milli(tf: int, doc_len: int, avg_doc_len: int, idf_milli: int) -> int {
+        if (tf <= 0 || doc_len <= 0 || avg_doc_len <= 0) {
+            return 0;
+        }
+        // k1=1.2 (1200 milli), b=0.75 (750 milli) -> norm = 250 + 750 * doc_len / avg_doc_len
+        let norm_milli: int = 250 + (750 * doc_len) / avg_doc_len;
+        let denom: int = tf * 1000 + (1200 * norm_milli) / 1000;
+        if (denom <= 0) {
+            return 0;
+        }
+        let num: int = tf * 2200;
+        return (idf_milli * num) / denom;
+    }
+
+    pub fn clamp_facets(requested: int, max_facets: int) -> int {
+        if (requested <= 0) { return 0; }
+        if (requested > max_facets) { return max_facets; }
+        return requested;
+    }
+
+    pub fn boost_recency_milli(base_score_milli: int, age_days: int, decay_per_day_milli: int) -> int {
+        let penalty: int = age_days * decay_per_day_milli;
+        if (penalty >= base_score_milli) {
+            return 0;
+        }
+        return base_score_milli - penalty;
+    }
+}

@@ -1,0 +1,22 @@
+module Engine.Backend.SSEEngine {
+    // Replay events starting after last_event_id
+    pub fn missed_event_count(latest_event_id: int, last_event_id: int) -> int {
+        if (latest_event_id <= last_event_id) {
+            return 0;
+        }
+        return latest_event_id - last_event_id;
+    }
+
+    pub fn should_send_keepalive(last_emit_ms: int, keepalive_ms: int, now_ms: int) -> int {
+        if (now_ms >= last_emit_ms + keepalive_ms) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn clamp_retry_ms(retry_ms: int, min_ms: int, max_ms: int) -> int {
+        if (retry_ms < min_ms) { return min_ms; }
+        if (retry_ms > max_ms) { return max_ms; }
+        return retry_ms;
+    }
+}

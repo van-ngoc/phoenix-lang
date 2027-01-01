@@ -1,0 +1,46 @@
+// Moteur Runtime (Engine.Runtime) : VM/natif, quotas mémoire/pile, sandbox, budget de tick et traps.
+module Engine.Runtime {
+    pub fn mode_vm() -> int { return 1; }
+    pub fn mode_native_elf() -> int { return 2; }
+    pub fn mode_sandbox() -> int { return 3; }
+
+    pub fn state_booting() -> int { return 0; }
+    pub fn state_running() -> int { return 1; }
+    pub fn state_paused() -> int { return 2; }
+    pub fn state_halted() -> int { return 3; }
+
+    pub fn heap_can_alloc(used_kb : int, req_kb : int, limit_kb : int) -> int {
+        if (used_kb < 0 || req_kb <= 0 || limit_kb <= 0) { return 0; }
+        if (req_kb > limit_kb - used_kb) { return 0; }
+        return 1;
+    }
+
+    pub fn gc_or_compact_needed(used_kb : int, limit_kb : int, threshold_milli : int) -> int {
+        if (used_kb <= 0 || limit_kb <= 0 || threshold_milli <= 0) { return 0; }
+        let ratio = (used_kb * 1000) / limit_kb;
+        if (ratio >= threshold_milli) { return 1; }
+        return 0;
+    }
+
+    pub fn stack_depth_ok(depth : int, max_depth : int) -> int {
+        if (depth < 0 || max_depth <= 0 || depth >= max_depth) { return 0; }
+        return 1;
+    }
+
+    pub fn tick_budget_ok(elapsed_us : int, max_tick_us : int) -> int {
+        if (elapsed_us < 0 || max_tick_us <= 0 || elapsed_us > max_tick_us) { return 0; }
+        return 1;
+    }
+
+    pub fn sandbox_action_allowed(is_sandboxed : int, needs_net : int, net_whitelisted : int, needs_fs_write : int, fs_whitelisted : int) -> int {
+        if (is_sandboxed == 0) { return 1; }
+        if (needs_net != 0 && net_whitelisted == 0) { return 0; }
+        if (needs_fs_write != 0 && fs_whitelisted == 0) { return 0; }
+        return 1;
+    }
+
+    pub fn exit_code_for_trap(trap_id : int) -> int {
+        if (trap_id <= 0) { return 0; }
+        return trap_id;
+    }
+}

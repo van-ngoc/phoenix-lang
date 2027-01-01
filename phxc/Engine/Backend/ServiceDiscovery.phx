@@ -1,0 +1,26 @@
+module Engine.Backend.ServiceDiscovery {
+    // Instance lease active if now < last_heartbeat + ttl_sec
+    pub fn is_instance_alive(last_heartbeat: int, ttl_sec: int, now: int) -> int {
+        if (now >= last_heartbeat && now < last_heartbeat + ttl_sec) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Zone-aware routing: prefer same zone if healthy_in_zone > 0
+    pub fn prefer_local_zone(healthy_in_local_zone: int, total_healthy: int) -> int {
+        if (healthy_in_local_zone > 0) {
+            return 1;
+        }
+        if (total_healthy > 0) {
+            return 0;
+        }
+        return -1;
+    }
+
+    pub fn registration_ttl_clamped(requested_ttl: int, min_ttl: int, max_ttl: int) -> int {
+        if (requested_ttl < min_ttl) { return min_ttl; }
+        if (requested_ttl > max_ttl) { return max_ttl; }
+        return requested_ttl;
+    }
+}
