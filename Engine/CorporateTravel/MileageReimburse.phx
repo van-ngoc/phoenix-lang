@@ -1,0 +1,10 @@
+module Engine.CorporateTravel.MileageReimburse {
+    // Two-tier corporate mileage reimbursement in cents
+    pub fn reimburse_cents(km: int, tier_km: int, rate1_cents: int, rate2_cents: int) -> int {
+        if (km <= 0 || rate1_cents <= 0) { return 0; }
+        if (km <= tier_km || tier_km <= 0) {
+            return km * rate1_cents;
+        }
+        return (tier_km * rate1_cents) + ((km - tier_km) * rate2_cents);
+    }
+}

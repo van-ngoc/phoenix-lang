@@ -1,0 +1,14 @@
+module Engine.CorporateTravel.TravelCarbonCap {
+    // Business trip CO2 emissions in grams (mode_g_per_km: e.g. 14=TGV, 250=flight)
+    pub fn trip_co2_g(dist_km: int, mode_g_per_km: int) -> int {
+        if (dist_km <= 0 || mode_g_per_km <= 0) { return 0; }
+        return dist_km * mode_g_per_km;
+    }
+
+    // Check if trip emissions stay within team carbon budget
+    pub fn within_carbon_budget(dist_km: int, mode_g_per_km: int, budget_g: int) -> int {
+        if (budget_g <= 0) { return 0; }
+        if (trip_co2_g(dist_km, mode_g_per_km) <= budget_g) { return 1; }
+        return 0;
+    }
+}

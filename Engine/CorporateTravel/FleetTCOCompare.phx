@@ -1,0 +1,11 @@
+module Engine.CorporateTravel.FleetTCOCompare {
+    // Corporate fleet Total Cost of Ownership (TCO) over lease duration in cents
+    pub fn lease_tco_cents(monthly_lease: int, months: int, energy_yr: int, maint_yr: int, residual_credit: int) -> int {
+        if (months <= 0 || monthly_lease < 0) { return 0; }
+        let lease_tot: int = monthly_lease * months;
+        let op_tot: int = ((energy_yr + maint_yr) * months) / 12;
+        let tco: int = lease_tot + op_tot - residual_credit;
+        if (tco < 0) { return 0; }
+        return tco;
+    }
+}
