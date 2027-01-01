@@ -1,0 +1,16 @@
+module Engine.WebSecurity.RateLimitSliding {
+    // Sliding Window Counter weighted request estimate
+    pub fn weighted_count(prev_win_cnt: int, curr_win_cnt: int, elapsed_pct: int) -> int {
+        let weight: int = 100 - elapsed_pct;
+        if (weight < 0) { weight = 0; }
+        return ((prev_win_cnt * weight) / 100) + curr_win_cnt;
+    }
+
+    // API rate limit admission check
+    pub fn is_rate_allowed(weighted_cnt: int, limit: int) -> int {
+        if (weighted_cnt < limit) {
+            return 1;
+        }
+        return 0;
+    }
+}

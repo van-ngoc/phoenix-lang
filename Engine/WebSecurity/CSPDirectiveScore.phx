@@ -1,0 +1,6 @@
+module Engine.WebSecurity.CSPDirectiveScore {
+    // Content-Security-Policy hardening score [0..100]
+    pub fn csp_score(has_default_none: int, has_script_self: int, no_unsafe_inline: int, has_object_none: int) -> int {
+        return (has_default_none * 25) + (has_script_self * 25) + (no_unsafe_inline * 30) + (has_object_none * 20);
+    }
+}

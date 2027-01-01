@@ -1,0 +1,9 @@
+module Engine.WebSecurity.JWTExpClockSkew {
+    // JWT nbf/exp claim validation with allowed clock skew in seconds
+    pub fn is_jwt_time_valid(now_ts: int, nbf_ts: int, exp_ts: int, skew_s: int) -> int {
+        if ((now_ts + skew_s) >= nbf_ts && (now_ts - skew_s) < exp_ts) {
+            return 1;
+        }
+        return 0;
+    }
+}
