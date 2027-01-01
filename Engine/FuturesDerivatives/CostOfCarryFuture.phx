@@ -1,0 +1,7 @@
+module Engine.FuturesDerivatives.CostOfCarryFuture {
+    // Theoretical equity index / commodity futures fair price via cost-of-carry (ACT/365)
+    pub fn fair_future_price(spot: int, rf_bps: int, div_bps: int, days: int) -> int {
+        if (spot <= 0 || days <= 0) { return spot; }
+        return spot + ((spot * (rf_bps - div_bps) * days) / 3650000);
+    }
+}

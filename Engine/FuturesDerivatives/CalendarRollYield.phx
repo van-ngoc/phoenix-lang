@@ -1,0 +1,7 @@
+module Engine.FuturesDerivatives.CalendarRollYield {
+    // Futures calendar roll yield in basis points (positive=backwardation, negative=contango)
+    pub fn roll_yield_bps(near_price: int, far_price: int) -> int {
+        if (near_price <= 0 || far_price <= 0) { return 0; }
+        return ((near_price - far_price) * 10000) / near_price;
+    }
+}

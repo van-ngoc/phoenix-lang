@@ -1,0 +1,7 @@
+module Engine.FuturesDerivatives.MarginVariationMtM {
+    // Daily futures Mark-to-Market variation margin in cents (signed contracts: +long, -short)
+    pub fn variation_margin_cents(contracts: int, mult: int, prev_settle_cents: int, curr_settle_cents: int) -> int {
+        if (mult <= 0) { return 0; }
+        return contracts * mult * (curr_settle_cents - prev_settle_cents);
+    }
+}

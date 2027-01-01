@@ -1,0 +1,8 @@
+module Engine.FuturesDerivatives.BetaHedgeRatio {
+    // Optimal number of index futures contracts to beta-hedge an equity portfolio
+    pub fn hedge_contracts(port_val: int, port_beta_pm: int, fut_notional: int) -> int {
+        if (port_val <= 0 || port_beta_pm <= 0 || fut_notional <= 0) { return 0; }
+        let beta_val: int = (port_val * port_beta_pm) / 1000;
+        return (beta_val + (fut_notional / 2)) / fut_notional;
+    }
+}
