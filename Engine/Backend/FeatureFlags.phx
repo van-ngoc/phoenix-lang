@@ -1,0 +1,34 @@
+module Engine.Backend.FeatureFlags {
+    // Kill switch overrides everything; rollout_percent in 0..100
+    pub fn is_enabled(kill_switch: int, env_match: int, user_id: int, rollout_percent: int) -> int {
+        if (kill_switch != 0) {
+            return 0;
+        }
+        if (env_match == 0) {
+            return 0;
+        }
+        if (rollout_percent <= 0) {
+            return 0;
+        }
+        if (rollout_percent >= 100) {
+            return 1;
+        }
+        let u: int = user_id;
+        if (u < 0) {
+            u = -u;
+        }
+        let bucket: int = ((u * 2654435761) & 2147483647) % 100;
+        if (bucket < rollout_percent) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Environment bitmask check: 1=DEV, 2=STAGING, 4=PROD
+    pub fn matches_env(env_bit: int, allowed_env_mask: int) -> int {
+        if ((env_bit & allowed_env_mask) == env_bit && env_bit > 0) {
+            return 1;
+        }
+        return 0;
+    }
+}

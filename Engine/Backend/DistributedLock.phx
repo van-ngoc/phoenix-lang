@@ -1,0 +1,38 @@
+module Engine.Backend.DistributedLock {
+    // Lease validity: 1 if held by owner_id and now < expires_at
+    pub fn is_held(holder_id: int, owner_id: int, expires_at: int, now: int) -> int {
+        if (holder_id == 0 || holder_id != owner_id) {
+            return 0;
+        }
+        if (now < expires_at) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Can acquire if unheld (holder==0) or lease expired
+    pub fn can_acquire(holder_id: int, expires_at: int, now: int) -> int {
+        if (holder_id == 0) {
+            return 1;
+        }
+        if (now >= expires_at) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Monotonic fencing token validation
+    pub fn is_valid_fencing_token(token: int, last_seen_token: int) -> int {
+        if (token > last_seen_token) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn renew_expiry(now: int, lease_ttl_ms: int) -> int {
+        if (lease_ttl_ms <= 0) {
+            return now;
+        }
+        return now + lease_ttl_ms;
+    }
+}
