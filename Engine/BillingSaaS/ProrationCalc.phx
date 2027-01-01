@@ -1,0 +1,9 @@
+module Engine.BillingSaaS.ProrationCalc {
+    // Mid-cycle subscription upgrade/downgrade proration in cents
+    pub fn prorated_delta_cents(old_price: int, new_price: int, rem_days: int, total_days: int) -> int {
+        if (total_days <= 0 || rem_days <= 0) {
+            return 0;
+        }
+        return ((new_price - old_price) * rem_days) / total_days;
+    }
+}

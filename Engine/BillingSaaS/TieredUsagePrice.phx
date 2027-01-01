@@ -1,0 +1,9 @@
+module Engine.BillingSaaS.TieredUsagePrice {
+    // Metered usage billing in cents above included free quota
+    pub fn billable_cents(units: int, free_quota: int, unit_cents: int) -> int {
+        if (units <= free_quota || unit_cents <= 0) {
+            return 0;
+        }
+        return (units - free_quota) * unit_cents;
+    }
+}

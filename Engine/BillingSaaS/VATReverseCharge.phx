@@ -1,0 +1,9 @@
+module Engine.BillingSaaS.VATReverseCharge {
+    // VAT amount in cents (0 if B2B reverse charge applies)
+    pub fn vat_amount_cents(net_cents: int, vat_bps: int, is_reverse_charge: int) -> int {
+        if (is_reverse_charge == 1 || net_cents <= 0 || vat_bps <= 0) {
+            return 0;
+        }
+        return (net_cents * vat_bps) / 10000;
+    }
+}
