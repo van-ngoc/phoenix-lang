@@ -1,0 +1,9 @@
+module Engine.MediaPublishing.RoyaltyAdvanceRecoup {
+    // Author royalty payable in cents after recouping unearned advance
+    pub fn royalty_payable_cents(net_sales_cents: int, royalty_bps: int, unrecouped_adv_cents: int) -> int {
+        if (net_sales_cents <= 0 || royalty_bps <= 0) { return 0; }
+        let earned: int = (net_sales_cents * royalty_bps) / 10000;
+        if (earned <= unrecouped_adv_cents) { return 0; }
+        return earned - unrecouped_adv_cents;
+    }
+}

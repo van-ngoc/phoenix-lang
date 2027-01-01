@@ -1,0 +1,8 @@
+module Engine.MediaPublishing.PaywallMeterGate {
+    // Metered paywall access check (1=unlocked, 0=paywall triggered)
+    pub fn is_article_unlocked(articles_read: int, free_quota: int, is_subscriber: int) -> int {
+        if (is_subscriber == 1) { return 1; }
+        if (articles_read < free_quota) { return 1; }
+        return 0;
+    }
+}

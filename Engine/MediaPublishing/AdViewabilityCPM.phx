@@ -1,0 +1,9 @@
+module Engine.MediaPublishing.AdViewabilityCPM {
+    // Net programmatic ad revenue in cents after fill-rate (bps) and viewability (bps)
+    pub fn effective_ad_rev_cents(requests: int, fill_bps: int, view_bps: int, cpm_cents: int) -> int {
+        if (requests <= 0 || fill_bps <= 0 || view_bps <= 0 || cpm_cents <= 0) { return 0; }
+        let filled: int = (requests * fill_bps) / 10000;
+        let viewable: int = (filled * view_bps) / 10000;
+        return (viewable * cpm_cents) / 1000;
+    }
+}

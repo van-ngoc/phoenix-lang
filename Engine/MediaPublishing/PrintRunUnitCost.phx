@@ -1,0 +1,7 @@
+module Engine.MediaPublishing.PrintRunUnitCost {
+    // Unit print cost per copy in cents (fixed press setup + variable run cost)
+    pub fn unit_print_cents(setup_cents: int, var_cents_per_copy: int, copies: int) -> int {
+        if (copies <= 0 || setup_cents < 0 || var_cents_per_copy < 0) { return 0; }
+        return (setup_cents + (copies * var_cents_per_copy)) / copies;
+    }
+}
