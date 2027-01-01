@@ -1,0 +1,10 @@
+module Engine.WebSEOIndexing.CrawlBudgetRate {
+    // Daily search-engine crawl budget in pages given host RPS cap and response latency (ms)
+    pub fn daily_pages_budget(max_rps: int, avg_resp_ms: int) -> int {
+        if (max_rps <= 0 || avg_resp_ms <= 0) { return 0; }
+        let eff_rps: int = 1000 / avg_resp_ms;
+        if (eff_rps > max_rps) { eff_rps = max_rps; }
+        if (eff_rps <= 0) { eff_rps = 1; }
+        return eff_rps * 86400;
+    }
+}

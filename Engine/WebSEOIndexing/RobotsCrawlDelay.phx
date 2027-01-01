@@ -1,0 +1,7 @@
+module Engine.WebSEOIndexing.RobotsCrawlDelay {
+    // Returns 1 if crawler respects robots.txt Crawl-delay directive in seconds
+    pub fn can_crawl_now(now_ms: int, last_fetch_ms: int, crawl_delay_sec: int) -> int {
+        if ((now_ms - last_fetch_ms) >= (crawl_delay_sec * 1000)) { return 1; }
+        return 0;
+    }
+}
