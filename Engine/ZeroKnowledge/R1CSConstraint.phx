@@ -1,0 +1,11 @@
+module Engine.ZeroKnowledge.R1CSConstraint {
+    // R1CS rank-1 constraint check: (A*s) * (B*s) == (C*s) mod p
+    pub fn is_r1cs_satisfied(a_dot_s: int, b_dot_s: int, c_dot_s: int, p: int) -> int {
+        let lhs: int = ((a_dot_s * b_dot_s) % p + p) % p;
+        let rhs: int = ((c_dot_s % p) + p) % p;
+        if (lhs == rhs) {
+            return 1;
+        }
+        return 0;
+    }
+}

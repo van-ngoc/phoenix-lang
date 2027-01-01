@@ -1,0 +1,9 @@
+module Engine.ZeroKnowledge.PolyEvalHorner {
+    // Horner evaluation of quadratic polynomial (c2*x^2 + c1*x + c0) mod p
+    pub fn eval_quad_mod(c2: int, c1: int, c0: int, x: int, p: int) -> int {
+        let acc: int = ((c2 * x) + c1) % p;
+        let res: int = ((acc * x) + c0) % p;
+        if (res < 0) { res = res + p; }
+        return res;
+    }
+}

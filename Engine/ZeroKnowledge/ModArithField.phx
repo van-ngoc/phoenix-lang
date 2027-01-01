@@ -1,0 +1,15 @@
+module Engine.ZeroKnowledge.ModArithField {
+    // Finite field addition: (a + b) mod p
+    pub fn add_mod(a: int, b: int, p: int) -> int {
+        let r: int = (a + b) % p;
+        if (r < 0) { r = r + p; }
+        return r;
+    }
+
+    // Finite field multiplication: (a * b) mod p
+    pub fn mul_mod(a: int, b: int, p: int) -> int {
+        let r: int = (a * b) % p;
+        if (r < 0) { r = r + p; }
+        return r;
+    }
+}

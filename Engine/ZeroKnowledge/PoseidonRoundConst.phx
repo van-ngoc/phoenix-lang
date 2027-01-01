@@ -1,0 +1,15 @@
+module Engine.ZeroKnowledge.PoseidonRoundConst {
+    // Poseidon ZK-friendly S-box: x^5 mod p
+    pub fn sbox_x5_mod(x: int, p: int) -> int {
+        let x2: int = (x * x) % p;
+        let x4: int = (x2 * x2) % p;
+        let x5: int = (x4 * x) % p;
+        if (x5 < 0) { x5 = x5 + p; }
+        return x5;
+    }
+
+    // Total non-linear S-box operations in Poseidon permutation
+    pub fn total_sbox_ops(width_t: int, r_full: int, r_partial: int) -> int {
+        return (width_t * r_full) + r_partial;
+    }
+}
