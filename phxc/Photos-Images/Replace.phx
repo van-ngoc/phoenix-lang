@@ -1,0 +1,27 @@
+// Module standard Replace (phxc/Replace.phx) : remplacement de plage, remplacer tout et recalcul du curseur.
+module Replace {
+    pub fn can_replace(has_match : int, readonly : int) -> int {
+        if (has_match == 0 || readonly != 0) { return 0; }
+        return 1;
+    }
+
+    pub fn new_len_after_replace(total_len : int, sel_start : int, sel_end : int, repl_len : int) -> int {
+        if (total_len < 0 || sel_start < 0 || sel_end < sel_start || sel_end > total_len || repl_len < 0) {
+            return total_len;
+        }
+        return total_len - (sel_end - sel_start) + repl_len;
+    }
+
+    pub fn new_cursor_after_replace(sel_start : int, repl_len : int) -> int {
+        if (sel_start < 0) { return 0; }
+        if (repl_len < 0) { return sel_start; }
+        return sel_start + repl_len;
+    }
+
+    pub fn replace_all_new_len(total_len : int, count : int, old_len : int, new_len : int) -> int {
+        if (total_len < 0 || count <= 0 || old_len <= 0 || new_len < 0) { return total_len; }
+        let res = total_len + (count * (new_len - old_len));
+        if (res < 0) { return 0; }
+        return res;
+    }
+}

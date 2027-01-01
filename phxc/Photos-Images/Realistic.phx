@@ -1,0 +1,59 @@
+// Module standard Realistic (phxc/Realistic.phx) : rendu photoréaliste PBR (Fresnel Schlick, Lambert, atténuation quadratique, ACES filmic, rugosité GGX et F0 métallique).
+module Realistic {
+    pub fn clamp_milli(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 1000) { return 1000; }
+        return v;
+    }
+
+    pub fn clamp_u8(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 255) { return 255; }
+        return v;
+    }
+
+    pub fn fresnel_schlick_milli(f0_milli : int, cos_theta_milli : int) -> int {
+        let f0 = Realistic.clamp_milli(f0_milli);
+        let c = Realistic.clamp_milli(cos_theta_milli);
+        let u = 1000 - c;
+        let u2 = (u * u) / 1000;
+        let u4 = (u2 * u2) / 1000;
+        let u5 = (u4 * u) / 1000;
+        return Realistic.clamp_milli(f0 + (((1000 - f0) * u5) / 1000));
+    }
+
+    pub fn lambert_diffuse_milli(albedo_milli : int, ndotl_milli : int) -> int {
+        let a = Realistic.clamp_milli(albedo_milli);
+        let n = Realistic.clamp_milli(ndotl_milli);
+        return (a * n) / 1000;
+    }
+
+    pub fn inverse_square_falloff_milli(dist_milli : int) -> int {
+        if (dist_milli <= 0) { return 1000; }
+        let d2 = (dist_milli * dist_milli) / 1000;
+        return Realistic.clamp_milli(1000000 / (1000 + d2));
+    }
+
+    pub fn aces_tonemap_u8(hdr_milli : int) -> int {
+        let x = hdr_milli;
+        if (x <= 0) { return 0; }
+        if (x > 20000) { x = 20000; }
+        let a = (251 * x) / 100 + 30;
+        let num = (x * a) / 1000;
+        let b = (243 * x) / 100 + 590;
+        let den = (x * b) / 1000 + 140;
+        let mapped_milli = Realistic.clamp_milli((num * 1000) / den);
+        return Realistic.clamp_u8((mapped_milli * 255 + 500) / 1000);
+    }
+
+    pub fn roughness_to_alpha_milli(roughness_milli : int) -> int {
+        let r = Realistic.clamp_milli(roughness_milli);
+        return (r * r) / 1000;
+    }
+
+    pub fn metallic_f0_milli(albedo_milli : int, metallic_milli : int) -> int {
+        let a = Realistic.clamp_milli(albedo_milli);
+        let m = Realistic.clamp_milli(metallic_milli);
+        return 40 + (((a - 40) * m) / 1000);
+    }
+}

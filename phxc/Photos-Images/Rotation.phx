@@ -1,0 +1,63 @@
+// Module standard Rotation (phxc/Rotation.phx) : rotation 2D (rotations exactes 90°/180°/270°, rotation arbitraire autour d'un pivot, boîte englobante et angles).
+module Rotation {
+    pub fn abs_i(v : int) -> int {
+        if (v < 0) { return -v; }
+        return v;
+    }
+
+    pub fn normalize_deg(deg : int) -> int {
+        let m = deg % 360;
+        if (m < 0) { return m + 360; }
+        return m;
+    }
+
+    pub fn deg_to_mrad(deg : int) -> int {
+        return (deg * 17453) / 1000;
+    }
+
+    pub fn rot90_cw_x(x : int, y : int, width : int, height : int) -> int {
+        return height - 1 - y;
+    }
+
+    pub fn rot90_cw_y(x : int, y : int, width : int, height : int) -> int {
+        return x;
+    }
+
+    pub fn rot90_ccw_x(x : int, y : int, width : int, height : int) -> int {
+        return y;
+    }
+
+    pub fn rot90_ccw_y(x : int, y : int, width : int, height : int) -> int {
+        return width - 1 - x;
+    }
+
+    pub fn rot180_x(x : int, width : int) -> int {
+        return width - 1 - x;
+    }
+
+    pub fn rot180_y(y : int, height : int) -> int {
+        return height - 1 - y;
+    }
+
+    pub fn rotate_x_milli(x : int, y : int, px : int, py : int, cos_milli : int, sin_milli : int) -> int {
+        let dx = x - px;
+        let dy = y - py;
+        return px + ((dx * cos_milli - dy * sin_milli) / 1000);
+    }
+
+    pub fn rotate_y_milli(x : int, y : int, px : int, py : int, cos_milli : int, sin_milli : int) -> int {
+        let dx = x - px;
+        let dy = y - py;
+        return py + ((dx * sin_milli + dy * cos_milli) / 1000);
+    }
+
+    pub fn rotated_bbox_w_milli(w : int, h : int, cos_milli : int, sin_milli : int) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        return (w * Rotation.abs_i(cos_milli) + h * Rotation.abs_i(sin_milli)) / 1000;
+    }
+
+    pub fn rotated_bbox_h_milli(w : int, h : int, cos_milli : int, sin_milli : int) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        return (w * Rotation.abs_i(sin_milli) + h * Rotation.abs_i(cos_milli)) / 1000;
+    }
+}

@@ -1,0 +1,61 @@
+// Module standard Rectangles (phxc/Rectangles.phx) : rectangles 2D (bords, aire, périmètre, normalisation, bornage de points et rayon de coin).
+module Rectangles {
+    pub fn right(x : int, w : int) -> int { return x + w; }
+    pub fn bottom(y : int, h : int) -> int { return y + h; }
+
+    pub fn is_empty(w : int, h : int) -> int {
+        if (w <= 0 || h <= 0) { return 1; }
+        return 0;
+    }
+
+    pub fn area(w : int, h : int) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        return w * h;
+    }
+
+    pub fn perimeter(w : int, h : int) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        return 2 * (w + h);
+    }
+
+    pub fn normalize_x(x : int, w : int) -> int {
+        if (w < 0) { return x + w; }
+        return x;
+    }
+
+    pub fn normalize_w(w : int) -> int {
+        if (w < 0) { return -w; }
+        return w;
+    }
+
+    pub fn contains_point(px : int, py : int, rx : int, ry : int, rw : int, rh : int) -> int {
+        if (rw <= 0 || rh <= 0) { return 0; }
+        if (px >= rx && px < (rx + rw) && py >= ry && py < (ry + rh)) { return 1; }
+        return 0;
+    }
+
+    pub fn clamp_point_x(px : int, rx : int, rw : int) -> int {
+        if (rw <= 0) { return rx; }
+        let hi = rx + rw - 1;
+        if (px < rx) { return rx; }
+        if (px > hi) { return hi; }
+        return px;
+    }
+
+    pub fn clamp_point_y(py : int, ry : int, rh : int) -> int {
+        if (rh <= 0) { return ry; }
+        let hi = ry + rh - 1;
+        if (py < ry) { return ry; }
+        if (py > hi) { return hi; }
+        return py;
+    }
+
+    pub fn effective_corner_radius(r : int, w : int, h : int) -> int {
+        if (r <= 0 || w <= 0 || h <= 0) { return 0; }
+        let min_dim = w;
+        if (h < min_dim) { min_dim = h; }
+        let max_r = min_dim / 2;
+        if (r > max_r) { return max_r; }
+        return r;
+    }
+}
