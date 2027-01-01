@@ -1,0 +1,9 @@
+module Engine.WebDragDropDND.SortableInsertIndex {
+    // Computes insertion slot [0..item_count] in a vertical sortable drag-and-drop list
+    pub fn insert_index(pointer_y: int, list_top_y: int, item_h: int, item_count: int) -> int {
+        if (item_h <= 0 || item_count <= 0 || pointer_y <= list_top_y) { return 0; }
+        let idx: int = (pointer_y - list_top_y + (item_h / 2)) / item_h;
+        if (idx > item_count) { return item_count; }
+        return idx;
+    }
+}

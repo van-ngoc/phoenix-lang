@@ -1,0 +1,9 @@
+module Engine.WebDragDropDND.DragThresholdDist {
+    // Returns 1 when pointer movement exceeds drag activation hysteresis threshold (px)
+    pub fn is_drag_started(start_x: int, start_y: int, cur_x: int, cur_y: int, threshold_px: int) -> int {
+        let dx: int = cur_x - start_x;
+        let dy: int = cur_y - start_y;
+        if (((dx * dx) + (dy * dy)) >= (threshold_px * threshold_px)) { return 1; }
+        return 0;
+    }
+}

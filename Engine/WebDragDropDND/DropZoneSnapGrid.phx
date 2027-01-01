@@ -1,0 +1,8 @@
+module Engine.WebDragDropDND.DropZoneSnapGrid {
+    // Snaps dropped coordinate to nearest magnetic grid step (e.g. 8px or 16px)
+    pub fn snap_to_grid(pos: int, grid_size: int) -> int {
+        if (grid_size <= 1) { return pos; }
+        if (pos < 0) { return 0; }
+        return ((pos + (grid_size / 2)) / grid_size) * grid_size;
+    }
+}

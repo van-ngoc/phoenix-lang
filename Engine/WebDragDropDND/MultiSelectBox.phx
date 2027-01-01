@@ -1,0 +1,13 @@
+module Engine.WebDragDropDND.MultiSelectBox {
+    // Marquee/lasso selection intersection check (handles inverted drag coordinates)
+    pub fn rect_intersects(ax1: int, ay1: int, ax2: int, ay2: int, bx1: int, by1: int, bx2: int, by2: int) -> int {
+        let al: int = ax1;
+        let ar: int = ax2;
+        if (ax2 < ax1) { al = ax2; ar = ax1; }
+        let at: int = ay1;
+        let ab: int = ay2;
+        if (ay2 < ay1) { at = ay2; ab = ay1; }
+        if (ar <= bx1 || al >= bx2 || ab <= by1 || at >= by2) { return 0; }
+        return 1;
+    }
+}
