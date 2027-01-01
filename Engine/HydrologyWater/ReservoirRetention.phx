@@ -1,0 +1,9 @@
+module Engine.HydrologyWater.ReservoirRetention {
+    // Reservoir fill time in minutes from capacity (m3) and net inflow (L/s)
+    pub fn fill_time_min(vol_m3: int, inflow_l_s: int, outflow_l_s: int) -> int {
+        if (vol_m3 <= 0) { return 0; }
+        let net_l_s: int = inflow_l_s - outflow_l_s;
+        if (net_l_s <= 0) { return 0; }
+        return (vol_m3 * 1000) / (net_l_s * 60);
+    }
+}

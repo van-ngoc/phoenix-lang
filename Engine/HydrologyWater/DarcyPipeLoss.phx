@@ -1,0 +1,7 @@
+module Engine.HydrologyWater.DarcyPipeLoss {
+    // Darcy-Weisbach pipe friction head loss in mm
+    pub fn head_loss_mm(f_pm: int, len_m: int, diam_mm: int, vel_mm_s: int) -> int {
+        if (f_pm <= 0 || len_m <= 0 || diam_mm <= 0 || vel_mm_s <= 0) { return 0; }
+        return (f_pm * len_m * vel_mm_s * vel_mm_s) / (19620 * diam_mm);
+    }
+}

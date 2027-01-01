@@ -1,0 +1,20 @@
+module Engine.HydrologyWater.WeirDischargeQ {
+    fn isqrt(n: int) -> int {
+        if (n <= 0) { return 0; }
+        let x: int = n;
+        let y: int = (x + 1) / 2;
+        while (y < x) {
+            x = y;
+            y = (x + (n / x)) / 2;
+        }
+        return x;
+    }
+
+    // Rectangular weir discharge in L/s from Cd (permille), crest width (mm), head (mm)
+    pub fn rect_weir_l_s(cd_pm: int, width_mm: int, head_mm: int) -> int {
+        if (cd_pm <= 0 || width_mm <= 0 || head_mm <= 0) { return 0; }
+        let h_sqrt: int = isqrt(1000 * head_mm);
+        let h_term: int = (head_mm * h_sqrt) / 100;
+        return (2953 * cd_pm * width_mm * h_term) / 10000000000;
+    }
+}

@@ -1,0 +1,31 @@
+module Engine.HydrologyWater.ManningOpenFlow {
+    fn isqrt(n: int) -> int {
+        if (n <= 0) { return 0; }
+        let x: int = n;
+        let y: int = (x + 1) / 2;
+        while (y < x) {
+            x = y;
+            y = (x + (n / x)) / 2;
+        }
+        return x;
+    }
+
+    fn icbrt(n: int) -> int {
+        if (n <= 0) { return 0; }
+        let x: int = n;
+        let y: int = ((2 * x) + (n / (x * x))) / 3;
+        while (y < x) {
+            x = y;
+            y = ((2 * x) + (n / (x * x))) / 3;
+        }
+        return x;
+    }
+
+    // Open-channel flow velocity in mm/s via Manning formula
+    pub fn manning_vel_mm_s(n_pm: int, rh_mm: int, slope_ppm: int) -> int {
+        if (n_pm <= 0 || rh_mm <= 0 || slope_ppm <= 0) { return 0; }
+        let rh23: int = icbrt(rh_mm * rh_mm);
+        let s12: int = isqrt(slope_ppm);
+        return (10 * rh23 * s12) / n_pm;
+    }
+}
