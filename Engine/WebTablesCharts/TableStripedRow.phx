@@ -1,0 +1,14 @@
+module Engine.WebTablesCharts.TableStripedRow {
+    // Returns 1 for odd-indexed Bootstrap .table-striped rows
+    pub fn is_striped_row(row_idx: int) -> int {
+        if (row_idx < 0) { return 0; }
+        if ((row_idx % 2) == 1) { return 1; }
+        return 0;
+    }
+
+    // Table row height in px (32px for .table-sm, 44px default)
+    pub fn row_height_px(is_sm: int) -> int {
+        if (is_sm != 0) { return 32; }
+        return 44;
+    }
+}

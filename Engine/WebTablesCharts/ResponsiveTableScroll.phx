@@ -1,0 +1,7 @@
+module Engine.WebTablesCharts.ResponsiveTableScroll {
+    // Horizontal scroll overflow in px for Bootstrap .table-responsive
+    pub fn overflow_x_px(table_w: int, container_w: int) -> int {
+        if (table_w <= container_w) { return 0; }
+        return table_w - container_w;
+    }
+}

@@ -1,0 +1,10 @@
+module Engine.WebTablesCharts.SparklineScale {
+    // Maps data value to SVG Y pixel coordinate [0..height_px] (top=0, bottom=height_px)
+    pub fn map_y_px(val: int, min_val: int, max_val: int, height_px: int) -> int {
+        if (max_val <= min_val || height_px <= 0) { return height_px / 2; }
+        let c: int = val;
+        if (c < min_val) { c = min_val; }
+        if (c > max_val) { c = max_val; }
+        return height_px - (((c - min_val) * height_px) / (max_val - min_val));
+    }
+}

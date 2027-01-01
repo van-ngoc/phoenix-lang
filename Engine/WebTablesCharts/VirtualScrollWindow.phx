@@ -1,0 +1,17 @@
+module Engine.WebTablesCharts.VirtualScrollWindow {
+    // First visible row index with overscan buffer for virtualized DataGrids
+    pub fn start_row(scroll_y: int, row_h: int, overscan: int) -> int {
+        if (scroll_y <= 0 || row_h <= 0) { return 0; }
+        let idx: int = (scroll_y / row_h) - overscan;
+        if (idx < 0) { return 0; }
+        return idx;
+    }
+
+    // Exclusive end row index clamped to total_rows
+    pub fn end_row(scroll_y: int, viewport_h: int, row_h: int, overscan: int, total_rows: int) -> int {
+        if (row_h <= 0 || total_rows <= 0) { return 0; }
+        let idx: int = ((scroll_y + viewport_h + row_h - 1) / row_h) + overscan;
+        if (idx > total_rows) { return total_rows; }
+        return idx;
+    }
+}
