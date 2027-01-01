@@ -1,0 +1,56 @@
+// Moteur d'animations UI/UX (Engine.Animation) : courbes d'easing, interpolation et ressort (spring).
+module Engine.Animation {
+    pub fn clamp_milli(t_milli : int) -> int {
+        if (t_milli < 0) { return 0; }
+        if (t_milli > 1000) { return 1000; }
+        return t_milli;
+    }
+
+    pub fn progress_milli(elapsed_ms : int, duration_ms : int) -> int {
+        if (elapsed_ms <= 0) { return 0; }
+        if (duration_ms <= 0 || elapsed_ms >= duration_ms) { return 1000; }
+        return (elapsed_ms * 1000) / duration_ms;
+    }
+
+    pub fn linear(t_milli : int) -> int {
+        return clamp_milli(t_milli);
+    }
+
+    pub fn ease_in_quad(t_milli : int) -> int {
+        let t = clamp_milli(t_milli);
+        return (t * t) / 1000;
+    }
+
+    pub fn ease_out_quad(t_milli : int) -> int {
+        let t = clamp_milli(t_milli);
+        let inv = 1000 - t;
+        return 1000 - ((inv * inv) / 1000);
+    }
+
+    pub fn ease_in_out_quad(t_milli : int) -> int {
+        let t = clamp_milli(t_milli);
+        if (t < 500) {
+            return (2 * t * t) / 1000;
+        }
+        let inv = 1000 - t;
+        return 1000 - ((2 * inv * inv) / 1000);
+    }
+
+    pub fn ease_out_cubic(t_milli : int) -> int {
+        let t = clamp_milli(t_milli);
+        let inv = 1000 - t;
+        let p2 = (inv * inv) / 1000;
+        let p3 = (p2 * inv) / 1000;
+        return 1000 - p3;
+    }
+
+    pub fn lerp_i(a : int, b : int, t_milli : int) -> int {
+        let t = clamp_milli(t_milli);
+        return a + (((b - a) * t) / 1000);
+    }
+
+    pub fn spring_step_milli(curr : int, target : int, stiffness_milli : int) -> int {
+        let k = clamp_milli(stiffness_milli);
+        return curr + (((target - curr) * k) / 1000);
+    }
+}
