@@ -1,0 +1,8 @@
+module Engine.WebMicroFrontends.HydrationPriority {
+    // Islands Architecture partial hydration schedule: 0=immediate, 1=visible, 2=idle
+    pub fn island_priority(above_fold: int, interactive: int) -> int {
+        if (interactive == 0) { return 2; }
+        if (above_fold != 0) { return 0; }
+        return 1;
+    }
+}

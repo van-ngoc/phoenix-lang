@@ -1,0 +1,11 @@
+module Engine.WebMicroFrontends.CanaryTrafficSplit {
+    // Deterministic Canary / A-B rollout traffic bucketing (canary_pct in [0..100])
+    pub fn is_canary_bucket(user_hash: int, canary_pct: int) -> int {
+        if (canary_pct <= 0) { return 0; }
+        if (canary_pct >= 100) { return 1; }
+        let b: int = user_hash % 100;
+        if (b < 0) { b = -b; }
+        if (b < canary_pct) { return 1; }
+        return 0;
+    }
+}

@@ -1,0 +1,7 @@
+module Engine.WebMicroFrontends.EdgeCacheSurrogate {
+    // CDN Surrogate-Key generation check: returns 1 if cached edge entry is newer than purge epoch
+    pub fn is_surrogate_valid(edge_gen: int, purged_gen: int) -> int {
+        if (edge_gen > purged_gen) { return 1; }
+        return 0;
+    }
+}

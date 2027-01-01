@@ -1,0 +1,13 @@
+module Engine.WebMicroFrontends.SemverRangeCompat {
+    // Module Federation SemVer caret (^major.minor.patch) compatibility check
+    pub fn is_caret_compat(req_maj: int, req_min: int, req_pat: int, act_maj: int, act_min: int, act_pat: int) -> int {
+        if (req_maj == 0) {
+            if (act_maj == 0 && act_min == req_min && act_pat >= req_pat) { return 1; }
+            return 0;
+        }
+        if (act_maj != req_maj) { return 0; }
+        if (act_min > req_min) { return 1; }
+        if (act_min == req_min && act_pat >= req_pat) { return 1; }
+        return 0;
+    }
+}
