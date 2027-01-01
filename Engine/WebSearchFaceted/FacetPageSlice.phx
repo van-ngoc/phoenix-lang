@@ -1,0 +1,8 @@
+module Engine.WebSearchFaceted.FacetPageSlice {
+    // Number of visible sidebar facet values before "Show more" expansion
+    pub fn visible_facet_count(total_facets: int, default_limit: int, is_expanded: int) -> int {
+        if (total_facets <= 0) { return 0; }
+        if (is_expanded != 0 || total_facets <= default_limit) { return total_facets; }
+        return default_limit;
+    }
+}

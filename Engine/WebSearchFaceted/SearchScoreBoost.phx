@@ -1,0 +1,8 @@
+module Engine.WebSearchFaceted.SearchScoreBoost {
+    // Composite search ranking score combining BM25 text match, popularity, and exact-title boost
+    pub fn weighted_rank_score(text_score: int, is_exact_title: int, pop_score: int) -> int {
+        let s: int = text_score + pop_score;
+        if (is_exact_title != 0) { s = s + 500; }
+        return s;
+    }
+}

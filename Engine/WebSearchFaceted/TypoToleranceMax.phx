@@ -1,0 +1,8 @@
+module Engine.WebSearchFaceted.TypoToleranceMax {
+    // Maximum Levenshtein typo edits allowed by search term length (<5: 0, 5..8: 1, >=9: 2)
+    pub fn max_typos_allowed(word_len: int) -> int {
+        if (word_len < 5) { return 0; }
+        if (word_len < 9) { return 1; }
+        return 2;
+    }
+}
