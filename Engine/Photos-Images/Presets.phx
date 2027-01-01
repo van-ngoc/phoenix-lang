@@ -1,0 +1,75 @@
+// Module standard Presets (phxc/Presets.phx) : préréglages de rendu et profils colorimétriques (niveaux qualité, MSAA, packing de looks et interpolation de préréglages).
+module Presets {
+    pub fn preset_default() -> int { return 0; }
+    pub fn preset_draft() -> int { return 1; }
+    pub fn preset_balanced() -> int { return 2; }
+    pub fn preset_high() -> int { return 3; }
+    pub fn preset_ultra() -> int { return 4; }
+    pub fn preset_vivid() -> int { return 5; }
+    pub fn preset_monochrome() -> int { return 6; }
+
+    pub fn is_valid_preset(id : int) -> int {
+        if (id >= 0 && id <= 6) { return 1; }
+        return 0;
+    }
+
+    pub fn quality_scale_milli(preset_id : int) -> int {
+        if (preset_id == 1) { return 500; }
+        if (preset_id == 2) { return 750; }
+        if (preset_id == 4) { return 1500; }
+        return 1000;
+    }
+
+    pub fn msaa_samples_for_preset(preset_id : int) -> int {
+        if (preset_id == 2) { return 2; }
+        if (preset_id == 3) { return 4; }
+        if (preset_id == 4) { return 8; }
+        return 1;
+    }
+
+    pub fn clamp_range(v : int, lo : int, hi : int) -> int {
+        if (v < lo) { return lo; }
+        if (v > hi) { return hi; }
+        return v;
+    }
+
+    pub fn pack_look(exposure_offset : int, contrast_milli : int, saturation_milli : int) -> int {
+        let e = Presets.clamp_range(exposure_offset + 1000, 0, 4095);
+        let c = Presets.clamp_range(contrast_milli, 0, 4095);
+        let s = Presets.clamp_range(saturation_milli, 0, 4095);
+        return (e << 24) | (c << 12) | s;
+    }
+
+    pub fn look_exposure_offset(look : int) -> int {
+        return ((look >> 24) & 4095) - 1000;
+    }
+
+    pub fn look_contrast_milli(look : int) -> int {
+        return (look >> 12) & 4095;
+    }
+
+    pub fn look_saturation_milli(look : int) -> int {
+        return look & 4095;
+    }
+
+    pub fn look_for_preset(preset_id : int) -> int {
+        if (preset_id == 5) { return Presets.pack_look(0, 1150, 1300); }
+        if (preset_id == 6) { return Presets.pack_look(0, 1100, 0); }
+        if (preset_id == 3) { return Presets.pack_look(0, 1050, 1050); }
+        return Presets.pack_look(0, 1000, 1000);
+    }
+
+    pub fn blend_looks(look_a : int, look_b : int, t_milli : int) -> int {
+        let t = Presets.clamp_range(t_milli, 0, 1000);
+        let ea = Presets.look_exposure_offset(look_a);
+        let eb = Presets.look_exposure_offset(look_b);
+        let ca = Presets.look_contrast_milli(look_a);
+        let cb = Presets.look_contrast_milli(look_b);
+        let sa = Presets.look_saturation_milli(look_a);
+        let sb = Presets.look_saturation_milli(look_b);
+        let eo = ea + (((eb - ea) * t) / 1000);
+        let co = ca + (((cb - ca) * t) / 1000);
+        let so = sa + (((sb - sa) * t) / 1000);
+        return Presets.pack_look(eo, co, so);
+    }
+}
