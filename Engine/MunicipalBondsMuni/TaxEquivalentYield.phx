@@ -1,0 +1,9 @@
+module Engine.MunicipalBondsMuni.TaxEquivalentYield {
+    // Municipal bond Tax-Equivalent Yield (TEY) in bps: Muni Yield / (1 - Marginal Tax Rate)
+    pub fn tey_bps(muni_yield_bps: int, marginal_tax_bps: int) -> int {
+        if (muni_yield_bps <= 0 || marginal_tax_bps >= 10000) { return 0; }
+        let tax: int = marginal_tax_bps;
+        if (tax < 0) { tax = 0; }
+        return (muni_yield_bps * 10000) / (10000 - tax);
+    }
+}

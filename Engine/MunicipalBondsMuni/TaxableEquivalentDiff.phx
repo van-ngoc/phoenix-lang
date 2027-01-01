@@ -1,0 +1,7 @@
+module Engine.MunicipalBondsMuni.TaxableEquivalentDiff {
+    // After-tax yield advantage in bps of tax-exempt muni vs taxable corporate bond
+    pub fn after_tax_advantage_bps(muni_yield_bps: int, corp_yield_bps: int, combined_tax_bps: int) -> int {
+        let corp_after_tax: int = (corp_yield_bps * (10000 - combined_tax_bps)) / 10000;
+        return muni_yield_bps - corp_after_tax;
+    }
+}

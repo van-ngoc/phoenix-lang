@@ -1,0 +1,7 @@
+module Engine.MunicipalBondsMuni.RevenueBondCoverage {
+    // Municipal Revenue Bond Debt Service Coverage Ratio in permille (1500 = 1.50x)
+    pub fn debt_service_cov_pm(net_rev_cents: int, debt_service_cents: int) -> int {
+        if (net_rev_cents <= 0 || debt_service_cents <= 0) { return 0; }
+        return (net_rev_cents * 1000) / debt_service_cents;
+    }
+}

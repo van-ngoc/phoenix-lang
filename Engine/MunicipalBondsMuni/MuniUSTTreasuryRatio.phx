@@ -1,0 +1,7 @@
+module Engine.MunicipalBondsMuni.MuniUSTTreasuryRatio {
+    // Muni-to-US-Treasury relative value ratio in bps (e.g. 7500 = 75% Muni/UST ratio)
+    pub fn muni_ust_ratio_bps(muni_yield_bps: int, ust_yield_bps: int) -> int {
+        if (muni_yield_bps <= 0 || ust_yield_bps <= 0) { return 0; }
+        return (muni_yield_bps * 10000) / ust_yield_bps;
+    }
+}
