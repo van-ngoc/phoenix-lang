@@ -1,0 +1,14 @@
+module Engine.FluidDynamics.PumpCavitation {
+    // Net Positive Suction Head margin in cm
+    pub fn npsh_margin_cm(npsha_cm: int, npshr_cm: int) -> int {
+        return npsha_cm - npshr_cm;
+    }
+
+    // Cavitation safety check with required margin
+    pub fn is_cavitation_safe(npsha_cm: int, npshr_cm: int, safety_cm: int) -> int {
+        if (npsha_cm >= npshr_cm + safety_cm) {
+            return 1;
+        }
+        return 0;
+    }
+}

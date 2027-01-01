@@ -1,0 +1,14 @@
+module Engine.FluidDynamics.BernoulliFlow {
+    // Dynamic pressure q = 0.5 * rho * v^2 in Pascals (vel in mm/s)
+    pub fn dynamic_pressure_pa(rho_kg_m3: int, vel_mm_s: int) -> int {
+        if (rho_kg_m3 <= 0 || vel_mm_s <= 0) {
+            return 0;
+        }
+        return (rho_kg_m3 * vel_mm_s * vel_mm_s) / 2000000;
+    }
+
+    // Total stagnation pressure in Pascals
+    pub fn stagnation_pressure_pa(static_pa: int, dyn_pa: int) -> int {
+        return static_pa + dyn_pa;
+    }
+}

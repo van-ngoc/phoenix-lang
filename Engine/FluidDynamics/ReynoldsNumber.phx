@@ -1,0 +1,20 @@
+module Engine.FluidDynamics.ReynoldsNumber {
+    // Reynolds number from density (kg/m^3), velocity (mm/s), diameter (mm), dynamic viscosity (uPa*s)
+    pub fn reynolds(rho_kg_m3: int, vel_mm_s: int, diam_mm: int, visc_upas: int) -> int {
+        if (rho_kg_m3 <= 0 || vel_mm_s <= 0 || diam_mm <= 0 || visc_upas <= 0) {
+            return 0;
+        }
+        return (rho_kg_m3 * vel_mm_s * diam_mm) / visc_upas;
+    }
+
+    // Flow regime: 0=laminar (Re < 2300), 1=transitional, 2=turbulent (Re > 4000)
+    pub fn flow_regime(re: int) -> int {
+        if (re < 2300) {
+            return 0;
+        }
+        if (re <= 4000) {
+            return 1;
+        }
+        return 2;
+    }
+}
