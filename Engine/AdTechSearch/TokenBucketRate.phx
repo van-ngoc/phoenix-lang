@@ -1,0 +1,19 @@
+module Engine.AdTechSearch.TokenBucketRate {
+    // Refill token bucket capped at capacity
+    pub fn refill_tokens(curr_tokens: int, elapsed_ms: int, rate_per_sec: int, capacity: int) -> int {
+        let added: int = (elapsed_ms * rate_per_sec) / 1000;
+        let next_t: int = curr_tokens + added;
+        if (next_t > capacity) {
+            return capacity;
+        }
+        return next_t;
+    }
+
+    // Rate limiter admission check
+    pub fn allow_request(tokens: int, cost: int) -> int {
+        if (tokens >= cost) {
+            return 1;
+        }
+        return 0;
+    }
+}

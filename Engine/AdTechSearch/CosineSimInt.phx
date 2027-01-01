@@ -1,0 +1,25 @@
+module Engine.AdTechSearch.CosineSimInt {
+    pub fn isqrt(n: int) -> int {
+        if (n <= 0) {
+            return 0;
+        }
+        let x: int = n;
+        let y: int = (x + 1) / 2;
+        while (y < x) {
+            x = y;
+            y = (x + n / x) / 2;
+        }
+        return x;
+    }
+
+    // 2D cosine similarity in permille [-1000, 1000]
+    pub fn cosine_sim2d_pm(x1: int, y1: int, x2: int, y2: int) -> int {
+        let m1: int = isqrt((x1 * x1) + (y1 * y1));
+        let m2: int = isqrt((x2 * x2) + (y2 * y2));
+        if (m1 <= 0 || m2 <= 0) {
+            return 0;
+        }
+        let dot: int = (x1 * x2) + (y1 * y2);
+        return (dot * 1000) / (m1 * m2);
+    }
+}

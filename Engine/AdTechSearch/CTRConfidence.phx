@@ -1,0 +1,17 @@
+module Engine.AdTechSearch.CTRConfidence {
+    // Click-Through Rate in permille (e.g. 25 = 2.5%)
+    pub fn ctr_permille(clicks: int, impressions: int) -> int {
+        if (impressions <= 0 || clicks <= 0) {
+            return 0;
+        }
+        return (clicks * 1000) / impressions;
+    }
+
+    // Effective Cost Per Mille (eCPM) in cents
+    pub fn ecpm_cents(revenue_cents: int, impressions: int) -> int {
+        if (impressions <= 0 || revenue_cents <= 0) {
+            return 0;
+        }
+        return (revenue_cents * 1000) / impressions;
+    }
+}

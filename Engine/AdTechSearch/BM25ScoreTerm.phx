@@ -1,0 +1,14 @@
+module Engine.AdTechSearch.BM25ScoreTerm {
+    // Okapi BM25 TF saturation component in permille (k1_pm=1200, b_pm=750 typical)
+    pub fn bm25_tf_permille(tf: int, dl: int, avgdl: int, k1_pm: int, b_pm: int) -> int {
+        if (tf <= 0 || avgdl <= 0) {
+            return 0;
+        }
+        let norm_pm: int = 1000 - b_pm + ((b_pm * dl) / avgdl);
+        let denom_pm: int = (tf * 1000) + ((k1_pm * norm_pm) / 1000);
+        if (denom_pm <= 0) {
+            return 0;
+        }
+        return (tf * (k1_pm + 1000) * 1000) / denom_pm;
+    }
+}
