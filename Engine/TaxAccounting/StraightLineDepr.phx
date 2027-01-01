@@ -1,0 +1,18 @@
+module Engine.TaxAccounting.StraightLineDepr {
+    // Annual straight-line depreciation amount
+    pub fn annual_depr(cost: int, salvage: int, years: int) -> int {
+        if (cost <= salvage || years <= 0) { return 0; }
+        return (cost - salvage) / years;
+    }
+
+    // Net Book Value after elapsed_yr years
+    pub fn book_value(cost: int, salvage: int, years: int, elapsed_yr: int) -> int {
+        if (cost <= 0 || years <= 0) { return 0; }
+        if (elapsed_yr <= 0) { return cost; }
+        if (elapsed_yr >= years) { return salvage; }
+        let d: int = annual_depr(cost, salvage, years);
+        let nbv: int = cost - (d * elapsed_yr);
+        if (nbv < salvage) { return salvage; }
+        return nbv;
+    }
+}

@@ -1,0 +1,14 @@
+module Engine.TaxAccounting.FIFOCostBasis {
+    // FIFO Cost of Goods Sold (COGS) across two inventory lots (q1@c1, q2@c2)
+    pub fn fifo_cogs(q1: int, c1: int, q2: int, c2: int, sold_qty: int) -> int {
+        if (sold_qty <= 0) { return 0; }
+        let take1: int = sold_qty;
+        if (take1 > q1) { take1 = q1; }
+        if (take1 < 0) { take1 = 0; }
+        let rem: int = sold_qty - take1;
+        let take2: int = rem;
+        if (take2 > q2) { take2 = q2; }
+        if (take2 < 0) { take2 = 0; }
+        return (take1 * c1) + (take2 * c2);
+    }
+}

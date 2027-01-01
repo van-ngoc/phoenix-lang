@@ -1,0 +1,17 @@
+module Engine.TaxAccounting.DecliningBalance {
+    // Declining-balance Net Book Value after years_elapsed at annual rate (bps), floored at salvage
+    pub fn book_value_after_yr(cost: int, salvage: int, rate_bps: int, years_elapsed: int) -> int {
+        if (cost <= 0 || salvage < 0 || rate_bps <= 0) { return 0; }
+        if (cost <= salvage) { return cost; }
+        let bv: int = cost;
+        let y: int = 0;
+        while (y < years_elapsed && bv > salvage) {
+            let depr: int = (bv * rate_bps) / 10000;
+            if (depr <= 0) { depr = 1; }
+            bv = bv - depr;
+            if (bv < salvage) { bv = salvage; }
+            y = y + 1;
+        }
+        return bv;
+    }
+}

@@ -1,0 +1,14 @@
+module Engine.TaxAccounting.VATReverseCharge {
+    // Extract net amount (cents) from gross TTC amount and VAT rate (bps)
+    pub fn net_from_gross(gross_cents: int, vat_bps: int) -> int {
+        if (gross_cents <= 0 || vat_bps < 0) { return 0; }
+        let den: int = 10000 + vat_bps;
+        return ((gross_cents * 10000) + (den / 2)) / den;
+    }
+
+    // Extract VAT amount (cents) from gross TTC amount and VAT rate (bps)
+    pub fn vat_from_gross(gross_cents: int, vat_bps: int) -> int {
+        if (gross_cents <= 0 || vat_bps <= 0) { return 0; }
+        return gross_cents - net_from_gross(gross_cents, vat_bps);
+    }
+}
