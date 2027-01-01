@@ -1,0 +1,14 @@
+module Engine.QuantumInfo.BellCHSHBound {
+    // Bell-CHSH correlation parameter |S| in permille (classical bound = 2000, Tsirelson = 2828)
+    pub fn chsh_param_pm(e00_pm: int, e01_pm: int, e10_pm: int, e11_pm: int) -> int {
+        let s: int = e00_pm - e01_pm + e10_pm + e11_pm;
+        if (s < 0) { return -s; }
+        return s;
+    }
+
+    // Return 1 if CHSH parameter violates classical local-realism bound (> 2000 pm)
+    pub fn violates_classical(s_pm: int) -> int {
+        if (s_pm > 2000) { return 1; }
+        return 0;
+    }
+}

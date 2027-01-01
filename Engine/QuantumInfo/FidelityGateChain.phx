@@ -1,0 +1,14 @@
+module Engine.QuantumInfo.FidelityGateChain {
+    // Overall quantum circuit fidelity in permille across num_gates noisy gates
+    pub fn circuit_fidelity_pm(gate_fid_pm: int, num_gates: int) -> int {
+        if (gate_fid_pm <= 0 || num_gates < 0) { return 0; }
+        if (num_gates == 0) { return 1000; }
+        let f: int = 1000;
+        let i: int = 0;
+        while (i < num_gates) {
+            f = (f * gate_fid_pm) / 1000;
+            i = i + 1;
+        }
+        return f;
+    }
+}

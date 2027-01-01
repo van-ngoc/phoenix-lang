@@ -1,0 +1,19 @@
+module Engine.QuantumInfo.QubitT1Decay {
+    // Excited state |1> survival probability in permille under T1 energy relaxation
+    pub fn excited_pop_pm(t_us: int, t1_us: int) -> int {
+        if (t_us <= 0) { return 1000; }
+        if (t1_us <= 0) { return 0; }
+        let p: int = 1000;
+        let t: int = t_us;
+        while (t >= t1_us) {
+            p = (p * 368) / 1000;
+            t = t - t1_us;
+        }
+        if (t > 0) {
+            let num: int = (2 * t1_us) - t;
+            let den: int = (2 * t1_us) + t;
+            p = (p * num) / den;
+        }
+        return p;
+    }
+}
