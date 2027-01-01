@@ -1,0 +1,27 @@
+// Composant MediaGalleryUI (Engine.MediaGalleryUI) : vignettes d'images sélectionnables.
+module Engine.MediaGalleryUI {
+    pub fn draw_thumb(
+        x : int,
+        y : int,
+        w : int,
+        h : int,
+        label_text : str,
+        selected : int,
+        bg_argb : int,
+        sel_border : int,
+        fg_argb : int,
+        clicked_mask : int
+    ) -> int {
+        if (w <= 20 || h <= 20) { return 0; }
+        if (selected != 0) {
+            win_rounded_rect(x - 2, y - 2, w + 4, h + 4, 10, sel_border);
+        }
+        win_rounded_rect(x, y, w, h, 8, bg_argb);
+        win_rect(x, y + h - 26, w, 26, 0x990F172A);
+        win_text(x + 8, y + h - 20, label_text, fg_argb, 1);
+        let mx = win_mx();
+        let my = win_my();
+        if ((clicked_mask & 1) != 0 && mx >= x && my >= y && mx < x + w && my < y + h) { return 1; }
+        return 0;
+    }
+}

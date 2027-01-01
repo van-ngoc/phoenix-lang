@@ -1,0 +1,69 @@
+// Module standard Modulation (phxc/Modulation.phx) : modulation AM, RM, FM, PWM, LFO triangle/dent de scie et modulation colorimétrique ARGB.
+module Modulation {
+    pub fn clamp_u8(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 255) { return 255; }
+        return v;
+    }
+
+    pub fn clamp_milli(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 1000) { return 1000; }
+        return v;
+    }
+
+    pub fn wrap_phase_milli(phase_milli : int) -> int {
+        let p = phase_milli % 1000;
+        if (p < 0) { p = p + 1000; }
+        return p;
+    }
+
+    pub fn am_modulate(carrier : int, mod_milli : int, depth_milli : int) -> int {
+        let d = Modulation.clamp_milli(depth_milli);
+        let env = 1000 + ((d * mod_milli) / 1000);
+        if (env < 0) { return 0; }
+        return (carrier * env) / 1000;
+    }
+
+    pub fn ring_modulate(carrier : int, modulator : int, scale : int) -> int {
+        if (scale == 0) { return 0; }
+        return (carrier * modulator) / scale;
+    }
+
+    pub fn fm_phase_delta(base_freq_milli : int, mod_milli : int, deviation_milli : int) -> int {
+        return base_freq_milli + ((mod_milli * deviation_milli) / 1000);
+    }
+
+    pub fn pwm_gate(phase_milli : int, duty_milli : int) -> int {
+        let p = Modulation.wrap_phase_milli(phase_milli);
+        let duty = Modulation.clamp_milli(duty_milli);
+        if (p < duty) { return 1; }
+        return 0;
+    }
+
+    pub fn lfo_triangle_milli(phase_milli : int) -> int {
+        let p = Modulation.wrap_phase_milli(phase_milli);
+        if (p < 250) { return p * 4; }
+        if (p < 750) { return 1000 - ((p - 250) * 4); }
+        return -1000 + ((p - 750) * 4);
+    }
+
+    pub fn lfo_saw_milli(phase_milli : int) -> int {
+        let p = Modulation.wrap_phase_milli(phase_milli);
+        return (p * 2) - 1000;
+    }
+
+    pub fn modulate_channel_u8(base : int, factor_milli : int) -> int {
+        let c = Modulation.clamp_u8(base);
+        if (factor_milli <= 0) { return 0; }
+        return Modulation.clamp_u8((c * factor_milli + 500) / 1000);
+    }
+
+    pub fn modulate_argb(argb : int, r_milli : int, g_milli : int, b_milli : int) -> int {
+        let a = (argb >> 24) & 255;
+        let r = Modulation.modulate_channel_u8((argb >> 16) & 255, r_milli);
+        let g = Modulation.modulate_channel_u8((argb >> 8) & 255, g_milli);
+        let b = Modulation.modulate_channel_u8(argb & 255, b_milli);
+        return (a << 24) | (r << 16) | (g << 8) | b;
+    }
+}

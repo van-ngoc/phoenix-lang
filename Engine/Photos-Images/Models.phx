@@ -1,0 +1,54 @@
+// Module standard Models (phxc/Models.phx) : modèles 3D et neuraux (catégories, sélection LOD, budgets mémoire/triangles, caractéristique d'Euler et échelle).
+module Models {
+    pub fn category_mesh3d() -> int { return 1; }
+    pub fn category_rigged() -> int { return 2; }
+    pub fn category_procedural() -> int { return 3; }
+    pub fn category_neural() -> int { return 4; }
+
+    pub fn select_lod(dist : int, lod1_dist : int, lod2_dist : int, lod3_dist : int) -> int {
+        if (dist >= lod3_dist) { return 3; }
+        if (dist >= lod2_dist) { return 2; }
+        if (dist >= lod1_dist) { return 1; }
+        return 0;
+    }
+
+    pub fn lod_triangle_budget(base_tris : int, lod_level : int) -> int {
+        if (base_tris <= 0) { return 0; }
+        let lv = lod_level;
+        if (lv < 0) { lv = 0; }
+        if (lv > 16) { lv = 16; }
+        let res = base_tris >> lv;
+        if (res < 1) { return 1; }
+        return res;
+    }
+
+    pub fn index_count_triangles(tri_count : int) -> int {
+        if (tri_count <= 0) { return 0; }
+        return tri_count * 3;
+    }
+
+    pub fn vertex_buffer_bytes(vertex_count : int, stride_bytes : int) -> int {
+        if (vertex_count <= 0 || stride_bytes <= 0) { return 0; }
+        return vertex_count * stride_bytes;
+    }
+
+    pub fn euler_characteristic(vertices : int, edges : int, faces : int) -> int {
+        return vertices - edges + faces;
+    }
+
+    pub fn is_closed_manifold_euler(vertices : int, edges : int, faces : int) -> int {
+        if (Models.euler_characteristic(vertices, edges, faces) == 2) { return 1; }
+        return 0;
+    }
+
+    pub fn scaled_extent(extent : int, scale_milli : int) -> int {
+        if (extent <= 0 || scale_milli <= 0) { return 0; }
+        return (extent * scale_milli) / 1000;
+    }
+
+    pub fn fits_vram_budget(used_bytes : int, model_bytes : int, max_bytes : int) -> int {
+        if (used_bytes < 0 || model_bytes < 0 || max_bytes <= 0) { return 0; }
+        if ((used_bytes + model_bytes) <= max_bytes) { return 1; }
+        return 0;
+    }
+}
