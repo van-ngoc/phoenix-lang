@@ -1,0 +1,12 @@
+module Engine.CircuitAnalog.VoltageDividerLoad {
+    // Loaded resistive voltage divider output in mV (r_load_ohm <= 0 means unloaded)
+    pub fn vout_mv(vin_mv: int, r1_ohm: int, r2_ohm: int, r_load_ohm: int) -> int {
+        if (r1_ohm < 0 || r2_ohm <= 0) { return 0; }
+        let r_eq: int = r2_ohm;
+        if (r_load_ohm > 0) {
+            r_eq = (r2_ohm * r_load_ohm) / (r2_ohm + r_load_ohm);
+        }
+        if ((r1_ohm + r_eq) <= 0) { return 0; }
+        return (vin_mv * r_eq) / (r1_ohm + r_eq);
+    }
+}

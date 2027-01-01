@@ -1,0 +1,13 @@
+module Engine.CircuitAnalog.RCFilterCutoff {
+    // RC time constant tau in microseconds from R (Ohm) and C (nF)
+    pub fn tau_us(r_ohm: int, c_nf: int) -> int {
+        if (r_ohm <= 0 || c_nf <= 0) { return 0; }
+        return (r_ohm * c_nf) / 1000;
+    }
+
+    // RC -3dB cutoff frequency in Hz from R (Ohm) and C (nF)
+    pub fn cutoff_hz(r_ohm: int, c_nf: int) -> int {
+        if (r_ohm <= 0 || c_nf <= 0) { return 0; }
+        return 159155000 / (r_ohm * c_nf);
+    }
+}

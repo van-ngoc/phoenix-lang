@@ -1,0 +1,20 @@
+module Engine.CircuitAnalog.RLCResonantFreq {
+    fn isqrt(n: int) -> int {
+        if (n <= 0) { return 0; }
+        let x: int = n;
+        let y: int = (x + 1) / 2;
+        while (y < x) {
+            x = y;
+            y = (x + (n / x)) / 2;
+        }
+        return x;
+    }
+
+    // LC/RLC resonant frequency in Hz from inductance (uH) and capacitance (nF)
+    pub fn resonant_hz(l_uh: int, c_nf: int) -> int {
+        if (l_uh <= 0 || c_nf <= 0) { return 0; }
+        let sq: int = isqrt(10 * l_uh * c_nf);
+        if (sq <= 0) { return 0; }
+        return 15915494 / sq;
+    }
+}

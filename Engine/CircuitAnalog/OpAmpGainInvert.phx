@@ -1,0 +1,21 @@
+module Engine.CircuitAnalog.OpAmpGainInvert {
+    fn clamp_rail(v: int, vcc: int, vee: int) -> int {
+        if (v > vcc) { return vcc; }
+        if (v < vee) { return vee; }
+        return v;
+    }
+
+    // Inverting Op-Amp output in mV saturated to supply rails [vee_mv..vcc_mv]
+    pub fn inverting_vout_mv(vin_mv: int, rin_ohm: int, rf_ohm: int, vcc_mv: int, vee_mv: int) -> int {
+        if (rin_ohm <= 0 || rf_ohm < 0) { return 0; }
+        let raw: int = -(vin_mv * rf_ohm) / rin_ohm;
+        return clamp_rail(raw, vcc_mv, vee_mv);
+    }
+
+    // Non-inverting Op-Amp output in mV saturated to supply rails [vee_mv..vcc_mv]
+    pub fn non_inverting_vout_mv(vin_mv: int, r1_ohm: int, rf_ohm: int, vcc_mv: int, vee_mv: int) -> int {
+        if (r1_ohm <= 0 || rf_ohm < 0) { return 0; }
+        let raw: int = vin_mv + ((vin_mv * rf_ohm) / r1_ohm);
+        return clamp_rail(raw, vcc_mv, vee_mv);
+    }
+}
