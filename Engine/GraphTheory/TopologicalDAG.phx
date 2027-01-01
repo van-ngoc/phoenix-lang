@@ -1,0 +1,17 @@
+module Engine.GraphTheory.TopologicalDAG {
+    // Kahn's algorithm: vertex is ready when in-degree reaches 0
+    pub fn is_source_ready(in_degree: int) -> int {
+        if (in_degree == 0) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Maximum possible edges in a simple DAG of V vertices
+    pub fn max_dag_edges(vertices: int) -> int {
+        if (vertices <= 1) {
+            return 0;
+        }
+        return (vertices * (vertices - 1)) / 2;
+    }
+}

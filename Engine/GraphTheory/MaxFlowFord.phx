@@ -1,0 +1,17 @@
+module Engine.GraphTheory.MaxFlowFord {
+    // Residual edge capacity
+    pub fn residual_cap(cap: int, flow: int) -> int {
+        if (cap <= flow) {
+            return 0;
+        }
+        return cap - flow;
+    }
+
+    // Augmenting path bottleneck capacity
+    pub fn bottleneck_cap(cap_a: int, cap_b: int) -> int {
+        if (cap_a < cap_b) {
+            return cap_a;
+        }
+        return cap_b;
+    }
+}

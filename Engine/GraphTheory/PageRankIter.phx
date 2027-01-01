@@ -1,0 +1,11 @@
+module Engine.GraphTheory.PageRankIter {
+    // Discrete PageRank update in permille (damp_pm = 850 typical)
+    pub fn pagerank_step_pm(sum_in_pm: int, n_nodes: int, damp_pm: int) -> int {
+        if (n_nodes <= 0) {
+            return 0;
+        }
+        let teleport: int = (1000 - damp_pm) / n_nodes;
+        let walk: int = (damp_pm * sum_in_pm) / 1000;
+        return teleport + walk;
+    }
+}
