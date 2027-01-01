@@ -1,0 +1,7 @@
+module Engine.IslamicFinanceSukuk.MudarabahProfitShare {
+    // Mudarabah partnership profit share in cents paid to capital provider (Rab-ul-Mal)
+    pub fn investor_profit_cents(net_profit_cents: int, rab_ul_mal_bps: int) -> int {
+        if (net_profit_cents <= 0 || rab_ul_mal_bps <= 0) { return 0; }
+        return (net_profit_cents * rab_ul_mal_bps) / 10000;
+    }
+}

@@ -1,0 +1,14 @@
+module Engine.IslamicFinanceSukuk.MurabahaCostPlus {
+    // Murabaha cost-plus-profit deferred sale price in cents (Sharia-compliant trade finance)
+    pub fn murabaha_sale_price_cents(cost_cents: int, markup_bps: int) -> int {
+        if (cost_cents <= 0) { return 0; }
+        if (markup_bps <= 0) { return cost_cents; }
+        return cost_cents + ((cost_cents * markup_bps) / 10000);
+    }
+
+    // Equal monthly Murabaha installment in cents
+    pub fn murabaha_installment_cents(sale_price_cents: int, num_months: int) -> int {
+        if (sale_price_cents <= 0 || num_months <= 0) { return 0; }
+        return sale_price_cents / num_months;
+    }
+}

@@ -1,0 +1,7 @@
+module Engine.IslamicFinanceSukuk.SukukIjarahRental {
+    // Periodic Sukuk Al-Ijarah lease rental distribution in cents
+    pub fn periodic_ijarah_rent_cents(asset_cost_cents: int, rental_rate_bps: int, periods_per_year: int) -> int {
+        if (asset_cost_cents <= 0 || rental_rate_bps <= 0 || periods_per_year <= 0) { return 0; }
+        return (asset_cost_cents * rental_rate_bps) / (10000 * periods_per_year);
+    }
+}

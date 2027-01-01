@@ -1,0 +1,7 @@
+module Engine.IslamicFinanceSukuk.ZakatWealthNet {
+    // Annual Zakat obligation in cents (2.5% = 250 bps) if net zakatable wealth >= Nisab threshold
+    pub fn zakat_due_cents(net_zakatable_cents: int, nisab_cents: int) -> int {
+        if (net_zakatable_cents <= 0 || net_zakatable_cents < nisab_cents) { return 0; }
+        return (net_zakatable_cents * 250) / 10000;
+    }
+}
