@@ -1,0 +1,11 @@
+module Engine.RealAssetsREIT.FFOAdjustments {
+    // REIT Funds From Operations (FFO) in cents
+    pub fn ffo_cents(net_income_cents: int, depreciation_cents: int, gains_on_sales_cents: int) -> int {
+        return net_income_cents + depreciation_cents - gains_on_sales_cents;
+    }
+
+    // Adjusted Funds From Operations (AFFO) net of recurring maintenance CapEx
+    pub fn affo_cents(ffo_val_cents: int, recurring_capex_cents: int) -> int {
+        return ffo_val_cents - recurring_capex_cents;
+    }
+}

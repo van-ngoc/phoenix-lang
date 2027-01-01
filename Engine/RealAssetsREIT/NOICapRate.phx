@@ -1,0 +1,13 @@
+module Engine.RealAssetsREIT.NOICapRate {
+    // Net Operating Income (NOI) in cents
+    pub fn noi_cents(gross_rent_cents: int, vacancy_bps: int, opex_cents: int) -> int {
+        let eff_gross: int = (gross_rent_cents * (10000 - vacancy_bps)) / 10000;
+        return eff_gross - opex_cents;
+    }
+
+    // Commercial property valuation in cents via Capitalization Rate (bps)
+    pub fn property_value_cents(noi_val_cents: int, cap_rate_bps: int) -> int {
+        if (noi_val_cents <= 0 || cap_rate_bps <= 0) { return 0; }
+        return (noi_val_cents * 10000) / cap_rate_bps;
+    }
+}

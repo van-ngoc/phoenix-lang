@@ -1,0 +1,13 @@
+module Engine.RealAssetsREIT.LTVDebtSizing {
+    // Maximum senior loan amount in cents constrained by Loan-to-Value (LTV) in bps
+    pub fn max_debt_by_ltv_cents(property_value_cents: int, max_ltv_bps: int) -> int {
+        if (property_value_cents <= 0 || max_ltv_bps <= 0) { return 0; }
+        return (property_value_cents * max_ltv_bps) / 10000;
+    }
+
+    // Debt Service Coverage Ratio (DSCR) in permille (1250 = 1.25x)
+    pub fn dscr_pm(noi_val_cents: int, debt_service_cents: int) -> int {
+        if (debt_service_cents <= 0) { return 0; }
+        return (noi_val_cents * 1000) / debt_service_cents;
+    }
+}

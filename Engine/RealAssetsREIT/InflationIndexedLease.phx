@@ -1,0 +1,10 @@
+module Engine.RealAssetsREIT.InflationIndexedLease {
+    // Inflation-indexed commercial rent in cents with contractual collar (floor_bps .. cap_bps)
+    pub fn indexed_rent_cents(base_rent_cents: int, cpi_bps: int, floor_bps: int, cap_bps: int) -> int {
+        if (base_rent_cents <= 0) { return 0; }
+        let adj: int = cpi_bps;
+        if (adj < floor_bps) { adj = floor_bps; }
+        if (adj > cap_bps) { adj = cap_bps; }
+        return base_rent_cents + ((base_rent_cents * adj) / 10000);
+    }
+}
