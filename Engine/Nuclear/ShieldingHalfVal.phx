@@ -1,0 +1,27 @@
+module Engine.Nuclear.ShieldingHalfVal {
+    // Transmitted radiation flux through Half-Value Layers (HVL)
+    pub fn transmitted_flux(i0: int, thickness_mm: int, hvl_mm: int) -> int {
+        if (i0 <= 0 || hvl_mm <= 0) {
+            return 0;
+        }
+        let n: int = thickness_mm / hvl_mm;
+        let flux: int = i0;
+        let i: int = 0;
+        while (i < n) {
+            flux = flux / 2;
+            i = i + 1;
+        }
+        return flux;
+    }
+
+    // Minimum number of HVLs required to achieve target attenuation factor
+    pub fn hvl_layers_needed(target_atten_factor: int) -> int {
+        let layers: int = 0;
+        let factor: int = 1;
+        while (factor < target_atten_factor) {
+            factor = factor * 2;
+            layers = layers + 1;
+        }
+        return layers;
+    }
+}

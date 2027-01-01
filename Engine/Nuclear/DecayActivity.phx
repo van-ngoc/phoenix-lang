@@ -1,0 +1,24 @@
+module Engine.Nuclear.DecayActivity {
+    // Remaining radioactive activity after integer half-lives
+    pub fn activity_after_half_lives(a0_bq: int, elapsed_s: int, half_life_s: int) -> int {
+        if (a0_bq <= 0 || half_life_s <= 0) {
+            return 0;
+        }
+        let n: int = elapsed_s / half_life_s;
+        let a: int = a0_bq;
+        let i: int = 0;
+        while (i < n) {
+            a = a / 2;
+            i = i + 1;
+        }
+        return a;
+    }
+
+    // Radiological clearance threshold check
+    pub fn is_cleared_background(activity_bq: int, clearance_bq: int) -> int {
+        if (activity_bq <= clearance_bq) {
+            return 1;
+        }
+        return 0;
+    }
+}
