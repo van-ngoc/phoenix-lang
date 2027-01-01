@@ -1,0 +1,12 @@
+module Engine.Videos.DailiesSync {
+    // Slate clap offset in frames between visual clap frame and audio spike frame
+    pub fn slate_offset_frames(audio_clap_frame: int, video_clap_frame: int) -> int {
+        return video_clap_frame - audio_clap_frame;
+    }
+
+    // Burn-in overlay mask: 1=TC, 2=REEL, 4=LENS
+    pub fn has_burnin(mask: int, flag: int) -> int {
+        if ((mask & flag) == flag && flag > 0) { return 1; }
+        return 0;
+    }
+}

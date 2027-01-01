@@ -1,0 +1,11 @@
+module Engine.Videos.DeadPixelVideo {
+    // 4-neighbor spatial interpolation for hot/dead camera sensor pixel
+    pub fn interp_4neighbors(top: int, bottom: int, left: int, right: int) -> int {
+        return (top + bottom + left + right) / 4;
+    }
+
+    pub fn is_hot_pixel(val: int, avg_neighbors: int, delta_thresh: int) -> int {
+        if (val - avg_neighbors >= delta_thresh) { return 1; }
+        return 0;
+    }
+}

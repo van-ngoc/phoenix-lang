@@ -1,0 +1,12 @@
+module Engine.Videos.ComplianceReport {
+    // Bitmask: 1=PSE_OK, 2=LOUDNESS_OK, 4=BROADCAST_SAFE, 8=AV_SYNC_OK, 16=METADATA_OK
+    pub fn is_studio_approved(passed_mask: int) -> int {
+        if ((passed_mask & 31) == 31) { return 1; }
+        return 0;
+    }
+
+    pub fn compliance_score_permille(passed_checks: int, total_checks: int) -> int {
+        if (total_checks <= 0) { return 1000; }
+        return (passed_checks * 1000) / total_checks;
+    }
+}

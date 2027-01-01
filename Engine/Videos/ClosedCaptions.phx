@@ -1,0 +1,15 @@
+module Engine.Videos.ClosedCaptions {
+    // CEA-608 max 32 chars/line, CEA-708 max 42 chars/line
+    pub fn is_line_length_valid(char_count: int, standard_id: int) -> int {
+        let max_chars: int = 32;
+        if (standard_id == 708) { max_chars = 42; }
+        if (char_count >= 0 && char_count <= max_chars) { return 1; }
+        return 0;
+    }
+
+    pub fn clamp_row_608(row_1_15: int) -> int {
+        if (row_1_15 < 1) { return 1; }
+        if (row_1_15 > 15) { return 15; }
+        return row_1_15;
+    }
+}

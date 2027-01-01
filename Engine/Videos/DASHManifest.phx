@@ -1,0 +1,14 @@
+module Engine.Videos.DASHManifest {
+    // Segment index from playback_ms and segment_duration_ms (1-indexed)
+    pub fn segment_number(playback_ms: int, segment_duration_ms: int, start_number: int) -> int {
+        if (segment_duration_ms <= 0 || playback_ms < 0) { return start_number; }
+        return start_number + (playback_ms / segment_duration_ms);
+    }
+
+    // Min buffer time = 2 * segment_duration_ms clamped >= min_ms
+    pub fn min_buffer_ms(segment_duration_ms: int, min_ms: int) -> int {
+        let b: int = segment_duration_ms * 2;
+        if (b < min_ms) { return min_ms; }
+        return b;
+    }
+}

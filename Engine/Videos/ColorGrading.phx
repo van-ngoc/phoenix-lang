@@ -1,0 +1,21 @@
+module Engine.Videos.ColorGrading {
+    // Lift/Gamma/Gain linear approximation (values 0..1000 permille, 1000=neutral)
+    pub fn apply_lift_gain(val: int, lift: int, gain_milli: int) -> int {
+        let out: int = ((val * gain_milli) / 1000) + lift;
+        if (out < 0) { return 0; }
+        if (out > 255) { return 255; }
+        return out;
+    }
+
+    // 3D LUT grid index for cube size N (e.g. N=33)
+    pub fn lut3d_index(r_idx: int, g_idx: int, b_idx: int, size: int) -> int {
+        return (r_idx * size * size) + (g_idx * size) + b_idx;
+    }
+
+    pub fn exposure_scale_milli(ev_milli: int) -> int {
+        // Approximate 2^(ev) around 0: 1000 + ev_milli * 7 / 10
+        let s: int = 1000 + (ev_milli * 7) / 10;
+        if (s < 100) { return 100; }
+        return s;
+    }
+}
