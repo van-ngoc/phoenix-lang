@@ -1,0 +1,9 @@
+module Engine.NumericalMath.NewtonRootStep {
+    // Single Newton-Raphson root-finding iteration: x - f(x)/f'(x)
+    pub fn newton_step(x: int, fx: int, dfx: int) -> int {
+        if (dfx == 0) {
+            return x;
+        }
+        return x - (fx / dfx);
+    }
+}

@@ -1,0 +1,14 @@
+module Engine.NumericalMath.LinearRegSlope {
+    // Ordinary Least Squares slope in permille: cov(x, y) / var(x)
+    pub fn ols_slope_pm(cov_xy: int, var_x: int) -> int {
+        if (var_x == 0) {
+            return 0;
+        }
+        return (cov_xy * 1000) / var_x;
+    }
+
+    // OLS regression intercept: mean_y - slope * mean_x
+    pub fn ols_intercept(mean_y: int, slope_pm: int, mean_x: int) -> int {
+        return mean_y - ((slope_pm * mean_x) / 1000);
+    }
+}

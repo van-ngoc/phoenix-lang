@@ -1,0 +1,6 @@
+module Engine.NumericalMath.TrapezoidInteg {
+    // Trapezoidal rule definite integral step: (y0 + y1) * dx / 2
+    pub fn trapezoid_area(y0: int, y1: int, dx: int) -> int {
+        return ((y0 + y1) * dx) / 2;
+    }
+}
