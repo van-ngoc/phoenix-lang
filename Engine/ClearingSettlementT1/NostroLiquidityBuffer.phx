@@ -1,0 +1,7 @@
+module Engine.ClearingSettlementT1.NostroLiquidityBuffer {
+    // Intraday Nostro cash liquidity peak requirement in cents from worst intraday net debit
+    pub fn intraday_peak_need_cents(min_intraday_bal_cents: int) -> int {
+        if (min_intraday_bal_cents >= 0) { return 0; }
+        return -min_intraday_bal_cents;
+    }
+}

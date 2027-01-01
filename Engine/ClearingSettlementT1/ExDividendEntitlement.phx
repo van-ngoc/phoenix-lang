@@ -1,0 +1,14 @@
+module Engine.ClearingSettlementT1.ExDividendEntitlement {
+    // Returns 1 if trade executes before ex-dividend date (buyer entitled to dividend)
+    pub fn is_entitled_to_div(trade_day: int, ex_div_day: int) -> int {
+        if (trade_day < ex_div_day) { return 1; }
+        return 0;
+    }
+
+    // Theoretical ex-dividend opening reference price in cents
+    pub fn ex_div_theo_price_cents(cum_close_cents: int, div_per_share_cents: int) -> int {
+        let res: int = cum_close_cents - div_per_share_cents;
+        if (res < 0) { return 0; }
+        return res;
+    }
+}

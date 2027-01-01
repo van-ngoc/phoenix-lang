@@ -1,0 +1,7 @@
+module Engine.ClearingSettlementT1.CSDRFailPenalty {
+    // EU CSDR Settlement Discipline daily fail penalty in cents (daily_rate_1e6: 100 = 1.0 bp/day)
+    pub fn daily_fail_penalty_cents(fail_mv_cents: int, daily_rate_1e6: int, fail_days: int) -> int {
+        if (fail_mv_cents <= 0 || daily_rate_1e6 <= 0 || fail_days <= 0) { return 0; }
+        return (fail_mv_cents * daily_rate_1e6 * fail_days) / 1000000;
+    }
+}

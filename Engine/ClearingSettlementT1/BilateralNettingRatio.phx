@@ -1,0 +1,9 @@
+module Engine.ClearingSettlementT1.BilateralNettingRatio {
+    // Post-trade T+1 settlement netting compression efficiency in bps
+    pub fn compression_bps(gross_trades_cents: int, net_settled_cents: int) -> int {
+        if (gross_trades_cents <= 0) { return 0; }
+        let saved: int = gross_trades_cents - net_settled_cents;
+        if (saved <= 0) { return 0; }
+        return (saved * 10000) / gross_trades_cents;
+    }
+}
