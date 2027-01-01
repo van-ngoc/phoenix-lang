@@ -1,0 +1,62 @@
+module Engine.Backend.Cache {
+    // Check if cache entry is fresh (1=hit/fresh, 0=expired)
+    pub fn is_fresh(stored_at: int, ttl_sec: int, now: int) -> int {
+        if (ttl_sec <= 0) {
+            return 0;
+        }
+        if (now < stored_at) {
+            return 0;
+        }
+        if (now < stored_at + ttl_sec) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Stale-while-revalidate check: 0=fresh, 1=stale-usable, 2=expired
+    pub fn freshness_state(stored_at: int, ttl_sec: int, swr_sec: int, now: int) -> int {
+        if (now < stored_at) {
+            return 2;
+        }
+        if (now < stored_at + ttl_sec) {
+            return 0;
+        }
+        if (now < stored_at + ttl_sec + swr_sec) {
+            return 1;
+        }
+        return 2;
+    }
+
+    // Hit ratio in permille (0..1000)
+    pub fn hit_ratio_permille(hits: int, misses: int) -> int {
+        let total: int = hits + misses;
+        if (total <= 0) {
+            return 0;
+        }
+        return (hits * 1000) / total;
+    }
+
+    // Shard / bucket index for positive or zero key
+    pub fn bucket_index(key_hash: int, bucket_count: int) -> int {
+        if (bucket_count <= 0) {
+            return 0;
+        }
+        let h: int = key_hash;
+        if (h < 0) {
+            h = -h;
+        }
+        return h % bucket_count;
+    }
+
+    // Eviction count needed when current_bytes exceeds max_bytes (assuming avg_item_bytes)
+    pub fn eviction_count(current_bytes: int, max_bytes: int, avg_item_bytes: int) -> int {
+        if (current_bytes <= max_bytes) {
+            return 0;
+        }
+        if (avg_item_bytes <= 0) {
+            return 1;
+        }
+        let excess: int = current_bytes - max_bytes;
+        return (excess + avg_item_bytes - 1) / avg_item_bytes;
+    }
+}

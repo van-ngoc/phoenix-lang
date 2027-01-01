@@ -1,0 +1,25 @@
+module Engine.Backend.CDNEdge {
+    // Stale-if-error: 1 if origin failed and stale object is within stale_if_error_sec
+    pub fn can_serve_stale_on_error(origin_status: int, expired_age_sec: int, stale_if_error_sec: int) -> int {
+        if (origin_status >= 500 && expired_age_sec <= stale_if_error_sec) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Edge offload ratio in permille (edge_hits * 1000 / total_requests)
+    pub fn offload_permille(edge_hits: int, origin_fetches: int) -> int {
+        let total: int = edge_hits + origin_fetches;
+        if (total <= 0) {
+            return 0;
+        }
+        return (edge_hits * 1000) / total;
+    }
+
+    pub fn matches_surrogate_key(object_keys_mask: int, purge_key_bit: int) -> int {
+        if (purge_key_bit > 0 && (object_keys_mask & purge_key_bit) == purge_key_bit) {
+            return 1;
+        }
+        return 0;
+    }
+}

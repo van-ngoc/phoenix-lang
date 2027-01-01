@@ -1,0 +1,17 @@
+module Engine.Backend.ConfigServer {
+    // 1 if client should reload config (server_version > client_version)
+    pub fn needs_reload(client_version: int, server_version: int) -> int {
+        if (server_version > client_version) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Safe fallback if value outside [min_val, max_val]
+    pub fn resolve_int_config(val: int, min_val: int, max_val: int, default_val: int) -> int {
+        if (val < min_val || val > max_val) {
+            return default_val;
+        }
+        return val;
+    }
+}

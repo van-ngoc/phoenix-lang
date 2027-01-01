@@ -1,0 +1,31 @@
+module Engine.Backend.BrokerServer {
+    // Consumer group partition assignment (round-robin)
+    pub fn assign_partition(partition_id: int, consumer_count: int) -> int {
+        if (consumer_count <= 0) {
+            return 0;
+        }
+        return partition_id % consumer_count;
+    }
+
+    pub fn consumer_lag(high_watermark_offset: int, committed_offset: int) -> int {
+        if (high_watermark_offset <= committed_offset) {
+            return 0;
+        }
+        return high_watermark_offset - committed_offset;
+    }
+
+    // Retention cleanup: 1 if segment older than retention_sec
+    pub fn should_purge_segment(segment_closed_at: int, retention_sec: int, now: int) -> int {
+        if (now >= segment_closed_at + retention_sec) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn is_offset_valid(offset: int, earliest_offset: int, high_watermark: int) -> int {
+        if (offset >= earliest_offset && offset <= high_watermark) {
+            return 1;
+        }
+        return 0;
+    }
+}

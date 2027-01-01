@@ -1,0 +1,24 @@
+module Engine.Backend.CDC {
+    // Replication lag in LSN units
+    pub fn lsn_lag(primary_lsn: int, replica_lsn: int) -> int {
+        if (primary_lsn <= replica_lsn) {
+            return 0;
+        }
+        return primary_lsn - replica_lsn;
+    }
+
+    // Deduplicate already-applied LSN: 1 if event_lsn > last_applied_lsn
+    pub fn should_apply_event(event_lsn: int, last_applied_lsn: int) -> int {
+        if (event_lsn > last_applied_lsn) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn is_lag_critical(lag_ms: int, max_lag_ms: int) -> int {
+        if (lag_ms > max_lag_ms) {
+            return 1;
+        }
+        return 0;
+    }
+}

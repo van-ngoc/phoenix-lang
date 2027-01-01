@@ -1,0 +1,36 @@
+module Engine.Backend.ContainerRuntime {
+    pub fn is_oom_risk(rss_mb: int, limit_mb: int, warn_permille: int) -> int {
+        if (limit_mb <= 0) {
+            return 1;
+        }
+        if ((rss_mb * 1000) / limit_mb >= warn_permille) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Exponential crash-loop backoff in sec
+    pub fn restart_backoff_sec(restarts: int, base_sec: int, max_sec: int) -> int {
+        if (restarts <= 0) {
+            return 0;
+        }
+        let d: int = base_sec;
+        let i: int = 1;
+        while (i < restarts) {
+            d = d * 2;
+            if (d >= max_sec) {
+                return max_sec;
+            }
+            i = i + 1;
+        }
+        return d;
+    }
+
+    // 1 if SIGKILL should be sent after grace_period_sec
+    pub fn should_force_kill(stopping_elapsed_sec: int, grace_period_sec: int) -> int {
+        if (stopping_elapsed_sec >= grace_period_sec) {
+            return 1;
+        }
+        return 0;
+    }
+}

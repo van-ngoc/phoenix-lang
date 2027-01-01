@@ -1,0 +1,42 @@
+module Engine.Backend.ConnectionPool {
+    pub fn can_acquire(active: int, idle: int, max_size: int) -> int {
+        if (idle > 0) {
+            return 1;
+        }
+        if (active < max_size) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn available_slots(active: int, idle: int, max_size: int) -> int {
+        let used: int = active;
+        if (used >= max_size) {
+            return idle;
+        }
+        return (max_size - used) + idle;
+    }
+
+    // Pool saturation in permille (0..1000)
+    pub fn utilization_permille(active: int, max_size: int) -> int {
+        if (max_size <= 0) {
+            return 1000;
+        }
+        let u: int = (active * 1000) / max_size;
+        if (u > 1000) {
+            return 1000;
+        }
+        return u;
+    }
+
+    // 1 if idle connection exceeded max_idle_sec and pool > min_idle
+    pub fn should_evict_idle(idle_count: int, min_idle: int, idle_age_sec: int, max_idle_sec: int) -> int {
+        if (idle_count <= min_idle) {
+            return 0;
+        }
+        if (idle_age_sec >= max_idle_sec) {
+            return 1;
+        }
+        return 0;
+    }
+}
