@@ -1,0 +1,8 @@
+module Engine.BaselCapitalRisk.LeverageRatioBasel {
+    // Basel III Leverage Ratio in bps: Tier 1 Capital / (On-Balance + Off-Balance CCF Exposure)
+    pub fn leverage_ratio_bps(tier1_capital_cents: int, on_balance_cents: int, off_balance_ccf_cents: int) -> int {
+        let total_exp: int = on_balance_cents + off_balance_ccf_cents;
+        if (tier1_capital_cents <= 0 || total_exp <= 0) { return 0; }
+        return (tier1_capital_cents * 10000) / total_exp;
+    }
+}

@@ -1,0 +1,7 @@
+module Engine.BaselCapitalRisk.LiquidityLCR {
+    // Basel III Liquidity Coverage Ratio (LCR) in bps (10000 = 100% HQLA/Outflows)
+    pub fn lcr_bps(hqla_cents: int, net_outflows_30d_cents: int) -> int {
+        if (hqla_cents <= 0 || net_outflows_30d_cents <= 0) { return 0; }
+        return (hqla_cents * 10000) / net_outflows_30d_cents;
+    }
+}

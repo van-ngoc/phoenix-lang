@@ -1,0 +1,7 @@
+module Engine.BaselCapitalRisk.CVACapitalCharge {
+    // Standardized Credit Valuation Adjustment (CVA) capital charge in cents
+    pub fn cva_charge_cents(ead_cents: int, counterparty_spread_bps: int, maturity_pm: int) -> int {
+        if (ead_cents <= 0 || counterparty_spread_bps <= 0 || maturity_pm <= 0) { return 0; }
+        return (ead_cents * counterparty_spread_bps * maturity_pm) / 20000000;
+    }
+}

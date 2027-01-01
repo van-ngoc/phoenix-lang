@@ -1,0 +1,13 @@
+module Engine.BaselCapitalRisk.RWACapitalRatio {
+    // Risk-Weighted Assets (RWA) in cents for a given risk weight in bps (10000 = 100%)
+    pub fn rwa_cents(exposure_cents: int, risk_weight_bps: int) -> int {
+        if (exposure_cents <= 0 || risk_weight_bps <= 0) { return 0; }
+        return (exposure_cents * risk_weight_bps) / 10000;
+    }
+
+    // Basel III CET1 Capital Adequacy Ratio in bps (450 = 4.50% minimum)
+    pub fn cet1_ratio_bps(cet1_capital_cents: int, total_rwa_cents: int) -> int {
+        if (total_rwa_cents <= 0) { return 0; }
+        return (cet1_capital_cents * 10000) / total_rwa_cents;
+    }
+}
