@@ -1,0 +1,8 @@
+module Engine.Aerospace.ReentryHeatShield {
+    // Thermal flux proxy: rho * v^3 / scale_div <= max_flux
+    pub fn is_heat_flux_safe(air_rho: int, speed_km_s: int, max_flux: int) -> int {
+        let flux: int = air_rho * speed_km_s * speed_km_s * speed_km_s;
+        if (flux <= max_flux) { return 1; }
+        return 0;
+    }
+}

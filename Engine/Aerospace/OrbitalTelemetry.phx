@@ -1,0 +1,11 @@
+module Engine.Aerospace.OrbitalTelemetry {
+    // Link margin in deci-dB = rx_power_ddb - min_sens_ddb
+    pub fn link_margin_ddb(rx_power_ddb: int, min_sens_ddb: int) -> int {
+        return rx_power_ddb - min_sens_ddb;
+    }
+
+    pub fn is_apogee_reached(radial_vel: int, prev_radial_vel: int) -> int {
+        if (prev_radial_vel > 0 && radial_vel <= 0) { return 1; }
+        return 0;
+    }
+}

@@ -1,0 +1,6 @@
+module Engine.Aerospace.GuidanceNav {
+    // Proportional Navigation (ProNav) lateral accel: N * Vc * los_rate_mrad_s / 1000
+    pub fn pronav_accel(nav_gain_n: int, closing_vel_m_s: int, los_rate_mrad_s: int) -> int {
+        return (nav_gain_n * closing_vel_m_s * los_rate_mrad_s) / 1000;
+    }
+}

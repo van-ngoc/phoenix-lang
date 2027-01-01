@@ -1,0 +1,12 @@
+module Engine.Aerospace.FuelBudget {
+    pub fn burn_time_sec(usable_prop_kg: int, mass_flow_kg_s: int) -> int {
+        if (mass_flow_kg_s <= 0 || usable_prop_kg <= 0) { return 0; }
+        return usable_prop_kg / mass_flow_kg_s;
+    }
+
+    pub fn has_reserve_margin(remaining_kg: int, total_kg: int, min_reserve_pm: int) -> int {
+        if (total_kg <= 0) { return 0; }
+        if ((remaining_kg * 1000) / total_kg >= min_reserve_pm) { return 1; }
+        return 0;
+    }
+}

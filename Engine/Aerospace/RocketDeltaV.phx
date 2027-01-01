@@ -1,0 +1,14 @@
+module Engine.Aerospace.RocketDeltaV {
+    // Linearized Tsiolkovsky impulse approximation: ve * (m0 - mf) / ((m0 + mf) / 2)
+    pub fn approx_delta_v(ve_m_s: int, m0_kg: int, mf_kg: int) -> int {
+        let m_avg: int = (m0_kg + mf_kg) / 2;
+        if (m_avg <= 0 || m0_kg <= mf_kg) { return 0; }
+        return (ve_m_s * (m0_kg - mf_kg)) / m_avg;
+    }
+
+    pub fn twr_permille(thrust_n: int, mass_kg: int) -> int {
+        // g ~ 9.81 m/s^2 -> weight_milli = mass_kg * 9810
+        if (mass_kg <= 0) { return 0; }
+        return (thrust_n * 100) / mass_kg;
+    }
+}

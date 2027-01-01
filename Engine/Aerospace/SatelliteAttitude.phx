@@ -1,0 +1,9 @@
+module Engine.Aerospace.SatelliteAttitude {
+    // Reaction wheel torque command clamped to max_wheel_torque_mnm
+    pub fn wheel_torque_cmd(err_mdeg: int, rate_mdeg_s: int, kp: int, kd: int, max_mnm: int) -> int {
+        let t: int = (kp * err_mdeg - kd * rate_mdeg_s) / 1000;
+        if (t > max_mnm) { return max_mnm; }
+        if (t < -max_mnm) { return -max_mnm; }
+        return t;
+    }
+}

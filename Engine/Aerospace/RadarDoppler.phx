@@ -1,0 +1,9 @@
+module Engine.Aerospace.RadarDoppler {
+    // Moving Target Indicator (MTI): 1 if |radial_vel| >= min_mti_vel
+    pub fn is_moving_target(radial_vel_m_s: int, min_mti_vel: int) -> int {
+        let v: int = radial_vel_m_s;
+        if (v < 0) { v = -v; }
+        if (v >= min_mti_vel) { return 1; }
+        return 0;
+    }
+}
