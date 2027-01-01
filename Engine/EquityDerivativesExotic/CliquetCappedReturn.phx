@@ -1,0 +1,14 @@
+module Engine.EquityDerivativesExotic.CliquetCappedReturn {
+    fn clamp_ret(r: int, lo: int, hi: int) -> int {
+        if (r < lo) { return lo; }
+        if (r > hi) { return hi; }
+        return r;
+    }
+
+    // 2-period Cliquet cumulative return in bps with local floor and local cap per reset
+    pub fn cliquet_2period_bps(ret1_bps: int, ret2_bps: int, local_floor_bps: int, local_cap_bps: int) -> int {
+        let c1: int = clamp_ret(ret1_bps, local_floor_bps, local_cap_bps);
+        let c2: int = clamp_ret(ret2_bps, local_floor_bps, local_cap_bps);
+        return c1 + c2;
+    }
+}

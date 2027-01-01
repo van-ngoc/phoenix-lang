@@ -1,0 +1,8 @@
+module Engine.EquityDerivativesExotic.BarrierKnockOut {
+    // Up-and-Out Knock-Out Call payoff in cents with optional knock-out rebate
+    pub fn up_out_call_cents(spot_cents: int, strike_cents: int, barrier_hit: int, rebate_cents: int) -> int {
+        if (barrier_hit != 0) { return rebate_cents; }
+        if (spot_cents > strike_cents) { return spot_cents - strike_cents; }
+        return 0;
+    }
+}

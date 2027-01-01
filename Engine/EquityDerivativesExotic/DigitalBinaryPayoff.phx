@@ -1,0 +1,7 @@
+module Engine.EquityDerivativesExotic.DigitalBinaryPayoff {
+    // Cash-or-Nothing Digital Call option payoff in cents at expiry
+    pub fn cash_or_nothing_call_cents(spot_cents: int, strike_cents: int, fixed_payout_cents: int) -> int {
+        if (spot_cents >= strike_cents) { return fixed_payout_cents; }
+        return 0;
+    }
+}

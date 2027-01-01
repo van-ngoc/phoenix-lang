@@ -1,0 +1,8 @@
+module Engine.EquityDerivativesExotic.AsianAveragePrice {
+    // Arithmetic-average Asian Call option payoff in cents across 3 fixing observations
+    pub fn asian_call_3obs_cents(p1_cents: int, p2_cents: int, p3_cents: int, strike_cents: int) -> int {
+        let avg: int = (p1_cents + p2_cents + p3_cents) / 3;
+        if (avg > strike_cents) { return avg - strike_cents; }
+        return 0;
+    }
+}
