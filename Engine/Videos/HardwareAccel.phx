@@ -1,0 +1,18 @@
+module Engine.Videos.HardwareAccel {
+    // Backend: 0=CPU, 1=NVENC, 2=VAAPI, 3=QSV, 4=VIDEOTOOLBOX
+    pub fn select_encoder_backend(hw_mask: int, active_hw_sessions: int, max_hw_sessions: int) -> int {
+        if (active_hw_sessions >= max_hw_sessions) {
+            return 0;
+        }
+        if ((hw_mask & 1) != 0) { return 1; }
+        if ((hw_mask & 2) != 0) { return 2; }
+        if ((hw_mask & 4) != 0) { return 3; }
+        if ((hw_mask & 8) != 0) { return 4; }
+        return 0;
+    }
+
+    pub fn can_open_hw_session(active_sessions: int, max_sessions: int) -> int {
+        if (active_sessions < max_sessions) { return 1; }
+        return 0;
+    }
+}

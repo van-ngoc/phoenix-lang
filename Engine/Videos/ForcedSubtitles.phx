@@ -1,0 +1,13 @@
+module Engine.Videos.ForcedSubtitles {
+    // Select subtitle track: 2=FULL_SUBS, 1=FORCED_ONLY, 0=NONE
+    pub fn select_subtitle_mode(user_subs_enabled: int, same_audio_lang: int, has_forced_track: int) -> int {
+        if (user_subs_enabled != 0) { return 2; }
+        if (same_audio_lang != 0 && has_forced_track != 0) { return 1; }
+        return 0;
+    }
+
+    pub fn is_forced_cue(cue_flags: int) -> int {
+        if ((cue_flags & 1) != 0) { return 1; }
+        return 0;
+    }
+}

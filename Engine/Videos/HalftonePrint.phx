@@ -1,0 +1,8 @@
+module Engine.Videos.HalftonePrint {
+    // Quantize luma (0..255) to stylized halftone dot radius (0..max_radius_px)
+    pub fn dot_radius_px(luma: int, max_radius_px: int) -> int {
+        if (luma <= 0) { return max_radius_px; }
+        if (luma >= 255) { return 0; }
+        return ((255 - luma) * max_radius_px) / 255;
+    }
+}

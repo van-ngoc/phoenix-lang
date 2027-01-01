@@ -1,0 +1,25 @@
+module Engine.Videos.HDRToneMapping {
+    // Reinhard tone map in milli-nits: L_out = L * 1000 / (1000 + L) (scaled 0..1000)
+    pub fn reinhard_milli(luma_milli: int) -> int {
+        if (luma_milli <= 0) { return 0; }
+        return (luma_milli * 1000) / (1000 + luma_milli);
+    }
+
+    // Hable / soft-knee shoulder compression above peak_sdr_nits
+    pub fn compress_nits(nits: int, target_peak_nits: int, source_max_nits: int) -> int {
+        if (nits <= 0) { return 0; }
+        if (source_max_nits <= target_peak_nits) {
+            if (nits > target_peak_nits) { return target_peak_nits; }
+            return nits;
+        }
+        return (nits * target_peak_nits) / source_max_nits;
+    }
+
+    // Validate MaxFALL <= MaxCLL
+    pub fn valid_hdr_metadata(max_fall: int, max_cll: int) -> int {
+        if (max_fall > 0 && max_cll >= max_fall) {
+            return 1;
+        }
+        return 0;
+    }
+}

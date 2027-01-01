@@ -1,0 +1,25 @@
+module Engine.Videos.FrameInterpolation {
+    // Output frame count when converting src_fps -> dst_fps
+    pub fn target_frame_count(src_frames: int, src_fps: int, dst_fps: int) -> int {
+        if (src_frames <= 0 || src_fps <= 0 || dst_fps <= 0) {
+            return 0;
+        }
+        return (src_frames * dst_fps) / src_fps;
+    }
+
+    // Blend two luma/channel samples at t_permille (0..1000)
+    pub fn blend_temporal(a: int, b: int, t_permille: int) -> int {
+        let t: int = t_permille;
+        if (t < 0) { t = 0; }
+        if (t > 1000) { t = 1000; }
+        return (a * (1000 - t) + b * t) / 1000;
+    }
+
+    // 3:2 pulldown cadence repeat count (alternates 3 and 2)
+    pub fn pulldown_repeat(src_frame_idx: int) -> int {
+        if ((src_frame_idx % 2) == 0) {
+            return 3;
+        }
+        return 2;
+    }
+}

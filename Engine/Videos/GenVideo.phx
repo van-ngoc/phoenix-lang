@@ -1,0 +1,17 @@
+module Engine.Videos.GenVideo {
+    // Number of sliding temporal windows needed for total_frames
+    pub fn temporal_window_count(total_frames: int, window_frames: int, overlap_frames: int) -> int {
+        if (total_frames <= 0 || window_frames <= 0) { return 0; }
+        if (total_frames <= window_frames) { return 1; }
+        let stride: int = window_frames - overlap_frames;
+        if (stride <= 0) { stride = 1; }
+        return 1 + ((total_frames - window_frames + stride - 1) / stride);
+    }
+
+    // Clamp diffusion steps within [min_steps, max_steps]
+    pub fn clamp_diffusion_steps(steps: int, min_steps: int, max_steps: int) -> int {
+        if (steps < min_steps) { return min_steps; }
+        if (steps > max_steps) { return max_steps; }
+        return steps;
+    }
+}

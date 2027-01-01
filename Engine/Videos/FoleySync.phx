@@ -1,0 +1,11 @@
+module Engine.Videos.FoleySync {
+    // Target sample offset for visual impact frame at sample_rate_hz and fps
+    pub fn frame_to_audio_sample(frame_idx: int, fps: int, sample_rate_hz: int) -> int {
+        if (frame_idx <= 0 || fps <= 0 || sample_rate_hz <= 0) { return 0; }
+        return (frame_idx * sample_rate_hz) / fps;
+    }
+
+    pub fn sub_frame_offset_samples(offset_ms: int, sample_rate_hz: int) -> int {
+        return (offset_ms * sample_rate_hz) / 1000;
+    }
+}
