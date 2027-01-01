@@ -1,0 +1,7 @@
+module Engine.MergerArbitrageRisk.BreakFeeCoverage {
+    // Reverse break-up termination fee as a percentage of deal enterprise value in bps
+    pub fn reverse_break_fee_bps(break_fee_cents: int, deal_ev_cents: int) -> int {
+        if (break_fee_cents <= 0 || deal_ev_cents <= 0) { return 0; }
+        return (break_fee_cents * 10000) / deal_ev_cents;
+    }
+}

@@ -1,0 +1,11 @@
+module Engine.MergerArbitrageRisk.CollarExchangeRatio {
+    // Floating-to-fixed collar M&A exchange ratio in permille (acquirer price clamped to floor..cap)
+    pub fn collar_ratio_pm(target_offer_cents: int, acquirer_px_cents: int, floor_px_cents: int, cap_px_cents: int) -> int {
+        if (target_offer_cents <= 0) { return 0; }
+        let eff_px: int = acquirer_px_cents;
+        if (eff_px < floor_px_cents) { eff_px = floor_px_cents; }
+        if (eff_px > cap_px_cents) { eff_px = cap_px_cents; }
+        if (eff_px <= 0) { return 0; }
+        return (target_offer_cents * 1000) / eff_px;
+    }
+}

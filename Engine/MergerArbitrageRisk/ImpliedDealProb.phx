@@ -1,0 +1,11 @@
+module Engine.MergerArbitrageRisk.ImpliedDealProb {
+    // Market-implied probability of M&A deal closing in bps
+    pub fn deal_prob_bps(current_px_cents: int, unaffected_px_cents: int, offer_px_cents: int) -> int {
+        let denom: int = offer_px_cents - unaffected_px_cents;
+        if (denom <= 0) { return 0; }
+        let num: int = current_px_cents - unaffected_px_cents;
+        if (num <= 0) { return 0; }
+        if (num >= denom) { return 10000; }
+        return (num * 10000) / denom;
+    }
+}

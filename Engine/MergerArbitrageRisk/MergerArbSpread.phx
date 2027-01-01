@@ -1,0 +1,13 @@
+module Engine.MergerArbitrageRisk.MergerArbSpread {
+    // Gross M&A merger arbitrage spread in bps: (Offer - Current) / Current
+    pub fn gross_spread_bps(offer_px_cents: int, current_px_cents: int) -> int {
+        if (current_px_cents <= 0) { return 0; }
+        return ((offer_px_cents - current_px_cents) * 10000) / current_px_cents;
+    }
+
+    // Annualized merger arbitrage return in bps (ACT/365)
+    pub fn annualized_arb_bps(gross_spread_bps_val: int, days_to_close: int) -> int {
+        if (days_to_close <= 0) { return 0; }
+        return (gross_spread_bps_val * 365) / days_to_close;
+    }
+}
