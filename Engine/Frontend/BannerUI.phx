@@ -1,0 +1,19 @@
+// Composant BannerUI (Engine.BannerUI) : bannière d'annonce pleine largeur avec bouton de fermeture.
+module Engine.BannerUI {
+    pub fn draw_banner(y : int, h : int, msg : str, bg_argb : int, fg_argb : int, clicked_mask : int) -> int {
+        let ww = win_w();
+        if (ww <= 60 || h <= 0) { return 0; }
+        win_rect(0, y, ww, h, bg_argb);
+        let tw = win_text_width(msg, 1);
+        let tx = 16;
+        if (ww > tw + 60) { tx = (ww - tw) / 2; }
+        win_text(tx, y + (h / 2) - 7, msg, fg_argb, 1);
+        win_text(ww - 24, y + (h / 2) - 7, "x", fg_argb, 1);
+        let mx = win_mx();
+        let my = win_my();
+        if ((clicked_mask & 1) != 0 && mx >= ww - 36 && my >= y && mx < ww && my < y + h) {
+            return 1;
+        }
+        return 0;
+    }
+}

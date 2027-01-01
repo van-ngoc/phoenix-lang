@@ -1,0 +1,41 @@
+// Composant AudioPlayerUI (Engine.AudioPlayerUI) : lecteur audio compact avec Play/Pause et barre de progression.
+module Engine.AudioPlayerUI {
+    pub fn draw_player(
+        x : int,
+        y : int,
+        w : int,
+        playing : int,
+        pos_milli : int,
+        bg_argb : int,
+        accent_argb : int,
+        fg_argb : int,
+        clicked_mask : int
+    ) -> int {
+        if (w <= 80) { return playing; }
+        let h = 48;
+        win_rounded_rect(x, y, w, h, 10, bg_argb);
+        let cx = x + 24;
+        let cy = y + 24;
+        win_circle(cx, cy, 14, accent_argb);
+        let icon = ">";
+        if (playing != 0) { icon = "||"; }
+        win_text(cx - 5, cy - 7, icon, fg_argb, 1);
+
+        let bar_x = x + 50;
+        let bar_w = w - 68;
+        let p = pos_milli;
+        if (p < 0) { p = 0; }
+        if (p > 1000) { p = 1000; }
+        win_rounded_rect(bar_x, cy - 3, bar_w, 6, 3, 0xFF334155);
+        let fw = (bar_w * p) / 1000;
+        if (fw > 0) { win_rounded_rect(bar_x, cy - 3, fw, 6, 3, accent_argb); }
+
+        let next = playing;
+        let mx = win_mx();
+        let my = win_my();
+        if ((clicked_mask & 1) != 0 && mx >= cx - 14 && my >= cy - 14 && mx <= cx + 14 && my <= cy + 14) {
+            if (next != 0) { next = 0; } else { next = 1; }
+        }
+        return next;
+    }
+}
