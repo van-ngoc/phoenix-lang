@@ -1,0 +1,12 @@
+module Engine.CloudCompute.PodBinPacking {
+    // Minimum cluster worker nodes required given total pod CPU/RAM vs node capacity
+    pub fn min_nodes_needed(tot_cpu_m: int, tot_ram_mb: int, node_cpu_m: int, node_ram_mb: int) -> int {
+        if (node_cpu_m <= 0 || node_ram_mb <= 0) { return 0; }
+        let by_cpu: int = 0;
+        if (tot_cpu_m > 0) { by_cpu = ((tot_cpu_m + node_cpu_m) - 1) / node_cpu_m; }
+        let by_ram: int = 0;
+        if (tot_ram_mb > 0) { by_ram = ((tot_ram_mb + node_ram_mb) - 1) / node_ram_mb; }
+        if (by_ram > by_cpu) { return by_ram; }
+        return by_cpu;
+    }
+}

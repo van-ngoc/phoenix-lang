@@ -1,0 +1,8 @@
+module Engine.CloudCompute.ReservedSavings {
+    // Cloud FinOps savings in cents from Reserved Instance / Savings Plan coverage (bps)
+    pub fn annual_ri_savings_cents(ondemand_yr_cents: int, coverage_bps: int, discount_bps: int) -> int {
+        if (ondemand_yr_cents <= 0 || coverage_bps <= 0 || discount_bps <= 0) { return 0; }
+        let covered: int = (ondemand_yr_cents * coverage_bps) / 10000;
+        return (covered * discount_bps) / 10000;
+    }
+}

@@ -1,0 +1,10 @@
+module Engine.CloudCompute.AutoScaleTarget {
+    // Horizontal Pod Autoscaler (HPA) target replica count clamped to [min_rep..max_rep]
+    pub fn desired_replicas(curr_rep: int, curr_cpu_pct: int, target_cpu_pct: int, min_rep: int, max_rep: int) -> int {
+        if (curr_rep <= 0 || target_cpu_pct <= 0) { return min_rep; }
+        let desired: int = ((curr_rep * curr_cpu_pct) + target_cpu_pct - 1) / target_cpu_pct;
+        if (desired < min_rep) { return min_rep; }
+        if (desired > max_rep) { return max_rep; }
+        return desired;
+    }
+}

@@ -1,0 +1,7 @@
+module Engine.CloudCompute.EgressBandwidth {
+    // Cloud data egress cost in cents after free-tier GB allowance
+    pub fn egress_cost_cents(total_gb: int, free_gb: int, cents_per_gb: int) -> int {
+        if (total_gb <= free_gb || cents_per_gb <= 0) { return 0; }
+        return (total_gb - free_gb) * cents_per_gb;
+    }
+}
