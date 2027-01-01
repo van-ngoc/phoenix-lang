@@ -1,0 +1,8 @@
+module Engine.HealthcareLab.CentrifugeRCFG {
+    // Relative Centrifugal Force (RCF in x g) from rotor speed (RPM) and radius (mm)
+    pub fn rcf_g_force(rpm: int, radius_mm: int) -> int {
+        if (rpm <= 0 || radius_mm <= 0) { return 0; }
+        let r10: int = rpm / 10;
+        return (1118 * radius_mm * r10 * r10) / 10000000;
+    }
+}

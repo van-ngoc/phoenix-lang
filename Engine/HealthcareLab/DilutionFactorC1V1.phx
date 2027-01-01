@@ -1,0 +1,13 @@
+module Engine.HealthcareLab.DilutionFactorC1V1 {
+    // Stock solution volume in uL required for C1*V1 = C2*V2 dilution
+    pub fn stock_volume_ul(c1: int, c2: int, v2_ul: int) -> int {
+        if (c1 <= 0 || c2 <= 0 || c2 > c1 || v2_ul <= 0) { return 0; }
+        return (c2 * v2_ul) / c1;
+    }
+
+    // Diluent buffer volume in uL required to reach final volume V2
+    pub fn diluent_volume_ul(c1: int, c2: int, v2_ul: int) -> int {
+        if (c1 <= 0 || c2 <= 0 || c2 > c1 || v2_ul <= 0) { return 0; }
+        return v2_ul - stock_volume_ul(c1, c2, v2_ul);
+    }
+}

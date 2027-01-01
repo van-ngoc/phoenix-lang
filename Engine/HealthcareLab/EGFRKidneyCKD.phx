@@ -1,0 +1,11 @@
+module Engine.HealthcareLab.EGFRKidneyCKD {
+    // Cockcroft-Gault creatinine clearance estimate in mL/min (scr_x100 = serum creatinine * 100)
+    pub fn cockcroft_gault_ml_min(age_yr: int, weight_kg: int, scr_x100: int, is_female: int) -> int {
+        if (age_yr <= 0 || age_yr >= 140 || weight_kg <= 0 || scr_x100 <= 0) { return 0; }
+        let crcl: int = ((140 - age_yr) * weight_kg * 100) / (72 * scr_x100);
+        if (is_female == 1) {
+            return (crcl * 85) / 100;
+        }
+        return crcl;
+    }
+}

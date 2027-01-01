@@ -1,0 +1,7 @@
+module Engine.HealthcareLab.LabTurnaroundTAT {
+    // Clinical laboratory Turnaround Time (TAT) SLA compliance in basis points (bps)
+    pub fn tat_compliance_bps(within_sla: int, total_samples: int) -> int {
+        if (within_sla <= 0 || total_samples <= 0) { return 0; }
+        return (within_sla * 10000) / total_samples;
+    }
+}
