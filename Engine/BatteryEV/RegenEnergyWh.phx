@@ -1,0 +1,8 @@
+module Engine.BatteryEV.RegenEnergyWh {
+    // Kinetic energy recovered in Watt-hours (Wh) decelerating from v1_kmh to v2_kmh
+    pub fn regen_wh(mass_kg: int, v1_kmh: int, v2_kmh: int, regen_eff_pm: int) -> int {
+        if (mass_kg <= 0 || regen_eff_pm <= 0 || v1_kmh <= v2_kmh || v2_kmh < 0) { return 0; }
+        let dv2: int = (v1_kmh * v1_kmh) - (v2_kmh * v2_kmh);
+        return (mass_kg * dv2 * regen_eff_pm) / 93312000;
+    }
+}

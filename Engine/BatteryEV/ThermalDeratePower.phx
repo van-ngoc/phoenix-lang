@@ -1,0 +1,14 @@
+module Engine.BatteryEV.ThermalDeratePower {
+    // Permissible battery power (kW) with thermal derating outside [15..45] C
+    pub fn allowed_power_kw(rated_kw: int, cell_temp_c: int) -> int {
+        if (rated_kw <= 0) { return 0; }
+        if (cell_temp_c <= -20 || cell_temp_c >= 65) { return 0; }
+        if (cell_temp_c >= 15 && cell_temp_c <= 45) { return rated_kw; }
+        if (cell_temp_c < 15) {
+            let pct: int = ((cell_temp_c + 20) * 100) / 35;
+            return (rated_kw * pct) / 100;
+        }
+        let pct_hot: int = ((65 - cell_temp_c) * 100) / 20;
+        return (rated_kw * pct_hot) / 100;
+    }
+}

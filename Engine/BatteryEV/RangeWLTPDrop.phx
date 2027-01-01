@@ -1,0 +1,19 @@
+module Engine.BatteryEV.RangeWLTPDrop {
+    // Adjust WLTP range (km) for cold ambient temperature and highway speed
+    pub fn adjusted_range_km(wltp_km: int, temp_c: int, speed_kmh: int) -> int {
+        if (wltp_km <= 0) { return 0; }
+        let therm_pen: int = 0;
+        if (temp_c < 20) {
+            therm_pen = 20 - temp_c;
+            if (therm_pen > 35) { therm_pen = 35; }
+        }
+        let aero_pen: int = 0;
+        if (speed_kmh > 90) {
+            aero_pen = (speed_kmh - 90) / 2;
+            if (aero_pen > 30) { aero_pen = 30; }
+        }
+        let factor: int = 100 - therm_pen - aero_pen;
+        if (factor < 35) { factor = 35; }
+        return (wltp_km * factor) / 100;
+    }
+}

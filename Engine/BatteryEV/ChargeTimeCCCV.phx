@@ -1,0 +1,9 @@
+module Engine.BatteryEV.ChargeTimeCCCV {
+    // Estimated EV charging time in minutes for SoC delta at given charger power and efficiency
+    pub fn charge_minutes(cap_kwh: int, soc_from_pct: int, soc_to_pct: int, power_kw: int, eff_pm: int) -> int {
+        if (cap_kwh <= 0 || power_kw <= 0 || eff_pm <= 0 || soc_to_pct <= soc_from_pct) { return 0; }
+        let energy_wh: int = (cap_kwh * 10 * (soc_to_pct - soc_from_pct));
+        let net_w: int = power_kw * eff_pm;
+        return (energy_wh * 60) / net_w;
+    }
+}
