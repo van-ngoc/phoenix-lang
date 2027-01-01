@@ -1,0 +1,9 @@
+module Engine.SubscriptionSaaS.PaybackMonthsCAC {
+    // Months to recover CAC (ceiling) accounting for gross margin (bps)
+    pub fn cac_payback_months(cac_cents: int, arpa_monthly_cents: int, gm_bps: int) -> int {
+        if (cac_cents <= 0 || arpa_monthly_cents <= 0 || gm_bps <= 0) { return 0; }
+        let gp_mo: int = (arpa_monthly_cents * gm_bps) / 10000;
+        if (gp_mo <= 0) { return 0; }
+        return ((cac_cents + gp_mo) - 1) / gp_mo;
+    }
+}

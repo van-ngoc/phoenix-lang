@@ -1,0 +1,8 @@
+module Engine.SubscriptionSaaS.MRRWaterfall {
+    // Monthly Recurring Revenue (MRR) waterfall ending balance
+    pub fn ending_mrr(start_mrr: int, new_mrr: int, exp_mrr: int, contr_mrr: int, churn_mrr: int) -> int {
+        let res: int = start_mrr + new_mrr + exp_mrr - contr_mrr - churn_mrr;
+        if (res < 0) { return 0; }
+        return res;
+    }
+}

@@ -1,0 +1,11 @@
+module Engine.SubscriptionSaaS.RuleOf40Score {
+    // SaaS Rule of 40 composite percentage: YoY revenue growth % + FCF/EBITDA margin %
+    pub fn rule_of_40_pct(rev_growth_pct: int, fcf_margin_pct: int) -> int {
+        return rev_growth_pct + fcf_margin_pct;
+    }
+
+    pub fn passes_rule_of_40(rev_growth_pct: int, fcf_margin_pct: int) -> int {
+        if ((rev_growth_pct + fcf_margin_pct) >= 40) { return 1; }
+        return 0;
+    }
+}

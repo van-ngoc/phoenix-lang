@@ -1,0 +1,7 @@
+module Engine.SubscriptionSaaS.SaaSMagicNumber {
+    // SaaS Magic Number in permille (1000 = 1.00x): (Quarterly Net New ARR * 4) / Prior Qtr S&M
+    pub fn magic_number_pm(net_new_arr_qtr: int, prev_qtr_sm_spend: int) -> int {
+        if (prev_qtr_sm_spend <= 0) { return 0; }
+        return (net_new_arr_qtr * 4000) / prev_qtr_sm_spend;
+    }
+}
