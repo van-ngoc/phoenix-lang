@@ -1,0 +1,9 @@
+module Engine.CloudStorage.ColdTierGlacier {
+    // Lifecycle transition eligibility to Cold/Glacier archive tier
+    pub fn should_archive_glacier(age_days: int, min_days: int, size_kb: int, min_kb: int) -> int {
+        if (age_days >= min_days && size_kb >= min_kb) {
+            return 1;
+        }
+        return 0;
+    }
+}

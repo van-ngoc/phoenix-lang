@@ -1,0 +1,9 @@
+module Engine.CloudStorage.PresignedURLTTL {
+    // Presigned object URL validity check (max 7 days = 604800 s)
+    pub fn is_url_valid(now_ts: int, created_ts: int, ttl_s: int) -> int {
+        if (ttl_s > 0 && ttl_s <= 604800 && now_ts >= created_ts && now_ts <= (created_ts + ttl_s)) {
+            return 1;
+        }
+        return 0;
+    }
+}

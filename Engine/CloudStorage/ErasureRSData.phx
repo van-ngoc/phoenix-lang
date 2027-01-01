@@ -1,0 +1,15 @@
+module Engine.CloudStorage.ErasureRSData {
+    // Erasure coding storage expansion factor in permille: (k + m) / k
+    pub fn storage_overhead_pm(k_data: int, m_parity: int) -> int {
+        if (k_data <= 0) { return 0; }
+        return ((k_data + m_parity) * 1000) / k_data;
+    }
+
+    // Shard loss recoverability check
+    pub fn is_recoverable(lost_shards: int, m_parity: int) -> int {
+        if (lost_shards >= 0 && lost_shards <= m_parity) {
+            return 1;
+        }
+        return 0;
+    }
+}
