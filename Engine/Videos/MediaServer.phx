@@ -1,0 +1,29 @@
+module Engine.Backend.MediaServer {
+    // Adaptive Bitrate (ABR) selection in kbps with 20% safety margin
+    pub fn select_abr_kbps(bandwidth_kbps: int, low_kbps: int, mid_kbps: int, high_kbps: int) -> int {
+        let safe_bw: int = (bandwidth_kbps * 800) / 1000;
+        if (safe_bw >= high_kbps) {
+            return high_kbps;
+        }
+        if (safe_bw >= mid_kbps) {
+            return mid_kbps;
+        }
+        return low_kbps;
+    }
+
+    // Number of HLS/DASH segments for duration_ms
+    pub fn segment_count(duration_ms: int, segment_ms: int) -> int {
+        if (duration_ms <= 0 || segment_ms <= 0) {
+            return 0;
+        }
+        return (duration_ms + segment_ms - 1) / segment_ms;
+    }
+
+    // Rebuffer risk: 1 if buffer_ms < min_buffer_ms
+    pub fn needs_rebuffer_protection(buffer_ms: int, min_buffer_ms: int) -> int {
+        if (buffer_ms < min_buffer_ms) {
+            return 1;
+        }
+        return 0;
+    }
+}

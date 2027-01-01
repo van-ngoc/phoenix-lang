@@ -1,0 +1,16 @@
+module Engine.Videos.MAMArchive {
+    // Checksum-verified camera card offload
+    pub fn is_offload_verified(src_hash: int, primary_hash: int, backup_hash: int) -> int {
+        if (src_hash != 0 && src_hash == primary_hash && src_hash == backup_hash) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Storage tiering: 0=NVME_HOT, 1=NAS_WARM, 2=LTO_COLD
+    pub fn recommended_tier(days_since_last_access: int, warm_after_days: int, cold_after_days: int) -> int {
+        if (days_since_last_access >= cold_after_days) { return 2; }
+        if (days_since_last_access >= warm_after_days) { return 1; }
+        return 0;
+    }
+}

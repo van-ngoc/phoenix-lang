@@ -1,0 +1,14 @@
+module Engine.Videos.MatchMove3D {
+    // 35mm full-frame equivalent focal length: focal_mm * crop_factor_permille / 1000
+    pub fn equiv_focal_35mm(focal_mm: int, crop_factor_pm: int) -> int {
+        return (focal_mm * crop_factor_pm) / 1000;
+    }
+
+    // Solve quality check: reprojection error in milli-pixels <= max_err_mpx
+    pub fn is_solve_accurate(reproj_err_mpx: int, max_err_mpx: int) -> int {
+        if (reproj_err_mpx >= 0 && reproj_err_mpx <= max_err_mpx) {
+            return 1;
+        }
+        return 0;
+    }
+}

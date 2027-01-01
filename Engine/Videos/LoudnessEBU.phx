@@ -1,0 +1,16 @@
+module Engine.Videos.LoudnessEBU {
+    // Gain adjustment in deci-dB (e.g. target -230 = -23.0 LUFS, measured -180 = -18.0 -> -50 = -5.0 dB)
+    pub fn gain_adjust_deci_db(measured_deci_lufs: int, target_deci_lufs: int, max_boost_deci_db: int) -> int {
+        let g: int = target_deci_lufs - measured_deci_lufs;
+        if (g > max_boost_deci_db) { return max_boost_deci_db; }
+        return g;
+    }
+
+    // True Peak safety check (e.g. <= -10 deci-dBTP = -1.0 dBTP)
+    pub fn is_true_peak_safe(true_peak_deci_db: int, max_deci_db: int) -> int {
+        if (true_peak_deci_db <= max_deci_db) {
+            return 1;
+        }
+        return 0;
+    }
+}

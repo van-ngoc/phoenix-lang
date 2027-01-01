@@ -1,0 +1,16 @@
+module Engine.Videos.MotionBlur {
+    // Shutter duration permille of frame interval (180 deg -> 500 permille)
+    pub fn shutter_fraction_permille(shutter_angle_deg: int) -> int {
+        if (shutter_angle_deg <= 0) { return 0; }
+        if (shutter_angle_deg >= 360) { return 1000; }
+        return (shutter_angle_deg * 1000) / 360;
+    }
+
+    // Adaptive sample count proportional to motion magnitude
+    pub fn adaptive_samples(motion_px: int, min_samples: int, max_samples: int) -> int {
+        let s: int = motion_px;
+        if (s < min_samples) { return min_samples; }
+        if (s > max_samples) { return max_samples; }
+        return s;
+    }
+}

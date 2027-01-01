@@ -1,0 +1,12 @@
+module Engine.Videos.MoireMitigation {
+    // Minimum safe camera-to-LED distance in cm: (pitch_microns * focal_mm) / 1000
+    pub fn min_safe_distance_cm(led_pitch_microns: int, focal_mm: int) -> int {
+        if (led_pitch_microns <= 0 || focal_mm <= 0) { return 0; }
+        return (led_pitch_microns * focal_mm) / 1000;
+    }
+
+    pub fn is_distance_moire_safe(actual_dist_cm: int, min_safe_cm: int) -> int {
+        if (actual_dist_cm >= min_safe_cm) { return 1; }
+        return 0;
+    }
+}
