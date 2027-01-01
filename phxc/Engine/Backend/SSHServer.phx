@@ -1,0 +1,25 @@
+module Engine.Backend.SSHServer {
+    pub fn can_open_session(active_sessions: int, max_sessions: int) -> int {
+        if (active_sessions < max_sessions) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn is_idle_timed_out(last_input_sec: int, idle_timeout_sec: int, now: int) -> int {
+        if (idle_timeout_sec <= 0) {
+            return 0;
+        }
+        if (now >= last_input_sec + idle_timeout_sec) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn is_auth_blocked(failed_attempts: int, max_attempts: int) -> int {
+        if (failed_attempts >= max_attempts) {
+            return 1;
+        }
+        return 0;
+    }
+}

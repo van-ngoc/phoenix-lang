@@ -1,0 +1,59 @@
+// Sous-agent Base de données (Engine.SubAgentDatabaseArchitect) : schémas SQL/NoSQL, migrations et sécurité RLS.
+module Engine.SubAgentDatabaseArchitect {
+    pub fn model_relational() -> int { return 1; }
+    pub fn model_document_nosql() -> int { return 2; }
+    pub fn model_wide_column() -> int { return 3; }
+    pub fn model_graph() -> int { return 4; }
+
+    pub fn mig_pending() -> int { return 0; }
+    pub fn mig_applied() -> int { return 1; }
+    pub fn mig_rolled_back() -> int { return 2; }
+
+    pub fn rls_deny_by_default() -> int { return 1; }
+    pub fn rls_tenant_isolated() -> int { return 2; }
+    pub fn rls_role_based() -> int { return 3; }
+
+    pub fn select_data_model(acid_required : int, schema_flexible : int, graph_traversal : int) -> int {
+        if (graph_traversal != 0) { return 4; }
+        if (acid_required != 0) { return 1; }
+        if (schema_flexible != 0) { return 2; }
+        return 3;
+    }
+
+    pub fn schema_normalized_ok(has_pk : int, has_fk_indexed : int, no_transitive_deps : int) -> int {
+        if (has_pk == 0 || has_fk_indexed == 0 || no_transitive_deps == 0) { return 0; }
+        return 1;
+    }
+
+    pub fn nosql_partition_key_ok(high_cardinality : int, even_distribution : int) -> int {
+        if (high_cardinality == 0 || even_distribution == 0) { return 0; }
+        return 1;
+    }
+
+    pub fn migration_is_safe_online(drops_column : int, locks_table : int, has_down_script : int) -> int {
+        if (drops_column != 0 || locks_table != 0 || has_down_script == 0) { return 0; }
+        return 1;
+    }
+
+    pub fn next_migration_version(curr_version : int) -> int {
+        if (curr_version < 0) { return 1; }
+        return curr_version + 1;
+    }
+
+    pub fn rls_policy_valid(rls_enabled : int, has_tenant_predicate : int, blocks_cross_tenant : int) -> int {
+        if (rls_enabled == 0 || has_tenant_predicate == 0 || blocks_cross_tenant == 0) { return 0; }
+        return 1;
+    }
+
+    pub fn can_access_row(user_tenant_id : int, row_tenant_id : int, is_admin : int, rls_enabled : int) -> int {
+        if (rls_enabled == 0) { return 0; }
+        if (is_admin != 0) { return 1; }
+        if (user_tenant_id > 0 && user_tenant_id == row_tenant_id) { return 1; }
+        return 0;
+    }
+
+    pub fn encryption_at_rest_ok(tls_in_transit : int, kms_encrypted : int, pii_masked : int) -> int {
+        if (tls_in_transit == 0 || kms_encrypted == 0 || pii_masked == 0) { return 0; }
+        return 1;
+    }
+}

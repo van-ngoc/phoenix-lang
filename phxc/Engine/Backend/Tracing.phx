@@ -1,0 +1,47 @@
+module Engine.Backend.Tracing {
+    // Deterministic child span id from trace_id, parent_span_id, seq
+    pub fn next_span_id(trace_id: int, parent_span_id: int, seq: int) -> int {
+        let h: int = ((trace_id ^ parent_span_id) * 16777619 + seq) & 2147483647;
+        if (h == 0) {
+            return 1;
+        }
+        return h;
+    }
+
+    // Head-based sampling decision: sample_rate_permille in 0..1000
+    pub fn should_sample(trace_id: int, sample_rate_permille: int) -> int {
+        if (sample_rate_permille <= 0) {
+            return 0;
+        }
+        if (sample_rate_permille >= 1000) {
+            return 1;
+        }
+        let t: int = trace_id;
+        if (t < 0) {
+            t = -t;
+        }
+        if ((t % 1000) < sample_rate_permille) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn span_duration_ms(start_ms: int, end_ms: int) -> int {
+        if (end_ms <= start_ms) {
+            return 0;
+        }
+        return end_ms - start_ms;
+    }
+
+    // Flags: bit 0 = sampled, bit 1 = debug
+    pub fn build_trace_flags(sampled: int, debug: int) -> int {
+        let f: int = 0;
+        if (sampled != 0) {
+            f = f | 1;
+        }
+        if (debug != 0) {
+            f = f | 2;
+        }
+        return f;
+    }
+}

@@ -1,0 +1,47 @@
+// Moteur Synchrone (Engine.Synchrone) : exécution séquentielle bloquante, horloge lockstep, timeouts et déterminisme.
+module Engine.Synchrone {
+    pub fn mode_blocking() -> int { return 1; }
+    pub fn mode_lockstep() -> int { return 2; }
+    pub fn mode_deterministic() -> int { return 3; }
+
+    pub fn state_idle() -> int { return 0; }
+    pub fn state_executing() -> int { return 1; }
+    pub fn state_waiting_ack() -> int { return 2; }
+    pub fn state_completed() -> int { return 3; }
+
+    pub fn can_step_sequential(prev_step_done : int, err_code : int) -> int {
+        if (prev_step_done == 0 || err_code != 0) { return 0; }
+        return 1;
+    }
+
+    pub fn lockstep_tick_ready(all_nodes_ready : int, tick_elapsed_ms : int, tick_period_ms : int) -> int {
+        if (all_nodes_ready == 0 || tick_period_ms <= 0 || tick_elapsed_ms < tick_period_ms) { return 0; }
+        return 1;
+    }
+
+    pub fn blocking_call_ok(completed : int, waited_ms : int, timeout_ms : int) -> int {
+        if (completed == 0 || waited_ms < 0 || timeout_ms <= 0) { return 0; }
+        if (waited_ms > timeout_ms) { return 0; }
+        return 1;
+    }
+
+    pub fn total_sequential_ms(step1_ms : int, step2_ms : int, step3_ms : int) -> int {
+        let t = 0;
+        if (step1_ms > 0) { t = t + step1_ms; }
+        if (step2_ms > 0) { t = t + step2_ms; }
+        if (step3_ms > 0) { t = t + step3_ms; }
+        return t;
+    }
+
+    pub fn next_sync_stage(curr_stage : int, total_stages : int, curr_ok : int) -> int {
+        if (curr_ok == 0 || total_stages <= 0) { return -1; }
+        if (curr_stage < 0) { return 0; }
+        if (curr_stage >= total_stages) { return total_stages; }
+        return curr_stage + 1;
+    }
+
+    pub fn cycle_within_deadline(used_us : int, budget_us : int) -> int {
+        if (used_us < 0 || budget_us <= 0 || used_us > budget_us) { return 0; }
+        return 1;
+    }
+}

@@ -1,0 +1,21 @@
+// Sous-agent Intégration (Engine.SubAgentIntegration) : variables d'environnement, SDK tiers et fichiers de configuration.
+module Engine.SubAgentIntegration {
+    pub fn env_dev() -> int { return 1; }
+    pub fn env_staging() -> int { return 2; }
+    pub fn env_prod() -> int { return 3; }
+
+    pub fn env_vars_complete(required_count : int, present_count : int, secrets_masked : int) -> int {
+        if (required_count <= 0 || present_count < required_count || secrets_masked == 0) { return 0; }
+        return 1;
+    }
+
+    pub fn sdk_ready(api_key_set : int, endpoint_valid : int, timeout_ms : int, max_retries : int) -> int {
+        if (api_key_set == 0 || endpoint_valid == 0 || timeout_ms <= 0 || max_retries < 0) { return 0; }
+        return 1;
+    }
+
+    pub fn config_valid(syntax_ok : int, env_match : int, no_hardcoded_secrets : int) -> int {
+        if (syntax_ok == 0 || env_match == 0 || no_hardcoded_secrets == 0) { return 0; }
+        return 1;
+    }
+}

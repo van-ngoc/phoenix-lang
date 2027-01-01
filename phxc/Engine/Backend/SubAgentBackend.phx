@@ -1,0 +1,30 @@
+// Sous-agent Backend (Engine.SubAgentBackend) : endpoints, middlewares, logique métier et validation des données.
+module Engine.SubAgentBackend {
+    pub fn method_get() -> int { return 1; }
+    pub fn method_post() -> int { return 2; }
+    pub fn method_put() -> int { return 3; }
+    pub fn method_delete() -> int { return 4; }
+
+    pub fn endpoint_pipeline_ok(auth_mw : int, rate_limit_mw : int, cors_mw : int, handler_ok : int) -> int {
+        if (auth_mw == 0 || rate_limit_mw == 0 || cors_mw == 0 || handler_ok == 0) { return 0; }
+        return 1;
+    }
+
+    pub fn validate_payload(schema_ok : int, required_present : int, bounds_ok : int) -> int {
+        if (schema_ok == 0 || required_present == 0 || bounds_ok == 0) { return 0; }
+        return 1;
+    }
+
+    pub fn business_rule_passed(precondition_ok : int, invariant_ok : int, postcondition_ok : int) -> int {
+        if (precondition_ok == 0 || invariant_ok == 0 || postcondition_ok == 0) { return 0; }
+        return 1;
+    }
+
+    pub fn http_status_for_result(valid_input : int, authorized : int, found : int, ok : int) -> int {
+        if (valid_input == 0) { return 400; }
+        if (authorized == 0) { return 403; }
+        if (found == 0) { return 404; }
+        if (ok == 0) { return 500; }
+        return 200;
+    }
+}
