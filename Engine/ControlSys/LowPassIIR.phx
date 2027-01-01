@@ -1,0 +1,14 @@
+module Engine.ControlSys.LowPassIIR {
+    // First-order IIR low-pass filter step (alpha in permille [0, 1000])
+    pub fn iir_step(prev_y: int, x: int, alpha_pm: int) -> int {
+        return (alpha_pm * x + (1000 - alpha_pm) * prev_y) / 1000;
+    }
+
+    // Discrete smoothing factor alpha = dt / (tau + dt) in permille
+    pub fn alpha_permille(dt_ms: int, tau_ms: int) -> int {
+        if (dt_ms <= 0 || tau_ms + dt_ms <= 0) {
+            return 0;
+        }
+        return (dt_ms * 1000) / (tau_ms + dt_ms);
+    }
+}

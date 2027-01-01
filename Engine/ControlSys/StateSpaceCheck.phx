@@ -1,0 +1,17 @@
+module Engine.ControlSys.StateSpaceCheck {
+    // Schur stability check for discrete-time pole (|z| < 1, coords in permille)
+    pub fn is_discrete_pole_stable(re_pm: int, im_pm: int) -> int {
+        if ((re_pm * re_pm) + (im_pm * im_pm) < 1000000) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Phase margin robustness check
+    pub fn is_phase_margin_ok(pm_deg: int, min_pm_deg: int) -> int {
+        if (pm_deg >= min_pm_deg) {
+            return 1;
+        }
+        return 0;
+    }
+}

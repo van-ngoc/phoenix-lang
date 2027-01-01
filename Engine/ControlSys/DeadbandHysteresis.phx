@@ -1,0 +1,20 @@
+module Engine.ControlSys.DeadbandHysteresis {
+    // Symmetric deadband filter
+    pub fn apply_deadband(val: int, band: int) -> int {
+        if (val >= -band && val <= band) {
+            return 0;
+        }
+        return val;
+    }
+
+    // Schmitt trigger hysteresis comparator
+    pub fn schmitt_trigger(val: int, prev_state: int, low_thresh: int, high_thresh: int) -> int {
+        if (val >= high_thresh) {
+            return 1;
+        }
+        if (val <= low_thresh) {
+            return 0;
+        }
+        return prev_state;
+    }
+}

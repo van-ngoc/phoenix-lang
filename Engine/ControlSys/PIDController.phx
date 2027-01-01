@@ -1,0 +1,27 @@
+module Engine.ControlSys.PIDController {
+    // Discrete PID output with permille gains and output saturation
+    pub fn pid_step(err: int, prev_err: int, integral: int, kp_pm: int, ki_pm: int, kd_pm: int, out_min: int, out_max: int) -> int {
+        let p: int = kp_pm * err;
+        let i: int = ki_pm * integral;
+        let d: int = kd_pm * (err - prev_err);
+        let out: int = (p + i + d) / 1000;
+        if (out < out_min) {
+            return out_min;
+        }
+        if (out > out_max) {
+            return out_max;
+        }
+        return out;
+    }
+
+    // Anti-windup integral clamping [-max_i, max_i]
+    pub fn clamp_integral(integral: int, max_i: int) -> int {
+        if (integral > max_i) {
+            return max_i;
+        }
+        if (integral < -max_i) {
+            return -max_i;
+        }
+        return integral;
+    }
+}
