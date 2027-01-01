@@ -1,0 +1,7 @@
+module Engine.PortfolioQuant.RiskParityWeight {
+    // Inverse-volatility risk parity weight (bps) for Asset 1 in a 2-asset portfolio
+    pub fn asset1_weight_bps(vol1_bps: int, vol2_bps: int) -> int {
+        if (vol1_bps <= 0 || vol2_bps <= 0) { return 0; }
+        return (vol2_bps * 10000) / (vol1_bps + vol2_bps);
+    }
+}

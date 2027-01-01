@@ -1,0 +1,7 @@
+module Engine.PortfolioQuant.AlphaJensenCAPM {
+    // Jensen's Alpha in basis points (bps) relative to CAPM expected return
+    pub fn jensen_alpha_bps(port_ret_bps: int, rf_bps: int, beta_pm: int, mkt_ret_bps: int) -> int {
+        let capm_exp: int = rf_bps + ((beta_pm * (mkt_ret_bps - rf_bps)) / 1000);
+        return port_ret_bps - capm_exp;
+    }
+}

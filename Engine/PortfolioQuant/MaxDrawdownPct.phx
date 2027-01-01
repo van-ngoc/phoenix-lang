@@ -1,0 +1,13 @@
+module Engine.PortfolioQuant.MaxDrawdownPct {
+    // Portfolio drawdown from high-water mark in basis points (bps)
+    pub fn drawdown_bps(peak_val: int, curr_val: int) -> int {
+        if (peak_val <= 0 || curr_val >= peak_val) { return 0; }
+        return ((peak_val - curr_val) * 10000) / peak_val;
+    }
+
+    // Calmar Ratio in permille: CAGR / MaxDrawdown
+    pub fn calmar_pm(cagr_bps: int, max_dd_bps: int) -> int {
+        if (max_dd_bps <= 0) { return 0; }
+        return (cagr_bps * 1000) / max_dd_bps;
+    }
+}

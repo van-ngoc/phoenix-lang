@@ -1,0 +1,7 @@
+module Engine.PortfolioQuant.SortinoDownside {
+    // Portfolio Sortino Ratio in permille (2000 = 2.00) using downside deviation (bps)
+    pub fn sortino_pm(ret_bps: int, mar_bps: int, downside_dev_bps: int) -> int {
+        if (downside_dev_bps <= 0) { return 0; }
+        return ((ret_bps - mar_bps) * 1000) / downside_dev_bps;
+    }
+}
