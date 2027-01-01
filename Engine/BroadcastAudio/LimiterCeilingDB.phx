@@ -1,0 +1,7 @@
+module Engine.BroadcastAudio.LimiterCeilingDB {
+    // Brickwall true-peak limiter gain reduction in centi-dB (0.01 dB)
+    pub fn gain_reduction_cdb(input_cdb: int, threshold_cdb: int) -> int {
+        if (input_cdb <= threshold_cdb) { return 0; }
+        return input_cdb - threshold_cdb;
+    }
+}

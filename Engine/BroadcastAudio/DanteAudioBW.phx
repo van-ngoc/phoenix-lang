@@ -1,0 +1,7 @@
+module Engine.BroadcastAudio.DanteAudioBW {
+    // Uncompressed AoIP (Dante/AES67) audio stream payload bitrate in kbps
+    pub fn stream_kbps(sample_rate_hz: int, bit_depth: int, channels: int) -> int {
+        if (sample_rate_hz <= 0 || bit_depth <= 0 || channels <= 0) { return 0; }
+        return (sample_rate_hz * bit_depth * channels) / 1000;
+    }
+}

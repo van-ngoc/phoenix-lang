@@ -1,0 +1,13 @@
+module Engine.BroadcastAudio.LipSyncDelayMs {
+    // Convert A/V lip-sync delay in ms to audio sample count
+    pub fn delay_samples(delay_ms: int, sample_rate_hz: int) -> int {
+        if (sample_rate_hz <= 0) { return 0; }
+        return (delay_ms * sample_rate_hz) / 1000;
+    }
+
+    // Convert A/V lip-sync delay in ms to tenths of a video frame
+    pub fn delay_frames_x10(delay_ms: int, fps: int) -> int {
+        if (fps <= 0) { return 0; }
+        return (delay_ms * fps) / 100;
+    }
+}

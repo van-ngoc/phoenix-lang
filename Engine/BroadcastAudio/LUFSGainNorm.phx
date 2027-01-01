@@ -1,0 +1,10 @@
+module Engine.BroadcastAudio.LUFSGainNorm {
+    // EBU R128 loudness normalization gain in deci-LUFS (0.1 LU), capped by max_boost_dlufs
+    pub fn makeup_gain_dlufs(measured_dlufs: int, target_dlufs: int, max_boost_dlufs: int) -> int {
+        let gain: int = target_dlufs - measured_dlufs;
+        if (max_boost_dlufs > 0 && gain > max_boost_dlufs) {
+            return max_boost_dlufs;
+        }
+        return gain;
+    }
+}
