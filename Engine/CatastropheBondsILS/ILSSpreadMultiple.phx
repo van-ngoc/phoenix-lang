@@ -1,0 +1,7 @@
+module Engine.CatastropheBondsILS.ILSSpreadMultiple {
+    // Insurance-Linked Securities (ILS) spread-to-expected-loss multiple in permille (2500 = 2.5x)
+    pub fn spread_multiple_pm(risk_spread_bps: int, expected_loss_bps: int) -> int {
+        if (risk_spread_bps <= 0 || expected_loss_bps <= 0) { return 0; }
+        return (risk_spread_bps * 1000) / expected_loss_bps;
+    }
+}

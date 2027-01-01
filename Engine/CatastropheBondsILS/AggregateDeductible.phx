@@ -1,0 +1,8 @@
+module Engine.CatastropheBondsILS.AggregateDeductible {
+    // Remaining annual aggregate deductible in cents after two qualifying catastrophe events
+    pub fn remaining_deductible_cents(annual_deductible_cents: int, event1_cents: int, event2_cents: int) -> int {
+        let rem: int = annual_deductible_cents - event1_cents - event2_cents;
+        if (rem < 0) { return 0; }
+        return rem;
+    }
+}

@@ -1,0 +1,8 @@
+module Engine.CatastropheBondsILS.CollateralTrustYield {
+    // Total CAT Bond coupon in bps: Collateral T-Bill yield + Insurance Risk Spread - Trust Fee
+    pub fn total_coupon_bps(tbill_yield_bps: int, risk_spread_bps: int, trust_fee_bps: int) -> int {
+        let total: int = tbill_yield_bps + risk_spread_bps - trust_fee_bps;
+        if (total < 0) { return 0; }
+        return total;
+    }
+}

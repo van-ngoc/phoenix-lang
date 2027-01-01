@@ -1,0 +1,8 @@
+module Engine.CatastropheBondsILS.CATBondPrincipalLoss {
+    // CAT Bond principal writedown in cents between attachment and exhaustion loss levels
+    pub fn principal_writedown_cents(principal_cents: int, event_loss_cents: int, attach_cents: int, exhaust_cents: int) -> int {
+        if (principal_cents <= 0 || event_loss_cents <= attach_cents || exhaust_cents <= attach_cents) { return 0; }
+        if (event_loss_cents >= exhaust_cents) { return principal_cents; }
+        return ((event_loss_cents - attach_cents) * principal_cents) / (exhaust_cents - attach_cents);
+    }
+}
