@@ -1,0 +1,7 @@
+module Engine.BrokeragePrimePB.ShortBorrowRebate {
+    // Net short sale cash rebate in cents (Fed Funds - Borrow Fee; negative for Hard-to-Borrow)
+    pub fn net_short_rebate_cents(short_proceeds_cents: int, fed_funds_bps: int, borrow_fee_bps: int, days: int) -> int {
+        if (short_proceeds_cents <= 0 || days <= 0) { return 0; }
+        return (short_proceeds_cents * (fed_funds_bps - borrow_fee_bps) * days) / 3600000;
+    }
+}

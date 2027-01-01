@@ -1,0 +1,7 @@
+module Engine.BrokeragePrimePB.MarginLoanInterest {
+    // Prime Brokerage margin loan interest accrued in cents (ACT/360)
+    pub fn margin_interest_cents(debit_bal_cents: int, base_rate_bps: int, spread_bps: int, days: int) -> int {
+        if (debit_bal_cents <= 0 || days <= 0) { return 0; }
+        return (debit_bal_cents * (base_rate_bps + spread_bps) * days) / 3600000;
+    }
+}

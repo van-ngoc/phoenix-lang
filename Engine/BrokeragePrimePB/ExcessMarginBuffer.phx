@@ -1,0 +1,8 @@
+module Engine.BrokeragePrimePB.ExcessMarginBuffer {
+    // Excess margin equity buffer in cents before Prime Brokerage margin call
+    pub fn excess_equity_cents(long_mv_cents: int, short_mv_cents: int, net_equity_cents: int, req_margin_bps: int) -> int {
+        let gross_mv: int = long_mv_cents + short_mv_cents;
+        let req_margin: int = (gross_mv * req_margin_bps) / 10000;
+        return net_equity_cents - req_margin;
+    }
+}

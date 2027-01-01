@@ -1,0 +1,6 @@
+module Engine.BrokeragePrimePB.PBWalletShare {
+    // Total Prime Brokerage client wallet revenue in cents (Financing + Execution + Securities Lending)
+    pub fn total_pb_revenue_cents(fin_rev_cents: int, exec_comm_cents: int, sec_lend_rev_cents: int) -> int {
+        return fin_rev_cents + exec_comm_cents + sec_lend_rev_cents;
+    }
+}
