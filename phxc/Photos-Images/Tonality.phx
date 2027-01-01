@@ -1,0 +1,75 @@
+// Module standard Tonality (phxc/Tonality.phx) : tonalité (zones ombres/tons moyens/hautes lumières, courbe en S, balance 3-voies, température et teinte ARGB).
+module Tonality {
+    pub fn zone_shadow() -> int { return 1; }
+    pub fn zone_midtone() -> int { return 2; }
+    pub fn zone_highlight() -> int { return 3; }
+
+    pub fn clamp_u8(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 255) { return 255; }
+        return v;
+    }
+
+    pub fn clamp_milli(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 1000) { return 1000; }
+        return v;
+    }
+
+    pub fn luma_u8(argb : int) -> int {
+        let r = (argb >> 16) & 255;
+        let g = (argb >> 8) & 255;
+        let b = argb & 255;
+        return (77 * r + 150 * g + 29 * b) >> 8;
+    }
+
+    pub fn classify_zone(luma : int) -> int {
+        let c = Tonality.clamp_u8(luma);
+        if (c < 85) { return Tonality.zone_shadow(); }
+        if (c < 170) { return Tonality.zone_midtone(); }
+        return Tonality.zone_highlight();
+    }
+
+    pub fn s_curve_u8(v : int, strength_milli : int) -> int {
+        let c = Tonality.clamp_u8(v);
+        let st = Tonality.clamp_milli(strength_milli);
+        let t = (c * 1000) / 255;
+        let t2 = (t * t) / 1000;
+        let t3 = (t2 * t) / 1000;
+        let sc_milli = 3 * t2 - 2 * t3;
+        let sc_u8 = (sc_milli * 255 + 500) / 1000;
+        return Tonality.clamp_u8(c + (((sc_u8 - c) * st) / 1000));
+    }
+
+    pub fn three_way_tone_u8(v : int, shadow_delta : int, mid_delta : int, high_delta : int) -> int {
+        let c = Tonality.clamp_u8(v);
+        let zone = Tonality.classify_zone(c);
+        if (zone == 1) { return Tonality.clamp_u8(c + shadow_delta); }
+        if (zone == 2) { return Tonality.clamp_u8(c + mid_delta); }
+        return Tonality.clamp_u8(c + high_delta);
+    }
+
+    pub fn temperature_argb(argb : int, warmth_signed : int) -> int {
+        let a = (argb >> 24) & 255;
+        let r = Tonality.clamp_u8(((argb >> 16) & 255) + warmth_signed);
+        let g = (argb >> 8) & 255;
+        let b = Tonality.clamp_u8((argb & 255) - warmth_signed);
+        return (a << 24) | (r << 16) | (g << 8) | b;
+    }
+
+    pub fn tint_gm_argb(argb : int, tint_signed : int) -> int {
+        let a = (argb >> 24) & 255;
+        let r = (argb >> 16) & 255;
+        let g = Tonality.clamp_u8(((argb >> 8) & 255) + tint_signed);
+        let b = argb & 255;
+        return (a << 24) | (r << 16) | (g << 8) | b;
+    }
+
+    pub fn apply_three_way_argb(argb : int, shadow_delta : int, mid_delta : int, high_delta : int) -> int {
+        let a = (argb >> 24) & 255;
+        let r = Tonality.three_way_tone_u8((argb >> 16) & 255, shadow_delta, mid_delta, high_delta);
+        let g = Tonality.three_way_tone_u8((argb >> 8) & 255, shadow_delta, mid_delta, high_delta);
+        let b = Tonality.three_way_tone_u8(argb & 255, shadow_delta, mid_delta, high_delta);
+        return (a << 24) | (r << 16) | (g << 8) | b;
+    }
+}

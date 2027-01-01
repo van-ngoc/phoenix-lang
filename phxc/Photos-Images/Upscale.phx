@@ -1,0 +1,66 @@
+// Module standard Upscale (phxc/Upscale.phx) : agrandissement, zoom ancré, interpolation bilinéaire et super-résolution.
+module Upscale {
+    pub fn mode_nearest() -> int { return 1; }
+    pub fn mode_bilinear() -> int { return 2; }
+    pub fn mode_bicubic() -> int { return 3; }
+    pub fn mode_ai_superres() -> int { return 4; }
+
+    pub fn clamp_zoom_milli(zoom_milli : int, min_zoom_milli : int, max_zoom_milli : int) -> int {
+        if (min_zoom_milli > max_zoom_milli) { return min_zoom_milli; }
+        if (zoom_milli < min_zoom_milli) { return min_zoom_milli; }
+        if (zoom_milli > max_zoom_milli) { return max_zoom_milli; }
+        return zoom_milli;
+    }
+
+    pub fn scaled_dim(dim : int, scale_milli : int) -> int {
+        if (dim <= 0 || scale_milli <= 0) { return 0; }
+        return (dim * scale_milli) / 1000;
+    }
+
+    pub fn zoom_step_milli(curr_zoom_milli : int, step_milli : int, zoom_in : int, min_zoom_milli : int, max_zoom_milli : int) -> int {
+        let next = curr_zoom_milli;
+        if (zoom_in != 0) {
+            next = curr_zoom_milli + step_milli;
+        } else {
+            next = curr_zoom_milli - step_milli;
+        }
+        return Upscale.clamp_zoom_milli(next, min_zoom_milli, max_zoom_milli);
+    }
+
+    pub fn zoom_around_anchor(pos : int, anchor : int, old_zoom_milli : int, new_zoom_milli : int) -> int {
+        if (old_zoom_milli <= 0 || new_zoom_milli <= 0) { return pos; }
+        let offset = pos - anchor;
+        return anchor + ((offset * new_zoom_milli) / old_zoom_milli);
+    }
+
+    pub fn nearest_coord(dst_coord : int, src_len : int, dst_len : int) -> int {
+        if (dst_coord <= 0 || src_len <= 0 || dst_len <= 0) { return 0; }
+        let c = (dst_coord * src_len) / dst_len;
+        if (c >= src_len) { return src_len - 1; }
+        return c;
+    }
+
+    pub fn bilinear_sample(c00 : int, c10 : int, c01 : int, c11 : int, fx_milli : int, fy_milli : int) -> int {
+        let fx = fx_milli;
+        if (fx < 0) { fx = 0; }
+        if (fx > 1000) { fx = 1000; }
+        let fy = fy_milli;
+        if (fy < 0) { fy = 0; }
+        if (fy > 1000) { fy = 1000; }
+        let top = c00 + (((c10 - c00) * fx) / 1000);
+        let bot = c01 + (((c11 - c01) * fx) / 1000);
+        return top + (((bot - top) * fy) / 1000);
+    }
+
+    pub fn upscale_buffer_bytes(src_w : int, src_h : int, factor : int, bpp : int) -> int {
+        if (src_w <= 0 || src_h <= 0 || factor <= 0 || bpp <= 0) { return 0; }
+        return (src_w * factor) * (src_h * factor) * bpp;
+    }
+
+    pub fn ai_tile_count(dst_w : int, dst_h : int, tile_size : int) -> int {
+        if (dst_w <= 0 || dst_h <= 0 || tile_size <= 0) { return 0; }
+        let tx = (dst_w + tile_size - 1) / tile_size;
+        let ty = (dst_h + tile_size - 1) / tile_size;
+        return tx * ty;
+    }
+}
