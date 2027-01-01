@@ -1,0 +1,13 @@
+module Engine.WasteRecycling.BiogasMethaneYield {
+    // Anaerobic digester biomethane yield in m3
+    pub fn methane_m3(organic_tons: int, yield_m3_per_ton: int) -> int {
+        if (organic_tons <= 0 || yield_m3_per_ton <= 0) { return 0; }
+        return organic_tons * yield_m3_per_ton;
+    }
+
+    // CHP electrical output in kWh (~10 kWh thermal per m3 CH4)
+    pub fn elec_kwh(methane_vol_m3: int, chp_eff_pm: int) -> int {
+        if (methane_vol_m3 <= 0 || chp_eff_pm <= 0) { return 0; }
+        return (methane_vol_m3 * 10 * chp_eff_pm) / 1000;
+    }
+}

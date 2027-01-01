@@ -1,0 +1,9 @@
+module Engine.WasteRecycling.DiversionRatePct {
+    // Landfill diversion rate in basis points (bps): (Recycled + Composted) / Total Waste
+    pub fn diversion_bps(recycled_kg: int, composted_kg: int, landfill_kg: int) -> int {
+        let div: int = recycled_kg + composted_kg;
+        let tot: int = div + landfill_kg;
+        if (div <= 0 || tot <= 0) { return 0; }
+        return (div * 10000) / tot;
+    }
+}

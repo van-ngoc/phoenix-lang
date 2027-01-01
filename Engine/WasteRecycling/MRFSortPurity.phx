@@ -1,0 +1,14 @@
+module Engine.WasteRecycling.MRFSortPurity {
+    // Material Recovery Facility (MRF) sorted bale purity in basis points (bps)
+    pub fn purity_bps(target_kg: int, contam_kg: int) -> int {
+        let tot: int = target_kg + contam_kg;
+        if (target_kg <= 0 || tot <= 0) { return 0; }
+        return (target_kg * 10000) / tot;
+    }
+
+    // Net bale revenue in cents after contamination dockage penalty (bps)
+    pub fn net_bale_value_cents(total_tons: int, price_per_t_cents: int, penalty_bps: int) -> int {
+        if (total_tons <= 0 || price_per_t_cents <= 0 || penalty_bps >= 10000) { return 0; }
+        return (total_tons * price_per_t_cents * (10000 - penalty_bps)) / 10000;
+    }
+}

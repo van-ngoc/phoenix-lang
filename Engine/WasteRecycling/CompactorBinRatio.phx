@@ -1,0 +1,7 @@
+module Engine.WasteRecycling.CompactorBinRatio {
+    // Compacted waste volume in liters given compaction ratio*10 (e.g. 40 = 4.0:1)
+    pub fn compacted_vol_l(loose_vol_l: int, ratio_x10: int) -> int {
+        if (loose_vol_l <= 0 || ratio_x10 <= 0) { return 0; }
+        return (loose_vol_l * 10) / ratio_x10;
+    }
+}
