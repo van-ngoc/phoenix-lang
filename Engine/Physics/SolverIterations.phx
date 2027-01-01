@@ -1,0 +1,14 @@
+module Engine.Physics.SolverIterations {
+    // Substep count for fast bodies: clamp(speed / max_step_speed, 1, max_substeps)
+    pub fn recommended_substeps(speed: int, max_step_speed: int, max_substeps: int) -> int {
+        if (max_step_speed <= 0 || speed <= max_step_speed) { return 1; }
+        let s: int = (speed + max_step_speed - 1) / max_step_speed;
+        if (s > max_substeps) { return max_substeps; }
+        return s;
+    }
+
+    pub fn substep_dt_micro(frame_dt_micro: int, substeps: int) -> int {
+        if (substeps <= 0) { return frame_dt_micro; }
+        return frame_dt_micro / substeps;
+    }
+}

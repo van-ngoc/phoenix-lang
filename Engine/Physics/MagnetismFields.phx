@@ -1,0 +1,8 @@
+module Engine.Physics.MagnetismFields {
+    // Dipole falloff ~ strength / (r^3 + softening)
+    pub fn dipole_force(strength: int, r: int, softening: int) -> int {
+        let denom: int = r * r * r + softening;
+        if (denom <= 0) { return 0; }
+        return strength / denom;
+    }
+}

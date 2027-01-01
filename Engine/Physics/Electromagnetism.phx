@@ -1,0 +1,8 @@
+module Engine.Physics.Electromagnetism {
+    // Coulomb force: (k * q1 * q2) / (r^2 + softening^2)
+    pub fn coulomb_force(k_scaled: int, q1: int, q2: int, r: int, softening: int) -> int {
+        let denom: int = r * r + softening * softening;
+        if (denom <= 0) { return 0; }
+        return (k_scaled * q1 * q2) / denom;
+    }
+}

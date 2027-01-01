@@ -1,0 +1,14 @@
+module Engine.Physics.FluidSPH {
+    // Ideal gas state pressure: stiffness * (density - rest_density)
+    pub fn sph_pressure(density: int, rest_density: int, stiffness: int) -> int {
+        let p: int = stiffness * (density - rest_density);
+        if (p < 0) { return 0; }
+        return p;
+    }
+
+    // Linear Poly6-like falloff kernel permille: max(0, 1000 - r^2 * 1000 / h^2)
+    pub fn kernel_weight_pm(r_sq: int, h_sq: int) -> int {
+        if (h_sq <= 0 || r_sq >= h_sq) { return 0; }
+        return 1000 - (r_sq * 1000) / h_sq;
+    }
+}

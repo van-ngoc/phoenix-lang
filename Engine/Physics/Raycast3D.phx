@@ -1,0 +1,12 @@
+module Engine.Physics.Raycast3D {
+    // 1D slab intersection check: ray_t_min <= ray_t_max
+    pub fn slab_intersects(t_min: int, t_max: int) -> int {
+        if (t_min <= t_max && t_max >= 0) { return 1; }
+        return 0;
+    }
+
+    // Ray point at parameter t_milli: origin + dir * t_milli / 1000
+    pub fn ray_point_1d(origin: int, dir: int, t_milli: int) -> int {
+        return origin + (dir * t_milli) / 1000;
+    }
+}

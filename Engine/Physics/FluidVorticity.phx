@@ -1,0 +1,6 @@
+module Engine.Physics.FluidVorticity {
+    // Vorticity confinement scaling: curl_mag * eps_pm / 1000
+    pub fn confinement_force(curl_mag: int, eps_pm: int) -> int {
+        return (curl_mag * eps_pm) / 1000;
+    }
+}

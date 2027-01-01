@@ -1,0 +1,7 @@
+module Engine.Physics.CollisionLayers {
+    // Two bodies collide iff (catA & maskB) != 0 && (catB & maskA) != 0
+    pub fn should_collide(cat_a: int, mask_a: int, cat_b: int, mask_b: int) -> int {
+        if ((cat_a & mask_b) != 0 && (cat_b & mask_a) != 0) { return 1; }
+        return 0;
+    }
+}

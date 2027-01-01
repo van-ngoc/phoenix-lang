@@ -1,0 +1,13 @@
+module Engine.Physics.RagdollLimits {
+    // Cone swing limit check: |angle_deg| <= max_cone_deg
+    pub fn is_within_cone(angle_deg: int, max_cone_deg: int) -> int {
+        let a: int = angle_deg;
+        if (a < 0) { a = -a; }
+        if (a <= max_cone_deg) { return 1; }
+        return 0;
+    }
+
+    pub fn damp_angular_vel(ang_vel: int, damping_pm: int) -> int {
+        return (ang_vel * (1000 - damping_pm)) / 1000;
+    }
+}

@@ -1,0 +1,7 @@
+module Engine.Physics.HarmonicWaves {
+    // Superpose 2 waves and attenuate by 1/(1 + dist)
+    pub fn attenuated_amplitude(amp1: int, amp2: int, dist: int) -> int {
+        if (dist < 0) { return amp1 + amp2; }
+        return (amp1 + amp2) / (1 + dist);
+    }
+}

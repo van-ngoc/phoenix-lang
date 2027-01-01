@@ -1,0 +1,12 @@
+module Engine.Physics.ThermalTransfer {
+    // Newton's law of cooling step: T + k_pm * (T_env - T) / 1000
+    pub fn cooling_step(temp_c_x10: int, env_temp_c_x10: int, k_pm: int) -> int {
+        return temp_c_x10 + ((env_temp_c_x10 - temp_c_x10) * k_pm) / 1000;
+    }
+
+    // Heat flux Q = k * area * delta_T / thickness
+    pub fn conduction_flux(k: int, area: int, delta_t: int, thickness: int) -> int {
+        if (thickness <= 0) { return 0; }
+        return (k * area * delta_t) / thickness;
+    }
+}

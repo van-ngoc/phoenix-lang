@@ -1,0 +1,15 @@
+module Engine.Physics.FrictionContact {
+    // Coulomb static friction hold check: |tangential_force| <= mu_s_pm * normal_force / 1000
+    pub fn is_static_holding(tangential_force: int, normal_force: int, mu_s_pm: int) -> int {
+        let f: int = tangential_force;
+        if (f < 0) { f = -f; }
+        if (f <= (normal_force * mu_s_pm) / 1000) { return 1; }
+        return 0;
+    }
+
+    // Combined restitution: max(e1, e2)
+    pub fn combine_restitution(e1_pm: int, e2_pm: int) -> int {
+        if (e1_pm > e2_pm) { return e1_pm; }
+        return e2_pm;
+    }
+}

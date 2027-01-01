@@ -1,0 +1,6 @@
+module Engine.Physics.SpringDamper3D {
+    // 1D damped spring force: -k * x - c * v
+    pub fn spring_force(displacement: int, vel: int, stiffness_k: int, damping_c: int) -> int {
+        return -(stiffness_k * displacement) - (damping_c * vel);
+    }
+}

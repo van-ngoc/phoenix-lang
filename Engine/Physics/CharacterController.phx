@@ -1,0 +1,11 @@
+module Engine.Physics.CharacterController {
+    pub fn is_slope_walkable(slope_deg: int, max_slope_deg: int) -> int {
+        if (slope_deg >= 0 && slope_deg <= max_slope_deg) { return 1; }
+        return 0;
+    }
+
+    pub fn can_step_up(obstacle_height_mm: int, max_step_mm: int) -> int {
+        if (obstacle_height_mm >= 0 && obstacle_height_mm <= max_step_mm) { return 1; }
+        return 0;
+    }
+}

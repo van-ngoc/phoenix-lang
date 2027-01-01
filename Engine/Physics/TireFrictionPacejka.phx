@@ -1,0 +1,15 @@
+module Engine.Physics.TireFrictionPacejka {
+    // Simplified Pacejka-like lateral force: peak_force * sin-like ramp up to peak_slip_pm
+    pub fn lateral_grip_force(slip_pm: int, peak_slip_pm: int, peak_force: int) -> int {
+        let s: int = slip_pm;
+        if (s < 0) { s = -s; }
+        if (peak_slip_pm <= 0) { return 0; }
+        if (s <= peak_slip_pm) {
+            return (peak_force * s) / peak_slip_pm;
+        }
+        // Gradual falloff beyond peak slip
+        let drop: int = peak_force - ((s - peak_slip_pm) * peak_force) / (peak_slip_pm * 4);
+        if (drop < peak_force / 2) { return peak_force / 2; }
+        return drop;
+    }
+}

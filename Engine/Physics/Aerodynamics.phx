@@ -1,0 +1,10 @@
+module Engine.Physics.Aerodynamics {
+    // Quadratic drag force: (air_density * speed^2 * cd_pm * area) / 2000
+    pub fn drag_force(air_density: int, speed: int, cd_pm: int, area: int) -> int {
+        return (air_density * speed * speed * cd_pm * area) / 2000;
+    }
+
+    pub fn lift_force(air_density: int, speed: int, cl_pm: int, wing_area: int) -> int {
+        return (air_density * speed * speed * cl_pm * wing_area) / 2000;
+    }
+}

@@ -1,0 +1,12 @@
+module Engine.Physics.Ballistics {
+    // Parabolic height y(t_ms) = y0 + vy0*t - g*t^2/2 (t in ms, g in mm/s^2, vel in mm/s)
+    pub fn height_at_ms(y0_mm: int, vy0_mm_s: int, g_mm_s2: int, t_ms: int) -> int {
+        let up: int = (vy0_mm_s * t_ms) / 1000;
+        let drop: int = (g_mm_s2 * t_ms * t_ms) / 2000000;
+        return y0_mm + up - drop;
+    }
+
+    pub fn ricochet_speed(speed: int, energy_loss_pm: int) -> int {
+        return (speed * (1000 - energy_loss_pm)) / 1000;
+    }
+}

@@ -1,0 +1,16 @@
+module Engine.Physics.RigidBody {
+    // Semi-implicit Euler velocity step: v + (force / mass) * dt_ms / 1000
+    pub fn integrate_velocity(vel: int, force: int, mass: int, dt_ms: int) -> int {
+        if (mass <= 0) { return vel; }
+        return vel + ((force * dt_ms) / (mass * 1000));
+    }
+
+    pub fn integrate_position(pos: int, vel: int, dt_ms: int) -> int {
+        return pos + (vel * dt_ms) / 1000;
+    }
+
+    // Restitution bounce velocity (restitution_pm in 0..1000)
+    pub fn bounce_velocity(vel: int, restitution_pm: int) -> int {
+        return -(vel * restitution_pm) / 1000;
+    }
+}

@@ -1,0 +1,16 @@
+module Engine.Physics.CollisionAABB {
+    // 1 if 1D intervals [minA, maxA] and [minB, maxB] overlap
+    pub fn overlap_1d(min_a: int, max_a: int, min_b: int, max_b: int) -> int {
+        if (max_a < min_b || max_b < min_a) { return 0; }
+        return 1;
+    }
+
+    // Penetration depth along 1D axis
+    pub fn penetration_1d(min_a: int, max_a: int, min_b: int, max_b: int) -> int {
+        if (max_a < min_b || max_b < min_a) { return 0; }
+        let d1: int = max_a - min_b;
+        let d2: int = max_b - min_a;
+        if (d1 < d2) { return d1; }
+        return d2;
+    }
+}

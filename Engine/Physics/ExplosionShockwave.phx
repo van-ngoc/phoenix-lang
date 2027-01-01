@@ -1,0 +1,8 @@
+module Engine.Physics.ExplosionShockwave {
+    // Radial impulse falls off linearly from peak_impulse at r=0 to 0 at r=radius
+    pub fn shockwave_impulse(dist: int, blast_radius: int, peak_impulse: int) -> int {
+        if (dist < 0) { return peak_impulse; }
+        if (blast_radius <= 0 || dist >= blast_radius) { return 0; }
+        return (peak_impulse * (blast_radius - dist)) / blast_radius;
+    }
+}

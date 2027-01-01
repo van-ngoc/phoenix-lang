@@ -1,0 +1,15 @@
+module Engine.Physics.VehiclePhysics {
+    // Spring-damper suspension force: k * compression - c * velocity
+    pub fn suspension_force(compression_mm: int, spring_k: int, susp_vel: int, damper_c: int) -> int {
+        let f: int = compression_mm * spring_k - susp_vel * damper_c;
+        if (f < 0) { return 0; }
+        return f;
+    }
+
+    // Tire slip ratio in permille: (wheel_speed - ground_speed) * 1000 / max(1, ground_speed)
+    pub fn slip_ratio_pm(wheel_speed: int, ground_speed: int) -> int {
+        let denom: int = ground_speed;
+        if (denom < 1) { denom = 1; }
+        return ((wheel_speed - ground_speed) * 1000) / denom;
+    }
+}

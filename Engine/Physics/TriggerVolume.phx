@@ -1,0 +1,9 @@
+module Engine.Physics.TriggerVolume {
+    // Event: 0=NONE, 1=ON_ENTER, 2=ON_STAY, 3=ON_EXIT
+    pub fn trigger_event(was_inside: int, is_inside: int) -> int {
+        if (was_inside == 0 && is_inside != 0) { return 1; }
+        if (was_inside != 0 && is_inside != 0) { return 2; }
+        if (was_inside != 0 && is_inside == 0) { return 3; }
+        return 0;
+    }
+}

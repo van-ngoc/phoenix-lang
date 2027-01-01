@@ -1,0 +1,8 @@
+module Engine.Physics.NavMeshAgent {
+    // Arrive steering speed: ramp down linearly inside slow_radius
+    pub fn arrive_speed(dist: int, slow_radius: int, max_speed: int) -> int {
+        if (dist <= 0) { return 0; }
+        if (slow_radius <= 0 || dist >= slow_radius) { return max_speed; }
+        return (max_speed * dist) / slow_radius;
+    }
+}

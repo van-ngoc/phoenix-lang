@@ -1,0 +1,11 @@
+module Engine.Physics.TorqueInertia {
+    // Solid box inertia around Z: m * (w^2 + h^2) / 12
+    pub fn box_inertia(mass: int, w: int, h: int) -> int {
+        return (mass * (w * w + h * h)) / 12;
+    }
+
+    pub fn angular_accel(torque: int, inertia: int) -> int {
+        if (inertia <= 0) { return 0; }
+        return torque / inertia;
+    }
+}

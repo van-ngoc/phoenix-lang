@@ -1,0 +1,7 @@
+module Engine.Physics.SleepingBodies {
+    // Put body to sleep if speed <= sleep_thresh for >= sleep_frames
+    pub fn should_sleep(speed: int, sleep_thresh: int, still_frames: int, req_frames: int) -> int {
+        if (speed <= sleep_thresh && still_frames >= req_frames) { return 1; }
+        return 0;
+    }
+}

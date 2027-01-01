@@ -1,0 +1,7 @@
+module Engine.Physics.SoftBodyFEM {
+    // Volume preservation restoring pressure proportional to (rest_vol - curr_vol)
+    pub fn volume_restore_force(rest_vol: int, curr_vol: int, bulk_modulus: int) -> int {
+        if (rest_vol <= 0) { return 0; }
+        return ((rest_vol - curr_vol) * bulk_modulus) / rest_vol;
+    }
+}

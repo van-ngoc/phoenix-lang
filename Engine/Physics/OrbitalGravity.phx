@@ -1,0 +1,8 @@
+module Engine.Physics.OrbitalGravity {
+    // Softened Newtonian gravity force: (G_scaled * m1 * m2) / (r^2 + softening^2)
+    pub fn gravity_force(g_scaled: int, m1: int, m2: int, r: int, softening: int) -> int {
+        let denom: int = r * r + softening * softening;
+        if (denom <= 0) { return 0; }
+        return (g_scaled * m1 * m2) / denom;
+    }
+}

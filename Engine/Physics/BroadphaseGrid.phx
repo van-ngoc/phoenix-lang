@@ -1,0 +1,18 @@
+module Engine.Physics.BroadphaseGrid {
+    // Spatial hash cell index from 1D world coordinate and cell_size
+    pub fn cell_coord(pos: int, cell_size: int) -> int {
+        if (cell_size <= 0) { return 0; }
+        if (pos < 0) {
+            return (pos - cell_size + 1) / cell_size;
+        }
+        return pos / cell_size;
+    }
+
+    // Hash 3D cell (cx, cy, cz) into bucket_count
+    pub fn spatial_hash(cx: int, cy: int, cz: int, bucket_count: int) -> int {
+        if (bucket_count <= 0) { return 0; }
+        let h: int = (cx * 73856093) ^ (cy * 19349663) ^ (cz * 83492791);
+        if (h < 0) { h = -h; }
+        return h % bucket_count;
+    }
+}

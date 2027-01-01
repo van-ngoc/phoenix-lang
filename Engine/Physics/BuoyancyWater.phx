@@ -1,0 +1,14 @@
+module Engine.Physics.BuoyancyWater {
+    // Submerged fraction permille (0..1000) for object bottom_y, height, water_level_y
+    pub fn submerged_fraction_pm(bottom_y: int, height: int, water_y: int) -> int {
+        if (height <= 0 || bottom_y >= water_y) { return 0; }
+        let sub: int = water_y - bottom_y;
+        if (sub >= height) { return 1000; }
+        return (sub * 1000) / height;
+    }
+
+    // Buoyancy upward force: fluid_density * volume * submerged_pm / 1000
+    pub fn buoyancy_force(fluid_density: int, volume: int, submerged_pm: int) -> int {
+        return (fluid_density * volume * submerged_pm) / 1000;
+    }
+}

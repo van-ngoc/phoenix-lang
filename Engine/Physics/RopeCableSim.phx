@@ -1,0 +1,12 @@
+module Engine.Physics.RopeCableSim {
+    // Stretch excess above rest_len (0 if slack)
+    pub fn rope_stretch_excess(curr_dist: int, rest_len: int) -> int {
+        if (curr_dist <= rest_len) { return 0; }
+        return curr_dist - rest_len;
+    }
+
+    pub fn segment_length(total_len: int, num_links: int) -> int {
+        if (num_links <= 0) { return total_len; }
+        return total_len / num_links;
+    }
+}

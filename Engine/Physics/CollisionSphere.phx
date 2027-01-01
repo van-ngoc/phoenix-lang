@@ -1,0 +1,9 @@
+module Engine.Physics.CollisionSphere {
+    // 1 if two 3D spheres collide (dist_sq <= (r1 + r2)^2)
+    pub fn spheres_collide(dx: int, dy: int, dz: int, r1: int, r2: int) -> int {
+        let dist_sq: int = dx * dx + dy * dy + dz * dz;
+        let r_sum: int = r1 + r2;
+        if (dist_sq <= r_sum * r_sum) { return 1; }
+        return 0;
+    }
+}

@@ -1,0 +1,14 @@
+module Engine.Physics.ClothSim {
+    // Verlet integration step: next = curr + (curr - prev) * damping_pm / 1000 + accel
+    pub fn verlet_step(curr: int, prev: int, damping_pm: int, accel: int) -> int {
+        let vel: int = ((curr - prev) * damping_pm) / 1000;
+        return curr + vel + accel;
+    }
+
+    // Tear threshold: 1 if stretch exceeds max_stretch_pm
+    pub fn should_tear_spring(curr_len: int, rest_len: int, max_stretch_pm: int) -> int {
+        if (rest_len <= 0) { return 0; }
+        if ((curr_len * 1000) / rest_len > max_stretch_pm) { return 1; }
+        return 0;
+    }
+}

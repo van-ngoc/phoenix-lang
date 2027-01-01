@@ -1,0 +1,13 @@
+module Engine.Physics.DestructionFracture {
+    // Should fracture if impact_energy >= fracture_threshold
+    pub fn should_fracture(mass: int, rel_speed: int, threshold_energy: int) -> int {
+        let energy: int = (mass * rel_speed * rel_speed) / 2;
+        if (energy >= threshold_energy) { return 1; }
+        return 0;
+    }
+
+    pub fn shard_mass(total_mass: int, shard_count: int) -> int {
+        if (shard_count <= 0) { return total_mass; }
+        return total_mass / shard_count;
+    }
+}
