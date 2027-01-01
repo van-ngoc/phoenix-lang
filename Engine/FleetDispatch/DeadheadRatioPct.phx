@@ -1,0 +1,14 @@
+module Engine.FleetDispatch.DeadheadRatioPct {
+    // Empty deadhead mileage ratio in basis points (bps)
+    pub fn deadhead_bps(empty_km: int, total_km: int) -> int {
+        if (empty_km <= 0 || total_km <= 0) { return 0; }
+        return (empty_km * 10000) / total_km;
+    }
+
+    // Effective revenue per total kilometer (loaded + empty deadhead)
+    pub fn rev_per_total_km(loaded_rev: int, loaded_km: int, empty_km: int) -> int {
+        let tot: int = loaded_km + empty_km;
+        if (loaded_rev <= 0 || tot <= 0) { return 0; }
+        return loaded_rev / tot;
+    }
+}

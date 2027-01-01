@@ -1,0 +1,18 @@
+module Engine.FleetDispatch.LTLFreightClass {
+    // Freight density in kg/m3 from weight (kg) and volume (dm3 / liters)
+    pub fn density_kg_m3(weight_kg: int, vol_dm3: int) -> int {
+        if (weight_kg <= 0 || vol_dm3 <= 0) { return 0; }
+        return (weight_kg * 1000) / vol_dm3;
+    }
+
+    // Simplified NMFC LTL freight class [50..250] from density (kg/m3)
+    pub fn ltl_class(dens_kg_m3: int) -> int {
+        if (dens_kg_m3 >= 500) { return 50; }
+        if (dens_kg_m3 >= 350) { return 60; }
+        if (dens_kg_m3 >= 240) { return 70; }
+        if (dens_kg_m3 >= 160) { return 85; }
+        if (dens_kg_m3 >= 100) { return 100; }
+        if (dens_kg_m3 >= 60) { return 150; }
+        return 250;
+    }
+}

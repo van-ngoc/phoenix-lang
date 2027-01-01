@@ -1,0 +1,10 @@
+module Engine.FleetDispatch.LoadAxleBalance {
+    // Check if front axle, rear axle, and Gross Vehicle Weight (GVW) are within legal limits
+    pub fn is_axle_legal(front_kg: int, rear_kg: int, max_front_kg: int, max_rear_kg: int, max_gvw_kg: int) -> int {
+        if (front_kg < 0 || rear_kg < 0) { return 0; }
+        if (front_kg <= max_front_kg && rear_kg <= max_rear_kg && (front_kg + rear_kg) <= max_gvw_kg) {
+            return 1;
+        }
+        return 0;
+    }
+}

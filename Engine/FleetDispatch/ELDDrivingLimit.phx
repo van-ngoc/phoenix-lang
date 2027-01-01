@@ -1,0 +1,11 @@
+module Engine.FleetDispatch.ELDDrivingLimit {
+    // Remaining legal driving minutes before daily cap or mandatory rest break
+    pub fn remaining_drive_min(driven_min: int, max_drive_min: int, break_due_min: int, since_break_min: int) -> int {
+        let rem_daily: int = max_drive_min - driven_min;
+        let rem_break: int = break_due_min - since_break_min;
+        let res: int = rem_daily;
+        if (rem_break < res) { res = rem_break; }
+        if (res < 0) { return 0; }
+        return res;
+    }
+}
