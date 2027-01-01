@@ -1,0 +1,6 @@
+module Engine.GamePhysics.FrictionImpulse {
+    // Post-collision rebound velocity with coefficient of restitution (permille)
+    pub fn bounce_vel(v_in: int, restitution_pm: int) -> int {
+        return (-v_in * restitution_pm) / 1000;
+    }
+}

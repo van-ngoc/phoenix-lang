@@ -1,0 +1,8 @@
+module Engine.GamePhysics.ProjectileArc {
+    // Ballistic height in mm at time t (ms) under gravity (9810 mm/s^2)
+    pub fn height_at_ms(y0_mm: int, vy0_mm_s: int, t_ms: int, g_mm_s2: int) -> int {
+        let rise: int = (vy0_mm_s * t_ms) / 1000;
+        let drop: int = (g_mm_s2 * t_ms * t_ms) / 2000000;
+        return y0_mm + rise - drop;
+    }
+}

@@ -1,0 +1,15 @@
+module Engine.GamePhysics.HitStopFrame {
+    // Impact freeze frames scaled by attack damage
+    pub fn hitstop_frames(damage: int, div_factor: int, max_frames: int) -> int {
+        if (damage <= 0 || div_factor <= 0) { return 0; }
+        let f: int = damage / div_factor;
+        if (f > max_frames) { return max_frames; }
+        return f;
+    }
+
+    // Linear camera shake trauma decay
+    pub fn decay_shake(trauma: int, decay_step: int) -> int {
+        if (trauma <= decay_step) { return 0; }
+        return trauma - decay_step;
+    }
+}

@@ -1,0 +1,9 @@
+module Engine.GamePhysics.CameraSpringArm {
+    // Third-person camera spring-arm anti-clipping distance
+    pub fn clamped_arm_len(desired_len: int, hit_dist: int, wall_pad: int) -> int {
+        let safe_hit: int = hit_dist - wall_pad;
+        if (safe_hit < 0) { safe_hit = 0; }
+        if (safe_hit < desired_len) { return safe_hit; }
+        return desired_len;
+    }
+}
