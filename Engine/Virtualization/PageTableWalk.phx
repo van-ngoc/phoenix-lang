@@ -1,0 +1,16 @@
+module Engine.Virtualization.PageTableWalk {
+    // 4 KiB page offset [0..4095]
+    pub fn page_offset_4k(vaddr: int) -> int {
+        return vaddr % 4096;
+    }
+
+    // Page Table (PT) 9-bit index [0..511]
+    pub fn pt_index(vaddr: int) -> int {
+        return (vaddr / 4096) % 512;
+    }
+
+    // Page Directory (PD) 9-bit index [0..511]
+    pub fn pd_index(vaddr: int) -> int {
+        return (vaddr / 2097152) % 512;
+    }
+}

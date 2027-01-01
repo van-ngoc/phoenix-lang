@@ -1,0 +1,17 @@
+module Engine.Virtualization.CgroupCPUQuota {
+    // Convert Linux cgroup CFS quota_us / period_us to milli-CPUs (1000 = 1 vCPU)
+    pub fn milli_cpus(quota_us: int, period_us: int) -> int {
+        if (quota_us <= 0 || period_us <= 0) {
+            return 0;
+        }
+        return (quota_us * 1000) / period_us;
+    }
+
+    // CFS CPU bandwidth throttling check
+    pub fn is_throttled(used_us: int, quota_us: int) -> int {
+        if (quota_us > 0 && used_us >= quota_us) {
+            return 1;
+        }
+        return 0;
+    }
+}

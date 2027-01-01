@@ -1,0 +1,9 @@
+module Engine.Virtualization.VirtioRingQueue {
+    // Free descriptor count in a Virtio split virtqueue
+    pub fn avail_descriptors(avail_idx: int, used_idx: int, queue_size: int) -> int {
+        let inflight: int = avail_idx - used_idx;
+        if (inflight < 0) { inflight = 0; }
+        if (inflight >= queue_size) { return 0; }
+        return queue_size - inflight;
+    }
+}

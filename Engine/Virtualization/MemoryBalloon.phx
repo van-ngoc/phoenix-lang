@@ -1,0 +1,13 @@
+module Engine.Virtualization.MemoryBalloon {
+    // VM memory balloon inflate target in MiB under host memory pressure
+    pub fn balloon_target_mb(vm_alloc_mb: int, host_free_pct: int, min_host_pct: int, max_reclaim_mb: int) -> int {
+        if (host_free_pct >= min_host_pct || vm_alloc_mb <= 0) {
+            return 0;
+        }
+        let target: int = (vm_alloc_mb * (min_host_pct - host_free_pct)) / 100;
+        if (target > max_reclaim_mb) {
+            return max_reclaim_mb;
+        }
+        return target;
+    }
+}
