@@ -1,0 +1,11 @@
+module Engine.AuditRisk.SOXMateriality {
+    // Conservative SOX planning materiality threshold (minimum of revenue and asset benchmarks)
+    pub fn materiality_threshold(revenue: int, rev_bps: int, assets: int, asset_bps: int) -> int {
+        let rev_m: int = (revenue * rev_bps) / 10000;
+        let ast_m: int = (assets * asset_bps) / 10000;
+        if (rev_m <= 0) { return ast_m; }
+        if (ast_m <= 0) { return rev_m; }
+        if (rev_m < ast_m) { return rev_m; }
+        return ast_m;
+    }
+}

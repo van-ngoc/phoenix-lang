@@ -1,0 +1,16 @@
+module Engine.AuditRisk.ControlRiskScore {
+    // Audit Risk model in permille: AR = IR * CR * DR
+    pub fn audit_risk_pm(ir_pm: int, cr_pm: int, dr_pm: int) -> int {
+        if (ir_pm <= 0 || cr_pm <= 0 || dr_pm <= 0) { return 0; }
+        let ic: int = (ir_pm * cr_pm) / 1000;
+        return (ic * dr_pm) / 1000;
+    }
+
+    // Maximum allowable Detection Risk (permille) for target Audit Risk
+    pub fn max_detection_risk_pm(target_ar_pm: int, ir_pm: int, cr_pm: int) -> int {
+        if (target_ar_pm <= 0 || ir_pm <= 0 || cr_pm <= 0) { return 0; }
+        let dr: int = (target_ar_pm * 1000000) / (ir_pm * cr_pm);
+        if (dr > 1000) { return 1000; }
+        return dr;
+    }
+}

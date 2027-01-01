@@ -1,0 +1,15 @@
+module Engine.AuditRisk.FraudBenfordLead {
+    // Benford's Law theoretical leading-digit probability in permille [1..9]
+    pub fn benford_prob_pm(digit: int) -> int {
+        if (digit == 1) { return 301; }
+        if (digit == 2) { return 176; }
+        if (digit == 3) { return 125; }
+        if (digit == 4) { return 97; }
+        if (digit == 5) { return 79; }
+        if (digit == 6) { return 67; }
+        if (digit == 7) { return 58; }
+        if (digit == 8) { return 51; }
+        if (digit == 9) { return 46; }
+        return 0;
+    }
+}

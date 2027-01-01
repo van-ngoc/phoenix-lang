@@ -1,0 +1,12 @@
+module Engine.AuditRisk.SampleSizeStat {
+    // Statistical audit sample size with Cochran formula and finite population correction
+    pub fn audit_sample_size(pop_n: int, confidence_z_x100: int, err_tol_bps: int) -> int {
+        if (pop_n <= 0 || confidence_z_x100 <= 0 || err_tol_bps <= 0) { return 0; }
+        let n0: int = (confidence_z_x100 * confidence_z_x100 * 2500) / (err_tol_bps * err_tol_bps);
+        if (n0 <= 0) { return 1; }
+        let n: int = (n0 * pop_n) / ((n0 + pop_n) - 1);
+        if (n < 1) { return 1; }
+        if (n > pop_n) { return pop_n; }
+        return n;
+    }
+}
