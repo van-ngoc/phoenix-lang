@@ -1,0 +1,36 @@
+module Engine.Chemistry.ArrheniusRate {
+    // Q10 thermal reaction rate multiplier in permille (1000 = 1.0x)
+    pub fn q10_rate_factor_pm(temp_c: int, ref_temp_c: int, q10_pm: int) -> int {
+        let steps: int = (temp_c - ref_temp_c) / 10;
+        let factor: int = 1000;
+        let i: int = 0;
+        if (steps > 0) {
+            while (i < steps) {
+                factor = (factor * q10_pm) / 1000;
+                i = i + 1;
+            }
+        }
+        if (steps < 0) {
+            while (i > steps) {
+                factor = (factor * 1000) / q10_pm;
+                i = i - 1;
+            }
+        }
+        return factor;
+    }
+
+    // First-order concentration after integer half-lives
+    pub fn half_life_decay(conc_0: int, elapsed_s: int, half_life_s: int) -> int {
+        if (conc_0 <= 0 || half_life_s <= 0) {
+            return 0;
+        }
+        let n: int = elapsed_s / half_life_s;
+        let c: int = conc_0;
+        let i: int = 0;
+        while (i < n) {
+            c = c / 2;
+            i = i + 1;
+        }
+        return c;
+    }
+}

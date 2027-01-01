@@ -1,0 +1,22 @@
+module Engine.Chemistry.StoichBalance {
+    // Limiting reactant: 1 = A limits, 2 = B limits, 0 = stoichiometric match
+    pub fn limiting_reactant(moles_a: int, coeff_a: int, moles_b: int, coeff_b: int) -> int {
+        let lhs: int = moles_a * coeff_b;
+        let rhs: int = moles_b * coeff_a;
+        if (lhs < rhs) {
+            return 1;
+        }
+        if (rhs < lhs) {
+            return 2;
+        }
+        return 0;
+    }
+
+    // Reaction percent yield in permille (1000 = 100%)
+    pub fn yield_permille(actual_mass_mg: int, theoretical_mass_mg: int) -> int {
+        if (theoretical_mass_mg <= 0 || actual_mass_mg <= 0) {
+            return 0;
+        }
+        return (actual_mass_mg * 1000) / theoretical_mass_mg;
+    }
+}

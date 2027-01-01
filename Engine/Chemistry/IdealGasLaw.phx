@@ -1,0 +1,17 @@
+module Engine.Chemistry.IdealGasLaw {
+    // Ideal gas pressure in kPa: P = (n_mmol * 8.314 * T_K) / (V_L * 1000)
+    pub fn pressure_kpa(moles_mmol: int, temp_k: int, vol_l: int) -> int {
+        if (moles_mmol <= 0 || temp_k <= 0 || vol_l <= 0) {
+            return 0;
+        }
+        return (moles_mmol * 8314 * temp_k) / (vol_l * 1000000);
+    }
+
+    // Supercritical fluid state check
+    pub fn is_supercritical(temp_k: int, crit_temp_k: int, press_kpa: int, crit_press_kpa: int) -> int {
+        if (temp_k >= crit_temp_k && press_kpa >= crit_press_kpa) {
+            return 1;
+        }
+        return 0;
+    }
+}

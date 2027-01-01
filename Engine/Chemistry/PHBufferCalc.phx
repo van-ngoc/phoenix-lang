@@ -1,0 +1,29 @@
+module Engine.Chemistry.PHBufferCalc {
+    // Complementary pOH in milli-units (25 C: pH + pOH = 14.000)
+    pub fn poh_milli(ph_milli: int) -> int {
+        return 14000 - ph_milli;
+    }
+
+    // Solution classification: -1=acidic, 0=neutral, 1=basic
+    pub fn acidity_class(ph_milli: int) -> int {
+        if (ph_milli < 6900) {
+            return -1;
+        }
+        if (ph_milli > 7100) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Effective Henderson-Hasselbalch buffer zone: |pH - pKa| <= 1.0 (1000 milli-pH)
+    pub fn is_in_buffer_range(ph_milli: int, pka_milli: int) -> int {
+        let diff: int = ph_milli - pka_milli;
+        if (diff < 0) {
+            diff = -diff;
+        }
+        if (diff <= 1000) {
+            return 1;
+        }
+        return 0;
+    }
+}
