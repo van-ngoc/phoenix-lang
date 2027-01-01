@@ -1,0 +1,8 @@
+module Engine.WebPushMessaging.UrgencyTtlSeconds {
+    pub fn default_ttl_sec(urgency_level: int) -> int {
+        if (urgency_level <= 0) { return 86400; }
+        if (urgency_level == 1) { return 43200; }
+        if (urgency_level == 2) { return 3600; }
+        return 300;
+    }
+}

@@ -1,0 +1,12 @@
+module Engine.WebPdfViewer.FitWidthZoomScale {
+    pub fn fit_width_zoom_pm(container_w: int, padding_px: int, page_w: int) -> int {
+        if (page_w <= 0) {
+            return 1000;
+        }
+        let avail: int = container_w - (padding_px * 2);
+        if (avail <= 0) {
+            return 100;
+        }
+        return (avail * 1000) / page_w;
+    }
+}

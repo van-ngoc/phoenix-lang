@@ -1,0 +1,21 @@
+module Engine.WebPdfViewer.ThumbnailBatchRange {
+    pub fn thumb_start_page(cur_page: int, radius: int) -> int {
+        let s: int = cur_page - radius;
+        if (s < 0) {
+            return 0;
+        }
+        return s;
+    }
+
+    pub fn thumb_end_page(cur_page: int, radius: int, total_pages: int) -> int {
+        if (total_pages <= 0) {
+            return 0;
+        }
+        let e: int = cur_page + radius;
+        let max_p: int = total_pages - 1;
+        if (e > max_p) {
+            return max_p;
+        }
+        return e;
+    }
+}

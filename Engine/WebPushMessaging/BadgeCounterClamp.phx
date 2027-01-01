@@ -1,0 +1,11 @@
+module Engine.WebPushMessaging.BadgeCounterClamp {
+    pub fn clamp_badge(count: int, max_badge: int) -> int {
+        if (count <= 0) {
+            return 0;
+        }
+        if (count > max_badge) {
+            return max_badge;
+        }
+        return count;
+    }
+}

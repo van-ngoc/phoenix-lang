@@ -1,0 +1,11 @@
+module Engine.WebPdfViewer.HighlightBoxNorm {
+    pub fn normalize_coord_pm(coord_px: int, page_dim_px: int) -> int {
+        if (page_dim_px <= 0 || coord_px <= 0) {
+            return 0;
+        }
+        if (coord_px >= page_dim_px) {
+            return 1000;
+        }
+        return (coord_px * 1000) / page_dim_px;
+    }
+}

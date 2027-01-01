@@ -1,0 +1,8 @@
+module Engine.WebPdfViewer.PageScrollTarget {
+    pub fn page_offset_y(page_idx: int, page_h: int, gap_px: int) -> int {
+        if (page_idx <= 0) {
+            return 0;
+        }
+        return page_idx * (page_h + gap_px);
+    }
+}
