@@ -1,0 +1,17 @@
+module Engine.HealthcareOps.RadiationCTDose {
+    // CT Dose-Length Product (DLP) in mGy*cm
+    pub fn dlp_mgy_cm(ctdi_vol_mgy: int, scan_len_cm: int) -> int {
+        if (ctdi_vol_mgy <= 0 || scan_len_cm <= 0) {
+            return 0;
+        }
+        return ctdi_vol_mgy * scan_len_cm;
+    }
+
+    // Estimated effective dose in microsieverts (k-factor in uSv / (mGy*cm))
+    pub fn effective_dose_usv(dlp_mgy_cm_val: int, k_factor_usv_mgy_cm: int) -> int {
+        if (dlp_mgy_cm_val <= 0 || k_factor_usv_mgy_cm <= 0) {
+            return 0;
+        }
+        return dlp_mgy_cm_val * k_factor_usv_mgy_cm;
+    }
+}

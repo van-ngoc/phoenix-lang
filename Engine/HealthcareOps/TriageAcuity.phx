@@ -1,0 +1,20 @@
+module Engine.HealthcareOps.TriageAcuity {
+    // Early Warning Score clinical risk tier: 0=low, 1=medium, 2=high
+    pub fn news_risk_tier(score: int) -> int {
+        if (score >= 7) {
+            return 2;
+        }
+        if (score >= 5) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Systolic hypotension flag (< 90 mmHg)
+    pub fn is_hypotensive(sbp_mmhg: int) -> int {
+        if (sbp_mmhg < 90) {
+            return 1;
+        }
+        return 0;
+    }
+}

@@ -1,0 +1,17 @@
+module Engine.HealthcareOps.BedCapacityPlan {
+    // Hospital bed occupancy rate in permille
+    pub fn occupancy_permille(occupied_beds: int, total_beds: int) -> int {
+        if (total_beds <= 0 || occupied_beds <= 0) {
+            return 0;
+        }
+        return (occupied_beds * 1000) / total_beds;
+    }
+
+    // Surge capacity diversion alert
+    pub fn is_surge_alert(occ_pm: int, surge_thresh_pm: int) -> int {
+        if (occ_pm >= surge_thresh_pm) {
+            return 1;
+        }
+        return 0;
+    }
+}
