@@ -1,0 +1,11 @@
+module Engine.WebGameLobbyUI.ReadyCheckTimeout {
+    pub fn is_quorum_ready(ready_count: int, total_players: int, elapsed_ms: int, limit_ms: int) -> int {
+        if (elapsed_ms > limit_ms) {
+            return 0;
+        }
+        if (ready_count >= total_players && total_players > 0) {
+            return 1;
+        }
+        return 0;
+    }
+}

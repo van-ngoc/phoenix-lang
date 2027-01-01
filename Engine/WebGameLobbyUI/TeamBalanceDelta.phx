@@ -1,0 +1,9 @@
+module Engine.WebGameLobbyUI.TeamBalanceDelta {
+    pub fn mmr_delta(team_a_avg: int, team_b_avg: int) -> int {
+        let diff: int = team_a_avg - team_b_avg;
+        if (diff < 0) {
+            return -diff;
+        }
+        return diff;
+    }
+}

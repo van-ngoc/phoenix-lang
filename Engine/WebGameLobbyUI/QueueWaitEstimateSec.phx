@@ -1,0 +1,9 @@
+module Engine.WebGameLobbyUI.QueueWaitEstimateSec {
+    pub fn estimated_wait_sec(players_ahead: int, players_per_match: int, match_interval_sec: int) -> int {
+        if (players_ahead <= 0 || players_per_match <= 0 || match_interval_sec <= 0) {
+            return 0;
+        }
+        let batches: int = (players_ahead + players_per_match - 1) / players_per_match;
+        return batches * match_interval_sec;
+    }
+}

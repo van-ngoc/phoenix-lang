@@ -1,0 +1,5 @@
+module Engine.WebGameLobbyUI.RegionPingScore {
+    pub fn region_penalty_score(rtt_ms: int, loss_pm: int) -> int {
+        return rtt_ms + (loss_pm * 5);
+    }
+}
