@@ -1,0 +1,15 @@
+module Engine.ESGImpactInvesting.SLLMarginRatchet {
+    // Sustainability-Linked Loan (SLL) margin ratchet in bps based on ESG KPI achievement
+    pub fn adjusted_margin_bps(base_margin_bps: int, kpis_met: int, total_kpis: int, max_step_bps: int) -> int {
+        if (total_kpis <= 0) { return base_margin_bps; }
+        if (kpis_met >= total_kpis) {
+            let res: int = base_margin_bps - max_step_bps;
+            if (res < 0) { return 0; }
+            return res;
+        }
+        if (kpis_met <= 0) {
+            return base_margin_bps + max_step_bps;
+        }
+        return base_margin_bps;
+    }
+}

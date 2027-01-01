@@ -1,0 +1,6 @@
+module Engine.ESGImpactInvesting.CarbonIntensityWACI {
+    // Portfolio Weighted Average Carbon Intensity (WACI, tCO2e / $M revenue)
+    pub fn waci_two_asset(w1_bps: int, ci1: int, w2_bps: int, ci2: int) -> int {
+        return ((w1_bps * ci1) + (w2_bps * ci2)) / 10000;
+    }
+}

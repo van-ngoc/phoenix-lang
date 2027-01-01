@@ -1,0 +1,6 @@
+module Engine.ESGImpactInvesting.GreeniumBondSpread {
+    // Greenium bond yield spread in bps (Green Bond Yield - Comparable Conventional Bond Yield)
+    pub fn greenium_bps(green_yield_bps: int, conv_yield_bps: int) -> int {
+        return green_yield_bps - conv_yield_bps;
+    }
+}

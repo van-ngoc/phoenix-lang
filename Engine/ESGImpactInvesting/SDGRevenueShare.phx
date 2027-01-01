@@ -1,0 +1,7 @@
+module Engine.ESGImpactInvesting.SDGRevenueShare {
+    // EU Taxonomy / UN SDG aligned revenue share in bps
+    pub fn aligned_revenue_bps(sdg_rev_cents: int, total_rev_cents: int) -> int {
+        if (sdg_rev_cents <= 0 || total_rev_cents <= 0) { return 0; }
+        return (sdg_rev_cents * 10000) / total_rev_cents;
+    }
+}
