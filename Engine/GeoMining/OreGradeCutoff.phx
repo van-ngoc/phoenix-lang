@@ -1,0 +1,7 @@
+module Engine.GeoMining.OreGradeCutoff {
+    // Economic mining cutoff grade in mg/ton from extraction cost, metal price/g, and recovery (pm)
+    pub fn cutoff_mg_per_t(cost_per_t_cents: int, price_per_g_cents: int, recov_pm: int) -> int {
+        if (cost_per_t_cents <= 0 || price_per_g_cents <= 0 || recov_pm <= 0) { return 0; }
+        return (cost_per_t_cents * 1000000) / (price_per_g_cents * recov_pm);
+    }
+}

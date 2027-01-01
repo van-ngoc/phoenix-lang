@@ -1,0 +1,13 @@
+module Engine.GeoMining.BlastPowderFactor {
+    // Blasting powder factor in grams of explosive per cubic meter of rock
+    pub fn powder_factor_g_m3(explosive_g: int, rock_m3: int) -> int {
+        if (explosive_g <= 0 || rock_m3 <= 0) { return 0; }
+        return explosive_g / rock_m3;
+    }
+
+    // Total explosive mass in kg for given rock volume and target powder factor
+    pub fn total_explosive_kg(rock_m3: int, pf_g_m3: int) -> int {
+        if (rock_m3 <= 0 || pf_g_m3 <= 0) { return 0; }
+        return (rock_m3 * pf_g_m3) / 1000;
+    }
+}

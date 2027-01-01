@@ -1,0 +1,13 @@
+module Engine.GeoMining.StripRatioWaste {
+    // Open-pit stripping ratio in permille (waste_t / ore_t * 1000)
+    pub fn strip_ratio_pm(waste_t: int, ore_t: int) -> int {
+        if (waste_t < 0 || ore_t <= 0) { return 0; }
+        return (waste_t * 1000) / ore_t;
+    }
+
+    // Effective mining cost per ore ton including waste stripping
+    pub fn cost_per_ore_t(mine_cost: int, waste_t: int, ore_t: int) -> int {
+        if (mine_cost <= 0 || waste_t < 0 || ore_t <= 0) { return 0; }
+        return (mine_cost * (waste_t + ore_t)) / ore_t;
+    }
+}

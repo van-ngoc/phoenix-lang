@@ -1,0 +1,13 @@
+module Engine.GeoMining.HaulTruckCycle {
+    // Haul truck round-trip cycle time in minutes
+    pub fn cycle_time_min(load_min: int, haul_min: int, dump_min: int, return_min: int) -> int {
+        if (load_min < 0 || haul_min < 0 || dump_min < 0 || return_min < 0) { return 0; }
+        return load_min + haul_min + dump_min + return_min;
+    }
+
+    // Hourly haulage productivity in tons/hour
+    pub fn hourly_tonnage(payload_t: int, cycle_min: int) -> int {
+        if (payload_t <= 0 || cycle_min <= 0) { return 0; }
+        return (payload_t * 60) / cycle_min;
+    }
+}
