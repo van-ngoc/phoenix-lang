@@ -1,0 +1,70 @@
+// Moteur d'orchestration temps réel audio bidirectionnel (Engine.RealtimeAudioOrchestrator) : full-duplex, VAD, barge-in, AEC et tampons.
+module Engine.RealtimeAudioOrchestrator {
+    pub fn dir_uplink() -> int { return 1; }
+    pub fn dir_downlink() -> int { return 2; }
+    pub fn dir_duplex() -> int { return 3; }
+
+    pub fn turn_idle() -> int { return 0; }
+    pub fn turn_user_speaking() -> int { return 1; }
+    pub fn turn_ai_speaking() -> int { return 2; }
+    pub fn turn_barge_in() -> int { return 3; }
+
+    pub fn vad_speech_active(energy_milli : int, threshold_milli : int, zcr_milli : int, max_zcr_milli : int) -> int {
+        if (energy_milli < 0 || threshold_milli <= 0 || zcr_milli < 0 || max_zcr_milli <= 0) { return 0; }
+        if (energy_milli >= threshold_milli && zcr_milli <= max_zcr_milli) { return 1; }
+        return 0;
+    }
+
+    pub fn should_barge_in(user_speaking : int, ai_speaking : int, speech_ms : int, min_barge_in_ms : int, echo_suppressed : int) -> int {
+        if (user_speaking == 0 || ai_speaking == 0 || echo_suppressed == 0) { return 0; }
+        if (min_barge_in_ms <= 0 || speech_ms < min_barge_in_ms) { return 0; }
+        return 1;
+    }
+
+    pub fn next_turn_state(curr_turn : int, user_speaking : int, ai_speaking : int, barge_in : int) -> int {
+        if (barge_in != 0) { return 3; }
+        if (user_speaking != 0 && ai_speaking == 0) { return 1; }
+        if (ai_speaking != 0 && user_speaking == 0) { return 2; }
+        if (user_speaking == 0 && ai_speaking == 0) { return 0; }
+        return curr_turn;
+    }
+
+    pub fn aec_ducking_gain_milli(ai_speaking : int, user_speaking : int) -> int {
+        if (ai_speaking != 0 && user_speaking != 0) { return 150; }
+        if (ai_speaking != 0) { return 250; }
+        return 1000;
+    }
+
+    pub fn ring_buffer_frames(sample_rate : int, target_latency_ms : int) -> int {
+        if (sample_rate <= 0 || target_latency_ms <= 0) { return 0; }
+        return (sample_rate * target_latency_ms) / 1000;
+    }
+
+    pub fn uplink_downlink_sync_ok(uplink_drift_ms : int, downlink_drift_ms : int, max_skew_ms : int) -> int {
+        if (max_skew_ms <= 0) { return 0; }
+        let diff = uplink_drift_ms - downlink_drift_ms;
+        if (diff < 0) { diff = 0 - diff; }
+        if (diff <= max_skew_ms) { return 1; }
+        return 0;
+    }
+
+    pub fn underrun_recovery_frames(queued_frames : int, min_frames : int, frame_size : int) -> int {
+        if (queued_frames < 0 || min_frames <= 0 || frame_size <= 0) { return 0; }
+        if (queued_frames >= min_frames) { return 0; }
+        let deficit = min_frames - queued_frames;
+        let packets = (deficit + frame_size - 1) / frame_size;
+        return packets * frame_size;
+    }
+
+    pub fn overrun_drop_frames(queued_frames : int, max_frames : int) -> int {
+        if (queued_frames <= 0 || max_frames <= 0) { return 0; }
+        if (queued_frames <= max_frames) { return 0; }
+        return queued_frames - max_frames;
+    }
+
+    pub fn duplex_budget_ok(capture_us : int, process_us : int, playback_us : int, frame_period_us : int) -> int {
+        if (capture_us < 0 || process_us < 0 || playback_us < 0 || frame_period_us <= 0) { return 0; }
+        if (capture_us + process_us + playback_us <= frame_period_us) { return 1; }
+        return 0;
+    }
+}

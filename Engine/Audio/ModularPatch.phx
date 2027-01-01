@@ -1,0 +1,6 @@
+module Engine.Audio.ModularPatch {
+    // Attenuverter: scale CV [-1000..+1000] by amount [-1000..+1000] permille
+    pub fn attenuvert(cv_milli: int, amount_pm: int) -> int {
+        return (cv_milli * amount_pm) / 1000;
+    }
+}

@@ -1,0 +1,8 @@
+module Engine.Audio.RoomAcoustics {
+    // Sabine RT60 in milliseconds: 161 * volume_m3 / (area_m2 * alpha_permille / 1000)
+    pub fn sabine_rt60_ms(volume_m3: int, total_area_m2: int, avg_alpha_pm: int) -> int {
+        let eq_abs: int = (total_area_m2 * avg_alpha_pm) / 1000;
+        if (eq_abs <= 0 || volume_m3 <= 0) { return 0; }
+        return (161 * volume_m3) / eq_abs;
+    }
+}

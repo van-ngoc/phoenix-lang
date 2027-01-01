@@ -1,0 +1,39 @@
+// Moteur Son (Engine.Sound) : flux PCM, gain, mixage 16 bits avec saturation et durée.
+module Engine.Sound {
+    pub fn default_sample_rate() -> int { return 48000; }
+    pub fn fmt_pcm16() -> int { return 1; }
+    pub fn fmt_pcm24() -> int { return 2; }
+    pub fn fmt_float32() -> int { return 3; }
+
+    pub fn is_valid_stream(sample_rate : int, channels : int, bits_per_sample : int) -> int {
+        if (sample_rate < 8000 || sample_rate > 192000) { return 0; }
+        if (channels != 1 && channels != 2) { return 0; }
+        if (bits_per_sample != 16 && bits_per_sample != 24 && bits_per_sample != 32) { return 0; }
+        return 1;
+    }
+
+    pub fn pcm_bytes(samples : int, channels : int, bytes_per_sample : int) -> int {
+        if (samples <= 0 || channels <= 0 || bytes_per_sample <= 0) { return 0; }
+        return samples * channels * bytes_per_sample;
+    }
+
+    pub fn clamp_i16(v : int) -> int {
+        if (v < -32768) { return -32768; }
+        if (v > 32767) { return 32767; }
+        return v;
+    }
+
+    pub fn apply_gain_i16(sample : int, gain_milli : int) -> int {
+        if (gain_milli <= 0) { return 0; }
+        return clamp_i16((sample * gain_milli) / 1000);
+    }
+
+    pub fn mix_i16(s1 : int, s2 : int) -> int {
+        return clamp_i16(s1 + s2);
+    }
+
+    pub fn duration_ms(total_samples : int, sample_rate : int) -> int {
+        if (total_samples <= 0 || sample_rate <= 0) { return 0; }
+        return (total_samples * 1000) / sample_rate;
+    }
+}

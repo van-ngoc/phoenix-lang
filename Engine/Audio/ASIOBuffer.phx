@@ -1,0 +1,7 @@
+module Engine.Audio.ASIOBuffer {
+    // Round-trip latency in micro-seconds = 2 * buffer_samples * 1_000_000 / sample_rate
+    pub fn round_trip_latency_us(buffer_samples: int, sample_rate_hz: int) -> int {
+        if (sample_rate_hz <= 0 || buffer_samples <= 0) { return 0; }
+        return (2 * buffer_samples * 1000000) / sample_rate_hz;
+    }
+}

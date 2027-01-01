@@ -1,0 +1,12 @@
+module Engine.Audio.DeEsser {
+    // 1 if sibilance energy in 4k-10kHz band exceeds threshold
+    pub fn is_sibilant(hf_energy: int, threshold: int) -> int {
+        if (hf_energy >= threshold) { return 1; }
+        return 0;
+    }
+
+    pub fn attenuate_sibilance(sample: int, sibilant: int, reduction_pm: int) -> int {
+        if (sibilant == 0) { return sample; }
+        return (sample * (1000 - reduction_pm)) / 1000;
+    }
+}

@@ -1,0 +1,11 @@
+module Engine.Audio.ReverbEngine {
+    // Comb delay length in samples for room_size_ms at sample_rate_hz
+    pub fn delay_samples(room_size_ms: int, sample_rate_hz: int) -> int {
+        if (room_size_ms <= 0 || sample_rate_hz <= 0) { return 0; }
+        return (room_size_ms * sample_rate_hz) / 1000;
+    }
+
+    pub fn mix_wet_dry(dry: int, wet: int, wet_permille: int) -> int {
+        return (dry * (1000 - wet_permille) + wet * wet_permille) / 1000;
+    }
+}

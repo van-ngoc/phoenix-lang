@@ -1,0 +1,14 @@
+module Engine.Audio.SynthOscillator {
+    // Square wave in [-amp, +amp] for phase_pm in [0..999]
+    pub fn square_wave(phase_pm: int, amp: int) -> int {
+        if (phase_pm < 500) { return amp; }
+        return -amp;
+    }
+
+    // ADSR attack linear ramp (0..1000 permille)
+    pub fn adsr_attack_pm(elapsed_ms: int, attack_ms: int) -> int {
+        if (attack_ms <= 0 || elapsed_ms >= attack_ms) { return 1000; }
+        if (elapsed_ms <= 0) { return 0; }
+        return (elapsed_ms * 1000) / attack_ms;
+    }
+}

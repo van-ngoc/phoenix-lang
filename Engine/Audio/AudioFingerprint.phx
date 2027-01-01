@@ -1,0 +1,13 @@
+module Engine.Audio.AudioFingerprint {
+    // Constellation hash from (f1_bin, f2_bin, delta_t_frames)
+    pub fn constellation_hash(f1_bin: int, f2_bin: int, delta_t: int) -> int {
+        return ((f1_bin & 1023) << 20) | ((f2_bin & 1023) << 10) | (delta_t & 1023);
+    }
+
+    pub fn match_confidence_pm(matched_hashes: int, query_hashes: int) -> int {
+        if (query_hashes <= 0) { return 0; }
+        let c: int = (matched_hashes * 1000) / query_hashes;
+        if (c > 1000) { return 1000; }
+        return c;
+    }
+}

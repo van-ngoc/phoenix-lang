@@ -1,0 +1,13 @@
+module Engine.Audio.VocoderSynth {
+    // Envelope follower: fast attack, slow release
+    pub fn follow_envelope(curr_env: int, abs_input: int, attack_pm: int, release_pm: int) -> int {
+        if (abs_input > curr_env) {
+            return curr_env + ((abs_input - curr_env) * attack_pm) / 1000;
+        }
+        return curr_env + ((abs_input - curr_env) * release_pm) / 1000;
+    }
+
+    pub fn modulate_band(carrier: int, mod_env_pm: int) -> int {
+        return (carrier * mod_env_pm) / 1000;
+    }
+}

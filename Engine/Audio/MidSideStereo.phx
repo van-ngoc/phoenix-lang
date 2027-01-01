@@ -1,0 +1,17 @@
+module Engine.Audio.MidSideStereo {
+    pub fn encode_mid(left: int, right: int) -> int {
+        return (left + right) / 2;
+    }
+
+    pub fn encode_side(left: int, right: int) -> int {
+        return (left - right) / 2;
+    }
+
+    pub fn decode_left(mid: int, side: int, width_pm: int) -> int {
+        return mid + (side * width_pm) / 1000;
+    }
+
+    pub fn decode_right(mid: int, side: int, width_pm: int) -> int {
+        return mid - (side * width_pm) / 1000;
+    }
+}

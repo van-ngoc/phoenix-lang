@@ -1,0 +1,13 @@
+module Engine.Audio.MetronomeSync {
+    // Milliseconds per quarter-note beat at BPM
+    pub fn ms_per_beat(bpm: int) -> int {
+        if (bpm <= 0) { return 0; }
+        return 60000 / bpm;
+    }
+
+    // Beat phase in permille (0..999)
+    pub fn beat_phase_pm(now_ms: int, beat_len_ms: int) -> int {
+        if (beat_len_ms <= 0) { return 0; }
+        return ((now_ms % beat_len_ms) * 1000) / beat_len_ms;
+    }
+}

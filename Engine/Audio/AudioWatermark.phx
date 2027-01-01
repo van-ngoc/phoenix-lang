@@ -1,0 +1,6 @@
+module Engine.Audio.AudioWatermark {
+    // Embed watermark bit (+1 or -1) at low amplitude delta_amp
+    pub fn embed_bit(sample: int, bit_pm1: int, delta_amp: int) -> int {
+        return sample + bit_pm1 * delta_amp;
+    }
+}

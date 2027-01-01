@@ -1,0 +1,18 @@
+module Engine.Audio.MIDISequencer {
+    // Quantize tick to nearest grid_ticks
+    pub fn quantize_tick(tick: int, grid_ticks: int) -> int {
+        if (grid_ticks <= 0) { return tick; }
+        let rem: int = tick % grid_ticks;
+        if (rem * 2 >= grid_ticks) {
+            return tick + (grid_ticks - rem);
+        }
+        return tick - rem;
+    }
+
+    pub fn transpose_note(note_0_127: int, semitones: int) -> int {
+        let n: int = note_0_127 + semitones;
+        if (n < 0) { return 0; }
+        if (n > 127) { return 127; }
+        return n;
+    }
+}

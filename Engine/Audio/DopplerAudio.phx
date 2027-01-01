@@ -1,0 +1,9 @@
+module Engine.Audio.DopplerAudio {
+    // Doppler frequency: f_obs = f_src * (c + v_obs) / (c - v_src)
+    // speed_sound_m_s ~ 343
+    pub fn observed_freq_hz(src_freq_hz: int, v_obs_m_s: int, v_src_m_s: int, c_m_s: int) -> int {
+        let denom: int = c_m_s - v_src_m_s;
+        if (denom <= 1 || src_freq_hz <= 0) { return src_freq_hz; }
+        return (src_freq_hz * (c_m_s + v_obs_m_s)) / denom;
+    }
+}

@@ -1,0 +1,13 @@
+module Engine.Audio.AudioMixerBus {
+    pub fn sum_bus_clamped(ch0: int, ch1: int, gain_pm: int, max_amp: int) -> int {
+        let s: int = ((ch0 + ch1) * gain_pm) / 1000;
+        if (s > max_amp) { return max_amp; }
+        if (s < -max_amp) { return -max_amp; }
+        return s;
+    }
+
+    pub fn is_clipping(sample: int, max_amp: int) -> int {
+        if (sample > max_amp || sample < -max_amp) { return 1; }
+        return 0;
+    }
+}

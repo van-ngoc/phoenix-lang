@@ -1,0 +1,58 @@
+// Moteur IA Speech-to-Speech (Engine.SpeechToSpeech) : audio-to-audio natif & pipeline hybride ultra-rapide, TTFB, tokens acoustiques et RTF.
+module Engine.SpeechToSpeech {
+    pub fn mode_native_s2s() -> int { return 1; }
+    pub fn mode_hybrid_streaming() -> int { return 2; }
+    pub fn mode_cascade_batch() -> int { return 3; }
+
+    pub fn codec_pcm_16k() -> int { return 1; }
+    pub fn codec_opus_24k() -> int { return 2; }
+    pub fn codec_audio_tokens() -> int { return 3; }
+
+    pub fn select_pipeline_mode(native_model_ready : int, max_ttfb_ms : int, tool_calls_needed : int) -> int {
+        if (native_model_ready != 0 && max_ttfb_ms > 0 && max_ttfb_ms <= 300 && tool_calls_needed == 0) {
+            return 1;
+        }
+        if (max_ttfb_ms <= 0 || max_ttfb_ms <= 800) {
+            return 2;
+        }
+        return 3;
+    }
+
+    pub fn native_ttfb_ms(encode_ms : int, infer_first_chunk_ms : int, decode_ms : int) -> int {
+        if (encode_ms < 0 || infer_first_chunk_ms < 0 || decode_ms < 0) { return 0; }
+        return encode_ms + infer_first_chunk_ms + decode_ms;
+    }
+
+    pub fn hybrid_ttfb_ms(asr_partial_ms : int, llm_first_tok_ms : int, tts_first_chunk_ms : int) -> int {
+        if (asr_partial_ms < 0 || llm_first_tok_ms < 0 || tts_first_chunk_ms < 0) { return 0; }
+        return asr_partial_ms + llm_first_tok_ms + tts_first_chunk_ms;
+    }
+
+    pub fn meets_realtime_sla(ttfb_ms : int, sla_ms : int) -> int {
+        if (ttfb_ms < 0 || sla_ms <= 0) { return 0; }
+        if (ttfb_ms <= sla_ms) { return 1; }
+        return 0;
+    }
+
+    pub fn audio_tokens_per_sec(frame_rate_hz : int, codebooks : int) -> int {
+        if (frame_rate_hz <= 0 || codebooks <= 0) { return 0; }
+        return frame_rate_hz * codebooks;
+    }
+
+    pub fn prosody_clamp_milli(val_milli : int) -> int {
+        if (val_milli < 500) { return 500; }
+        if (val_milli > 1500) { return 1500; }
+        return val_milli;
+    }
+
+    pub fn can_stream_reply(vad_ended : int, partial_ready : int, barge_in_active : int) -> int {
+        if (barge_in_active != 0) { return 0; }
+        if (vad_ended == 0 && partial_ready == 0) { return 0; }
+        return 1;
+    }
+
+    pub fn rtf_milli(compute_ms : int, audio_duration_ms : int) -> int {
+        if (compute_ms < 0 || audio_duration_ms <= 0) { return 0; }
+        return (compute_ms * 1000) / audio_duration_ms;
+    }
+}

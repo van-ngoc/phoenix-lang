@@ -1,0 +1,12 @@
+module Engine.Audio.MultibandComp {
+    // Route frequency into 0=LOW, 1=MID, 2=HIGH band
+    pub fn band_for_freq(freq_hz: int, low_xover_hz: int, high_xover_hz: int) -> int {
+        if (freq_hz < low_xover_hz) { return 0; }
+        if (freq_hz < high_xover_hz) { return 1; }
+        return 2;
+    }
+
+    pub fn apply_makeup_pm(sample: int, makeup_gain_pm: int) -> int {
+        return (sample * makeup_gain_pm) / 1000;
+    }
+}

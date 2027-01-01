@@ -1,0 +1,11 @@
+module Engine.Audio.SidechainDucking {
+    // Ducking gain in permille when sidechain_level > threshold
+    pub fn compute_duck_gain_pm(sidechain_lvl: int, threshold: int, min_gain_pm: int) -> int {
+        if (sidechain_lvl <= threshold) { return 1000; }
+        return min_gain_pm;
+    }
+
+    pub fn apply_duck(sample: int, gain_pm: int) -> int {
+        return (sample * gain_pm) / 1000;
+    }
+}

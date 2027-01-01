@@ -1,0 +1,12 @@
+module Engine.Audio.ConvolutionIR {
+    // Number of FFT partitions for ir_samples and block_size
+    pub fn partition_count(ir_samples: int, block_size: int) -> int {
+        if (ir_samples <= 0 || block_size <= 0) { return 0; }
+        return (ir_samples + block_size - 1) / block_size;
+    }
+
+    pub fn ir_duration_ms(ir_samples: int, sample_rate_hz: int) -> int {
+        if (ir_samples <= 0 || sample_rate_hz <= 0) { return 0; }
+        return (ir_samples * 1000) / sample_rate_hz;
+    }
+}

@@ -1,0 +1,14 @@
+module Engine.Audio.PitchTimeStretch {
+    // Output samples for time stretch rate_pm (e.g. 500 = half speed -> 2x samples)
+    pub fn stretched_sample_count(src_samples: int, rate_pm: int) -> int {
+        if (src_samples <= 0 || rate_pm <= 0) { return 0; }
+        return (src_samples * 1000) / rate_pm;
+    }
+
+    // Semitone shift clamp [-24..+24]
+    pub fn clamp_semitones(semi: int) -> int {
+        if (semi < -24) { return -24; }
+        if (semi > 24) { return 24; }
+        return semi;
+    }
+}

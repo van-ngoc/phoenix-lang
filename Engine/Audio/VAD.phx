@@ -1,0 +1,79 @@
+// Moteur VAD (Engine.VAD) : détection d'activité vocale, bruit de fond EWMA, SNR, hystérésis onset/hangover et endpointing.
+module Engine.VAD {
+    pub fn state_silence() -> int { return 0; }
+    pub fn state_onset() -> int { return 1; }
+    pub fn state_speech() -> int { return 2; }
+    pub fn state_hangover() -> int { return 3; }
+
+    pub fn mode_permissive() -> int { return 1; }
+    pub fn mode_balanced() -> int { return 2; }
+    pub fn mode_aggressive() -> int { return 3; }
+
+    pub fn threshold_milli_for_mode(mode : int) -> int {
+        if (mode <= 1) { return 350; }
+        if (mode == 2) { return 500; }
+        return 700;
+    }
+
+    pub fn noise_floor_ewma_milli(curr_noise_milli : int, frame_energy_milli : int, alpha_milli : int) -> int {
+        if (curr_noise_milli < 0 || frame_energy_milli < 0) { return 0; }
+        let a = alpha_milli;
+        if (a < 0) { a = 0; }
+        if (a > 1000) { a = 1000; }
+        return ((curr_noise_milli * (1000 - a)) + (frame_energy_milli * a)) / 1000;
+    }
+
+    pub fn snr_milli(signal_energy_milli : int, noise_floor_milli : int) -> int {
+        if (signal_energy_milli <= 0) { return 0; }
+        let nf = noise_floor_milli;
+        if (nf < 1) { nf = 1; }
+        return (signal_energy_milli * 1000) / nf;
+    }
+
+    pub fn speech_prob_milli(energy_milli : int, noise_floor_milli : int, zcr_milli : int, pitch_voiced : int) -> int {
+        if (energy_milli <= 0) { return 0; }
+        let snr = Engine.VAD.snr_milli(energy_milli, noise_floor_milli);
+        let score = 0;
+        if (snr >= 3000) {
+            score = 600;
+        } else {
+            if (snr >= 1500) { score = 400; }
+            else { score = 150; }
+        }
+        if (zcr_milli >= 20 && zcr_milli <= 450) { score = score + 200; }
+        if (pitch_voiced != 0) { score = score + 200; }
+        if (score > 1000) { return 1000; }
+        return score;
+    }
+
+    pub fn is_speech_frame(prob_milli : int, threshold_milli : int) -> int {
+        if (prob_milli < 0 || threshold_milli <= 0) { return 0; }
+        if (prob_milli >= threshold_milli) { return 1; }
+        return 0;
+    }
+
+    pub fn next_vad_state(curr_state : int, frame_is_speech : int, consecutive_speech : int, min_onset_frames : int, silence_frames : int, hangover_frames : int) -> int {
+        if (frame_is_speech != 0) {
+            if (curr_state == 2 || curr_state == 3) { return 2; }
+            if (min_onset_frames > 0 && consecutive_speech >= min_onset_frames) { return 2; }
+            return 1;
+        }
+        if (curr_state == 2 || curr_state == 3) {
+            if (hangover_frames > 0 && silence_frames < hangover_frames) { return 3; }
+            return 0;
+        }
+        return 0;
+    }
+
+    pub fn endpoint_reached(curr_state : int, silence_ms : int, min_silence_endpoint_ms : int) -> int {
+        if (curr_state != 0 || min_silence_endpoint_ms <= 0) { return 0; }
+        if (silence_ms >= min_silence_endpoint_ms) { return 1; }
+        return 0;
+    }
+
+    pub fn adaptive_hangover_ms(noise_floor_milli : int, base_hangover_ms : int) -> int {
+        if (base_hangover_ms <= 0) { return 0; }
+        if (noise_floor_milli >= 200) { return (base_hangover_ms * 150) / 100; }
+        return base_hangover_ms;
+    }
+}

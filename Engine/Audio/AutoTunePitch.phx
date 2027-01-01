@@ -1,0 +1,12 @@
+module Engine.Audio.AutoTunePitch {
+    // Smoothly pull detected_cents toward target_cents by retune_speed_pm (0..1000)
+    pub fn tune_cents(detected_cents: int, target_cents: int, retune_speed_pm: int) -> int {
+        return detected_cents + ((target_cents - detected_cents) * retune_speed_pm) / 1000;
+    }
+
+    pub fn pitch_error_cents(detected_cents: int, target_cents: int) -> int {
+        let d: int = detected_cents - target_cents;
+        if (d < 0) { return -d; }
+        return d;
+    }
+}

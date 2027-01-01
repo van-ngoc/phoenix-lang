@@ -1,0 +1,17 @@
+module Engine.Audio.FoleyGenerator {
+    // Deterministic white-noise sample in [-amp, +amp]
+    pub fn noise_sample(seed: int, amp: int) -> int {
+        if (amp <= 0) { return 0; }
+        let span: int = amp * 2 + 1;
+        let h: int = ((seed * 1103515245 + 12345) & 2147483647) % span;
+        return h - amp;
+    }
+
+    // Percussive exponential-like decay envelope (0..1000 permille)
+    pub fn impact_env_pm(elapsed_ms: int, decay_ms: int) -> int {
+        if (elapsed_ms <= 0) { return 1000; }
+        if (decay_ms <= 0 || elapsed_ms >= decay_ms) { return 0; }
+        let rem: int = 1000 - (elapsed_ms * 1000) / decay_ms;
+        return (rem * rem) / 1000;
+    }
+}

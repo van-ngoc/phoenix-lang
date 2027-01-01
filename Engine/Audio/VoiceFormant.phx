@@ -1,0 +1,9 @@
+module Engine.Audio.VoiceFormant {
+    // Shift formant frequency by shift_pm (1000 = neutral, 1200 = +20%) clamped to [min_hz, max_hz]
+    pub fn shift_formant_hz(freq_hz: int, shift_pm: int, min_hz: int, max_hz: int) -> int {
+        let f: int = (freq_hz * shift_pm) / 1000;
+        if (f < min_hz) { return min_hz; }
+        if (f > max_hz) { return max_hz; }
+        return f;
+    }
+}

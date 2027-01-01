@@ -1,0 +1,15 @@
+module Engine.Audio.CompressorLimiter {
+    // Gain reduction in deci-dB when input_ddb > threshold_ddb with ratio_x10 (e.g. 40 = 4:1)
+    pub fn gain_reduction_ddb(input_ddb: int, threshold_ddb: int, ratio_x10: int) -> int {
+        if (input_ddb <= threshold_ddb || ratio_x10 <= 10) { return 0; }
+        let over: int = input_ddb - threshold_ddb;
+        return over - (over * 10) / ratio_x10;
+    }
+
+    // Brickwall limiter ceiling clamp (e.g. ceiling_amp = 32700)
+    pub fn limit_sample(sample: int, ceiling: int) -> int {
+        if (sample > ceiling) { return ceiling; }
+        if (sample < -ceiling) { return -ceiling; }
+        return sample;
+    }
+}

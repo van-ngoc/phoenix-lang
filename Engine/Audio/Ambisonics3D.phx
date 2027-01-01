@@ -1,0 +1,11 @@
+module Engine.Audio.Ambisonics3D {
+    // 1st-order Ambisonics (SN3D): W = mono * 707 / 1000
+    pub fn encode_w(mono_sample: int) -> int {
+        return (mono_sample * 707) / 1000;
+    }
+
+    // X = mono * dir_x_pm / 1000, Y = mono * dir_y_pm / 1000
+    pub fn encode_axis(mono_sample: int, dir_axis_pm: int) -> int {
+        return (mono_sample * dir_axis_pm) / 1000;
+    }
+}

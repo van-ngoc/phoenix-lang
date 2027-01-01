@@ -1,0 +1,7 @@
+// Voir phxc/Engine/voice_runtime/README.md pour les paramètres. 0 = succès.
+module Engine.Silero {
+    pub fn detect() -> int {
+        if (OS.exec("phx-voice vad") != 0) { return 1; }
+        return 0;
+    }
+}

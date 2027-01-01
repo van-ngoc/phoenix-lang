@@ -1,0 +1,17 @@
+module Engine.Audio.BinauralHRTF {
+    // Interaural Time Difference (ITD) in microseconds for azimuth_deg (-90..+90)
+    // Max ITD ~ 660 us at 90 deg
+    pub fn itd_microsec(azimuth_deg: int) -> int {
+        let a: int = azimuth_deg;
+        if (a < -90) { a = -90; }
+        if (a > 90) { a = 90; }
+        return (a * 660) / 90;
+    }
+
+    // Equal-power pan left gain permille for pan in [-1000..+1000]
+    pub fn pan_left_permille(pan_milli: int) -> int {
+        if (pan_milli <= -1000) { return 1000; }
+        if (pan_milli >= 1000) { return 0; }
+        return (1000 - pan_milli) / 2;
+    }
+}

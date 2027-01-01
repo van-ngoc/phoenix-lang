@@ -1,0 +1,13 @@
+module Engine.Audio.AudioCodecs {
+    // PCM frame bytes = samples_per_frame * channels * bytes_per_sample
+    pub fn pcm_frame_bytes(samples_per_frame: int, channels: int, bits_per_sample: int) -> int {
+        if (samples_per_frame <= 0 || channels <= 0 || bits_per_sample <= 0) { return 0; }
+        return samples_per_frame * channels * (bits_per_sample / 8);
+    }
+
+    // Opus frame size in samples for frame_ms (e.g. 20ms @ 48kHz = 960)
+    pub fn opus_frame_samples(frame_ms: int, sample_rate_hz: int) -> int {
+        if (frame_ms <= 0 || sample_rate_hz <= 0) { return 0; }
+        return (frame_ms * sample_rate_hz) / 1000;
+    }
+}

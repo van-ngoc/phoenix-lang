@@ -1,0 +1,6 @@
+module Engine.Audio.DitheringAudio {
+    // 24-bit to 16-bit quantization with triangular dither offset [-128..+128]
+    pub fn quantize_24_to_16(sample24: int, tpdf_noise: int) -> int {
+        return (sample24 + tpdf_noise) / 256;
+    }
+}

@@ -1,0 +1,13 @@
+module Engine.Audio.NoiseGate {
+    // Gate state: 1=OPEN, 0=CLOSED with hysteresis (open_thresh > close_thresh)
+    pub fn next_gate_state(level: int, open_thresh: int, close_thresh: int, was_open: int) -> int {
+        if (level >= open_thresh) { return 1; }
+        if (level < close_thresh) { return 0; }
+        return was_open;
+    }
+
+    pub fn apply_gate(sample: int, is_open: int, floor_permille: int) -> int {
+        if (is_open != 0) { return sample; }
+        return (sample * floor_permille) / 1000;
+    }
+}

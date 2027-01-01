@@ -1,0 +1,14 @@
+module Engine.Audio.StereoImager {
+    // 1 if freq_hz <= bass_mono_cutoff_hz (collapse low end to mono)
+    pub fn should_collapse_bass_mono(freq_hz: int, cutoff_hz: int) -> int {
+        if (freq_hz <= cutoff_hz) { return 1; }
+        return 0;
+    }
+
+    // Correlation sign: +1000 if same polarity, -1000 if out-of-phase, 0 if orthogonal/silent
+    pub fn sample_correlation_pm(left: int, right: int) -> int {
+        if (left == 0 || right == 0) { return 0; }
+        if ((left > 0 && right > 0) || (left < 0 && right < 0)) { return 1000; }
+        return -1000;
+    }
+}

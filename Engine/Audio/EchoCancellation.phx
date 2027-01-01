@@ -1,0 +1,13 @@
+module Engine.Audio.EchoCancellation {
+    // Double-talk detector: 1 if near-end mic energy is comparable/higher than far-end speaker echo
+    pub fn is_double_talk(mic_energy: int, far_echo_energy: int, ratio_pm: int) -> int {
+        if (far_echo_energy <= 0) { return 0; }
+        if ((mic_energy * 1000) / far_echo_energy >= ratio_pm) { return 1; }
+        return 0;
+    }
+
+    // Echo Return Loss Enhancement (ERLE) ratio in permille
+    pub fn cancel_residual(mic_sample: int, estimated_echo: int) -> int {
+        return mic_sample - estimated_echo;
+    }
+}

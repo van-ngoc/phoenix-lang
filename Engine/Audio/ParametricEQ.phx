@@ -1,0 +1,20 @@
+module Engine.Audio.ParametricEQ {
+    // Clamp EQ band gain in deci-dB (-180..+180 -> -18.0..+18.0 dB)
+    pub fn clamp_gain_deci_db(gain_ddb: int) -> int {
+        if (gain_ddb < -180) { return -180; }
+        if (gain_ddb > 180) { return 180; }
+        return gain_ddb;
+    }
+
+    // Clamp Q factor in milli (100..10000 -> 0.1..10.0)
+    pub fn clamp_q_milli(q_milli: int) -> int {
+        if (q_milli < 100) { return 100; }
+        if (q_milli > 10000) { return 10000; }
+        return q_milli;
+    }
+
+    pub fn is_valid_freq_hz(freq_hz: int, sample_rate_hz: int) -> int {
+        if (freq_hz >= 20 && freq_hz < (sample_rate_hz / 2)) { return 1; }
+        return 0;
+    }
+}

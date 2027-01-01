@@ -1,0 +1,11 @@
+module Engine.Audio.AudioResampler {
+    // Target sample count when resampling src_rate -> dst_rate
+    pub fn resampled_count(src_samples: int, src_rate_hz: int, dst_rate_hz: int) -> int {
+        if (src_samples <= 0 || src_rate_hz <= 0 || dst_rate_hz <= 0) { return 0; }
+        return (src_samples * dst_rate_hz) / src_rate_hz;
+    }
+
+    pub fn linear_interp_sample(s0: int, s1: int, frac_pm: int) -> int {
+        return s0 + ((s1 - s0) * frac_pm) / 1000;
+    }
+}

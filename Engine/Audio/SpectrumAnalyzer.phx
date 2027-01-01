@@ -1,0 +1,14 @@
+module Engine.Audio.SpectrumAnalyzer {
+    // Peak hold with linear decay per frame
+    pub fn update_peak_hold(curr_peak: int, new_sample: int, decay_step: int) -> int {
+        let next_p: int = curr_peak - decay_step;
+        if (next_p < 0) { next_p = 0; }
+        if (new_sample > next_p) { return new_sample; }
+        return next_p;
+    }
+
+    pub fn band_energy_ratio_pm(band_energy: int, total_energy: int) -> int {
+        if (total_energy <= 0) { return 0; }
+        return (band_energy * 1000) / total_energy;
+    }
+}

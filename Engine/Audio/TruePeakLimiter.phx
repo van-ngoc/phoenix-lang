@@ -1,0 +1,7 @@
+module Engine.Audio.TruePeakLimiter {
+    // 4x oversampled peak check against ceiling_pm
+    pub fn is_true_peak_over(os_sample_abs: int, ceiling_amp: int) -> int {
+        if (os_sample_abs > ceiling_amp) { return 1; }
+        return 0;
+    }
+}
