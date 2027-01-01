@@ -1,0 +1,19 @@
+module Engine.TimeSeries.ZScoreAnomaly {
+    // Z-score in milli-units (3000 = 3.0 sigma)
+    pub fn zscore_milli(x: int, mean: int, stddev: int) -> int {
+        if (stddev <= 0) {
+            return 0;
+        }
+        return ((x - mean) * 1000) / stddev;
+    }
+
+    // Statistical outlier detection
+    pub fn is_anomaly(z_milli: int, thresh_milli: int) -> int {
+        let az: int = z_milli;
+        if (az < 0) { az = -az; }
+        if (az >= thresh_milli) {
+            return 1;
+        }
+        return 0;
+    }
+}

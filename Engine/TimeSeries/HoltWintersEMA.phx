@@ -1,0 +1,6 @@
+module Engine.TimeSeries.HoltWintersEMA {
+    // Double-exponential smoothing forecast at horizon h
+    pub fn forecast_horizon(level: int, trend: int, horizon_h: int) -> int {
+        return level + (horizon_h * trend);
+    }
+}

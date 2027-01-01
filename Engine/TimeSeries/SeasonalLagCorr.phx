@@ -1,0 +1,13 @@
+module Engine.TimeSeries.SeasonalLagCorr {
+    // Absolute Percentage Error (APE) in permille (1000 = 100%)
+    pub fn ape_permille(actual: int, forecast: int) -> int {
+        let denom: int = actual;
+        if (denom < 0) { denom = -denom; }
+        if (denom == 0) {
+            return 0;
+        }
+        let err: int = actual - forecast;
+        if (err < 0) { err = -err; }
+        return (err * 1000) / denom;
+    }
+}

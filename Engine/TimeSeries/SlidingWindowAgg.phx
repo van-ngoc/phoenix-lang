@@ -1,0 +1,17 @@
+module Engine.TimeSeries.SlidingWindowAgg {
+    // Incremental O(1) sliding window mean update
+    pub fn rolling_mean_update(prev_sum: int, oldest: int, newest: int, win_size: int) -> int {
+        if (win_size <= 0) {
+            return 0;
+        }
+        return (prev_sum - oldest + newest) / win_size;
+    }
+
+    // Spike detector against baseline multiplied by factor_pm (e.g. 2000 = 2.0x)
+    pub fn is_spike(val: int, baseline: int, factor_pm: int) -> int {
+        if ((val * 1000) >= (baseline * factor_pm)) {
+            return 1;
+        }
+        return 0;
+    }
+}
