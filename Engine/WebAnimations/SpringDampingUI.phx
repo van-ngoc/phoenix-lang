@@ -1,0 +1,6 @@
+module Engine.WebAnimations.SpringDampingUI {
+    // Spring-damper acceleration for UI motion physics: stiffness * (target - pos) - damping * vel
+    pub fn spring_accel(pos: int, target: int, vel: int, stiffness_pm: int, damping_pm: int) -> int {
+        return (((target - pos) * stiffness_pm) - (vel * damping_pm)) / 1000;
+    }
+}

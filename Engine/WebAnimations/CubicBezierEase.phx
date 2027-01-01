@@ -1,0 +1,16 @@
+module Engine.WebAnimations.CubicBezierEase {
+    // Quadratic ease-in easing curve in permille [0..1000]
+    pub fn ease_in_quad_pm(t_pm: int) -> int {
+        if (t_pm <= 0) { return 0; }
+        if (t_pm >= 1000) { return 1000; }
+        return (t_pm * t_pm) / 1000;
+    }
+
+    // Quadratic ease-out easing curve in permille [0..1000]
+    pub fn ease_out_quad_pm(t_pm: int) -> int {
+        if (t_pm <= 0) { return 0; }
+        if (t_pm >= 1000) { return 1000; }
+        let inv: int = 1000 - t_pm;
+        return 1000 - ((inv * inv) / 1000);
+    }
+}

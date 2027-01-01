@@ -1,0 +1,9 @@
+module Engine.WebAnimations.StaggerDelay {
+    // Staggered list/card reveal animation delay in ms capped at max_delay_ms
+    pub fn item_delay_ms(item_idx: int, step_ms: int, max_delay_ms: int) -> int {
+        if (item_idx <= 0 || step_ms <= 0) { return 0; }
+        let d: int = item_idx * step_ms;
+        if (max_delay_ms > 0 && d > max_delay_ms) { return max_delay_ms; }
+        return d;
+    }
+}
