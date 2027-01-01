@@ -1,0 +1,19 @@
+module Engine.NetworkQUIC.CongestionCwnd {
+    // AIMD Slow Start / Congestion Avoidance cwnd growth on ACK
+    pub fn on_ack(cwnd: int, ssthresh: int, mss: int) -> int {
+        if (cwnd <= 0) { return mss; }
+        if (cwnd < ssthresh) {
+            return cwnd + mss;
+        }
+        let inc: int = (mss * mss) / cwnd;
+        if (inc < 1) { inc = 1; }
+        return cwnd + inc;
+    }
+
+    // Multiplicative decrease on packet loss
+    pub fn on_loss(cwnd: int, min_cwnd: int) -> int {
+        let next_c: int = cwnd / 2;
+        if (next_c < min_cwnd) { return min_cwnd; }
+        return next_c;
+    }
+}

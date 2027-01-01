@@ -1,0 +1,10 @@
+module Engine.NetworkQUIC.QUICVarInt {
+    // RFC 9000 QUIC variable-length integer byte count (1, 2, 4, or 8)
+    pub fn varint_len(val: int) -> int {
+        if (val < 0) { return 0; }
+        if (val < 64) { return 1; }
+        if (val < 16384) { return 2; }
+        if (val < 1073741824) { return 4; }
+        return 8;
+    }
+}

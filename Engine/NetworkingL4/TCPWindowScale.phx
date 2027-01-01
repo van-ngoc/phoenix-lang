@@ -1,0 +1,21 @@
+module Engine.NetworkingL4.TCPWindowScale {
+    // RFC 7323 TCP scaled receive window (shift clamped [0..14])
+    pub fn scaled_window(win_16: int, shift_cnt: int) -> int {
+        let s: int = shift_cnt;
+        if (s < 0) { s = 0; }
+        if (s > 14) { s = 14; }
+        let w: int = win_16;
+        let i: int = 0;
+        while (i < s) {
+            w = w * 2;
+            i = i + 1;
+        }
+        return w;
+    }
+
+    // Bandwidth-Delay Product (BDP) in bytes from kbps and RTT (ms)
+    pub fn bdp_bytes(bw_kbps: int, rtt_ms: int) -> int {
+        if (bw_kbps <= 0 || rtt_ms <= 0) { return 0; }
+        return (bw_kbps * rtt_ms) / 8;
+    }
+}

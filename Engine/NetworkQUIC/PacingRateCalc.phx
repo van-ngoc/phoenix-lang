@@ -1,0 +1,9 @@
+module Engine.NetworkQUIC.PacingRateCalc {
+    // Inter-packet pacing interval in microseconds
+    pub fn pacing_interval_us(pkt_bytes: int, cwnd_bytes: int, srtt_us: int) -> int {
+        if (cwnd_bytes <= 0 || pkt_bytes <= 0 || srtt_us <= 0) {
+            return 0;
+        }
+        return (pkt_bytes * srtt_us) / cwnd_bytes;
+    }
+}

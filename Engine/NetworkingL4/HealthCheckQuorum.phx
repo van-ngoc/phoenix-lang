@@ -1,0 +1,8 @@
+module Engine.NetworkingL4.HealthCheckQuorum {
+    // Load balancer backend health state transition with rise/fall hysteresis
+    pub fn backend_healthy(is_up: int, succ_streak: int, fail_streak: int, rise_thresh: int, fall_thresh: int) -> int {
+        if (is_up == 0 && succ_streak >= rise_thresh) { return 1; }
+        if (is_up == 1 && fail_streak >= fall_thresh) { return 0; }
+        return is_up;
+    }
+}

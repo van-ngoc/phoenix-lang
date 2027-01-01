@@ -1,0 +1,8 @@
+module Engine.NetworkingL4.NATPortHash {
+    // Deterministic IANA ephemeral NAT port [49152..65535]
+    pub fn ephemeral_port(tuple_hash: int) -> int {
+        let off: int = tuple_hash % 16384;
+        if (off < 0) { off = off + 16384; }
+        return 49152 + off;
+    }
+}

@@ -1,0 +1,6 @@
+module Engine.NetworkingL4.KeepaliveProbe {
+    // Total TCP keepalive dead-peer detection timeout in seconds
+    pub fn total_timeout_s(idle_s: int, interval_s: int, probes: int) -> int {
+        return idle_s + (interval_s * probes);
+    }
+}

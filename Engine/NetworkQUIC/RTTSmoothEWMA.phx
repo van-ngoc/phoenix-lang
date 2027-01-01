@@ -1,0 +1,13 @@
+module Engine.NetworkQUIC.RTTSmoothEWMA {
+    // RFC 6298 smoothed RTT update: (7 * SRTT + sample) / 8
+    pub fn update_srtt(srtt_us: int, sample_us: int) -> int {
+        return ((7 * srtt_us) + sample_us) / 8;
+    }
+
+    // Retransmission Timeout (RTO) in microseconds
+    pub fn calc_rto_us(srtt_us: int, rttvar_us: int, min_rto_us: int) -> int {
+        let rto: int = srtt_us + (4 * rttvar_us);
+        if (rto < min_rto_us) { return min_rto_us; }
+        return rto;
+    }
+}
