@@ -1,0 +1,20 @@
+module Engine.GeoSpatial.GeofencePoly {
+    // Bounding-box geofence containment check
+    pub fn in_bbox(lat_udeg: int, lon_udeg: int, min_lat: int, max_lat: int, min_lon: int, max_lon: int) -> int {
+        if (lat_udeg >= min_lat && lat_udeg <= max_lat && lon_udeg >= min_lon && lon_udeg <= max_lon) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Circular geofence containment check in local meters
+    pub fn in_circle(dx_m: int, dy_m: int, radius_m: int) -> int {
+        if (radius_m < 0) {
+            return 0;
+        }
+        if (dx_m * dx_m + dy_m * dy_m <= radius_m * radius_m) {
+            return 1;
+        }
+        return 0;
+    }
+}

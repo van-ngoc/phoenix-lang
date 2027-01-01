@@ -1,0 +1,22 @@
+module Engine.GeoSpatial.HaversineDist {
+    // Integer square root via Newton-Raphson
+    pub fn isqrt(n: int) -> int {
+        if (n <= 0) {
+            return 0;
+        }
+        let x: int = n;
+        let y: int = (x + 1) / 2;
+        while (y < x) {
+            x = y;
+            y = (x + n / x) / 2;
+        }
+        return x;
+    }
+
+    // Equirectangular distance approximation in meters from microdegree deltas
+    pub fn equirect_dist_m(dlat_udeg: int, dlon_udeg: int, cos_lat_pm: int) -> int {
+        let dy_m: int = (dlat_udeg * 111) / 1000;
+        let dx_m: int = (dlon_udeg * 111 * cos_lat_pm) / 1000000;
+        return isqrt(dx_m * dx_m + dy_m * dy_m);
+    }
+}

@@ -1,0 +1,34 @@
+module Engine.GeoSpatial.WebMercatorTile {
+    // Number of tiles per axis at zoom level: 2^zoom
+    pub fn tile_count(zoom: int) -> int {
+        if (zoom <= 0) {
+            return 1;
+        }
+        let n: int = 1;
+        let i: int = 0;
+        while (i < zoom) {
+            n = n * 2;
+            i = i + 1;
+        }
+        return n;
+    }
+
+    // WebMercator Slippy Map X tile index from longitude in microdegrees [-180e6, 180e6]
+    pub fn lon_to_tile_x(lon_udeg: int, zoom: int) -> int {
+        let n: int = tile_count(zoom);
+        let x: int = ((lon_udeg + 180000000) * n) / 360000000;
+        if (x < 0) {
+            return 0;
+        }
+        if (x >= n) {
+            return n - 1;
+        }
+        return x;
+    }
+
+    // Equator ground resolution in mm/pixel at zoom level
+    pub fn ground_res_mm_px(zoom: int) -> int {
+        let n: int = tile_count(zoom);
+        return 156543034 / n;
+    }
+}

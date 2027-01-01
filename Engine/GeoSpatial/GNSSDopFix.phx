@@ -1,0 +1,23 @@
+module Engine.GeoSpatial.GNSSDopFix {
+    // Basic 3D GNSS fix validity: >= 4 satellites and HDOP within limit (centi-DOP, 100 = 1.00)
+    pub fn is_fix_valid(sat_count: int, hdop_centi: int, max_hdop_centi: int) -> int {
+        if (sat_count >= 4 && hdop_centi > 0 && hdop_centi <= max_hdop_centi) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Fix quality tier: 0=none, 1=3D, 2=DGPS/high-prec, 3=RTK fixed
+    pub fn fix_quality_tier(sat_count: int, hdop_centi: int, rtk_locked: int) -> int {
+        if (sat_count < 4 || hdop_centi <= 0) {
+            return 0;
+        }
+        if (rtk_locked == 1 && sat_count >= 5) {
+            return 3;
+        }
+        if (sat_count >= 8 && hdop_centi <= 150) {
+            return 2;
+        }
+        return 1;
+    }
+}
