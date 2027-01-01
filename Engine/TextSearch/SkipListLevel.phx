@@ -1,0 +1,15 @@
+module Engine.TextSearch.SkipListLevel {
+    // Optimal SkipList max level floor(log2(N)) for p=0.5
+    pub fn max_level_log2(n_items: int) -> int {
+        if (n_items <= 2) {
+            return 1;
+        }
+        let lvl: int = 0;
+        let v: int = n_items;
+        while (v >= 2) {
+            v = v / 2;
+            lvl = lvl + 1;
+        }
+        return lvl;
+    }
+}

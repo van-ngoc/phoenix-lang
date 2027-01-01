@@ -1,0 +1,12 @@
+module Engine.TextSearch.SoundexCode4 {
+    // Soundex phonetic digit [1..6] for uppercase ASCII letter, 0 for vowels/H/W/Y
+    pub fn soundex_digit(c: int) -> int {
+        if (c == 66 || c == 70 || c == 80 || c == 86) { return 1; }
+        if (c == 67 || c == 71 || c == 74 || c == 75 || c == 81 || c == 83 || c == 88 || c == 90) { return 2; }
+        if (c == 68 || c == 84) { return 3; }
+        if (c == 76) { return 4; }
+        if (c == 77 || c == 78) { return 5; }
+        if (c == 82) { return 6; }
+        return 0;
+    }
+}

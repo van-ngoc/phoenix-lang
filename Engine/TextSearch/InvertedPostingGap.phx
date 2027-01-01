@@ -1,0 +1,14 @@
+module Engine.TextSearch.InvertedPostingGap {
+    // Delta-gap encode sorted posting list document IDs
+    pub fn encode_gap(prev_doc_id: int, curr_doc_id: int) -> int {
+        if (curr_doc_id < prev_doc_id) {
+            return 0;
+        }
+        return curr_doc_id - prev_doc_id;
+    }
+
+    // Reconstruct document ID from delta gap
+    pub fn decode_doc_id(prev_doc_id: int, gap: int) -> int {
+        return prev_doc_id + gap;
+    }
+}

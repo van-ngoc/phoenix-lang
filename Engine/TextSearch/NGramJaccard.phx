@@ -1,0 +1,10 @@
+module Engine.TextSearch.NGramJaccard {
+    // Jaccard similarity coefficient in permille: |A & B| / |A | B|
+    pub fn jaccard_pm(inter_count: int, size_a: int, size_b: int) -> int {
+        let union_cnt: int = size_a + size_b - inter_count;
+        if (union_cnt <= 0 || inter_count <= 0) {
+            return 0;
+        }
+        return (inter_count * 1000) / union_cnt;
+    }
+}
