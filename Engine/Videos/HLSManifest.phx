@@ -1,0 +1,17 @@
+module Engine.Videos.HLSManifest {
+    // EXT-X-TARGETDURATION must be >= ceil(max_segment_ms / 1000)
+    pub fn target_duration_sec(max_segment_ms: int) -> int {
+        if (max_segment_ms <= 0) { return 1; }
+        return (max_segment_ms + 999) / 1000;
+    }
+
+    // Sliding window playlist start sequence
+    pub fn media_sequence_start(latest_seq: int, window_segments: int) -> int {
+        if (latest_seq < window_segments) { return 0; }
+        return (latest_seq - window_segments) + 1;
+    }
+
+    pub fn dvr_window_sec(window_segments: int, target_dur_sec: int) -> int {
+        return window_segments * target_dur_sec;
+    }
+}

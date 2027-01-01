@@ -1,0 +1,12 @@
+module Engine.Videos.LensFlare {
+    // Ghost flare position reflected across optical center at scale_pm (-2000..+2000)
+    pub fn ghost_coord(light_pos: int, center_pos: int, scale_pm: int) -> int {
+        let delta: int = light_pos - center_pos;
+        return center_pos - (delta * scale_pm) / 1000;
+    }
+
+    pub fn streak_intensity(luma: int, threshold: int, gain_pm: int) -> int {
+        if (luma <= threshold) { return 0; }
+        return ((luma - threshold) * gain_pm) / 1000;
+    }
+}

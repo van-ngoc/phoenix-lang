@@ -1,0 +1,12 @@
+module Engine.Videos.LipSyncAI {
+    // Map phoneme energy (0..1000) to mouth openness (0..1000) with smooth damping
+    pub fn smooth_mouth_openness(prev_open_pm: int, target_open_pm: int, alpha_pm: int) -> int {
+        return (alpha_pm * target_open_pm + (1000 - alpha_pm) * prev_open_pm) / 1000;
+    }
+
+    // Frame index for audio_ms at fps
+    pub fn video_frame_for_phoneme(audio_ms: int, fps: int) -> int {
+        if (audio_ms <= 0 || fps <= 0) { return 0; }
+        return (audio_ms * fps) / 1000;
+    }
+}

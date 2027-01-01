@@ -1,0 +1,13 @@
+module Engine.Videos.LensCorrection {
+    // Radial distortion scale factor in permille: 1000 + k1_milli * r2_norm / 1000
+    pub fn radial_scale_permille(r2_norm_milli: int, k1_milli: int) -> int {
+        let s: int = 1000 + (k1_milli * r2_norm_milli) / 1000;
+        if (s < 200) { return 200; }
+        return s;
+    }
+
+    // Vignette gain compensation in permille (1000=none, >1000=brighten corners)
+    pub fn vignette_gain_permille(r2_norm_milli: int, strength_milli: int) -> int {
+        return 1000 + (r2_norm_milli * strength_milli) / 1000;
+    }
+}
