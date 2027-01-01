@@ -1,0 +1,10 @@
+module Engine.DistressedDebt.DistressedExchange {
+    // Principal face-value deleveraging in cents from a below-par distressed debt exchange
+    pub fn debt_reduction_cents(old_face_cents: int, exchange_px_bps: int) -> int {
+        if (old_face_cents <= 0) { return 0; }
+        let new_face: int = (old_face_cents * exchange_px_bps) / 10000;
+        let red: int = old_face_cents - new_face;
+        if (red < 0) { return 0; }
+        return red;
+    }
+}

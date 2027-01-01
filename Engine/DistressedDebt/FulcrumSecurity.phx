@@ -1,0 +1,9 @@
+module Engine.DistressedDebt.FulcrumSecurity {
+    // Identifies Fulcrum Security tier in Chapter 11 capital structure (1=1L, 2=2L, 3=Unsec, 4=Equity)
+    pub fn fulcrum_tier(reorg_ev_cents: int, tier1_cents: int, tier2_cents: int, tier3_cents: int) -> int {
+        if (reorg_ev_cents < tier1_cents) { return 1; }
+        if (reorg_ev_cents < tier1_cents + tier2_cents) { return 2; }
+        if (reorg_ev_cents < tier1_cents + tier2_cents + tier3_cents) { return 3; }
+        return 4;
+    }
+}

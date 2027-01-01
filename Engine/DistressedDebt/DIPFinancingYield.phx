@@ -1,0 +1,8 @@
+module Engine.DistressedDebt.DIPFinancingYield {
+    // All-in annualized yield in bps for Debtor-in-Possession (DIP) bankruptcy financing
+    pub fn dip_all_in_yield_bps(coupon_bps: int, oid_bps: int, exit_fee_bps: int, term_months: int) -> int {
+        if (term_months <= 0) { return 0; }
+        let ann_fees: int = ((oid_bps + exit_fee_bps) * 12) / term_months;
+        return coupon_bps + ann_fees;
+    }
+}

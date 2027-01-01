@@ -1,0 +1,17 @@
+module Engine.DistressedDebt.RecoveryWaterfall {
+    // 1st-Lien senior debt recovery rate in bps from reorganization enterprise value
+    pub fn senior_recovery_bps(reorg_ev_cents: int, claim_1l_cents: int) -> int {
+        if (reorg_ev_cents <= 0 || claim_1l_cents <= 0) { return 0; }
+        if (reorg_ev_cents >= claim_1l_cents) { return 10000; }
+        return (reorg_ev_cents * 10000) / claim_1l_cents;
+    }
+
+    // Junior/unsecured recovery rate in bps after paying senior claims in full
+    pub fn junior_recovery_bps(reorg_ev_cents: int, senior_claims_cents: int, junior_claim_cents: int) -> int {
+        if (junior_claim_cents <= 0) { return 0; }
+        let rem: int = reorg_ev_cents - senior_claims_cents;
+        if (rem <= 0) { return 0; }
+        if (rem >= junior_claim_cents) { return 10000; }
+        return (rem * 10000) / junior_claim_cents;
+    }
+}
