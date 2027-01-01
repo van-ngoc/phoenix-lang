@@ -1,0 +1,8 @@
+module Engine.WebBrowserDOM.MutationBatchDebounce {
+    // Returns 1 if debounced MutationObserver batch is ready to flush
+    pub fn should_flush_batch(now_ms: int, last_event_ms: int, debounce_ms: int, pending_count: int) -> int {
+        if (pending_count <= 0) { return 0; }
+        if ((now_ms - last_event_ms) >= debounce_ms) { return 1; }
+        return 0;
+    }
+}

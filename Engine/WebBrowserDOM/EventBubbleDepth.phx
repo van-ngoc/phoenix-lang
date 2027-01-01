@@ -1,0 +1,10 @@
+module Engine.WebBrowserDOM.EventBubbleDepth {
+    // Number of DOM nodes visited during event bubbling (with optional stopPropagation depth)
+    pub fn bubble_steps(target_depth: int, stop_at_depth: int) -> int {
+        if (target_depth < 0) { return 0; }
+        if (stop_at_depth >= 0 && stop_at_depth <= target_depth) {
+            return (target_depth - stop_at_depth) + 1;
+        }
+        return target_depth + 1;
+    }
+}

@@ -1,0 +1,14 @@
+module Engine.WebBrowserDOM.TextSelectionRange {
+    // Normalized DOM Selection start offset regardless of forward/backward drag
+    pub fn selection_start(anchor: int, focus: int) -> int {
+        if (anchor < focus) { return anchor; }
+        return focus;
+    }
+
+    // DOM Selection character length
+    pub fn selection_len(anchor: int, focus: int) -> int {
+        let d: int = focus - anchor;
+        if (d < 0) { return -d; }
+        return d;
+    }
+}
