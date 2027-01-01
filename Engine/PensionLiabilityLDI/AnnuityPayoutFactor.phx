@@ -1,0 +1,7 @@
+module Engine.PensionLiabilityLDI.AnnuityPayoutFactor {
+    // Annual life annuity payout in cents from lump-sum retirement corpus and annuity factor (pm)
+    pub fn annual_annuity_cents(lump_sum_cents: int, annuity_factor_pm: int) -> int {
+        if (lump_sum_cents <= 0 || annuity_factor_pm <= 0) { return 0; }
+        return (lump_sum_cents * 1000) / annuity_factor_pm;
+    }
+}

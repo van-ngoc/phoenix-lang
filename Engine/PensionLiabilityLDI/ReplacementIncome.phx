@@ -1,0 +1,9 @@
+module Engine.PensionLiabilityLDI.ReplacementIncome {
+    // Annual defined-benefit pension payout in cents (capped at 100% of final salary)
+    pub fn annual_pension_cents(final_salary_cents: int, years_service: int, accrual_bps: int) -> int {
+        if (final_salary_cents <= 0 || years_service <= 0 || accrual_bps <= 0) { return 0; }
+        let total_bps: int = years_service * accrual_bps;
+        if (total_bps > 10000) { total_bps = 10000; }
+        return (final_salary_cents * total_bps) / 10000;
+    }
+}

@@ -1,0 +1,11 @@
+module Engine.PensionLiabilityLDI.LDIHedgeRatio {
+    // LDI interest-rate swap notional in cents required to hedge target percentage of PBO duration
+    pub fn swap_notional_cents(pbo_cents: int, liab_dur_pm: int, asset_cents: int, asset_dur_pm: int, swap_dur_pm: int, target_hedge_bps: int) -> int {
+        if (swap_dur_pm <= 0 || target_hedge_bps <= 0) { return 0; }
+        let liab_dv: int = (pbo_cents * liab_dur_pm) / 1000;
+        let asset_dv: int = (asset_cents * asset_dur_pm) / 1000;
+        let gap: int = ((liab_dv * target_hedge_bps) / 10000) - asset_dv;
+        if (gap <= 0) { return 0; }
+        return (gap * 1000) / swap_dur_pm;
+    }
+}

@@ -1,0 +1,7 @@
+module Engine.PensionLiabilityLDI.FundedRatioPBO {
+    // Defined-benefit pension Funded Ratio in bps: Plan Assets / Projected Benefit Obligation (PBO)
+    pub fn funded_ratio_bps(plan_assets_cents: int, pbo_cents: int) -> int {
+        if (plan_assets_cents <= 0 || pbo_cents <= 0) { return 0; }
+        return (plan_assets_cents * 10000) / pbo_cents;
+    }
+}
