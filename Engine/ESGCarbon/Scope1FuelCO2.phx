@@ -1,0 +1,7 @@
+module Engine.ESGCarbon.Scope1FuelCO2 {
+    // Scope 1 direct CO2e emissions in kg from fuel liters and emission factor (gCO2e/L)
+    pub fn fuel_co2e_kg(liters: int, ef_g_per_l: int) -> int {
+        if (liters <= 0 || ef_g_per_l <= 0) { return 0; }
+        return (liters * ef_g_per_l) / 1000;
+    }
+}

@@ -1,0 +1,9 @@
+module Engine.ESGCarbon.CircularRecyclePct {
+    // Recycled material content share in basis points (bps)
+    pub fn recycled_share_bps(recycled_g: int, total_mass_g: int) -> int {
+        if (recycled_g <= 0 || total_mass_g <= 0) { return 0; }
+        let r: int = recycled_g;
+        if (r > total_mass_g) { r = total_mass_g; }
+        return (r * 10000) / total_mass_g;
+    }
+}

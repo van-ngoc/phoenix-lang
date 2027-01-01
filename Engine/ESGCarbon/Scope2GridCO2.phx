@@ -1,0 +1,11 @@
+module Engine.ESGCarbon.Scope2GridCO2 {
+    // Scope 2 market-based electricity CO2e emissions in kg net of renewable certificates
+    pub fn market_co2e_kg(kwh: int, green_cert_kwh: int, grid_g_per_kwh: int) -> int {
+        if (kwh <= 0 || grid_g_per_kwh <= 0) { return 0; }
+        let cert: int = green_cert_kwh;
+        if (cert < 0) { cert = 0; }
+        let net_kwh: int = kwh - cert;
+        if (net_kwh <= 0) { return 0; }
+        return (net_kwh * grid_g_per_kwh) / 1000;
+    }
+}

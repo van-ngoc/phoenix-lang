@@ -1,0 +1,7 @@
+module Engine.ESGCarbon.CarbonOffsetCost {
+    // Internal carbon price or offset cost in cents from CO2e (kg) and price per metric ton
+    pub fn offset_cost_cents(co2e_kg: int, price_cents_per_ton: int) -> int {
+        if (co2e_kg <= 0 || price_cents_per_ton <= 0) { return 0; }
+        return (co2e_kg * price_cents_per_ton) / 1000;
+    }
+}
