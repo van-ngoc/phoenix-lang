@@ -1,0 +1,24 @@
+module Engine.X11 {
+    // Les identifiants sont des XID natifs, obtenus avec GdkX11.xid ou clientAt.
+    pub fn root() -> int { return phx_desktop_x11_root(); }
+    pub fn refreshClients() -> int { return phx_desktop_x11_clients(); }
+    pub fn clientAt(index : int) -> int { return phx_desktop_x11_client(index); }
+    pub fn parent(xid : int) -> int { return phx_desktop_x11_parent(xid); }
+    pub fn reparent(xid : int, target : int, x : int, y : int) -> int {
+        return phx_desktop_x11_reparent(xid, target, x, y);
+    }
+    pub fn watch(xid : int) -> int { return phx_desktop_x11_watch(xid); }
+    pub fn unwatch(xid : int) -> int { return phx_desktop_x11_unwatch(xid); }
+
+    // Après GLib.iterate, poll renvoie le type X11 ou 0 si la file est vide.
+    pub fn poll() -> int { return phx_desktop_x11_poll(); }
+    pub fn destroyNotify() -> int { return 17; }
+    pub fn reparentNotify() -> int { return 21; }
+    pub fn configureNotify() -> int { return 22; }
+    pub fn eventWindow() -> int { return phx_desktop_x11_window(); }
+    pub fn eventParent() -> int { return phx_desktop_x11_newParent(); }
+    pub fn eventX() -> int { return phx_desktop_x11_x(); }
+    pub fn eventY() -> int { return phx_desktop_x11_y(); }
+    pub fn eventWidth() -> int { return phx_desktop_x11_width(); }
+    pub fn eventHeight() -> int { return phx_desktop_x11_height(); }
+}
