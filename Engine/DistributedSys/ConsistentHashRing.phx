@@ -1,0 +1,21 @@
+module Engine.DistributedSys.ConsistentHashRing {
+    // Deterministic slot on consistent hash ring [0, ring_size - 1]
+    pub fn ring_slot(key_hash: int, ring_size: int) -> int {
+        if (ring_size <= 0) {
+            return 0;
+        }
+        let s: int = key_hash % ring_size;
+        if (s < 0) {
+            s = s + ring_size;
+        }
+        return s;
+    }
+
+    // Clockwise distance along the ring
+    pub fn clockwise_dist(from_slot: int, to_slot: int, ring_size: int) -> int {
+        if (ring_size <= 0) {
+            return 0;
+        }
+        return ((to_slot - from_slot) % ring_size + ring_size) % ring_size;
+    }
+}
