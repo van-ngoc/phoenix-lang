@@ -1,0 +1,13 @@
+module Engine.TradeFinanceLC.ECAExportGuarantee {
+    // Export Credit Agency (ECA) guaranteed contract amount in cents
+    pub fn covered_exposure_cents(contract_cents: int, cover_pct_bps: int) -> int {
+        if (contract_cents <= 0 || cover_pct_bps <= 0) { return 0; }
+        return (contract_cents * cover_pct_bps) / 10000;
+    }
+
+    // ECA insurance premium in cents
+    pub fn eca_premium_cents(covered_cents: int, premium_bps: int) -> int {
+        if (covered_cents <= 0 || premium_bps <= 0) { return 0; }
+        return (covered_cents * premium_bps) / 10000;
+    }
+}

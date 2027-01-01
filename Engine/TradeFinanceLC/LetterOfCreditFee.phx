@@ -1,0 +1,7 @@
+module Engine.TradeFinanceLC.LetterOfCreditFee {
+    // Documentary Letter of Credit (L/C) issuance/confirmation fee in cents (ACT/360)
+    pub fn lc_commission_cents(lc_amount_cents: int, rate_bps_pa: int, days: int) -> int {
+        if (lc_amount_cents <= 0 || rate_bps_pa <= 0 || days <= 0) { return 0; }
+        return (lc_amount_cents * rate_bps_pa * days) / 3600000;
+    }
+}

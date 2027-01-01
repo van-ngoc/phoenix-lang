@@ -1,0 +1,11 @@
+module Engine.TradeFinanceLC.ForfaitingDiscount {
+    // Non-recourse export forfaiting net cash proceeds in cents (ACT/360)
+    pub fn forfait_proceeds_cents(face_value_cents: int, discount_rate_bps: int, days: int) -> int {
+        if (face_value_cents <= 0) { return 0; }
+        if (discount_rate_bps <= 0 || days <= 0) { return face_value_cents; }
+        let disc: int = (face_value_cents * discount_rate_bps * days) / 3600000;
+        let proceeds: int = face_value_cents - disc;
+        if (proceeds < 0) { return 0; }
+        return proceeds;
+    }
+}

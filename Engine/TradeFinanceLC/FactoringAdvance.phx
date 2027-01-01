@@ -1,0 +1,11 @@
+module Engine.TradeFinanceLC.FactoringAdvance {
+    // Net cash advance in cents from invoice factoring after reserve holdback and discount fee
+    pub fn net_advance_cents(invoice_cents: int, advance_rate_bps: int, discount_fee_bps: int) -> int {
+        if (invoice_cents <= 0 || advance_rate_bps <= 0) { return 0; }
+        let gross_adv: int = (invoice_cents * advance_rate_bps) / 10000;
+        let fee: int = (invoice_cents * discount_fee_bps) / 10000;
+        let net: int = gross_adv - fee;
+        if (net < 0) { return 0; }
+        return net;
+    }
+}
