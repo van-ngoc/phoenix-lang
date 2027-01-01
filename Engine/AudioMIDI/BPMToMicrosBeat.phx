@@ -1,0 +1,13 @@
+module Engine.AudioMIDI.BPMToMicrosBeat {
+    // Microseconds per quarter note (MIDI tempo)
+    pub fn micros_per_quarter(bpm: int) -> int {
+        if (bpm <= 0) { return 0; }
+        return 60000000 / bpm;
+    }
+
+    // Microseconds per MIDI clock tick at given PPQ (pulses per quarter)
+    pub fn micros_per_tick(bpm: int, ppq: int) -> int {
+        if (bpm <= 0 || ppq <= 0) { return 0; }
+        return 60000000 / (bpm * ppq);
+    }
+}

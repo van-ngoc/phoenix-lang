@@ -1,0 +1,16 @@
+module Engine.AudioMIDI.VelocityCurveMap {
+    // Remap MIDI velocity [0..127] (curve_type: 0=linear, 1=soft, 2=hard)
+    pub fn map_velocity(vel: int, curve_type: int) -> int {
+        if (vel <= 0) { return 0; }
+        let v: int = vel;
+        if (v > 127) { v = 127; }
+        if (curve_type == 1) {
+            let inv: int = 127 - v;
+            return 127 - ((inv * inv) / 127);
+        }
+        if (curve_type == 2) {
+            return (v * v) / 127;
+        }
+        return v;
+    }
+}

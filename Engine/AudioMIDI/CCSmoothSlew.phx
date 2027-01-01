@@ -1,0 +1,10 @@
+module Engine.AudioMIDI.CCSmoothSlew {
+    // Slew-rate limiter for smooth MIDI CC transitions
+    pub fn slew_step(current: int, target: int, max_delta: int) -> int {
+        if (max_delta <= 0) { return current; }
+        let diff: int = target - current;
+        if (diff > max_delta) { return current + max_delta; }
+        if (diff < -max_delta) { return current - max_delta; }
+        return target;
+    }
+}

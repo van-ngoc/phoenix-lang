@@ -1,0 +1,19 @@
+module Engine.AudioMIDI.PitchBend14Bit {
+    // Convert 14-bit MIDI pitch bend [0..16383] (center 8192) to cents
+    pub fn bend_to_cents(raw14: int, range_semis: int) -> int {
+        if (range_semis <= 0) { return 0; }
+        let r: int = raw14;
+        if (r < 0) { r = 0; }
+        if (r > 16383) { r = 16383; }
+        return ((r - 8192) * range_semis * 100) / 8192;
+    }
+
+    // Convert signed cents offset to 14-bit MIDI pitch bend [0..16383]
+    pub fn cents_to_bend(cents: int, range_semis: int) -> int {
+        if (range_semis <= 0) { return 8192; }
+        let val: int = 8192 + ((cents * 8192) / (range_semis * 100));
+        if (val < 0) { return 0; }
+        if (val > 16383) { return 16383; }
+        return val;
+    }
+}
