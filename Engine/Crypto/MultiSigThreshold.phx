@@ -1,0 +1,8 @@
+module Engine.Crypto.MultiSigThreshold {
+    // Count valid unique signers from 3-bit signer mask and check >= threshold_m
+    pub fn meets_threshold3(valid_signer_mask: int, threshold_m: int) -> int {
+        let c: int = (valid_signer_mask & 1) + ((valid_signer_mask >> 1) & 1) + ((valid_signer_mask >> 2) & 1);
+        if (c >= threshold_m) { return 1; }
+        return 0;
+    }
+}

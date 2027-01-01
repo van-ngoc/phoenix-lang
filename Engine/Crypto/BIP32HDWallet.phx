@@ -1,0 +1,7 @@
+module Engine.Crypto.BIP32HDWallet {
+    // Hardened derivation index flag (bit 30 in 31-bit positive int or >= 1073741824)
+    pub fn is_hardened_index(idx: int, hardened_offset: int) -> int {
+        if (idx >= hardened_offset) { return 1; }
+        return 0;
+    }
+}

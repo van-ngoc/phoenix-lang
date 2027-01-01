@@ -1,0 +1,17 @@
+module Engine.Crypto.MerkleTreeProof {
+    // Deterministic parent node hash combine
+    pub fn hash_pair(left_h: int, right_h: int) -> int {
+        let h: int = ((left_h * 16777619) ^ right_h) & 2147483647;
+        return h;
+    }
+
+    pub fn tree_depth(leaf_count: int) -> int {
+        let d: int = 0;
+        let n: int = 1;
+        while (n < leaf_count) {
+            n = n * 2;
+            d = d + 1;
+        }
+        return d;
+    }
+}

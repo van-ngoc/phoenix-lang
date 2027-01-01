@@ -1,0 +1,13 @@
+module Engine.Crypto.DifficultyTarget {
+    // Proof-of-Work valid iff block_hash <= target
+    pub fn is_pow_valid(block_hash: int, target: int) -> int {
+        if (block_hash >= 0 && block_hash <= target) { return 1; }
+        return 0;
+    }
+
+    // Retarget difficulty target based on actual_time / expected_time
+    pub fn retarget(old_target: int, actual_sec: int, expected_sec: int) -> int {
+        if (expected_sec <= 0 || actual_sec <= 0) { return old_target; }
+        return (old_target * actual_sec) / expected_sec;
+    }
+}

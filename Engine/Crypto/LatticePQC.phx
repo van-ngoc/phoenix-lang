@@ -1,0 +1,15 @@
+module Engine.Crypto.LatticePQC {
+    // Kyber prime q = 3329 modular reduction into [0..3328]
+    pub fn mod_kyber_q(x: int) -> int {
+        let r: int = x % 3329;
+        if (r < 0) { r = r + 3329; }
+        return r;
+    }
+
+    pub fn is_noise_bounded(err: int, eta: int) -> int {
+        let e: int = err;
+        if (e < 0) { e = -e; }
+        if (e <= eta) { return 1; }
+        return 0;
+    }
+}

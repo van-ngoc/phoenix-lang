@@ -1,0 +1,7 @@
+module Engine.Crypto.Blake3Hash {
+    // Number of 1024-byte chunks for input length
+    pub fn chunk_count(input_bytes: int) -> int {
+        if (input_bytes <= 0) { return 1; }
+        return (input_bytes + 1023) / 1024;
+    }
+}
