@@ -1,0 +1,6 @@
+module Engine.RoboticsVision.LensDistortRad {
+    // Brown-Conrady first-order radial lens distortion factor in permille: 1 + k1 * r^2
+    pub fn radial_scale_pm(k1_pm: int, r_sq_pm: int) -> int {
+        return 1000 + ((k1_pm * r_sq_pm) / 1000);
+    }
+}

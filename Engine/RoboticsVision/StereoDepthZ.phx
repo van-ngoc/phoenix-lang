@@ -1,0 +1,7 @@
+module Engine.RoboticsVision.StereoDepthZ {
+    // Stereo triangulation depth in mm: Z = (f_px * baseline_mm) / disparity_px
+    pub fn depth_mm(focal_px: int, baseline_mm: int, disparity_px: int) -> int {
+        if (focal_px <= 0 || baseline_mm <= 0 || disparity_px <= 0) { return 0; }
+        return (focal_px * baseline_mm) / disparity_px;
+    }
+}

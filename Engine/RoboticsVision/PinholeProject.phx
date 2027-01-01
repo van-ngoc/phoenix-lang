@@ -1,0 +1,7 @@
+module Engine.RoboticsVision.PinholeProject {
+    // Pinhole camera 3D-to-2D perspective projection in pixels
+    pub fn project_coord(f_px: int, coord: int, z_depth: int, principal: int) -> int {
+        if (z_depth <= 0) { return principal; }
+        return ((f_px * coord) / z_depth) + principal;
+    }
+}
