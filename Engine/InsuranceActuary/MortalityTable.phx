@@ -1,0 +1,20 @@
+module Engine.InsuranceActuary.MortalityTable {
+    // 1-year survival probability in permille: p_x = 1000 - q_x
+    pub fn survival_prob_pm(qx_pm: int) -> int {
+        if (qx_pm <= 0) {
+            return 1000;
+        }
+        if (qx_pm >= 1000) {
+            return 0;
+        }
+        return 1000 - qx_pm;
+    }
+
+    // Pure risk premium for 1-year term death benefit (qx per 100,000)
+    pub fn pure_death_premium(sum_insured: int, qx_per_100k: int) -> int {
+        if (sum_insured <= 0 || qx_per_100k <= 0) {
+            return 0;
+        }
+        return (sum_insured * qx_per_100k) / 100000;
+    }
+}

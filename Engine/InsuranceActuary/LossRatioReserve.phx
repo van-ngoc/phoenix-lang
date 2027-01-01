@@ -1,0 +1,17 @@
+module Engine.InsuranceActuary.LossRatioReserve {
+    // Claims loss ratio in permille (1000 = 100%)
+    pub fn loss_ratio_pm(claims_incurred: int, earned_premium: int) -> int {
+        if (earned_premium <= 0 || claims_incurred <= 0) {
+            return 0;
+        }
+        return (claims_incurred * 1000) / earned_premium;
+    }
+
+    // Underwriting combined ratio in permille (< 1000 = profitable)
+    pub fn combined_ratio_pm(claims_incurred: int, expenses: int, earned_premium: int) -> int {
+        if (earned_premium <= 0) {
+            return 0;
+        }
+        return ((claims_incurred + expenses) * 1000) / earned_premium;
+    }
+}

@@ -1,0 +1,13 @@
+module Engine.InsuranceActuary.DeductibleCapping {
+    // Net claim payout after deductible and policy limit cap
+    pub fn net_payout(gross_loss: int, deductible: int, policy_limit: int) -> int {
+        if (gross_loss <= deductible || policy_limit <= 0) {
+            return 0;
+        }
+        let excess: int = gross_loss - deductible;
+        if (excess > policy_limit) {
+            return policy_limit;
+        }
+        return excess;
+    }
+}
