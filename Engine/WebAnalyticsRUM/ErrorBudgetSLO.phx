@@ -1,0 +1,8 @@
+module Engine.WebAnalyticsRUM.ErrorBudgetSLO {
+    // Remaining allowed failed requests under SLO target (e.g. 9990 = 99.90% availability)
+    pub fn remaining_error_budget(total_req: int, failed_req: int, slo_target_bps: int) -> int {
+        if (total_req <= 0) { return 0; }
+        let allowed: int = (total_req * (10000 - slo_target_bps)) / 10000;
+        return allowed - failed_req;
+    }
+}

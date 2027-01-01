@@ -1,0 +1,13 @@
+module Engine.WebAnalyticsRUM.BounceSessionTimeout {
+    // GA4-style bounce check: single page view with <10s engagement
+    pub fn is_bounced(page_views: int, engaged_ms: int) -> int {
+        if (page_views <= 1 && engaged_ms < 10000) { return 1; }
+        return 0;
+    }
+
+    // Returns 1 if inactivity exceeded analytics session timeout (e.g. 1800s)
+    pub fn is_new_ga_session(now_sec: int, last_hit_sec: int, timeout_sec: int) -> int {
+        if ((now_sec - last_hit_sec) > timeout_sec) { return 1; }
+        return 0;
+    }
+}

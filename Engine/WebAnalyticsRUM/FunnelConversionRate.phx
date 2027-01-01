@@ -1,0 +1,7 @@
+module Engine.WebAnalyticsRUM.FunnelConversionRate {
+    // Funnel step conversion rate in bps (10000 = 100%)
+    pub fn conversion_bps(converted_users: int, entered_users: int) -> int {
+        if (converted_users <= 0 || entered_users <= 0) { return 0; }
+        return (converted_users * 10000) / entered_users;
+    }
+}

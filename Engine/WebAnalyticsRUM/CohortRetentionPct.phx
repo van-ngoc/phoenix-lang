@@ -1,0 +1,7 @@
+module Engine.WebAnalyticsRUM.CohortRetentionPct {
+    // User cohort retention rate at Day N in bps
+    pub fn retention_bps(active_day_n: int, cohort_size: int) -> int {
+        if (active_day_n <= 0 || cohort_size <= 0) { return 0; }
+        return (active_day_n * 10000) / cohort_size;
+    }
+}
