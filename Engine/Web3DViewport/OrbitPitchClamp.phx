@@ -1,0 +1,11 @@
+module Engine.Web3DViewport.OrbitPitchClamp {
+    pub fn clamp_pitch_mdeg(pitch_mdeg: int, min_mdeg: int, max_mdeg: int) -> int {
+        if (pitch_mdeg < min_mdeg) {
+            return min_mdeg;
+        }
+        if (pitch_mdeg > max_mdeg) {
+            return max_mdeg;
+        }
+        return pitch_mdeg;
+    }
+}

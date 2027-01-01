@@ -1,0 +1,8 @@
+module Engine.Web3DViewport.BoundingSphereFitDist {
+    pub fn fit_distance_mm(radius_mm: int, tan_half_fov_pm: int, margin_pm: int) -> int {
+        if (tan_half_fov_pm <= 0 || radius_mm <= 0) {
+            return 0;
+        }
+        return (radius_mm * margin_pm) / tan_half_fov_pm;
+    }
+}

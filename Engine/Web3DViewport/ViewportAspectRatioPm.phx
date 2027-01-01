@@ -1,0 +1,8 @@
+module Engine.Web3DViewport.ViewportAspectRatioPm {
+    pub fn aspect_ratio_pm(width_px: int, height_px: int) -> int {
+        if (height_px <= 0 || width_px <= 0) {
+            return 1000;
+        }
+        return (width_px * 1000) / height_px;
+    }
+}

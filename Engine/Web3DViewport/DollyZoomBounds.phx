@@ -1,0 +1,11 @@
+module Engine.Web3DViewport.DollyZoomBounds {
+    pub fn clamp_camera_dist(dist_mm: int, min_dist: int, max_dist: int) -> int {
+        if (dist_mm < min_dist) {
+            return min_dist;
+        }
+        if (dist_mm > max_dist) {
+            return max_dist;
+        }
+        return dist_mm;
+    }
+}
