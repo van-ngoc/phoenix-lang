@@ -1,0 +1,8 @@
+module Engine.EdTechGrading.WeightedGPAScale {
+    // Weighted average across 3 graded components
+    pub fn weighted_avg(s1: int, w1: int, s2: int, w2: int, s3: int, w3: int) -> int {
+        let total_w: int = w1 + w2 + w3;
+        if (total_w <= 0) { return 0; }
+        return ((s1 * w1) + (s2 * w2) + (s3 * w3)) / total_w;
+    }
+}

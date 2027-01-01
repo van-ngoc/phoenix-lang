@@ -1,0 +1,18 @@
+module Engine.EdTechGrading.EloSkillRating {
+    // Expected win probability in permille [0..1000]
+    pub fn expected_score_pm(rating_a: int, rating_b: int) -> int {
+        let diff: int = rating_b - rating_a;
+        if (diff >= 800) { return 10; }
+        if (diff <= -800) { return 990; }
+        let abs_d: int = diff;
+        if (abs_d < 0) { abs_d = -abs_d; }
+        return 500 - ((diff * 409) / (400 + (abs_d / 2)));
+    }
+
+    // Updated Elo rating given actual score in permille (1000=win, 500=draw, 0=loss)
+    pub fn elo_update(rating_a: int, rating_b: int, score_pm: int, k_factor: int) -> int {
+        if (k_factor <= 0) { return rating_a; }
+        let exp_pm: int = expected_score_pm(rating_a, rating_b);
+        return rating_a + ((k_factor * (score_pm - exp_pm)) / 1000);
+    }
+}

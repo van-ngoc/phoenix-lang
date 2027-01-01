@@ -1,0 +1,10 @@
+module Engine.EdTechGrading.RubricCurveGrade {
+    // Apply curve bonus to raw grade, clamped to [0..max_score]
+    pub fn curved_score(raw_score: int, max_score: int, bonus_pts: int) -> int {
+        if (max_score <= 0) { return 0; }
+        let res: int = raw_score + bonus_pts;
+        if (res < 0) { return 0; }
+        if (res > max_score) { return max_score; }
+        return res;
+    }
+}

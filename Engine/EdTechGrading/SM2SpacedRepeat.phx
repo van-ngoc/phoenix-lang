@@ -1,0 +1,11 @@
+module Engine.EdTechGrading.SM2SpacedRepeat {
+    // SM-2 spaced repetition next review interval in days (ef_pm = easiness factor * 1000)
+    pub fn next_interval_days(prev_days: int, reps: int, quality: int, ef_pm: int) -> int {
+        if (quality < 3 || reps <= 0) { return 1; }
+        if (reps == 1) { return 6; }
+        if (prev_days <= 0 || ef_pm <= 0) { return 1; }
+        let next_d: int = (prev_days * ef_pm) / 1000;
+        if (next_d < 1) { return 1; }
+        return next_d;
+    }
+}
