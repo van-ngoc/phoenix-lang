@@ -1,0 +1,20 @@
+module Engine.SchedulerHPC.CheckPointOverhead {
+    pub fn isqrt(n: int) -> int {
+        if (n <= 0) { return 0; }
+        let x: int = n;
+        let y: int = (x + 1) / 2;
+        while (y < x) {
+            x = y;
+            y = (x + n / x) / 2;
+        }
+        return x;
+    }
+
+    // Young's optimal HPC checkpointing interval in minutes: sqrt(2 * T_ckpt * MTTF)
+    pub fn young_interval_min(ckpt_min: int, mttf_min: int) -> int {
+        if (ckpt_min <= 0 || mttf_min <= 0) {
+            return 0;
+        }
+        return isqrt(2 * ckpt_min * mttf_min);
+    }
+}

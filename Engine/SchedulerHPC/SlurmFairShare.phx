@@ -1,0 +1,6 @@
+module Engine.SchedulerHPC.SlurmFairShare {
+    // Slurm multi-factor job priority score
+    pub fn job_priority(age_pts: int, fairshare_pts: int, size_pts: int, w_age: int, w_fs: int, w_size: int) -> int {
+        return (age_pts * w_age) + (fairshare_pts * w_fs) + (size_pts * w_size);
+    }
+}

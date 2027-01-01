@@ -1,0 +1,9 @@
+module Engine.SchedulerHPC.GPUGangSchedule {
+    // Compute nodes required for multi-GPU gang scheduling
+    pub fn nodes_needed(req_gpus: int, gpus_per_node: int) -> int {
+        if (req_gpus <= 0 || gpus_per_node <= 0) {
+            return 0;
+        }
+        return (req_gpus + gpus_per_node - 1) / gpus_per_node;
+    }
+}

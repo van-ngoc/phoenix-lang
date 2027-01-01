@@ -1,0 +1,9 @@
+module Engine.SchedulerHPC.BackfillWindow {
+    // EASY Backfill admission check before next reserved job start
+    pub fn can_backfill(job_dur_min: int, window_min: int, job_nodes: int, free_nodes: int) -> int {
+        if (job_dur_min <= window_min && job_nodes <= free_nodes) {
+            return 1;
+        }
+        return 0;
+    }
+}
