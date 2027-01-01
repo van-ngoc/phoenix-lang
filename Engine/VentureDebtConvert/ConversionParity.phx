@@ -1,0 +1,13 @@
+module Engine.VentureDebtConvert.ConversionParity {
+    // Convertible bond conversion parity value in cents: (Par / Conversion Price) * Stock Price
+    pub fn parity_value_cents(par_cents: int, conv_price_cents: int, stock_px_cents: int) -> int {
+        if (par_cents <= 0 || conv_price_cents <= 0 || stock_px_cents <= 0) { return 0; }
+        return (par_cents * stock_px_cents) / conv_price_cents;
+    }
+
+    // Conversion premium over parity in bps
+    pub fn conv_premium_bps(bond_px_cents: int, parity_cents: int) -> int {
+        if (parity_cents <= 0) { return 0; }
+        return ((bond_px_cents - parity_cents) * 10000) / parity_cents;
+    }
+}

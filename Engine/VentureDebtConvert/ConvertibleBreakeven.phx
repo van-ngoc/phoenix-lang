@@ -1,0 +1,10 @@
+module Engine.VentureDebtConvert.ConvertibleBreakeven {
+    // Convertible bond conversion premium payback period in months via coupon-vs-dividend advantage
+    pub fn payback_months(bond_px_cents: int, parity_cents: int, annual_coupon_cents: int, annual_div_cents: int) -> int {
+        let prem: int = bond_px_cents - parity_cents;
+        if (prem <= 0) { return 0; }
+        let income_adv: int = annual_coupon_cents - annual_div_cents;
+        if (income_adv <= 0) { return 9999; }
+        return (prem * 12) / income_adv;
+    }
+}

@@ -1,0 +1,8 @@
+module Engine.VentureDebtConvert.WarrantCoverage {
+    // Number of equity warrant shares granted on venture debt: (Loan * Coverage_bps) / Strike
+    pub fn warrant_shares(loan_cents: int, coverage_bps: int, strike_cents: int) -> int {
+        if (loan_cents <= 0 || coverage_bps <= 0 || strike_cents <= 0) { return 0; }
+        let warrant_val: int = (loan_cents * coverage_bps) / 10000;
+        return warrant_val / strike_cents;
+    }
+}

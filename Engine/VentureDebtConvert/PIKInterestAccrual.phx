@@ -1,0 +1,13 @@
+module Engine.VentureDebtConvert.PIKInterestAccrual {
+    // Payment-In-Kind (PIK) mezzanine debt compounded principal in cents over integer years
+    pub fn pik_ending_principal_cents(principal_cents: int, pik_rate_bps: int, years: int) -> int {
+        if (principal_cents <= 0 || years <= 0 || pik_rate_bps <= 0) { return principal_cents; }
+        let bal: int = principal_cents;
+        let i: int = 0;
+        while (i < years) {
+            bal = bal + ((bal * pik_rate_bps) / 10000);
+            i = i + 1;
+        }
+        return bal;
+    }
+}
