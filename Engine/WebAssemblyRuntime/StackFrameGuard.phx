@@ -1,0 +1,7 @@
+module Engine.WebAssemblyRuntime.StackFrameGuard {
+    // WASM Call Stack overflow guard: returns 1 if frame push is within max_depth
+    pub fn can_push_frame(cur_depth: int, max_depth: int) -> int {
+        if (cur_depth >= 0 && cur_depth < max_depth) { return 1; }
+        return 0;
+    }
+}

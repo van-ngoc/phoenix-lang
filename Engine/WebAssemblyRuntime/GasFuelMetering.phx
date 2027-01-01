@@ -1,0 +1,7 @@
+module Engine.WebAssemblyRuntime.GasFuelMetering {
+    // Sandbox instruction fuel metering: returns remaining fuel or -1 if out-of-gas trap
+    pub fn consume_fuel(remaining_fuel: int, cost: int) -> int {
+        if (cost < 0 || remaining_fuel < cost) { return -1; }
+        return remaining_fuel - cost;
+    }
+}

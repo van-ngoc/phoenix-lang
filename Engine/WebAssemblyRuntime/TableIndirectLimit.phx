@@ -1,0 +1,7 @@
+module Engine.WebAssemblyRuntime.TableIndirectLimit {
+    // Bounds check for WASM call_indirect funcref table index
+    pub fn is_valid_table_idx(idx: int, table_len: int) -> int {
+        if (idx >= 0 && idx < table_len) { return 1; }
+        return 0;
+    }
+}

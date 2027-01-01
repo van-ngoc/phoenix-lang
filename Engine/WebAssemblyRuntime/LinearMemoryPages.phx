@@ -1,0 +1,13 @@
+module Engine.WebAssemblyRuntime.LinearMemoryPages {
+    // WASM memory.grow validation returning new page count or -1 on OOM
+    pub fn memory_grow_pages(cur_pages: int, delta_pages: int, max_pages: int) -> int {
+        if (delta_pages < 0 || cur_pages + delta_pages > max_pages) { return -1; }
+        return cur_pages + delta_pages;
+    }
+
+    // Converts WASM 64 KiB pages to linear memory bytes
+    pub fn pages_to_bytes(pages: int) -> int {
+        if (pages <= 0) { return 0; }
+        return pages * 65536;
+    }
+}
