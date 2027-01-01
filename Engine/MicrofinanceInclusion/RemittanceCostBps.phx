@@ -1,0 +1,8 @@
+module Engine.MicrofinanceInclusion.RemittanceCostBps {
+    // Total remittance transfer cost in bps (explicit flat fee + FX markup spread)
+    pub fn total_cost_bps(send_cents: int, flat_fee_cents: int, fx_spread_bps: int) -> int {
+        if (send_cents <= 0) { return 0; }
+        let fee_bps: int = (flat_fee_cents * 10000) / send_cents;
+        return fee_bps + fx_spread_bps;
+    }
+}

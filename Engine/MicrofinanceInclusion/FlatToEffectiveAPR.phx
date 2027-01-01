@@ -1,0 +1,7 @@
+module Engine.MicrofinanceInclusion.FlatToEffectiveAPR {
+    // Converts flat microcredit interest rate (bps) to approximate effective APR (bps)
+    pub fn effective_apr_bps(flat_rate_bps: int, num_installments: int) -> int {
+        if (flat_rate_bps <= 0 || num_installments <= 0) { return 0; }
+        return (2 * num_installments * flat_rate_bps) / (num_installments + 1);
+    }
+}

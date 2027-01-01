@@ -1,0 +1,7 @@
+module Engine.MicrofinanceInclusion.PortfolioAtRisk30 {
+    // Microfinance Portfolio at Risk > 30 days (PAR30) in bps
+    pub fn par30_bps(par30_balance_cents: int, gross_loan_portfolio_cents: int) -> int {
+        if (par30_balance_cents <= 0 || gross_loan_portfolio_cents <= 0) { return 0; }
+        return (par30_balance_cents * 10000) / gross_loan_portfolio_cents;
+    }
+}

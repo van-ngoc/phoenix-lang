@@ -1,0 +1,8 @@
+module Engine.MicrofinanceInclusion.OperationalSelfSuff {
+    // Operational Self-Sufficiency (OSS) ratio in bps (10000 = 100% break-even)
+    pub fn oss_bps(fin_revenue_cents: int, fin_expense_cents: int, llp_cents: int, opex_cents: int) -> int {
+        let total_cost: int = fin_expense_cents + llp_cents + opex_cents;
+        if (fin_revenue_cents <= 0 || total_cost <= 0) { return 0; }
+        return (fin_revenue_cents * 10000) / total_cost;
+    }
+}
