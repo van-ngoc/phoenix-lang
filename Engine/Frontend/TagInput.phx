@@ -1,0 +1,27 @@
+// Composant TagInput UI/UX (Engine.TagInput) : saisie multi-tags avec limite et zone de saisie.
+module Engine.TagInput {
+    pub fn can_add_tag(curr_count : int, max_tags : int, tag_len : int) -> int {
+        if (tag_len <= 0 || max_tags <= 0 || curr_count < 0) { return 0; }
+        if (curr_count >= max_tags) { return 0; }
+        return 1;
+    }
+
+    pub fn draw_tag_bar(
+        x : int,
+        y : int,
+        w : int,
+        h : int,
+        placeholder : str,
+        bg_argb : int,
+        border_argb : int,
+        muted_argb : int
+    ) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        win_rounded_rect(x, y, w, h, 8, border_argb);
+        if (w > 2 && h > 2) {
+            win_rounded_rect(x + 1, y + 1, w - 2, h - 2, 7, bg_argb);
+        }
+        win_text(x + 12, y + (h / 2) - 7, placeholder, muted_argb, 1);
+        return 1;
+    }
+}

@@ -1,0 +1,29 @@
+// Composant TerminalUI (Engine.TerminalUI) : console intégrée avec prompt et zone de sortie clippée.
+module Engine.TerminalUI {
+    pub fn draw_terminal_frame(
+        x : int,
+        y : int,
+        w : int,
+        h : int,
+        title : str,
+        prompt_text : str,
+        cmd_text : str,
+        bg_argb : int,
+        border_argb : int,
+        prompt_col : int,
+        fg_argb : int
+    ) -> int {
+        if (w <= 80 || h <= 50) { return 0; }
+        win_rounded_rect(x, y, w, h, 8, border_argb);
+        win_rounded_rect(x + 1, y + 1, w - 2, h - 2, 7, bg_argb);
+        win_line(x + 1, y + 28, x + w - 1, y + 28, 1, border_argb);
+        win_text(x + 12, y + 7, title, 0xFF94A3B8, 1);
+
+        win_clip_push(x + 8, y + 32, w - 16, h - 40);
+        win_text(x + 12, y + 38, prompt_text, prompt_col, 1);
+        let pw = win_text_width(prompt_text, 1);
+        win_text(x + 18 + pw, y + 38, cmd_text, fg_argb, 1);
+        win_clip_pop();
+        return 1;
+    }
+}

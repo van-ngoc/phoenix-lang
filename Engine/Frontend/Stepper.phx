@@ -1,0 +1,43 @@
+// Composant Stepper / Wizard (Engine.Stepper) : progression multi-étapes et validation finale.
+module Engine.Stepper {
+    pub fn can_submit(active_step : int, total_steps : int, all_valid : int) -> int {
+        if (all_valid == 0 || total_steps <= 0) { return 0; }
+        if (active_step >= total_steps - 1) { return 1; }
+        return 0;
+    }
+
+    pub fn draw_stepper_3(
+        x : int,
+        y : int,
+        step_w : int,
+        active_step : int,
+        l0 : str,
+        l1 : str,
+        l2 : str,
+        active_col : int,
+        done_col : int,
+        muted_col : int,
+        fg_argb : int
+    ) -> int {
+        if (step_w <= 0) { return 0; }
+        let i = 0;
+        while (i < 3) {
+            let cx = x + (i * step_w) + 16;
+            let col = muted_col;
+            if (i < active_step) { col = done_col; }
+            if (i == active_step) { col = active_col; }
+            if (i < 2) {
+                let line_col = muted_col;
+                if (i < active_step) { line_col = done_col; }
+                win_line(cx + 14, y + 14, cx + step_w - 14, y + 14, 2, line_col);
+            }
+            win_circle(cx, y + 14, 14, col);
+            let lbl = l0;
+            if (i == 1) { lbl = l1; }
+            if (i == 2) { lbl = l2; }
+            win_text(cx - 16, y + 34, lbl, fg_argb, 1);
+            i = i + 1;
+        }
+        return 1;
+    }
+}

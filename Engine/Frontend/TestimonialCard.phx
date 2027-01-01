@@ -1,0 +1,29 @@
+// Composant TestimonialCard UI/UX (Engine.TestimonialCard) : carte citation client avec auteur et avatar.
+module Engine.TestimonialCard {
+    pub fn draw_testimonial(
+        x : int,
+        y : int,
+        w : int,
+        h : int,
+        quote : str,
+        author : str,
+        role_label : str,
+        initials : str,
+        bg_argb : int,
+        border_argb : int,
+        accent_argb : int,
+        fg_argb : int,
+        muted_argb : int
+    ) -> int {
+        if (w <= 80 || h <= 80) { return 0; }
+        win_rounded_rect(x, y, w, h, 10, border_argb);
+        win_rounded_rect(x + 1, y + 1, w - 2, h - 2, 9, bg_argb);
+        phx_disp_text_wrap(x + 18, y + 18, w - 36, quote, fg_argb, 1);
+        let ay = y + h - 32;
+        win_circle(x + 30, ay, 14, accent_argb);
+        win_text(x + 22, ay - 7, initials, 0xFFFFFFFF, 1);
+        win_text(x + 54, ay - 12, author, fg_argb, 1);
+        win_text(x + 54, ay + 4, role_label, muted_argb, 1);
+        return 1;
+    }
+}

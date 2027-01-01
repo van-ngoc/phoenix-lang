@@ -1,0 +1,55 @@
+// Moteur de champ texte UI/UX (Engine.TextInput) : focus, placeholder, curseur et navigation clavier.
+module Engine.TextInput {
+    pub fn clamp_cursor(pos : int, text_len : int) -> int {
+        if (pos <= 0 || text_len <= 0) { return 0; }
+        if (pos > text_len) { return text_len; }
+        return pos;
+    }
+
+    pub fn move_left(pos : int) -> int {
+        if (pos <= 0) { return 0; }
+        return pos - 1;
+    }
+
+    pub fn move_right(pos : int, text_len : int) -> int {
+        if (text_len <= 0) { return 0; }
+        if (pos >= text_len) { return text_len; }
+        return pos + 1;
+    }
+
+    pub fn draw_input(
+        x : int,
+        y : int,
+        w : int,
+        h : int,
+        text_val : str,
+        placeholder : str,
+        focused : int,
+        bg_argb : int,
+        border_argb : int,
+        focus_border_argb : int,
+        fg_argb : int,
+        muted_argb : int
+    ) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        let bcol = border_argb;
+        if (focused != 0) { bcol = focus_border_argb; }
+        win_rounded_rect(x, y, w, h, 6, bcol);
+        if (w > 2 && h > 2) {
+            win_rounded_rect(x + 1, y + 1, w - 2, h - 2, 5, bg_argb);
+        }
+        win_clip_push(x + 8, y + 2, w - 16, h - 4);
+        if (text_val == "") {
+            win_text(x + 10, y + (h / 2) - 7, placeholder, muted_argb, 1);
+        } else {
+            win_text(x + 10, y + (h / 2) - 7, text_val, fg_argb, 1);
+        }
+        if (focused != 0) {
+            let tw = win_text_width(text_val, 1);
+            let cx = x + 10 + tw;
+            win_rect(cx, y + 6, 2, h - 12, focus_border_argb);
+        }
+        win_clip_pop();
+        return 1;
+    }
+}
