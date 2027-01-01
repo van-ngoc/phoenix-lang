@@ -1,0 +1,17 @@
+module Engine.SimPhysics.RigidBodyInertia {
+    // Solid cuboid moment of inertia about Z axis: I = m * (w^2 + h^2) / 12
+    pub fn box_inertia_z(mass_kg: int, w_m: int, h_m: int) -> int {
+        if (mass_kg <= 0) {
+            return 0;
+        }
+        return (mass_kg * ((w_m * w_m) + (h_m * h_m))) / 12;
+    }
+
+    // Rotational kinetic energy in Joules: 0.5 * I * omega^2
+    pub fn rotational_ke_j(inertia: int, omega_rad_s: int) -> int {
+        if (inertia <= 0) {
+            return 0;
+        }
+        return (inertia * omega_rad_s * omega_rad_s) / 2;
+    }
+}

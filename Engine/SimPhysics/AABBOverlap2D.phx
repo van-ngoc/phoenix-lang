@@ -1,0 +1,21 @@
+module Engine.SimPhysics.AABBOverlap2D {
+    // 2D Axis-Aligned Bounding Box overlap test
+    pub fn is_overlapping(ax1: int, ay1: int, ax2: int, ay2: int, bx1: int, by1: int, bx2: int, by2: int) -> int {
+        if (ax1 < bx2 && ax2 > bx1 && ay1 < by2 && ay2 > by1) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // 1D interval overlap length
+    pub fn overlap_1d(a_min: int, a_max: int, b_min: int, b_max: int) -> int {
+        let lo: int = a_min;
+        if (b_min > lo) { lo = b_min; }
+        let hi: int = a_max;
+        if (b_max < hi) { hi = b_max; }
+        if (hi <= lo) {
+            return 0;
+        }
+        return hi - lo;
+    }
+}

@@ -1,0 +1,13 @@
+module Engine.SimPhysics.VerletIntegrator {
+    // Position-Verlet integration step (dt in ms, accel in units/s^2)
+    pub fn verlet_step(x_curr: int, x_prev: int, accel: int, dt_ms: int) -> int {
+        return (2 * x_curr) - x_prev + ((accel * dt_ms * dt_ms) / 1000000);
+    }
+
+    // Clamp velocity magnitude to terminal limit
+    pub fn clamp_velocity(v: int, max_v: int) -> int {
+        if (v > max_v) { return max_v; }
+        if (v < -max_v) { return -max_v; }
+        return v;
+    }
+}

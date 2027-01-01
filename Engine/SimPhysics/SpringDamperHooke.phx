@@ -1,0 +1,14 @@
+module Engine.SimPhysics.SpringDamperHooke {
+    // Hooke's law spring-damper force: F = -k*x - c*v
+    pub fn spring_force(k: int, disp: int, c: int, vel: int) -> int {
+        return -(k * disp) - (c * vel);
+    }
+
+    // Overdamped regime check
+    pub fn is_overdamped(c: int, c_crit: int) -> int {
+        if (c > c_crit) {
+            return 1;
+        }
+        return 0;
+    }
+}
