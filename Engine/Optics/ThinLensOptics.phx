@@ -1,0 +1,25 @@
+module Engine.Optics.ThinLensOptics {
+    // Thin lens image distance in mm: di = (f * do) / (do - f)
+    pub fn image_distance_mm(focal_mm: int, obj_mm: int) -> int {
+        if (obj_mm == focal_mm) {
+            return 0;
+        }
+        return (focal_mm * obj_mm) / (obj_mm - focal_mm);
+    }
+
+    // Optical power in milli-diopters (1000 = 1.0 D)
+    pub fn diopters_milli(focal_mm: int) -> int {
+        if (focal_mm == 0) {
+            return 0;
+        }
+        return 1000000 / focal_mm;
+    }
+
+    // Lateral magnification in permille: M = -di / do
+    pub fn magnification_pm(img_mm: int, obj_mm: int) -> int {
+        if (obj_mm == 0) {
+            return 0;
+        }
+        return (-img_mm * 1000) / obj_mm;
+    }
+}

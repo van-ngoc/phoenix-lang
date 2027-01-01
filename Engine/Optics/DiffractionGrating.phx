@@ -1,0 +1,17 @@
+module Engine.Optics.DiffractionGrating {
+    // Grating chromatic resolving power: R = m * N
+    pub fn resolving_power(order_m: int, total_grooves: int) -> int {
+        if (order_m <= 0 || total_grooves <= 0) {
+            return 0;
+        }
+        return order_m * total_grooves;
+    }
+
+    // Rayleigh angular diffraction limit in microradians: 1.22 * lambda_nm / D_mm
+    pub fn airy_limit_urad(wavelength_nm: int, aperture_mm: int) -> int {
+        if (wavelength_nm <= 0 || aperture_mm <= 0) {
+            return 0;
+        }
+        return (1220 * wavelength_nm) / (aperture_mm * 1000);
+    }
+}

@@ -1,0 +1,21 @@
+module Engine.Optics.SnellRefraction {
+    // Total Internal Reflection check (refractive indices and sin(theta) in permille)
+    pub fn is_total_internal_reflection(n1_pm: int, n2_pm: int, sin_theta1_pm: int) -> int {
+        if (n1_pm > n2_pm && (n1_pm * sin_theta1_pm) > (n2_pm * 1000)) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Refracted sin(theta2) in permille via Snell's Law
+    pub fn sin_refracted_pm(n1_pm: int, n2_pm: int, sin_theta1_pm: int) -> int {
+        if (n2_pm <= 0) {
+            return 0;
+        }
+        let s2: int = (n1_pm * sin_theta1_pm) / n2_pm;
+        if (s2 > 1000) {
+            return 1000;
+        }
+        return s2;
+    }
+}

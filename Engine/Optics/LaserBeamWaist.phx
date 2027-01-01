@@ -1,0 +1,17 @@
+module Engine.Optics.LaserBeamWaist {
+    // Gaussian beam Rayleigh range in mm from waist (um) and wavelength (nm)
+    pub fn rayleigh_range_mm(w0_um: int, wavelength_nm: int) -> int {
+        if (w0_um <= 0 || wavelength_nm <= 0) {
+            return 0;
+        }
+        return (3142 * w0_um * w0_um) / (wavelength_nm * 1000);
+    }
+
+    // Beam irradiance in W/cm^2 from power (mW) and spot area (mm^2)
+    pub fn irradiance_w_cm2(power_mw: int, area_mm2: int) -> int {
+        if (power_mw <= 0 || area_mm2 <= 0) {
+            return 0;
+        }
+        return power_mw / (10 * area_mm2);
+    }
+}
