@@ -1,0 +1,9 @@
+module Engine.TelecomBilling.RoamingZoneRate {
+    // Data roaming charge in cents by zone (1=home/RLAH, 2=regional, 3=global, 4+=maritime)
+    pub fn roaming_data_cents(mb: int, zone: int) -> int {
+        if (mb <= 0 || zone == 1) { return 0; }
+        if (zone == 2) { return mb * 50; }
+        if (zone == 3) { return mb * 200; }
+        return mb * 500;
+    }
+}

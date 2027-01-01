@@ -1,0 +1,11 @@
+module Engine.TelecomBilling.DataOverageTier {
+    // Capped data overage charge in cents per started 100 MB block
+    pub fn overage_cents(used_mb: int, incl_mb: int, rate_per_100mb: int, cap_cents: int) -> int {
+        if (used_mb <= incl_mb || rate_per_100mb <= 0) { return 0; }
+        let excess: int = used_mb - incl_mb;
+        let blocks: int = (excess + 99) / 100;
+        let fee: int = blocks * rate_per_100mb;
+        if (cap_cents > 0 && fee > cap_cents) { return cap_cents; }
+        return fee;
+    }
+}

@@ -1,0 +1,7 @@
+module Engine.TelecomBilling.CarrierInterconnect {
+    // Net inter-carrier wholesale voice termination settlement in cents
+    pub fn net_settlement(in_min: int, out_min: int, term_rate_milli: int) -> int {
+        if (term_rate_milli <= 0) { return 0; }
+        return ((in_min - out_min) * term_rate_milli) / 1000;
+    }
+}

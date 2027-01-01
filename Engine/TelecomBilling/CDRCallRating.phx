@@ -1,0 +1,9 @@
+module Engine.TelecomBilling.CDRCallRating {
+    // Telecom CDR call rating in cents (connection fee + ceiling pulse billing)
+    pub fn call_charge_cents(dur_sec: int, conn_fee: int, pulse_sec: int, rate_per_pulse: int) -> int {
+        if (dur_sec <= 0) { return 0; }
+        if (pulse_sec <= 0) { return conn_fee; }
+        let pulses: int = ((dur_sec + pulse_sec) - 1) / pulse_sec;
+        return conn_fee + (pulses * rate_per_pulse);
+    }
+}
