@@ -1,0 +1,9 @@
+module Engine.Procurement.ContractPenaltySLA {
+    // Capped liquidated damages penalty for late supplier delivery
+    pub fn late_penalty_cents(contract_val: int, late_days: int, daily_bps: int, cap_bps: int) -> int {
+        if (contract_val <= 0 || late_days <= 0 || daily_bps <= 0 || cap_bps <= 0) { return 0; }
+        let pen_bps: int = late_days * daily_bps;
+        if (pen_bps > cap_bps) { pen_bps = cap_bps; }
+        return (contract_val * pen_bps) / 10000;
+    }
+}

@@ -1,0 +1,13 @@
+module Engine.Procurement.RFQBiddingEval {
+    // Total Cost of Ownership (TCO) for an RFQ bid
+    pub fn tco_total(unit_price: int, qty: int, freight: int, setup_fee: int) -> int {
+        if (unit_price <= 0 || qty <= 0) { return 0; }
+        return (unit_price * qty) + freight + setup_fee;
+    }
+
+    // Percentage premium above lowest TCO bid in basis points (bps)
+    pub fn delta_vs_best_bps(bid_tco: int, best_tco: int) -> int {
+        if (bid_tco <= best_tco || best_tco <= 0) { return 0; }
+        return ((bid_tco - best_tco) * 10000) / best_tco;
+    }
+}

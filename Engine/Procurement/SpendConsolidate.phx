@@ -1,0 +1,7 @@
+module Engine.Procurement.SpendConsolidate {
+    // Procurement savings from consolidating spend to achieve a higher volume discount (bps)
+    pub fn bulk_savings(total_spend: int, old_disc_bps: int, new_disc_bps: int) -> int {
+        if (total_spend <= 0 || new_disc_bps <= old_disc_bps) { return 0; }
+        return (total_spend * (new_disc_bps - old_disc_bps)) / 10000;
+    }
+}

@@ -1,0 +1,6 @@
+module Engine.Procurement.VendorScorecard {
+    // Weighted supplier scorecard [0..100]: 35% Quality, 30% OTD, 25% Price, 10% ESG
+    pub fn weighted_score(q_score: int, otd_score: int, price_score: int, esg_score: int) -> int {
+        return ((q_score * 35) + (otd_score * 30) + (price_score * 25) + (esg_score * 10)) / 100;
+    }
+}
