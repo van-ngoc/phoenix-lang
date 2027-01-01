@@ -1,0 +1,6 @@
+module Engine.SovereignWealthSWF.PurchasingPowerPreserve {
+    // Minimum nominal return in bps required to preserve real intergenerational purchasing power
+    pub fn required_nominal_return_bps(spend_rate_bps: int, inflation_bps: int, mgmt_cost_bps: int) -> int {
+        return spend_rate_bps + inflation_bps + mgmt_cost_bps;
+    }
+}

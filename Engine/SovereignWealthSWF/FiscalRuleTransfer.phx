@@ -1,0 +1,7 @@
+module Engine.SovereignWealthSWF.FiscalRuleTransfer {
+    // Sovereign Wealth Fund sustainable annual fiscal transfer in cents (e.g. 3% rule = 300 bps)
+    pub fn sustainable_draw_cents(swf_aum_cents: int, real_return_rule_bps: int) -> int {
+        if (swf_aum_cents <= 0 || real_return_rule_bps <= 0) { return 0; }
+        return (swf_aum_cents * real_return_rule_bps) / 10000;
+    }
+}

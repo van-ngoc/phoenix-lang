@@ -1,0 +1,8 @@
+module Engine.SovereignWealthSWF.EndowmentSpendSmooth {
+    // Yale/Swensen hybrid endowment spending rule in cents smoothing prior spend and current NAV
+    pub fn yale_spend_cents(prev_spend_cents: int, cpi_bps: int, nav_cents: int, target_spend_bps: int, weight_prev_bps: int) -> int {
+        let inflated_prev: int = prev_spend_cents + ((prev_spend_cents * cpi_bps) / 10000);
+        let nav_part: int = (nav_cents * target_spend_bps) / 10000;
+        return ((inflated_prev * weight_prev_bps) + (nav_part * (10000 - weight_prev_bps))) / 10000;
+    }
+}

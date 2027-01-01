@@ -1,0 +1,8 @@
+module Engine.SovereignWealthSWF.ResourceInflowSplit {
+    // Stabilization fund deposit in cents from windfall commodity revenues above budget reference price
+    pub fn swf_deposit_cents(resource_rev_cents: int, budget_price_cents: int, actual_price_cents: int, save_excess_bps: int) -> int {
+        if (actual_price_cents <= budget_price_cents || resource_rev_cents <= 0 || actual_price_cents <= 0) { return 0; }
+        let excess_share_bps: int = ((actual_price_cents - budget_price_cents) * 10000) / actual_price_cents;
+        return (((resource_rev_cents * excess_share_bps) / 10000) * save_excess_bps) / 10000;
+    }
+}
