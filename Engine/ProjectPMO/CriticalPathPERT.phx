@@ -1,0 +1,13 @@
+module Engine.ProjectPMO.CriticalPathPERT {
+    // PERT expected task duration: (Optimistic + 4*MostLikely + Pessimistic) / 6
+    pub fn pert_expected(opt: int, likely: int, pess: int) -> int {
+        if (opt < 0 || likely < opt || pess < likely) { return 0; }
+        return (opt + (4 * likely) + pess) / 6;
+    }
+
+    // PERT standard deviation * 10: ((P - O) * 10) / 6
+    pub fn pert_std_dev_x10(opt: int, pess: int) -> int {
+        if (pess <= opt) { return 0; }
+        return ((pess - opt) * 10) / 6;
+    }
+}

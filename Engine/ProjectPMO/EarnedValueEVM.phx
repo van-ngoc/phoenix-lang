@@ -1,0 +1,19 @@
+module Engine.ProjectPMO.EarnedValueEVM {
+    // Cost Performance Index (CPI) in permille: EV / AC
+    pub fn cpi_pm(ev: int, ac: int) -> int {
+        if (ev < 0 || ac <= 0) { return 0; }
+        return (ev * 1000) / ac;
+    }
+
+    // Schedule Performance Index (SPI) in permille: EV / PV
+    pub fn spi_pm(ev: int, pv: int) -> int {
+        if (ev < 0 || pv <= 0) { return 0; }
+        return (ev * 1000) / pv;
+    }
+
+    // Estimate at Completion (EAC) = BAC / CPI = (BAC * AC) / EV
+    pub fn eac_cost(bac: int, ev: int, ac: int) -> int {
+        if (bac <= 0 || ev <= 0 || ac <= 0) { return 0; }
+        return (bac * ac) / ev;
+    }
+}

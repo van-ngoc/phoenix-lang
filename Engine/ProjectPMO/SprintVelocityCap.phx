@@ -1,0 +1,7 @@
+module Engine.ProjectPMO.SprintVelocityCap {
+    // Adjusted Agile sprint story-point capacity based on available person-days
+    pub fn sprint_capacity(avg_vel: int, avail_days: int, std_days: int) -> int {
+        if (avg_vel <= 0 || avail_days <= 0 || std_days <= 0) { return 0; }
+        return (avg_vel * avail_days) / std_days;
+    }
+}

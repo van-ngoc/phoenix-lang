@@ -1,0 +1,13 @@
+module Engine.ProjectPMO.RiskMatrixScore {
+    // Qualitative risk severity score [1..25] from 1..5 probability and impact
+    pub fn risk_score(prob_1_5: int, impact_1_5: int) -> int {
+        if (prob_1_5 <= 0 || impact_1_5 <= 0) { return 0; }
+        return prob_1_5 * impact_1_5;
+    }
+
+    // Expected Monetary Value (EMV) in cents = Probability (bps) * Impact (cents)
+    pub fn emv_cents(prob_bps: int, impact_cents: int) -> int {
+        if (prob_bps <= 0) { return 0; }
+        return (prob_bps * impact_cents) / 10000;
+    }
+}
