@@ -1,0 +1,7 @@
+module Engine.WebGLShaders.NDCViewportMap {
+    // Maps WebGL/WebGPU Normalized Device Coordinate (ndc_pm in [-1000..1000]) to viewport pixel
+    pub fn ndc_to_px(ndc_pm: int, vp_origin: int, vp_size: int) -> int {
+        if (vp_size <= 0) { return vp_origin; }
+        return vp_origin + (((ndc_pm + 1000) * vp_size) / 2000);
+    }
+}

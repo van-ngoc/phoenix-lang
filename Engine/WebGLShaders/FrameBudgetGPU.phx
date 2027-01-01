@@ -1,0 +1,13 @@
+module Engine.WebGLShaders.FrameBudgetGPU {
+    // GPU frame time budget in microseconds for target display refresh rate (Hz)
+    pub fn budget_us(refresh_hz: int) -> int {
+        if (refresh_hz <= 0) { return 16666; }
+        return 1000000 / refresh_hz;
+    }
+
+    // Returns 1 if frame duration exceeded display refresh budget
+    pub fn is_frame_dropped(frame_us: int, refresh_hz: int) -> int {
+        if (frame_us > budget_us(refresh_hz)) { return 1; }
+        return 0;
+    }
+}

@@ -1,0 +1,14 @@
+module Engine.WebGLShaders.MipmapLevelCount {
+    // Computes full mipmap chain level count for a W x H GPU texture
+    pub fn mipmap_levels(w: int, h: int) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        let m: int = w;
+        if (h > m) { m = h; }
+        let levels: int = 1;
+        while (m > 1) {
+            m = m / 2;
+            levels = levels + 1;
+        }
+        return levels;
+    }
+}

@@ -1,0 +1,14 @@
+module Engine.WebGLShaders.TexelFetchWrap {
+    // Texture address wrapping: is_repeat=1 for GL_REPEAT, 0 for GL_CLAMP_TO_EDGE
+    pub fn wrap_coord(coord: int, size: int, is_repeat: int) -> int {
+        if (size <= 0) { return 0; }
+        if (is_repeat != 0) {
+            let r: int = coord % size;
+            if (r < 0) { r = r + size; }
+            return r;
+        }
+        if (coord < 0) { return 0; }
+        if (coord >= size) { return size - 1; }
+        return coord;
+    }
+}
