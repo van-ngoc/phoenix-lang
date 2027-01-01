@@ -1,0 +1,23 @@
+module Engine.Backend.Firewall {
+    // Action: 0=DROP, 1=ACCEPT, 2=REJECT
+    pub fn evaluate_port_rule(dst_port: int, allowed_port_start: int, allowed_port_end: int, default_policy: int) -> int {
+        if (dst_port >= allowed_port_start && dst_port <= allowed_port_end) {
+            return 1;
+        }
+        return default_policy;
+    }
+
+    pub fn is_conntrack_expired(last_pkt_ts: int, timeout_sec: int, now: int) -> int {
+        if (now >= last_pkt_ts + timeout_sec) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn allow_ip_conn(active_ip_conns: int, max_per_ip: int) -> int {
+        if (active_ip_conns < max_per_ip) {
+            return 1;
+        }
+        return 0;
+    }
+}

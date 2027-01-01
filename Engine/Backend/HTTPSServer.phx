@@ -1,0 +1,91 @@
+module Engine.Backend.HTTPSServer {
+    // --- 1. Certificate Lifecycle & ACME Renewal ---
+    pub fn is_cert_valid(not_before: int, not_after: int, now: int) -> int {
+        if (not_after <= not_before) {
+            return 0;
+        }
+        if (now >= not_before && now < not_after) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // 1 if remaining time < renew_window_sec (e.g. 30 days)
+    pub fn needs_cert_renewal(not_after: int, renew_window_sec: int, now: int) -> int {
+        if (now >= not_after) {
+            return 1;
+        }
+        if (not_after - now <= renew_window_sec) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn cert_days_remaining(not_after: int, now: int) -> int {
+        if (now >= not_after) {
+            return 0;
+        }
+        return (not_after - now) / 86400;
+    }
+
+    // --- 2. TLS Handshake, ALPN & Cipher Policy ---
+    // Negotiate highest mutually supported TLS version (12=TLS1.2, 13=TLS1.3), 0 if incompatible
+    pub fn negotiate_tls_version(client_max_ver: int, server_min_ver: int, server_max_ver: int) -> int {
+        if (client_max_ver < server_min_ver) {
+            return 0;
+        }
+        if (client_max_ver > server_max_ver) {
+            return server_max_ver;
+        }
+        return client_max_ver;
+    }
+
+    // AEAD cipher suite codes: 1=AES_128_GCM, 2=AES_256_GCM, 3=CHACHA20_POLY1305
+    pub fn is_aead_cipher(cipher_id: int) -> int {
+        if (cipher_id >= 1 && cipher_id <= 3) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // ALPN mask: 1=http/1.1, 2=h2, 4=h3
+    pub fn select_alpn(client_mask: int, server_mask: int) -> int {
+        let common: int = client_mask & server_mask;
+        if ((common & 4) != 0) { return 4; }
+        if ((common & 2) != 0) { return 2; }
+        if ((common & 1) != 0) { return 1; }
+        return 0;
+    }
+
+    // --- 3. mTLS, OCSP Stapling & Session Resumption ---
+    pub fn verify_mtls_client(require_client_cert: int, cert_verified: int, revoked: int) -> int {
+        if (require_client_cert == 0) {
+            return 1;
+        }
+        if (cert_verified != 0 && revoked == 0) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn is_ocsp_fresh(produced_at: int, next_update: int, now: int) -> int {
+        if (now >= produced_at && now < next_update) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn can_resume_tls_session(ticket_issued_at: int, ticket_ttl_sec: int, now: int) -> int {
+        if (now >= ticket_issued_at && now < ticket_issued_at + ticket_ttl_sec) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn clamp_hsts_max_age(max_age_sec: int, min_sec: int) -> int {
+        if (max_age_sec < min_sec) {
+            return min_sec;
+        }
+        return max_age_sec;
+    }
+}

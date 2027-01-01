@@ -1,0 +1,150 @@
+module Engine.Backend.InferenceServer {
+    // --- 1. KV Cache & PagedAttention ---
+    // Number of KV blocks needed for total_tokens given block_size (e.g. 16 tokens/block)
+    pub fn kv_blocks_needed(total_tokens: int, block_size: int) -> int {
+        if (total_tokens <= 0 || block_size <= 0) {
+            return 0;
+        }
+        return (total_tokens + block_size - 1) / block_size;
+    }
+
+    pub fn can_allocate_kv_blocks(free_blocks: int, needed_blocks: int, reserve_blocks: int) -> int {
+        if (needed_blocks < 0) {
+            return 0;
+        }
+        if (free_blocks - needed_blocks >= reserve_blocks) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn kv_utilization_permille(used_blocks: int, total_blocks: int) -> int {
+        if (total_blocks <= 0) {
+            return 1000;
+        }
+        let u: int = (used_blocks * 1000) / total_blocks;
+        if (u > 1000) {
+            return 1000;
+        }
+        return u;
+    }
+
+    // --- 2. Continuous Batching & Token Budget ---
+    pub fn can_admit_request(active_seqs: int, max_seqs: int, free_kv_blocks: int, prompt_blocks: int) -> int {
+        if (active_seqs >= max_seqs) {
+            return 0;
+        }
+        if (free_kv_blocks < prompt_blocks) {
+            return 0;
+        }
+        return 1;
+    }
+
+    pub fn batch_token_budget(prefill_tokens: int, decode_tokens: int, max_batch_tokens: int) -> int {
+        let total: int = prefill_tokens + decode_tokens;
+        if (total > max_batch_tokens) {
+            return max_batch_tokens;
+        }
+        return total;
+    }
+
+    pub fn prefill_chunks(prompt_tokens: int, chunk_size: int) -> int {
+        if (prompt_tokens <= 0 || chunk_size <= 0) {
+            return 0;
+        }
+        return (prompt_tokens + chunk_size - 1) / chunk_size;
+    }
+
+    // Preempt lowest-priority sequence if free KV blocks fall below watermark
+    pub fn preemption_needed(free_blocks: int, low_watermark_blocks: int, active_seqs: int) -> int {
+        if (active_seqs <= 1) {
+            return 0;
+        }
+        if (free_blocks < low_watermark_blocks) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // --- 3. Context Window & Sampling ---
+    pub fn clamp_max_tokens(prompt_tokens: int, requested_max: int, model_ctx_limit: int) -> int {
+        if (prompt_tokens >= model_ctx_limit) {
+            return 0;
+        }
+        let avail: int = model_ctx_limit - prompt_tokens;
+        if (requested_max <= 0 || requested_max > avail) {
+            return avail;
+        }
+        return requested_max;
+    }
+
+    // Clamp temperature in milli-units (e.g. 700 = 0.7), 0 = greedy
+    pub fn clamp_temperature_milli(temp_milli: int, max_temp_milli: int) -> int {
+        if (temp_milli <= 0) {
+            return 0;
+        }
+        if (temp_milli > max_temp_milli) {
+            return max_temp_milli;
+        }
+        return temp_milli;
+    }
+
+    // Speculative decoding acceptance rate in permille
+    pub fn speculative_accept_permille(accepted_drafts: int, proposed_drafts: int) -> int {
+        if (proposed_drafts <= 0) {
+            return 0;
+        }
+        return (accepted_drafts * 1000) / proposed_drafts;
+    }
+
+    // --- 4. Latency SLOs & Throughput ---
+    // Time To First Token (TTFT) in ms
+    pub fn ttft_ms(enqueue_ts_ms: int, first_token_ts_ms: int) -> int {
+        if (first_token_ts_ms <= enqueue_ts_ms) {
+            return 0;
+        }
+        return first_token_ts_ms - enqueue_ts_ms;
+    }
+
+    // Time Per Output Token (TPOT) in ms
+    pub fn tpot_ms(decode_duration_ms: int, output_tokens: int) -> int {
+        if (output_tokens <= 1 || decode_duration_ms <= 0) {
+            return 0;
+        }
+        return decode_duration_ms / (output_tokens - 1);
+    }
+
+    pub fn tokens_per_sec(generated_tokens: int, elapsed_ms: int) -> int {
+        if (elapsed_ms <= 0 || generated_tokens <= 0) {
+            return 0;
+        }
+        return (generated_tokens * 1000) / elapsed_ms;
+    }
+
+    pub fn is_slo_met(measured_ttft_ms: int, max_ttft_ms: int, measured_tpot_ms: int, max_tpot_ms: int) -> int {
+        if (measured_ttft_ms <= max_ttft_ms && measured_tpot_ms <= max_tpot_ms) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // --- 5. GPU VRAM & Replica Routing ---
+    pub fn vram_headroom_mb(total_vram_mb: int, weights_mb: int, kv_used_mb: int) -> int {
+        let free: int = total_vram_mb - weights_mb - kv_used_mb;
+        if (free < 0) {
+            return 0;
+        }
+        return free;
+    }
+
+    // Select GPU replica (0, 1, or 2) with most free KV blocks
+    pub fn select_replica_by_kv_free(free0: int, free1: int, free2: int) -> int {
+        if (free0 >= free1 && free0 >= free2) {
+            return 0;
+        }
+        if (free1 >= free0 && free1 >= free2) {
+            return 1;
+        }
+        return 2;
+    }
+}
