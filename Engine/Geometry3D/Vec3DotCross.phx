@@ -1,0 +1,11 @@
+module Engine.Geometry3D.Vec3DotCross {
+    // 3D vector dot product
+    pub fn dot3(x1: int, y1: int, z1: int, x2: int, y2: int, z2: int) -> int {
+        return (x1 * x2) + (y1 * y2) + (z1 * z2);
+    }
+
+    // 3D squared Euclidean norm
+    pub fn len_sq3(x: int, y: int, z: int) -> int {
+        return (x * x) + (y * y) + (z * z);
+    }
+}

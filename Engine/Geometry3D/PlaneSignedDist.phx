@@ -1,0 +1,14 @@
+module Engine.Geometry3D.PlaneSignedDist {
+    // Plane equation evaluation: a*x + b*y + c*z + d
+    pub fn eval_plane(a: int, b: int, c: int, d: int, x: int, y: int, z: int) -> int {
+        return (a * x) + (b * y) + (c * z) + d;
+    }
+
+    // Front half-space classification
+    pub fn is_front_halfspace(signed_val: int) -> int {
+        if (signed_val >= 0) {
+            return 1;
+        }
+        return 0;
+    }
+}

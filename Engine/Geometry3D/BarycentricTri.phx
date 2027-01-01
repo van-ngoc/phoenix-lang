@@ -1,0 +1,14 @@
+module Engine.Geometry3D.BarycentricTri {
+    // Twice the signed area of 2D triangle ABC
+    pub fn double_signed_area2d(ax: int, ay: int, bx: int, by: int, cx: int, cy: int) -> int {
+        return ((bx - ax) * (cy - ay)) - ((by - ay) * (cx - ax));
+    }
+
+    // Counter-clockwise orientation check
+    pub fn is_ccw(area2: int) -> int {
+        if (area2 > 0) {
+            return 1;
+        }
+        return 0;
+    }
+}

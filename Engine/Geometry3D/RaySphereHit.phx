@@ -1,0 +1,12 @@
+module Engine.Geometry3D.RaySphereHit {
+    // Ray-sphere intersection test via half-b quadratic discriminant
+    pub fn hits_sphere(oc_x: int, oc_y: int, oc_z: int, dir_x: int, dir_y: int, dir_z: int, r: int) -> int {
+        let a: int = (dir_x * dir_x) + (dir_y * dir_y) + (dir_z * dir_z);
+        let half_b: int = (oc_x * dir_x) + (oc_y * dir_y) + (oc_z * dir_z);
+        let c: int = (oc_x * oc_x) + (oc_y * oc_y) + (oc_z * oc_z) - (r * r);
+        if ((half_b * half_b) >= (a * c)) {
+            return 1;
+        }
+        return 0;
+    }
+}
