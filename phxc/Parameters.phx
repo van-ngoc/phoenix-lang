@@ -1,0 +1,61 @@
+// Module standard Parameters (phxc/Parameters.phx) : paramètres typés (bornage, valeur par défaut, pas discret, normalisation milli et descripteur compact).
+module Parameters {
+    pub fn type_int() -> int { return 1; }
+    pub fn type_milli() -> int { return 2; }
+    pub fn type_bool() -> int { return 3; }
+    pub fn type_enum() -> int { return 4; }
+    pub fn type_color_argb() -> int { return 5; }
+
+    pub fn clamp_param(val : int, min_v : int, max_v : int) -> int {
+        if (min_v > max_v) { return min_v; }
+        if (val < min_v) { return min_v; }
+        if (val > max_v) { return max_v; }
+        return val;
+    }
+
+    pub fn with_default(val : int, is_set : int, default_val : int) -> int {
+        if (is_set != 0) { return val; }
+        return default_val;
+    }
+
+    pub fn snap_step(val : int, min_v : int, max_v : int, step : int) -> int {
+        let c = Parameters.clamp_param(val, min_v, max_v);
+        if (step <= 1) { return c; }
+        let rel = c - min_v;
+        let snapped = ((rel + (step / 2)) / step) * step;
+        return Parameters.clamp_param(min_v + snapped, min_v, max_v);
+    }
+
+    pub fn to_normalized_milli(val : int, min_v : int, max_v : int) -> int {
+        let span = max_v - min_v;
+        if (span <= 0) { return 0; }
+        let c = Parameters.clamp_param(val, min_v, max_v);
+        return ((c - min_v) * 1000) / span;
+    }
+
+    pub fn from_normalized_milli(norm_milli : int, min_v : int, max_v : int) -> int {
+        let span = max_v - min_v;
+        if (span <= 0) { return min_v; }
+        let n = Parameters.clamp_param(norm_milli, 0, 1000);
+        return min_v + ((span * n + 500) / 1000);
+    }
+
+    pub fn pack_descriptor(param_type : int, id : int, value_u16 : int) -> int {
+        let t = param_type & 255;
+        let pid = id & 65535;
+        let v = value_u16 & 65535;
+        return (t << 32) | (pid << 16) | v;
+    }
+
+    pub fn descriptor_type(desc : int) -> int {
+        return (desc >> 32) & 255;
+    }
+
+    pub fn descriptor_id(desc : int) -> int {
+        return (desc >> 16) & 65535;
+    }
+
+    pub fn descriptor_value(desc : int) -> int {
+        return desc & 65535;
+    }
+}
