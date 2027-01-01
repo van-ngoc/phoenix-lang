@@ -1,0 +1,65 @@
+// Module standard OceanWave (phxc/OceanWave.phx) : vagues océaniques et houle de Gerstner (déplacement X/Y, cambrure, déferlement et écume ARGB).
+module OceanWave {
+    pub fn clamp_u8(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 255) { return 255; }
+        return v;
+    }
+
+    pub fn clamp_milli(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 1000) { return 1000; }
+        return v;
+    }
+
+    pub fn sin_milli(deg : int) -> int {
+        let a = deg % 360;
+        if (a < 0) { a = a + 360; }
+        let sign = 1;
+        if (a >= 180) {
+            a = a - 180;
+            sign = -1;
+        }
+        let p = a * (180 - a);
+        let den = 40500 - p;
+        if (den <= 0) { return 0; }
+        return sign * ((4 * p * 1000) / den);
+    }
+
+    pub fn cos_milli(deg : int) -> int {
+        return OceanWave.sin_milli(deg + 90);
+    }
+
+    pub fn gerstner_dx_milli(phase_deg : int, steepness_milli : int, amp_milli : int) -> int {
+        let q = OceanWave.clamp_milli(steepness_milli);
+        let c = OceanWave.cos_milli(phase_deg);
+        return -((((q * amp_milli) / 1000) * c) / 1000);
+    }
+
+    pub fn gerstner_dy_milli(phase_deg : int, amp_milli : int) -> int {
+        return (amp_milli * OceanWave.sin_milli(phase_deg)) / 1000;
+    }
+
+    pub fn swell_steepness_milli(height_milli : int, wavelength_milli : int) -> int {
+        if (wavelength_milli <= 0 || height_milli <= 0) { return 0; }
+        return (height_milli * 1000) / wavelength_milli;
+    }
+
+    pub fn breaking_crest_mask_milli(steepness_milli : int) -> int {
+        if (steepness_milli <= 100) { return 0; }
+        if (steepness_milli >= 142) { return 1000; }
+        return OceanWave.clamp_milli(((steepness_milli - 100) * 1000) / 42);
+    }
+
+    pub fn apply_spray_argb(water_argb : int, crest_mask_milli : int) -> int {
+        let m = OceanWave.clamp_milli(crest_mask_milli);
+        let a = (water_argb >> 24) & 255;
+        let r = (water_argb >> 16) & 255;
+        let g = (water_argb >> 8) & 255;
+        let b = water_argb & 255;
+        let nr = OceanWave.clamp_u8(r + (((245 - r) * m) / 1000));
+        let ng = OceanWave.clamp_u8(g + (((250 - g) * m) / 1000));
+        let nb = OceanWave.clamp_u8(b + (((255 - b) * m) / 1000));
+        return (a << 24) | (nr << 16) | (ng << 8) | nb;
+    }
+}
