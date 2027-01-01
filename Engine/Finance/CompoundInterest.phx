@@ -1,0 +1,12 @@
+module Engine.Finance.CompoundInterest {
+    // Compound principal for n periods at rate_bps per period
+    pub fn future_value(principal: int, rate_bps: int, periods: int) -> int {
+        let val: int = principal;
+        let i: int = 0;
+        while (i < periods) {
+            val = val + (val * rate_bps) / 10000;
+            i = i + 1;
+        }
+        return val;
+    }
+}

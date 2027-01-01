@@ -1,0 +1,7 @@
+module Engine.Finance.FraudShieldFin {
+    // Block transaction if amount > tx_limit or velocity_1h >= max_tx_1h
+    pub fn risk_decision(amount: int, tx_limit: int, tx_count_1h: int, max_tx_1h: int) -> int {
+        if (amount > tx_limit || tx_count_1h >= max_tx_1h) { return 1; }
+        return 0;
+    }
+}

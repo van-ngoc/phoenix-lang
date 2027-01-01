@@ -1,0 +1,12 @@
+module Engine.Finance.OrderBookMatch {
+    // Limit order cross: 1 if bid_price >= ask_price
+    pub fn can_match_limit(bid_price: int, ask_price: int) -> int {
+        if (bid_price >= ask_price) { return 1; }
+        return 0;
+    }
+
+    pub fn fill_quantity(bid_qty: int, ask_qty: int) -> int {
+        if (bid_qty < ask_qty) { return bid_qty; }
+        return ask_qty;
+    }
+}

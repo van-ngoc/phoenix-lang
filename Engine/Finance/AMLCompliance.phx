@@ -1,0 +1,12 @@
+module Engine.Finance.AMLCompliance {
+    // Structuring/smurfing check: multiple deposits just below reporting_thresh summing >= reporting_thresh
+    pub fn is_structuring_alert(deposit_count: int, total_amount: int, reporting_thresh: int) -> int {
+        if (deposit_count >= 3 && total_amount >= reporting_thresh) { return 1; }
+        return 0;
+    }
+
+    pub fn is_kyc_sufficient(user_kyc_level: int, required_level: int) -> int {
+        if (user_kyc_level >= required_level) { return 1; }
+        return 0;
+    }
+}

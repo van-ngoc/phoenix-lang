@@ -1,0 +1,8 @@
+module Engine.Finance.ClearingSettlement {
+    // Margin call if collateral * 1000 / exposure < min_margin_pm
+    pub fn is_margin_call(collateral: int, exposure: int, min_margin_pm: int) -> int {
+        if (exposure <= 0) { return 0; }
+        if ((collateral * 1000) / exposure < min_margin_pm) { return 1; }
+        return 0;
+    }
+}

@@ -1,0 +1,7 @@
+module Engine.Finance.FXCurrencyRate {
+    // Convert amount with FX rate_milli (e.g. 1080 = 1.080) minus spread_bps
+    pub fn convert_with_spread(amount: int, rate_milli: int, spread_bps: int) -> int {
+        let gross: int = (amount * rate_milli) / 1000;
+        return gross - (gross * spread_bps) / 10000;
+    }
+}

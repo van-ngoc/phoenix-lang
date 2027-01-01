@@ -1,0 +1,8 @@
+module Engine.Finance.YieldCurve {
+    // Linearly interpolate yield in bps between tenor_a and tenor_b
+    pub fn interp_yield_bps(tenor: int, t0: int, y0_bps: int, t1: int, y1_bps: int) -> int {
+        if (tenor <= t0 || t1 <= t0) { return y0_bps; }
+        if (tenor >= t1) { return y1_bps; }
+        return y0_bps + ((y1_bps - y0_bps) * (tenor - t0)) / (t1 - t0);
+    }
+}

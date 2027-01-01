@@ -1,0 +1,13 @@
+module Engine.Finance.OptionPricing {
+    // Call intrinsic value = max(0, spot - strike)
+    pub fn call_intrinsic(spot: int, strike: int) -> int {
+        if (spot > strike) { return spot - strike; }
+        return 0;
+    }
+
+    // Put intrinsic value = max(0, strike - spot)
+    pub fn put_intrinsic(spot: int, strike: int) -> int {
+        if (strike > spot) { return strike - spot; }
+        return 0;
+    }
+}

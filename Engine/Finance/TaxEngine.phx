@@ -1,0 +1,9 @@
+module Engine.Finance.TaxEngine {
+    pub fn net_to_gross(net_cents: int, vat_bps: int) -> int {
+        return net_cents + (net_cents * vat_bps) / 10000;
+    }
+
+    pub fn gross_to_net(gross_cents: int, vat_bps: int) -> int {
+        return (gross_cents * 10000) / (10000 + vat_bps);
+    }
+}

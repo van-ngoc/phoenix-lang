@@ -1,0 +1,9 @@
+module Engine.Finance.PortfolioRebal {
+    // Rebalance needed if |actual_pm - target_pm| >= drift_thresh_pm
+    pub fn needs_rebalance(actual_pm: int, target_pm: int, drift_thresh_pm: int) -> int {
+        let d: int = actual_pm - target_pm;
+        if (d < 0) { d = -d; }
+        if (d >= drift_thresh_pm) { return 1; }
+        return 0;
+    }
+}

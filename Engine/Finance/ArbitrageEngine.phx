@@ -1,0 +1,6 @@
+module Engine.Finance.ArbitrageEngine {
+    // Net spread after fees: (sell_price - buy_price) - total_fees
+    pub fn net_arb_profit(buy_price: int, sell_price: int, fees: int) -> int {
+        return (sell_price - buy_price) - fees;
+    }
+}

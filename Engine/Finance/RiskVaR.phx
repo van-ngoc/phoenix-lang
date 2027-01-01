@@ -1,0 +1,6 @@
+module Engine.Finance.RiskVaR {
+    // Parametric VaR = portfolio_value * z_score_pm * vol_pm / 1_000_000
+    pub fn parametric_var(portfolio_val: int, z_score_pm: int, daily_vol_pm: int) -> int {
+        return (portfolio_val * z_score_pm * daily_vol_pm) / 1000000;
+    }
+}

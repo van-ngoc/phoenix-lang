@@ -1,0 +1,11 @@
+module Engine.Finance.AMM_Liquidity {
+    // Constant product x*y=k swap output with fee_bps (e.g. 30 = 0.30%)
+    pub fn swap_amount_out(amount_in: int, reserve_in: int, reserve_out: int, fee_bps: int) -> int {
+        if (amount_in <= 0 || reserve_in <= 0 || reserve_out <= 0) { return 0; }
+        let in_with_fee: int = amount_in * (10000 - fee_bps);
+        let num: int = in_with_fee * reserve_out;
+        let denom: int = reserve_in * 10000 + in_with_fee;
+        if (denom <= 0) { return 0; }
+        return num / denom;
+    }
+}
