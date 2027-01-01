@@ -1,0 +1,17 @@
+module Engine.Videos.TimecodeGen {
+    // 29.97fps Drop-Frame rule: drop frames 0 & 1 at start of every minute except 10th minutes
+    pub fn is_drop_frame_skipped(mm: int, ss: int, ff: int) -> int {
+        if (ss == 0 && (ff == 0 || ff == 1) && (mm % 10) != 0) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Genlock phase lock check: |phase_err_ns| <= max_jitter_ns
+    pub fn is_genlock_locked(phase_err_ns: int, max_jitter_ns: int) -> int {
+        let e: int = phase_err_ns;
+        if (e < 0) { e = -e; }
+        if (e <= max_jitter_ns) { return 1; }
+        return 0;
+    }
+}

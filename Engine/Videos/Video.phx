@@ -1,0 +1,36 @@
+// Moteur Vidéo (Engine.Video) : résolutions HD/FHD/2K, cadence FPS, synchro A/V et débit.
+module Engine.Video {
+    pub fn res_720p_w() -> int { return 1280; }
+    pub fn res_720p_h() -> int { return 720; }
+    pub fn res_1080p_w() -> int { return 1920; }
+    pub fn res_1080p_h() -> int { return 1080; }
+    pub fn res_2k_w() -> int { return 2560; }
+    pub fn res_2k_h() -> int { return 1440; }
+
+    pub fn frame_duration_ms(fps : int) -> int {
+        if (fps <= 0) { return 0; }
+        return 1000 / fps;
+    }
+
+    pub fn total_frames(duration_ms : int, fps : int) -> int {
+        if (duration_ms <= 0 || fps <= 0) { return 0; }
+        return (duration_ms * fps) / 1000;
+    }
+
+    pub fn av_sync_diff_ms(video_pts_ms : int, audio_pts_ms : int) -> int {
+        let d = video_pts_ms - audio_pts_ms;
+        if (d < 0) { return -d; }
+        return d;
+    }
+
+    pub fn needs_frame_drop(av_diff_ms : int, max_drift_ms : int) -> int {
+        if (max_drift_ms <= 0) { return 0; }
+        if (av_diff_ms > max_drift_ms) { return 1; }
+        return 0;
+    }
+
+    pub fn estimated_size_kb(bitrate_kbps : int, duration_sec : int) -> int {
+        if (bitrate_kbps <= 0 || duration_sec <= 0) { return 0; }
+        return (bitrate_kbps * duration_sec) / 8;
+    }
+}

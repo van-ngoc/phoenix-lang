@@ -1,0 +1,13 @@
+module Engine.Videos.TitleSafeRoll {
+    // Compute flicker-free integer pixels-per-frame scroll speed
+    pub fn integer_roll_px_per_frame(total_height_px: int, duration_frames: int) -> int {
+        if (duration_frames <= 0 || total_height_px <= 0) { return 0; }
+        let step: int = total_height_px / duration_frames;
+        if (step < 1) { return 1; }
+        return step;
+    }
+
+    pub fn roll_y_at_frame(start_y: int, px_per_frame: int, frame_idx: int) -> int {
+        return start_y - (px_per_frame * frame_idx);
+    }
+}

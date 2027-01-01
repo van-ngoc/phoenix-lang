@@ -1,0 +1,22 @@
+module Engine.Videos.Transitions {
+    // Progress in permille (0..1000) for current frame within transition [0, duration_frames]
+    pub fn progress_permille(rel_frame: int, duration_frames: int) -> int {
+        if (duration_frames <= 0 || rel_frame <= 0) { return 0; }
+        if (rel_frame >= duration_frames) { return 1000; }
+        return (rel_frame * 1000) / duration_frames;
+    }
+
+    // Crossfade two pixels
+    pub fn crossfade_channel(a: int, b: int, progress_pm: int) -> int {
+        return (a * (1000 - progress_pm) + b * progress_pm) / 1000;
+    }
+
+    // Horizontal wipe: 1 if pixel x belongs to clip B, 0 if clip A
+    pub fn wipe_horizontal_mask(x: int, width: int, progress_pm: int) -> int {
+        let edge_x: int = (width * progress_pm) / 1000;
+        if (x < edge_x) {
+            return 1;
+        }
+        return 0;
+    }
+}

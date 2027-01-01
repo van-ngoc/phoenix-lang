@@ -1,0 +1,16 @@
+module Engine.Videos.Thumbnailer {
+    // Number of sprite sheet images for total_thumbs and cols * rows per sheet
+    pub fn sprite_sheet_count(total_thumbs: int, cols: int, rows: int) -> int {
+        let per_sheet: int = cols * rows;
+        if (total_thumbs <= 0 || per_sheet <= 0) { return 0; }
+        return (total_thumbs + per_sheet - 1) / per_sheet;
+    }
+
+    // Reject black/blank frames (avg_luma < min_luma)
+    pub fn is_usable_thumbnail(avg_luma: int, min_luma: int, sharpness_score: int, min_sharpness: int) -> int {
+        if (avg_luma >= min_luma && sharpness_score >= min_sharpness) {
+            return 1;
+        }
+        return 0;
+    }
+}

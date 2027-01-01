@@ -1,0 +1,19 @@
+module Engine.Videos.Timeline {
+    // Convert (hh, mm, ss, ff) to total frames at integer fps
+    pub fn smpte_to_frames(hh: int, mm: int, ss: int, ff: int, fps: int) -> int {
+        let total_sec: int = hh * 3600 + mm * 60 + ss;
+        return total_sec * fps + ff;
+    }
+
+    pub fn clip_duration_frames(in_frame: int, out_frame: int) -> int {
+        if (out_frame <= in_frame) { return 0; }
+        return out_frame - in_frame;
+    }
+
+    // Ripple edit: shift downstream clip start by delta_frames (clamped >= 0)
+    pub fn ripple_shift(clip_start: int, delta_frames: int) -> int {
+        let s: int = clip_start + delta_frames;
+        if (s < 0) { return 0; }
+        return s;
+    }
+}

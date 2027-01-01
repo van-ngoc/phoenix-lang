@@ -1,0 +1,16 @@
+module Engine.Videos.Video360 {
+    // Cubemap face size from equirectangular width (width / 4)
+    pub fn cubemap_face_size(equirect_width: int) -> int {
+        if (equirect_width <= 0) { return 0; }
+        return equirect_width / 4;
+    }
+
+    // Check if tile center angle (deg 0..359) falls inside horizontal FOV around yaw_deg
+    pub fn is_tile_in_fov(tile_yaw_deg: int, viewer_yaw_deg: int, half_fov_deg: int) -> int {
+        let diff: int = tile_yaw_deg - viewer_yaw_deg;
+        if (diff < 0) { diff = -diff; }
+        if (diff > 180) { diff = 360 - diff; }
+        if (diff <= half_fov_deg) { return 1; }
+        return 0;
+    }
+}
