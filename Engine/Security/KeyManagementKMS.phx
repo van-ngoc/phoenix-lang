@@ -1,0 +1,13 @@
+module Engine.Security.KeyManagementKMS {
+    // Key rotation check: 1 if age >= max_age_sec
+    pub fn needs_rotation(created_at: int, max_age_sec: int, now: int) -> int {
+        if (now >= created_at + max_age_sec) { return 1; }
+        return 0;
+    }
+
+    // Key state: 0=DISABLED, 1=ENABLED, 2=PENDING_DELETION
+    pub fn can_encrypt(key_state: int) -> int {
+        if (key_state == 1) { return 1; }
+        return 0;
+    }
+}

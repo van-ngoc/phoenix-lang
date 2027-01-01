@@ -1,0 +1,8 @@
+module Engine.Security.NetworkMicroseg {
+    // Allow East-West call iff src_tier_bit is present in dst_allowed_src_mask
+    pub fn allow_east_west(src_bit: int, dst_allow_mask: int, explicit_deny: int) -> int {
+        if (explicit_deny != 0) { return 0; }
+        if (src_bit > 0 && (dst_allow_mask & src_bit) == src_bit) { return 1; }
+        return 0;
+    }
+}

@@ -1,0 +1,8 @@
+module Engine.Security.ThreatIntelScore {
+    // Combined threat score (0..1000 permille)
+    pub fn composite_threat_pm(ip_rep_pm: int, behavior_pm: int, geo_risk_pm: int) -> int {
+        let s: int = (ip_rep_pm * 500 + behavior_pm * 350 + geo_risk_pm * 150) / 1000;
+        if (s > 1000) { return 1000; }
+        return s;
+    }
+}

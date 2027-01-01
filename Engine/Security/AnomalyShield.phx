@@ -1,0 +1,9 @@
+module Engine.Security.AnomalyShield {
+    // Z-score-like deviation check: |val - mean| >= k_sigma * stddev
+    pub fn is_anomalous(val: int, mean: int, stddev: int, k_sigma: int) -> int {
+        let diff: int = val - mean;
+        if (diff < 0) { diff = -diff; }
+        if (diff >= k_sigma * stddev) { return 1; }
+        return 0;
+    }
+}

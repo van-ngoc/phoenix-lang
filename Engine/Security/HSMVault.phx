@@ -1,0 +1,8 @@
+module Engine.Security.HSMVault {
+    // Require hardware-backed key slot and quorum m-of-n approvals
+    pub fn can_unseal_master_key(approvals: int, quorum_req: int, tamper_flag: int) -> int {
+        if (tamper_flag != 0) { return 0; }
+        if (approvals >= quorum_req) { return 1; }
+        return 0;
+    }
+}

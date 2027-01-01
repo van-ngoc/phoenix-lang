@@ -1,0 +1,7 @@
+module Engine.Security.ZeroTrustAttest {
+    // Trust score >= min_score_pm && device_compliant == 1 && mfa_verified == 1
+    pub fn allow_access(trust_pm: int, min_trust_pm: int, device_ok: int, mfa_ok: int) -> int {
+        if (device_ok != 0 && mfa_ok != 0 && trust_pm >= min_trust_pm) { return 1; }
+        return 0;
+    }
+}

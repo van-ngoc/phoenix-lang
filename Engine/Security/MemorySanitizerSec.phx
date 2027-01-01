@@ -1,0 +1,12 @@
+module Engine.Security.MemorySanitizerSec {
+    pub fn is_canary_intact(expected_canary: int, actual_canary: int) -> int {
+        if (expected_canary == actual_canary) { return 1; }
+        return 0;
+    }
+
+    // Use-after-free prevention via generational handle check
+    pub fn is_handle_live(handle_gen: int, slot_gen: int, slot_active: int) -> int {
+        if (slot_active != 0 && handle_gen == slot_gen) { return 1; }
+        return 0;
+    }
+}

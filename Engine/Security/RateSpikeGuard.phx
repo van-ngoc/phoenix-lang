@@ -1,0 +1,8 @@
+module Engine.Security.RateSpikeGuard {
+    // DDoS spike ratio: curr_rps * 1000 / baseline_rps >= spike_thresh_pm
+    pub fn is_ddos_spike(curr_rps: int, baseline_rps: int, spike_thresh_pm: int) -> int {
+        if (baseline_rps <= 0) { return 1; }
+        if ((curr_rps * 1000) / baseline_rps >= spike_thresh_pm) { return 1; }
+        return 0;
+    }
+}

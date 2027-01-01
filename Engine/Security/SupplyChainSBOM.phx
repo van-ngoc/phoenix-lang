@@ -1,0 +1,7 @@
+module Engine.Security.SupplyChainSBOM {
+    // Allow artifact iff signed == 1 && max_cvss_x10 <= allowed_cvss_x10
+    pub fn is_dependency_allowed(is_signed: int, cvss_x10: int, max_allowed_cvss_x10: int) -> int {
+        if (is_signed != 0 && cvss_x10 <= max_allowed_cvss_x10) { return 1; }
+        return 0;
+    }
+}

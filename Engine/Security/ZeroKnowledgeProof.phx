@@ -1,0 +1,7 @@
+module Engine.Security.ZeroKnowledgeProof {
+    // Schnorr-like verification check: challenge_match == 1 && range_valid == 1
+    pub fn verify_zk_attestation(challenge_ok: int, range_ok: int, nullifier_fresh: int) -> int {
+        if (challenge_ok != 0 && range_ok != 0 && nullifier_fresh != 0) { return 1; }
+        return 0;
+    }
+}

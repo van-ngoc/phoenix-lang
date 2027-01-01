@@ -1,0 +1,7 @@
+module Engine.Security.TLSHandshakeSec {
+    // Require TLS >= 1.2 (12) and PFS key exchange (ecdhe == 1)
+    pub fn is_secure_handshake(tls_ver: int, has_pfs: int, downgrade_sentinel_ok: int) -> int {
+        if (tls_ver >= 12 && has_pfs != 0 && downgrade_sentinel_ok != 0) { return 1; }
+        return 0;
+    }
+}

@@ -1,0 +1,12 @@
+module Engine.Security.SandboxPolicy {
+    // Syscall allowlist check against bitmask
+    pub fn is_syscall_allowed(syscall_bit: int, allowed_mask: int) -> int {
+        if (syscall_bit > 0 && (allowed_mask & syscall_bit) == syscall_bit) { return 1; }
+        return 0;
+    }
+
+    pub fn within_mem_cgroup(used_mb: int, limit_mb: int) -> int {
+        if (used_mb <= limit_mb) { return 1; }
+        return 0;
+    }
+}
