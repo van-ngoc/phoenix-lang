@@ -1,0 +1,58 @@
+// Module standard Transform (phxc/Transform.phx) : transformations géométriques 2D (translation, mise à l'échelle, rotation autour d'un pivot, inclinaison, matrice affine 2x3 et composition).
+module Transform {
+    pub fn translate_x(x : int, tx : int) -> int { return x + tx; }
+    pub fn translate_y(y : int, ty : int) -> int { return y + ty; }
+
+    pub fn scale_around_x_milli(x : int, px : int, sx_milli : int) -> int {
+        return px + (((x - px) * sx_milli) / 1000);
+    }
+
+    pub fn scale_around_y_milli(y : int, py : int, sy_milli : int) -> int {
+        return py + (((y - py) * sy_milli) / 1000);
+    }
+
+    pub fn rotate_around_x_milli(x : int, y : int, px : int, py : int, cos_milli : int, sin_milli : int) -> int {
+        let dx = x - px;
+        let dy = y - py;
+        return px + ((dx * cos_milli - dy * sin_milli) / 1000);
+    }
+
+    pub fn rotate_around_y_milli(x : int, y : int, px : int, py : int, cos_milli : int, sin_milli : int) -> int {
+        let dx = x - px;
+        let dy = y - py;
+        return py + ((dx * sin_milli + dy * cos_milli) / 1000);
+    }
+
+    pub fn skew_x_milli(x : int, y : int, py : int, tan_x_milli : int) -> int {
+        return x + (((y - py) * tan_x_milli) / 1000);
+    }
+
+    pub fn skew_y_milli(x : int, y : int, px : int, tan_y_milli : int) -> int {
+        return y + (((x - px) * tan_y_milli) / 1000);
+    }
+
+    pub fn apply_affine_x_milli(x : int, y : int, a_milli : int, b_milli : int, tx : int) -> int {
+        return ((a_milli * x + b_milli * y) / 1000) + tx;
+    }
+
+    pub fn apply_affine_y_milli(x : int, y : int, c_milli : int, d_milli : int, ty : int) -> int {
+        return ((c_milli * x + d_milli * y) / 1000) + ty;
+    }
+
+    pub fn compose_tx_milli(a1_milli : int, b1_milli : int, tx1 : int, tx2 : int, ty2 : int) -> int {
+        return ((a1_milli * tx2 + b1_milli * ty2) / 1000) + tx1;
+    }
+
+    pub fn compose_ty_milli(c1_milli : int, d1_milli : int, ty1 : int, tx2 : int, ty2 : int) -> int {
+        return ((c1_milli * tx2 + d1_milli * ty2) / 1000) + ty1;
+    }
+
+    pub fn det_milli(a_milli : int, b_milli : int, c_milli : int, d_milli : int) -> int {
+        return (a_milli * d_milli - b_milli * c_milli) / 1000;
+    }
+
+    pub fn is_invertible(a_milli : int, b_milli : int, c_milli : int, d_milli : int) -> int {
+        if (Transform.det_milli(a_milli, b_milli, c_milli, d_milli) != 0) { return 1; }
+        return 0;
+    }
+}

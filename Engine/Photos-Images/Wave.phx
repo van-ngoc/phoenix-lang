@@ -1,0 +1,53 @@
+// Module standard Wave (phxc/Wave.phx) : ondes générales (sinus, triangle, carrée, dent de scie, onde progressive, onde stationnaire et amortissement).
+module Wave {
+    pub fn clamp_milli(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 1000) { return 1000; }
+        return v;
+    }
+
+    pub fn sin_milli(deg : int) -> int {
+        let a = deg % 360;
+        if (a < 0) { a = a + 360; }
+        let sign = 1;
+        if (a >= 180) {
+            a = a - 180;
+            sign = -1;
+        }
+        let p = a * (180 - a);
+        let den = 40500 - p;
+        if (den <= 0) { return 0; }
+        return sign * ((4 * p * 1000) / den);
+    }
+
+    pub fn cos_milli(deg : int) -> int {
+        return Wave.sin_milli(deg + 90);
+    }
+
+    pub fn traveling_milli(x_milli : int, time_ms : int, wavelength_milli : int, speed_milli : int, amp_milli : int) -> int {
+        if (wavelength_milli <= 0) { return 0; }
+        let phase = x_milli - ((speed_milli * time_ms) / 1000);
+        let deg = (phase * 360) / wavelength_milli;
+        return (Wave.sin_milli(deg) * amp_milli) / 1000;
+    }
+
+    pub fn standing_milli(x_milli : int, time_ms : int, wavelength_milli : int, period_ms : int, amp_milli : int) -> int {
+        if (wavelength_milli <= 0 || period_ms <= 0) { return 0; }
+        let sx = Wave.sin_milli((x_milli * 360) / wavelength_milli);
+        let ct = Wave.cos_milli((time_ms * 360) / period_ms);
+        return (((sx * ct) / 1000) * amp_milli) / 1000;
+    }
+
+    pub fn damped_milli(amp_milli : int, dist : int, decay_dist : int) -> int {
+        if (decay_dist <= 0 || dist < 0) { return amp_milli; }
+        let factor = 1000000 / (1000 + ((dist * 1000) / decay_dist));
+        return (amp_milli * factor) / 1000;
+    }
+
+    pub fn square_milli(phase_deg : int, amp_milli : int) -> int {
+        let a = phase_deg % 360;
+        if (a < 0) { a = a + 360; }
+        if (a < 180) { return amp_milli; }
+        return -amp_milli;
+    }
+}
