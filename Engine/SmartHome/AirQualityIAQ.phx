@@ -1,0 +1,16 @@
+module Engine.SmartHome.AirQualityIAQ {
+    // Indoor CO2 air quality tier: 0=good (<800), 1=moderate (<1200), 2=poor (>=1200)
+    pub fn co2_level_tier(co2_ppm: int) -> int {
+        if (co2_ppm < 800) { return 0; }
+        if (co2_ppm < 1200) { return 1; }
+        return 2;
+    }
+
+    // Mechanical ventilation boost trigger
+    pub fn needs_ventilation(co2_ppm: int, thresh_ppm: int) -> int {
+        if (co2_ppm >= thresh_ppm) {
+            return 1;
+        }
+        return 0;
+    }
+}

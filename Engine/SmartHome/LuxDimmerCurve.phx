@@ -1,0 +1,8 @@
+module Engine.SmartHome.LuxDimmerCurve {
+    // Perceptual quadratic LED PWM duty cycle in permille [0..1000] from UI percent [0..100]
+    pub fn pwm_perceptual_pm(level_pct: int) -> int {
+        if (level_pct <= 0) { return 0; }
+        if (level_pct >= 100) { return 1000; }
+        return (level_pct * level_pct) / 10;
+    }
+}

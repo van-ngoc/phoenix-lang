@@ -1,0 +1,8 @@
+module Engine.SmartHome.OccupancyTimeout {
+    // Occupancy lighting state: 2=on, 1=dimmed warning, 0=off
+    pub fn light_state(idle_sec: int, warn_sec: int, off_sec: int) -> int {
+        if (idle_sec < warn_sec) { return 2; }
+        if (idle_sec < off_sec) { return 1; }
+        return 0;
+    }
+}

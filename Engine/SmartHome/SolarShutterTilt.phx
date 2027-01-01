@@ -1,0 +1,9 @@
+module Engine.SmartHome.SolarShutterTilt {
+    // Automated exterior blind tilt angle (deg) for passive cooling
+    pub fn target_tilt_deg(indoor_dc: int, setpoint_dc: int, solar_w_m2: int) -> int {
+        if (indoor_dc > setpoint_dc && solar_w_m2 > 300) {
+            return 60;
+        }
+        return 0;
+    }
+}
