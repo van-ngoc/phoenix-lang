@@ -1,0 +1,7 @@
+module Engine.CommoditiesTrade.GoldSilverRatio {
+    // Gold-to-Silver price ratio in permille (80000 = 80.0x)
+    pub fn gsr_pm(gold_oz_cents: int, silver_oz_cents: int) -> int {
+        if (gold_oz_cents <= 0 || silver_oz_cents <= 0) { return 0; }
+        return (gold_oz_cents * 1000) / silver_oz_cents;
+    }
+}

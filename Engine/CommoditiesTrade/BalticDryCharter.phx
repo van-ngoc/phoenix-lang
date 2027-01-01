@@ -1,0 +1,7 @@
+module Engine.CommoditiesTrade.BalticDryCharter {
+    // Dry-bulk shipping Time Charter Equivalent (TCE) daily net rate in cents/day
+    pub fn tce_per_day_cents(voyage_rev_cents: int, bunker_cost_cents: int, port_cost_cents: int, voyage_days: int) -> int {
+        if (voyage_days <= 0) { return 0; }
+        return (voyage_rev_cents - bunker_cost_cents - port_cost_cents) / voyage_days;
+    }
+}

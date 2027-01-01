@@ -1,0 +1,7 @@
+module Engine.CommoditiesTrade.CrackSpread321 {
+    // 3-2-1 Petroleum Refinery Crack Spread in cents/bbl (42 gal/bbl)
+    pub fn crack_321_cents_per_bbl(crude_bbl_cents: int, gas_gal_cents: int, dist_gal_cents: int) -> int {
+        let rev3: int = (84 * gas_gal_cents) + (42 * dist_gal_cents);
+        return (rev3 - (3 * crude_bbl_cents)) / 3;
+    }
+}

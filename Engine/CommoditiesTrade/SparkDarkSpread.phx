@@ -1,0 +1,9 @@
+module Engine.CommoditiesTrade.SparkDarkSpread {
+    // Clean Dark Spread (coal power margin net of ETS carbon cost) in cents/MWh
+    pub fn clean_dark_spread_cents(elec_mwh_cents: int, coal_mwh_th_cents: int, eff_pm: int, co2_ton_cents: int, co2_kg_per_mwh_th: int) -> int {
+        if (eff_pm <= 0) { return 0; }
+        let fuel: int = (coal_mwh_th_cents * 1000) / eff_pm;
+        let carbon: int = (co2_ton_cents * co2_kg_per_mwh_th) / eff_pm;
+        return elec_mwh_cents - fuel - carbon;
+    }
+}
