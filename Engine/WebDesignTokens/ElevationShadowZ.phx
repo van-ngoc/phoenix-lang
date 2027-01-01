@@ -1,0 +1,19 @@
+module Engine.WebDesignTokens.ElevationShadowZ {
+    // Design System elevation shadow vertical offset in px (levels 0..4)
+    pub fn elevation_offset_y(level: int) -> int {
+        if (level <= 0) { return 0; }
+        if (level == 1) { return 1; }
+        if (level == 2) { return 3; }
+        if (level == 3) { return 6; }
+        return 12;
+    }
+
+    // Design System elevation shadow blur radius in px (levels 0..4)
+    pub fn elevation_blur_px(level: int) -> int {
+        if (level <= 0) { return 0; }
+        if (level == 1) { return 3; }
+        if (level == 2) { return 6; }
+        if (level == 3) { return 12; }
+        return 24;
+    }
+}

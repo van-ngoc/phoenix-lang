@@ -1,0 +1,7 @@
+module Engine.WebDragZoomMap.ViewportBoundsCull {
+    // Frustum culling check: returns 1 if marker falls within visible map bounds
+    pub fn is_marker_visible(mx: int, my: int, min_x: int, min_y: int, max_x: int, max_y: int) -> int {
+        if (mx >= min_x && mx <= max_x && my >= min_y && my <= max_y) { return 1; }
+        return 0;
+    }
+}

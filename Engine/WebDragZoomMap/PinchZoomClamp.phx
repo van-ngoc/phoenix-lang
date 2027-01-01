@@ -1,0 +1,8 @@
+module Engine.WebDragZoomMap.PinchZoomClamp {
+    // Clamps pinch-to-zoom scale factor in permille within [min_pm..max_pm]
+    pub fn clamp_zoom_pm(zoom_pm: int, min_pm: int, max_pm: int) -> int {
+        if (zoom_pm < min_pm) { return min_pm; }
+        if (zoom_pm > max_pm) { return max_pm; }
+        return zoom_pm;
+    }
+}

@@ -1,0 +1,17 @@
+module Engine.WebDragZoomMap.TileCoordSlippyMap {
+    // Number of Slippy Map tiles per axis (2^zoom)
+    pub fn tiles_per_axis(zoom: int) -> int {
+        if (zoom <= 0) { return 1; }
+        let z: int = zoom;
+        if (z > 22) { z = 22; }
+        return 1 << z;
+    }
+
+    // Wraps horizontal tile X coordinate around the antimeridian
+    pub fn wrap_tile_x(tx: int, zoom: int) -> int {
+        let n: int = tiles_per_axis(zoom);
+        let r: int = tx % n;
+        if (r < 0) { r = r + n; }
+        return r;
+    }
+}

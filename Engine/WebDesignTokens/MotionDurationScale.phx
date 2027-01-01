@@ -1,0 +1,9 @@
+module Engine.WebDesignTokens.MotionDurationScale {
+    // Distance-adaptive UI motion token duration in ms clamped to [min_ms..max_ms]
+    pub fn adaptive_duration_ms(distance_px: int, min_ms: int, max_ms: int) -> int {
+        if (distance_px <= 0) { return min_ms; }
+        let d: int = min_ms + (distance_px / 4);
+        if (max_ms > 0 && d > max_ms) { return max_ms; }
+        return d;
+    }
+}

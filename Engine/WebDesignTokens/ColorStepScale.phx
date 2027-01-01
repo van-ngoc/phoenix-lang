@@ -1,0 +1,8 @@
+module Engine.WebDesignTokens.ColorStepScale {
+    // Linearly interpolates RGB channel for 50..900 Design System color token ramp
+    pub fn lerp_channel(c0: int, c1: int, step_idx: int, total_steps: int) -> int {
+        if (total_steps <= 0 || step_idx <= 0) { return c0; }
+        if (step_idx >= total_steps) { return c1; }
+        return c0 + (((c1 - c0) * step_idx) / total_steps);
+    }
+}

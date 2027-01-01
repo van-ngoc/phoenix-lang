@@ -1,0 +1,9 @@
+module Engine.WebDragZoomMap.ClusterRadiusGrid {
+    // Spatial grid bucket key for map marker clustering
+    pub fn cluster_cell_key(px_x: int, px_y: int, cell_px: int, grid_cols: int) -> int {
+        if (cell_px <= 0 || grid_cols <= 0 || px_x < 0 || px_y < 0) { return 0; }
+        let cx: int = px_x / cell_px;
+        let cy: int = px_y / cell_px;
+        return (cy * grid_cols) + cx;
+    }
+}

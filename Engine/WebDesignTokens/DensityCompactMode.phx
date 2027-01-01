@@ -1,0 +1,9 @@
+module Engine.WebDesignTokens.DensityCompactMode {
+    // UI Density Token scaling: 0=compact(75%), 1=normal(100%), 2=comfortable(125%)
+    pub fn scaled_padding_px(base_px: int, density_mode: int) -> int {
+        if (base_px <= 0) { return 0; }
+        if (density_mode == 0) { return (base_px * 75) / 100; }
+        if (density_mode == 2) { return (base_px * 125) / 100; }
+        return base_px;
+    }
+}
