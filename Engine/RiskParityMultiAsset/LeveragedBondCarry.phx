@@ -1,0 +1,7 @@
+module Engine.RiskParityMultiAsset.LeveragedBondCarry {
+    // Leveraged sovereign bond excess carry over Repo financing cost in bps (leverage in permille)
+    pub fn excess_carry_bps(bond_yield_bps: int, repo_rate_bps: int, leverage_pm: int) -> int {
+        if (leverage_pm <= 0) { return 0; }
+        return ((bond_yield_bps - repo_rate_bps) * leverage_pm) / 1000;
+    }
+}

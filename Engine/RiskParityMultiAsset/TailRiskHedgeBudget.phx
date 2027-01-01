@@ -1,0 +1,6 @@
+module Engine.RiskParityMultiAsset.TailRiskHedgeBudget {
+    // Net portfolio return in bps after annual tail-risk option drag and crisis convexity payoff
+    pub fn net_return_after_hedge_bps(gross_ret_bps: int, hedge_drag_bps: int, crisis_payoff_bps: int) -> int {
+        return gross_ret_bps - hedge_drag_bps + crisis_payoff_bps;
+    }
+}

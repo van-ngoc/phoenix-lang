@@ -1,0 +1,9 @@
+module Engine.RiskParityMultiAsset.VolTargetingScaler {
+    // Dynamic Volatility-Targeting portfolio exposure scale in bps (10000 = 1.0x), capped at max_lev_bps
+    pub fn exposure_scale_bps(target_vol_bps: int, realized_vol_bps: int, max_lev_bps: int) -> int {
+        if (target_vol_bps <= 0 || realized_vol_bps <= 0) { return 0; }
+        let scale: int = (target_vol_bps * 10000) / realized_vol_bps;
+        if (max_lev_bps > 0 && scale > max_lev_bps) { return max_lev_bps; }
+        return scale;
+    }
+}

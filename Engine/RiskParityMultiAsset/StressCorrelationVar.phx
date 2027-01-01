@@ -1,0 +1,21 @@
+module Engine.RiskParityMultiAsset.StressCorrelationVar {
+    fn isqrt(n: int) -> int {
+        if (n <= 0) { return 0; }
+        let x: int = n;
+        let y: int = (x + 1) / 2;
+        while (y < x) {
+            x = y;
+            y = (x + (n / x)) / 2;
+        }
+        return x;
+    }
+
+    // Two-asset portfolio volatility in bps under stress correlation regime (corr_pm in [-1000..1000])
+    pub fn two_asset_vol_bps(w1_bps: int, vol1_bps: int, w2_bps: int, vol2_bps: int, corr_pm: int) -> int {
+        let t1: int = (w1_bps * vol1_bps) / 10000;
+        let t2: int = (w2_bps * vol2_bps) / 10000;
+        let var_p: int = (t1 * t1) + (t2 * t2) + ((2 * corr_pm * t1 * t2) / 1000);
+        if (var_p <= 0) { return 0; }
+        return isqrt(var_p);
+    }
+}
