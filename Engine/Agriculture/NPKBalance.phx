@@ -1,0 +1,17 @@
+module Engine.Agriculture.NPKBalance {
+    // Nutrient deficit in kg/ha
+    pub fn nutrient_deficit_kg_ha(target_kg: int, soil_kg: int) -> int {
+        if (soil_kg >= target_kg) {
+            return 0;
+        }
+        return target_kg - soil_kg;
+    }
+
+    // Required commercial fertilizer dose in kg/ha for given grade percentage (e.g. 46% urea)
+    pub fn fertilizer_dose_kg_ha(deficit_kg: int, grade_pct: int) -> int {
+        if (deficit_kg <= 0 || grade_pct <= 0) {
+            return 0;
+        }
+        return (deficit_kg * 100) / grade_pct;
+    }
+}

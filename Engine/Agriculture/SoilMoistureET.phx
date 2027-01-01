@@ -1,0 +1,25 @@
+module Engine.Agriculture.SoilMoistureET {
+    // Crop evapotranspiration in micrometers: ETc = ET0 * Kc
+    pub fn crop_et_um(et0_um: int, kc_pm: int) -> int {
+        if (et0_um <= 0 || kc_pm <= 0) {
+            return 0;
+        }
+        return (et0_um * kc_pm) / 1000;
+    }
+
+    // Returns 1 if soil moisture falls to or below irrigation trigger
+    pub fn needs_irrigation(moisture_pm: int, wilting_pt_pm: int, trigger_pm: int) -> int {
+        if (moisture_pm <= trigger_pm || moisture_pm <= wilting_pt_pm) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Gross irrigation depth in mm accounting for application efficiency
+    pub fn gross_water_mm(target_mm: int, current_mm: int, eff_pm: int) -> int {
+        if (current_mm >= target_mm || eff_pm <= 0) {
+            return 0;
+        }
+        return ((target_mm - current_mm) * 1000) / eff_pm;
+    }
+}

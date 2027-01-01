@@ -1,0 +1,20 @@
+module Engine.Agriculture.GreenhouseVPD {
+    // Vapor Pressure Deficit in Pascals from saturation vapor pressure (Pa) and RH (%)
+    pub fn vpd_pa(svp_pa: int, rh_pct: int) -> int {
+        if (svp_pa <= 0 || rh_pct >= 100) {
+            return 0;
+        }
+        return (svp_pa * (100 - rh_pct)) / 100;
+    }
+
+    // Greenhouse VPD zone: -1=too humid, 0=optimal, 1=too dry
+    pub fn vpd_zone(vpd_pa_val: int, min_pa: int, max_pa: int) -> int {
+        if (vpd_pa_val < min_pa) {
+            return -1;
+        }
+        if (vpd_pa_val > max_pa) {
+            return 1;
+        }
+        return 0;
+    }
+}

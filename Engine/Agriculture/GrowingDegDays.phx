@@ -1,0 +1,18 @@
+module Engine.Agriculture.GrowingDegDays {
+    // Daily Growing Degree Days in deci-Celsius
+    pub fn daily_gdd_dc(t_max_dc: int, t_min_dc: int, t_base_dc: int) -> int {
+        let t_avg: int = (t_max_dc + t_min_dc) / 2;
+        if (t_avg <= t_base_dc) {
+            return 0;
+        }
+        return t_avg - t_base_dc;
+    }
+
+    // Crop maturity check based on accumulated GDD
+    pub fn is_mature(cum_gdd_dc: int, required_gdd_dc: int) -> int {
+        if (cum_gdd_dc >= required_gdd_dc) {
+            return 1;
+        }
+        return 0;
+    }
+}
