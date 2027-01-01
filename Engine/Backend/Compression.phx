@@ -1,0 +1,31 @@
+module Engine.Backend.Compression {
+    // 1 if payload is large enough and not already compressed
+    pub fn should_compress(size_bytes: int, min_threshold_bytes: int, is_compressible_mime: int) -> int {
+        if (is_compressible_mime == 0) {
+            return 0;
+        }
+        if (size_bytes >= min_threshold_bytes) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Savings ratio in permille (e.g. 1000 -> 400 = 600 permille saved)
+    pub fn savings_permille(raw_bytes: int, compressed_bytes: int) -> int {
+        if (raw_bytes <= 0 || compressed_bytes >= raw_bytes) {
+            return 0;
+        }
+        return ((raw_bytes - compressed_bytes) * 1000) / raw_bytes;
+    }
+
+    // Choose compression level: 1=fast, 6=balanced, 9=max
+    pub fn select_level(size_bytes: int, low_latency_mode: int) -> int {
+        if (low_latency_mode != 0) {
+            return 1;
+        }
+        if (size_bytes > 65536) {
+            return 9;
+        }
+        return 6;
+    }
+}

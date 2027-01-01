@@ -1,0 +1,45 @@
+module Engine.Backend.CircuitBreaker {
+    // States: 0=CLOSED, 1=OPEN, 2=HALF_OPEN
+    pub fn next_state(state: int, failures: int, failure_threshold: int, opened_at: int, cooldown_sec: int, now: int) -> int {
+        if (state == 0) {
+            if (failures >= failure_threshold) {
+                return 1;
+            }
+            return 0;
+        }
+        if (state == 1) {
+            if (now >= opened_at + cooldown_sec) {
+                return 2;
+            }
+            return 1;
+        }
+        // HALF_OPEN: any failure re-opens, 0 failures can close
+        if (failures > 0) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn allow_call(state: int, half_open_inflight: int, max_half_open: int) -> int {
+        if (state == 0) {
+            return 1;
+        }
+        if (state == 1) {
+            return 0;
+        }
+        if (half_open_inflight < max_half_open) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn record_success(state: int, consecutive_successes: int, success_threshold: int) -> int {
+        if (state == 2) {
+            if (consecutive_successes + 1 >= success_threshold) {
+                return 0;
+            }
+            return 2;
+        }
+        return 0;
+    }
+}

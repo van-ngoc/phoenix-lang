@@ -1,0 +1,34 @@
+// Moteur de communication (Communication) : canaux, file de messages, priorités, accusés de réception.
+module Engine.Communication {
+    pub fn chan_stdio() -> int { return 1; }
+    pub fn chan_ipc() -> int { return 2; }
+    pub fn chan_socket() -> int { return 3; }
+    pub fn chan_ui() -> int { return 4; }
+
+    pub fn prio_low() -> int { return 1; }
+    pub fn prio_normal() -> int { return 2; }
+    pub fn prio_high() -> int { return 3; }
+    pub fn prio_urgent() -> int { return 4; }
+
+    pub fn can_enqueue(queued : int, capacity : int, payload_len : int, max_payload : int) -> int {
+        if (queued < 0 || capacity <= 0 || queued >= capacity) { return 0; }
+        if (payload_len <= 0 || max_payload <= 0 || payload_len > max_payload) { return 0; }
+        return 1;
+    }
+
+    pub fn is_valid_priority(prio : int) -> int {
+        if (prio < 1 || prio > 4) { return 0; }
+        return 1;
+    }
+
+    pub fn ack_pending(sent_seq : int, acked_seq : int) -> int {
+        if (sent_seq <= acked_seq) { return 0; }
+        return sent_seq - acked_seq;
+    }
+
+    pub fn delivery_rate_milli(delivered : int, sent : int) -> int {
+        if (delivered <= 0 || sent <= 0) { return 0; }
+        if (delivered >= sent) { return 1000; }
+        return (delivered * 1000) / sent;
+    }
+}
