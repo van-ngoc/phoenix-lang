@@ -1,0 +1,9 @@
+module Engine.AudioSpatial.ITDBinauralDelay {
+    // Woodworth Interaural Time Difference (ITD) in microseconds
+    pub fn woodworth_itd_us(head_radius_mm: int, sin_az_pm: int, az_rad_milli: int) -> int {
+        if (head_radius_mm <= 0) {
+            return 0;
+        }
+        return (head_radius_mm * (sin_az_pm + az_rad_milli)) / 343;
+    }
+}

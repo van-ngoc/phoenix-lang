@@ -1,0 +1,17 @@
+module Engine.AudioSpatial.EarlyReflectTap {
+    // Room acoustic mean free path in cm: 4 * V / S
+    pub fn mean_free_path_cm(vol_m3: int, surf_m2: int) -> int {
+        if (vol_m3 <= 0 || surf_m2 <= 0) {
+            return 0;
+        }
+        return (400 * vol_m3) / surf_m2;
+    }
+
+    // Early reflection delay tap in microseconds
+    pub fn first_tap_us(path_cm: int) -> int {
+        if (path_cm <= 0) {
+            return 0;
+        }
+        return (path_cm * 10000) / 343;
+    }
+}

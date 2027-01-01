@@ -1,0 +1,12 @@
+module Engine.AudioSpatial.DistanceAtten3D {
+    // OpenAL-style inverse distance clamped attenuation gain in permille [0..1000]
+    pub fn inverse_gain_pm(dist_m: int, ref_m: int, rolloff_pm: int, max_m: int) -> int {
+        if (ref_m <= 0) { return 0; }
+        let d: int = dist_m;
+        if (d < ref_m) { d = ref_m; }
+        if (d > max_m) { d = max_m; }
+        let denom: int = ref_m + ((rolloff_pm * (d - ref_m)) / 1000);
+        if (denom <= 0) { return 1000; }
+        return (ref_m * 1000) / denom;
+    }
+}

@@ -1,0 +1,17 @@
+module Engine.AudioSpatial.AmbisonicPan2D {
+    // Stereo pan left channel gain in permille (pan_pm in [-1000..1000])
+    pub fn gain_left_pm(pan_pm: int) -> int {
+        let p: int = pan_pm;
+        if (p < -1000) { p = -1000; }
+        if (p > 1000) { p = 1000; }
+        return (1000 - p) / 2;
+    }
+
+    // Stereo pan right channel gain in permille (pan_pm in [-1000..1000])
+    pub fn gain_right_pm(pan_pm: int) -> int {
+        let p: int = pan_pm;
+        if (p < -1000) { p = -1000; }
+        if (p > 1000) { p = 1000; }
+        return (1000 + p) / 2;
+    }
+}
