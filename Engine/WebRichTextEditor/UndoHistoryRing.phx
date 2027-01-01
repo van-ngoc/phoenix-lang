@@ -1,0 +1,14 @@
+module Engine.WebRichTextEditor.UndoHistoryRing {
+    // Moves Undo cursor backward clamped at 0
+    pub fn undo_step(cursor_idx: int) -> int {
+        if (cursor_idx <= 0) { return 0; }
+        return cursor_idx - 1;
+    }
+
+    // Moves Redo cursor forward clamped at history_len - 1
+    pub fn redo_step(cursor_idx: int, history_len: int) -> int {
+        if (history_len <= 0) { return 0; }
+        if (cursor_idx + 1 >= history_len) { return history_len - 1; }
+        return cursor_idx + 1;
+    }
+}

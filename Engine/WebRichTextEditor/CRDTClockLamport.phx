@@ -1,0 +1,8 @@
+module Engine.WebRichTextEditor.CRDTClockLamport {
+    // Lamport logical clock update for collaborative CRDT rich-text sync
+    pub fn lamport_tick(local_clock: int, remote_clock: int) -> int {
+        let m: int = local_clock;
+        if (remote_clock > m) { m = remote_clock; }
+        return m + 1;
+    }
+}

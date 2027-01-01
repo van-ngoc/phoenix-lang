@@ -1,0 +1,7 @@
+module Engine.WebRichTextEditor.WordWrapMeasure {
+    // Number of visual lines after soft word-wrap at max_cols
+    pub fn wrapped_lines(char_count: int, max_cols: int) -> int {
+        if (char_count <= 0 || max_cols <= 0) { return 1; }
+        return (char_count + max_cols - 1) / max_cols;
+    }
+}

@@ -1,0 +1,8 @@
+module Engine.WebRichTextEditor.CursorLineColumn {
+    // Advances editor column to next tab stop
+    pub fn tab_next_col(col: int, tab_width: int) -> int {
+        if (tab_width <= 0) { return col; }
+        if (col < 0) { return tab_width; }
+        return ((col / tab_width) + 1) * tab_width;
+    }
+}
