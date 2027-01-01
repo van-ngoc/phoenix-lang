@@ -1,0 +1,9 @@
+module Engine.BioMedImaging.UltrasoundDepth {
+    // Soft-tissue ultrasound echo depth in mm (c = 1540 m/s, round-trip ToF in us)
+    pub fn echo_depth_mm(tof_us: int) -> int {
+        if (tof_us <= 0) {
+            return 0;
+        }
+        return (77 * tof_us) / 100;
+    }
+}

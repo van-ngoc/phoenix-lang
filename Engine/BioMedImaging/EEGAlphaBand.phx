@@ -1,0 +1,10 @@
+module Engine.BioMedImaging.EEGAlphaBand {
+    // EEG spectral band: 0=Delta, 1=Theta, 2=Alpha, 3=Beta, 4=Gamma
+    pub fn eeg_band_id(freq_hz: int) -> int {
+        if (freq_hz < 4) { return 0; }
+        if (freq_hz <= 7) { return 1; }
+        if (freq_hz <= 13) { return 2; }
+        if (freq_hz <= 30) { return 3; }
+        return 4;
+    }
+}

@@ -1,0 +1,16 @@
+module Engine.BioMedImaging.SPECTAttenCorr {
+    // Tissue photon attenuation through integer Half-Value Layers
+    pub fn attenuated_counts(raw_counts: int, depth_mm: int, hvl_mm: int) -> int {
+        if (raw_counts <= 0 || hvl_mm <= 0) {
+            return 0;
+        }
+        let n: int = depth_mm / hvl_mm;
+        let c: int = raw_counts;
+        let i: int = 0;
+        while (i < n) {
+            c = c / 2;
+            i = i + 1;
+        }
+        return c;
+    }
+}

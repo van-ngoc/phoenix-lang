@@ -1,0 +1,9 @@
+module Engine.BioMedImaging.MRISpinEchoTR {
+    // MRI Spin-Echo contrast weighting: 1=T1, 2=T2, 3=Proton Density, 0=Mixed
+    pub fn sequence_weight(tr_ms: int, te_ms: int) -> int {
+        if (tr_ms < 800 && te_ms < 30) { return 1; }
+        if (tr_ms >= 2000 && te_ms >= 80) { return 2; }
+        if (tr_ms >= 2000 && te_ms < 30) { return 3; }
+        return 0;
+    }
+}
