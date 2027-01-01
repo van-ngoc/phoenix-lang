@@ -1,0 +1,13 @@
+module Engine.OptionsVolatility.IronCondorPayoff {
+    fn pos_diff(a: int, b: int) -> int {
+        if (a > b) { return a - b; }
+        return 0;
+    }
+
+    // Iron Condor net expiry PnL per share in cents
+    pub fn condor_pnl_cents(spot: int, p_long_k: int, p_short_k: int, c_short_k: int, c_long_k: int, net_credit: int) -> int {
+        let put_loss: int = pos_diff(p_short_k, spot) - pos_diff(p_long_k, spot);
+        let call_loss: int = pos_diff(spot, c_short_k) - pos_diff(spot, c_long_k);
+        return net_credit - put_loss - call_loss;
+    }
+}

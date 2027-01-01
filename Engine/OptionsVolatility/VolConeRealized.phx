@@ -1,0 +1,12 @@
+module Engine.OptionsVolatility.VolConeRealized {
+    // Annualize daily volatility (bps) using sqrt(252) ~ 15.8745
+    pub fn annualized_vol_bps(daily_vol_bps: int) -> int {
+        if (daily_vol_bps <= 0) { return 0; }
+        return (daily_vol_bps * 158745) / 10000;
+    }
+
+    // Volatility risk premium spread in bps: Implied Vol - Realized Vol
+    pub fn iv_rv_spread_bps(iv_bps: int, rv_bps: int) -> int {
+        return iv_bps - rv_bps;
+    }
+}

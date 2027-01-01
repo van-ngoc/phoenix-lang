@@ -1,0 +1,20 @@
+module Engine.OptionsVolatility.StraddleBreakeven {
+    // Long Straddle upper breakeven price in cents
+    pub fn upper_be_cents(strike: int, call_prem: int, put_prem: int) -> int {
+        return strike + call_prem + put_prem;
+    }
+
+    // Long Straddle lower breakeven price in cents
+    pub fn lower_be_cents(strike: int, call_prem: int, put_prem: int) -> int {
+        let be: int = strike - call_prem - put_prem;
+        if (be < 0) { return 0; }
+        return be;
+    }
+
+    // Long Straddle net expiry PnL per share in cents
+    pub fn straddle_pnl_cents(spot: int, strike: int, call_prem: int, put_prem: int) -> int {
+        let diff: int = spot - strike;
+        if (diff < 0) { diff = -diff; }
+        return diff - call_prem - put_prem;
+    }
+}

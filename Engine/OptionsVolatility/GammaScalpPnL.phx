@@ -1,0 +1,7 @@
+module Engine.OptionsVolatility.GammaScalpPnL {
+    // Daily Gamma-Scalping net PnL in cents: 0.5 * Gamma * (dSpot)^2 - Theta
+    pub fn net_scalp_cents(gamma_pm: int, d_spot_cents: int, theta_cents: int) -> int {
+        let gamma_pnl: int = (gamma_pm * d_spot_cents * d_spot_cents) / 200000;
+        return gamma_pnl - theta_cents;
+    }
+}
