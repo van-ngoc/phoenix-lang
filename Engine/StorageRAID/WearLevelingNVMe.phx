@@ -1,0 +1,22 @@
+module Engine.StorageRAID.WearLevelingNVMe {
+    // Remaining NVMe SSD endurance percentage [0..100] accounting for WAF (permille)
+    pub fn remaining_life_pct(host_writes_tb: int, waf_pm: int, rated_tbw: int) -> int {
+        if (rated_tbw <= 0) {
+            return 0;
+        }
+        let nand_writes_tb: int = (host_writes_tb * waf_pm) / 1000;
+        let used_pct: int = (nand_writes_tb * 100) / rated_tbw;
+        if (used_pct >= 100) {
+            return 0;
+        }
+        return 100 - used_pct;
+    }
+
+    // Endurance threshold alert check
+    pub fn is_endurance_ok(rem_pct: int, min_pct: int) -> int {
+        if (rem_pct >= min_pct) {
+            return 1;
+        }
+        return 0;
+    }
+}

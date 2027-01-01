@@ -1,0 +1,14 @@
+module Engine.StorageRAID.CacheLRUHit {
+    // Cache hit ratio in permille
+    pub fn hit_ratio_pm(hits: int, accesses: int) -> int {
+        if (accesses <= 0 || hits <= 0) {
+            return 0;
+        }
+        return (hits * 1000) / accesses;
+    }
+
+    // Average Memory Access Time (AMAT) in nanoseconds
+    pub fn amat_ns(hit_time_ns: int, miss_penalty_ns: int, miss_rate_pm: int) -> int {
+        return hit_time_ns + ((miss_rate_pm * miss_penalty_ns) / 1000);
+    }
+}

@@ -1,0 +1,17 @@
+module Engine.StorageRAID.ExtentAllocator {
+    // Align allocation size up to 4 KiB page boundary
+    pub fn align_up_4k(bytes: int) -> int {
+        if (bytes <= 0) {
+            return 0;
+        }
+        return ((bytes + 4095) / 4096) * 4096;
+    }
+
+    // Extent fragmentation index in permille (0 = contiguous single extent)
+    pub fn frag_index_pm(extent_count: int, total_blocks: int) -> int {
+        if (extent_count <= 1 || total_blocks <= 0) {
+            return 0;
+        }
+        return ((extent_count - 1) * 1000) / total_blocks;
+    }
+}

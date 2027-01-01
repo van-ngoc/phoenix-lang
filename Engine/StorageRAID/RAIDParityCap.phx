@@ -1,0 +1,23 @@
+module Engine.StorageRAID.RAIDParityCap {
+    // Usable array capacity in GB for RAID 0, 1, 5, 6, 10
+    pub fn usable_capacity_gb(raid_level: int, num_disks: int, disk_gb: int) -> int {
+        if (num_disks <= 0 || disk_gb <= 0) {
+            return 0;
+        }
+        if (raid_level == 0) { return num_disks * disk_gb; }
+        if (raid_level == 1) { return disk_gb; }
+        if (raid_level == 5 && num_disks >= 3) { return (num_disks - 1) * disk_gb; }
+        if (raid_level == 6 && num_disks >= 4) { return (num_disks - 2) * disk_gb; }
+        if (raid_level == 10 && num_disks >= 4) { return (num_disks / 2) * disk_gb; }
+        return 0;
+    }
+
+    // Guaranteed concurrent disk failures tolerated
+    pub fn fault_tolerance(raid_level: int, num_disks: int) -> int {
+        if (raid_level == 1 && num_disks >= 2) { return num_disks - 1; }
+        if (raid_level == 5 && num_disks >= 3) { return 1; }
+        if (raid_level == 6 && num_disks >= 4) { return 2; }
+        if (raid_level == 10 && num_disks >= 4) { return 1; }
+        return 0;
+    }
+}
