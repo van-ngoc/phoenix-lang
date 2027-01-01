@@ -1,0 +1,9 @@
+module Engine.SPACBlankCheck.TrustRedemptionVal {
+    // SPAC per-share trust redemption value in cents net of T-Bill tax withdrawals
+    pub fn redemption_per_share_cents(trust_cash_cents: int, trust_interest_cents: int, tax_withheld_cents: int, public_shares: int) -> int {
+        if (public_shares <= 0) { return 0; }
+        let net_trust: int = trust_cash_cents + trust_interest_cents - tax_withheld_cents;
+        if (net_trust <= 0) { return 0; }
+        return net_trust / public_shares;
+    }
+}

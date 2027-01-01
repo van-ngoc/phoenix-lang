@@ -1,0 +1,7 @@
+module Engine.SPACBlankCheck.FounderPromoteDilute {
+    // SPAC sponsor "Founder Promote" dilution percentage in bps of post-merger shares
+    pub fn promote_dilution_bps(sponsor_shares: int, total_post_shares: int) -> int {
+        if (sponsor_shares <= 0 || total_post_shares <= 0) { return 0; }
+        return (sponsor_shares * 10000) / total_post_shares;
+    }
+}

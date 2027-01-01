@@ -1,0 +1,9 @@
+module Engine.SPACBlankCheck.PIPERedemptionGap {
+    // Net cash delivered at De-SPAC closing in cents after public redemptions, PIPE, and fees
+    pub fn net_closing_cash_cents(trust_initial_cents: int, redemption_bps: int, pipe_cents: int, fees_cents: int) -> int {
+        let remaining_trust: int = (trust_initial_cents * (10000 - redemption_bps)) / 10000;
+        let res: int = remaining_trust + pipe_cents - fees_cents;
+        if (res < 0) { return 0; }
+        return res;
+    }
+}

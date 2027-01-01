@@ -1,0 +1,13 @@
+module Engine.SPACBlankCheck.SPACWarrantTrigger {
+    // SPAC Warrant intrinsic value in cents (standard strike $11.50 = 1150 cents)
+    pub fn warrant_intrinsic_cents(stock_px_cents: int, strike_cents: int) -> int {
+        if (stock_px_cents <= strike_cents) { return 0; }
+        return stock_px_cents - strike_cents;
+    }
+
+    // Returns 1 if stock reaches forced warrant redemption trigger (typically $18.00 = 1800 cents)
+    pub fn is_forced_redemption(stock_px_cents: int, trigger_cents: int) -> int {
+        if (stock_px_cents >= trigger_cents) { return 1; }
+        return 0;
+    }
+}
