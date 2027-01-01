@@ -1,0 +1,8 @@
+module Engine.WealthEstatePlan.EstateTaxNet {
+    // Net estate/inheritance tax owed in cents above statutory exemption threshold
+    pub fn estate_tax_owed_cents(gross_estate_cents: int, exemption_cents: int, tax_rate_bps: int) -> int {
+        let taxable: int = gross_estate_cents - exemption_cents;
+        if (taxable <= 0 || tax_rate_bps <= 0) { return 0; }
+        return (taxable * tax_rate_bps) / 10000;
+    }
+}

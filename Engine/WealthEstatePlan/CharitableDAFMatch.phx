@@ -1,0 +1,10 @@
+module Engine.WealthEstatePlan.CharitableDAFMatch {
+    // Net out-of-pocket cost in cents of a Donor-Advised Fund (DAF) gift after income tax deduction
+    pub fn after_tax_gift_cost_cents(gift_cents: int, marginal_tax_bps: int) -> int {
+        if (gift_cents <= 0) { return 0; }
+        let tax_ded: int = (gift_cents * marginal_tax_bps) / 10000;
+        let net: int = gift_cents - tax_ded;
+        if (net < 0) { return 0; }
+        return net;
+    }
+}

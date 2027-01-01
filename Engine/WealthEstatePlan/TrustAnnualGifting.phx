@@ -1,0 +1,7 @@
+module Engine.WealthEstatePlan.TrustAnnualGifting {
+    // Cumulative tax-free wealth transferred via annual gift tax exclusion across beneficiaries and years
+    pub fn total_tax_free_gifted_cents(annual_excl_cents: int, num_beneficiaries: int, years: int) -> int {
+        if (annual_excl_cents <= 0 || num_beneficiaries <= 0 || years <= 0) { return 0; }
+        return annual_excl_cents * num_beneficiaries * years;
+    }
+}

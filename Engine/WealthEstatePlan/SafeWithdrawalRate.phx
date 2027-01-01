@@ -1,0 +1,8 @@
+module Engine.WealthEstatePlan.SafeWithdrawalRate {
+    // Inflation-adjusted annual retirement withdrawal in cents (e.g. 4% rule = 400 bps)
+    pub fn annual_withdrawal_cents(initial_corpus_cents: int, swr_bps: int, cum_cpi_bps: int) -> int {
+        if (initial_corpus_cents <= 0 || swr_bps <= 0) { return 0; }
+        let base: int = (initial_corpus_cents * swr_bps) / 10000;
+        return base + ((base * cum_cpi_bps) / 10000);
+    }
+}
