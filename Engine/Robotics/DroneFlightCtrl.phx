@@ -1,0 +1,14 @@
+module Engine.Robotics.DroneFlightCtrl {
+    // Front-left motor mix: clamp(throttle + pitch + roll - yaw, 0, max_pwm)
+    pub fn mix_front_left(throttle: int, pitch: int, roll: int, yaw: int, max_pwm: int) -> int {
+        let m: int = throttle + pitch + roll - yaw;
+        if (m < 0) { return 0; }
+        if (m > max_pwm) { return max_pwm; }
+        return m;
+    }
+
+    pub fn should_trigger_rth(battery_pm: int, min_rth_pm: int, link_lost_ms: int, max_lost_ms: int) -> int {
+        if (battery_pm <= min_rth_pm || link_lost_ms >= max_lost_ms) { return 1; }
+        return 0;
+    }
+}

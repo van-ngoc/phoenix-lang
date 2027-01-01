@@ -1,0 +1,10 @@
+module Engine.Robotics.TrajectorySpline {
+    // Cubic Hermite-like smoothstep (3t^2 - 2t^3) in permille (t_pm in 0..1000)
+    pub fn smoothstep_pm(t_pm: int) -> int {
+        if (t_pm <= 0) { return 0; }
+        if (t_pm >= 1000) { return 1000; }
+        let t2: int = (t_pm * t_pm) / 1000;
+        let t3: int = (t2 * t_pm) / 1000;
+        return 3 * t2 - 2 * t3;
+    }
+}

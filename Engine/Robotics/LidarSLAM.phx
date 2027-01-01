@@ -1,0 +1,7 @@
+module Engine.Robotics.LidarSLAM {
+    // Range filter: 1 if dist_mm within [min_range_mm, max_range_mm]
+    pub fn is_valid_return(dist_mm: int, min_mm: int, max_mm: int) -> int {
+        if (dist_mm >= min_mm && dist_mm <= max_mm) { return 1; }
+        return 0;
+    }
+}

@@ -1,0 +1,9 @@
+module Engine.Robotics.GripperForce {
+    pub fn clamp_grip_force(requested_n: int, is_fragile: int, fragile_max_n: int, rigid_max_n: int) -> int {
+        let lim: int = rigid_max_n;
+        if (is_fragile != 0) { lim = fragile_max_n; }
+        if (requested_n < 0) { return 0; }
+        if (requested_n > lim) { return lim; }
+        return requested_n;
+    }
+}

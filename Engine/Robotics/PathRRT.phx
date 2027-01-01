@@ -1,0 +1,14 @@
+module Engine.Robotics.PathRRT {
+    // Step extension along 1D axis clamped to max_step
+    pub fn steer_1d(from_pos: int, target_pos: int, max_step: int) -> int {
+        let d: int = target_pos - from_pos;
+        if (d > max_step) { return from_pos + max_step; }
+        if (d < -max_step) { return from_pos - max_step; }
+        return target_pos;
+    }
+
+    pub fn is_collision_free(dist_to_obs: int, robot_radius: int, safety_margin: int) -> int {
+        if (dist_to_obs >= robot_radius + safety_margin) { return 1; }
+        return 0;
+    }
+}

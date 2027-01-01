@@ -1,0 +1,14 @@
+module Engine.Robotics.BatteryBMS {
+    // State of Charge (SoC) permille: remaining_mah * 1000 / full_mah
+    pub fn soc_permille(remaining_mah: int, full_mah: int) -> int {
+        if (full_mah <= 0 || remaining_mah <= 0) { return 0; }
+        let s: int = (remaining_mah * 1000) / full_mah;
+        if (s > 1000) { return 1000; }
+        return s;
+    }
+
+    pub fn is_thermal_cutoff(temp_c: int, max_temp_c: int) -> int {
+        if (temp_c >= max_temp_c) { return 1; }
+        return 0;
+    }
+}

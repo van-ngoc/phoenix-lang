@@ -1,0 +1,12 @@
+module Engine.Robotics.ArmKinematics {
+    pub fn is_within_workspace(dist_mm: int, min_reach_mm: int, max_reach_mm: int) -> int {
+        if (dist_mm >= min_reach_mm && dist_mm <= max_reach_mm) { return 1; }
+        return 0;
+    }
+
+    pub fn clamp_joint_deg(deg: int, min_deg: int, max_deg: int) -> int {
+        if (deg < min_deg) { return min_deg; }
+        if (deg > max_deg) { return max_deg; }
+        return deg;
+    }
+}

@@ -1,0 +1,13 @@
+module Engine.Robotics.KalmanFilter1D {
+    // State update: pred + gain_pm * (meas - pred) / 1000
+    pub fn update_state(pred: int, meas: int, gain_pm: int) -> int {
+        return pred + (gain_pm * (meas - pred)) / 1000;
+    }
+
+    // Kalman gain permille = pred_var * 1000 / (pred_var + meas_var)
+    pub fn kalman_gain_pm(pred_var: int, meas_var: int) -> int {
+        let denom: int = pred_var + meas_var;
+        if (denom <= 0) { return 500; }
+        return (pred_var * 1000) / denom;
+    }
+}

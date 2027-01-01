@@ -1,0 +1,7 @@
+module Engine.Robotics.RobotWatchdog {
+    // SIL-2 safe-stop if command heartbeat timed out
+    pub fn is_safe_stop_required(last_cmd_ms: int, timeout_ms: int, now_ms: int) -> int {
+        if (now_ms >= last_cmd_ms + timeout_ms) { return 1; }
+        return 0;
+    }
+}

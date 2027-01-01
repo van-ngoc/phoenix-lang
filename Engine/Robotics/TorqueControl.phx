@@ -1,0 +1,7 @@
+module Engine.Robotics.TorqueControl {
+    pub fn clamp_torque_mnm(torque_mnm: int, max_torque_mnm: int) -> int {
+        if (torque_mnm > max_torque_mnm) { return max_torque_mnm; }
+        if (torque_mnm < -max_torque_mnm) { return -max_torque_mnm; }
+        return torque_mnm;
+    }
+}

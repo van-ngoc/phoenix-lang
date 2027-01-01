@@ -1,0 +1,6 @@
+module Engine.Robotics.PIDController {
+    // Integer PID output (gains in permille): (kp*err + ki*integral + kd*deriv) / 1000
+    pub fn compute_pid(err: int, integral_err: int, deriv_err: int, kp_pm: int, ki_pm: int, kd_pm: int) -> int {
+        return (kp_pm * err + ki_pm * integral_err + kd_pm * deriv_err) / 1000;
+    }
+}

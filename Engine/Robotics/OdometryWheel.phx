@@ -1,0 +1,7 @@
+module Engine.Robotics.OdometryWheel {
+    // Distance in mm = delta_ticks * wheel_circ_mm / ticks_per_rev
+    pub fn ticks_to_mm(delta_ticks: int, wheel_circ_mm: int, ticks_per_rev: int) -> int {
+        if (ticks_per_rev <= 0) { return 0; }
+        return (delta_ticks * wheel_circ_mm) / ticks_per_rev;
+    }
+}

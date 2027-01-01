@@ -1,0 +1,14 @@
+module Engine.Robotics.FleetTraffic {
+    // Emergency stop if distance <= stopping_dist_mm
+    pub fn needs_estop(obstacle_dist_mm: int, stopping_dist_mm: int) -> int {
+        if (obstacle_dist_mm <= stopping_dist_mm) { return 1; }
+        return 0;
+    }
+
+    // Intersection priority: higher priority_id (or lower robot_id on tie) goes first
+    pub fn has_right_of_way(prio_a: int, id_a: int, prio_b: int, id_b: int) -> int {
+        if (prio_a > prio_b) { return 1; }
+        if (prio_a == prio_b && id_a < id_b) { return 1; }
+        return 0;
+    }
+}
