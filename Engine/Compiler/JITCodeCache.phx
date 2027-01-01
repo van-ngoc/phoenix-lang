@@ -1,0 +1,8 @@
+module Engine.Compiler.JITCodeCache {
+    // Tier: 0=INTERP, 1=BASELINE_JIT, 2=OPT_JIT
+    pub fn select_jit_tier(call_count: int, baseline_thresh: int, opt_thresh: int) -> int {
+        if (call_count >= opt_thresh) { return 2; }
+        if (call_count >= baseline_thresh) { return 1; }
+        return 0;
+    }
+}

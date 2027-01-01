@@ -1,0 +1,8 @@
+module Engine.Compiler.InliningHeuristics {
+    // Inline if callee_ir_nodes <= max_inline_nodes (or hot_callsite && <= hot_limit)
+    pub fn should_inline(ir_nodes: int, max_nodes: int, is_hot: int, hot_max_nodes: int) -> int {
+        if (ir_nodes <= max_nodes) { return 1; }
+        if (is_hot != 0 && ir_nodes <= hot_max_nodes) { return 1; }
+        return 0;
+    }
+}

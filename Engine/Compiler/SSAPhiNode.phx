@@ -1,0 +1,12 @@
+module Engine.Compiler.SSAPhiNode {
+    // 1 if 2-input Phi(v0, v1) is trivial (v0 == v1)
+    pub fn is_trivial_phi2(v0: int, v1: int) -> int {
+        if (v0 == v1) { return 1; }
+        return 0;
+    }
+
+    pub fn select_phi_value(pred_idx: int, v0: int, v1: int) -> int {
+        if (pred_idx == 0) { return v0; }
+        return v1;
+    }
+}

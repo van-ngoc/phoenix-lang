@@ -1,0 +1,13 @@
+module Engine.Compiler.AutoVectorizer {
+    // Number of full SIMD vector iterations + scalar tail
+    pub fn vector_chunks(trip_count: int, simd_lanes: int) -> int {
+        if (trip_count <= 0 || simd_lanes <= 0) { return 0; }
+        return trip_count / simd_lanes;
+    }
+
+    pub fn is_ptr_aligned(addr: int, vec_bytes: int) -> int {
+        if (vec_bytes <= 0) { return 0; }
+        if ((addr % vec_bytes) == 0) { return 1; }
+        return 0;
+    }
+}

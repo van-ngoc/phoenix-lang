@@ -1,0 +1,10 @@
+module Engine.Compiler.ConstantFold {
+    // Fold binary op: 1=ADD, 2=SUB, 3=MUL, 4=DIV
+    pub fn fold_binop(op: int, lhs: int, rhs: int) -> int {
+        if (op == 1) { return lhs + rhs; }
+        if (op == 2) { return lhs - rhs; }
+        if (op == 3) { return lhs * rhs; }
+        if (op == 4 && rhs != 0) { return lhs / rhs; }
+        return 0;
+    }
+}

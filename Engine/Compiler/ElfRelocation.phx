@@ -1,0 +1,14 @@
+module Engine.Compiler.ElfRelocation {
+    // Align offset up to power-of-two boundary (e.g. 16 or 4096)
+    pub fn align_up(offset: int, align: int) -> int {
+        if (align <= 1) { return offset; }
+        let rem: int = offset % align;
+        if (rem == 0) { return offset; }
+        return offset + (align - rem);
+    }
+
+    // PC-relative rel32 displacement = target - (pc + insn_len)
+    pub fn rel_offset(target: int, pc: int, insn_len: int) -> int {
+        return target - (pc + insn_len);
+    }
+}

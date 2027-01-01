@@ -1,0 +1,7 @@
+module Engine.Compiler.EscapeAnalysis {
+    // Stack-allocate object iff escapes_fn == 0 && stored_in_global == 0
+    pub fn can_stack_allocate(escapes_fn: int, stored_in_global: int) -> int {
+        if (escapes_fn == 0 && stored_in_global == 0) { return 1; }
+        return 0;
+    }
+}

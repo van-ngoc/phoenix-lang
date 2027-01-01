@@ -1,0 +1,7 @@
+module Engine.Compiler.DeadCodeElim {
+    // Eliminate instruction iff has_side_effects == 0 && use_count == 0
+    pub fn is_dead_insn(has_side_effects: int, use_count: int) -> int {
+        if (has_side_effects == 0 && use_count <= 0) { return 1; }
+        return 0;
+    }
+}

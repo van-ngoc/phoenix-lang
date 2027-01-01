@@ -1,0 +1,9 @@
+module Engine.Compiler.LoopUnrolling {
+    // Unroll factor (1, 2, 4) keeping body_insns * factor <= max_unrolled_insns
+    pub fn select_unroll_factor(body_insns: int, trip_count: int, max_unrolled_insns: int) -> int {
+        if (body_insns <= 0 || trip_count < 2) { return 1; }
+        if (trip_count >= 4 && body_insns * 4 <= max_unrolled_insns) { return 4; }
+        if (body_insns * 2 <= max_unrolled_insns) { return 2; }
+        return 1;
+    }
+}

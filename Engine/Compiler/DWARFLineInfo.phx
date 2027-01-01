@@ -1,0 +1,7 @@
+module Engine.Compiler.DWARFLineInfo {
+    // Linear DWARF line table lookup for 2 entries: [pc0..pc1) -> line0, else line1
+    pub fn resolve_line(pc: int, pc0: int, line0: int, pc1: int, line1: int) -> int {
+        if (pc >= pc0 && pc < pc1) { return line0; }
+        return line1;
+    }
+}
