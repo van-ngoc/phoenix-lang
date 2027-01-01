@@ -1,0 +1,7 @@
+module Engine.Printing3D.StepLayerTime {
+    // Estimated total 3D print time in seconds from layer count, path length, speed, and overhead
+    pub fn print_time_sec(layers: int, path_mm_per_layer: int, speed_mm_s: int, layer_overhead_s: int) -> int {
+        if (layers <= 0 || path_mm_per_layer <= 0 || speed_mm_s <= 0 || layer_overhead_s < 0) { return 0; }
+        return layers * ((path_mm_per_layer / speed_mm_s) + layer_overhead_s);
+    }
+}

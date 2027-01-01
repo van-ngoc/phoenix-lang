@@ -1,0 +1,7 @@
+module Engine.Printing3D.ExtrusionFlowRate {
+    // Volumetric extrusion flow rate in 0.01 mm3/s (800 = 8.00 mm3/s)
+    pub fn flow_mm3_s_x100(line_w_um: int, layer_h_um: int, speed_mm_s: int) -> int {
+        if (line_w_um <= 0 || layer_h_um <= 0 || speed_mm_s <= 0) { return 0; }
+        return (line_w_um * layer_h_um * speed_mm_s) / 10000;
+    }
+}

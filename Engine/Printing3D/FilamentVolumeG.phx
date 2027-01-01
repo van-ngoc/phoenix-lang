@@ -1,0 +1,9 @@
+module Engine.Printing3D.FilamentVolumeG {
+    // Filament mass in milligrams (mg) from length (mm), diameter (um), and density (mg/cm3)
+    pub fn filament_mass_mg(len_mm: int, diam_um: int, density_mg_cm3: int) -> int {
+        if (len_mm <= 0 || diam_um <= 0 || density_mg_cm3 <= 0) { return 0; }
+        let d10: int = diam_um / 10;
+        let area_scaled: int = (31416 * d10 * d10) / 40000;
+        return (area_scaled * len_mm * density_mg_cm3) / 10000000;
+    }
+}

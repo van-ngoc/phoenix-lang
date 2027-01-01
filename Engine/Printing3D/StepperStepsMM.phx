@@ -1,0 +1,13 @@
+module Engine.Printing3D.StepperStepsMM {
+    // Steps per mm for timing-belt driven axis
+    pub fn belt_steps_per_mm(motor_steps: int, microsteps: int, pitch_mm: int, teeth: int) -> int {
+        if (motor_steps <= 0 || microsteps <= 0 || pitch_mm <= 0 || teeth <= 0) { return 0; }
+        return (motor_steps * microsteps) / (pitch_mm * teeth);
+    }
+
+    // Steps per mm for leadscrew driven axis
+    pub fn leadscrew_steps_per_mm(motor_steps: int, microsteps: int, lead_mm: int) -> int {
+        if (motor_steps <= 0 || microsteps <= 0 || lead_mm <= 0) { return 0; }
+        return (motor_steps * microsteps) / lead_mm;
+    }
+}
