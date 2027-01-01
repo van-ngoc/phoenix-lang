@@ -1,0 +1,23 @@
+module Engine.FinTechPay.LuhnCardCheck {
+    // Luhn doubled digit reduction
+    pub fn luhn_double_digit(d: int) -> int {
+        let dbl: int = d * 2;
+        if (dbl > 9) {
+            return dbl - 9;
+        }
+        return dbl;
+    }
+
+    // Luhn check digit from partial sum
+    pub fn luhn_check_digit(sum_without_check: int) -> int {
+        return (10 - (sum_without_check % 10)) % 10;
+    }
+
+    // ISO/IEC 7812 PAN length check [13..19]
+    pub fn is_valid_pan_len(len: int) -> int {
+        if (len >= 13 && len <= 19) {
+            return 1;
+        }
+        return 0;
+    }
+}

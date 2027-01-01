@@ -1,0 +1,15 @@
+module Engine.FinTechPay.SettlementNet {
+    // Multilateral net settlement position
+    pub fn net_position(receivable: int, payable: int) -> int {
+        return receivable - payable;
+    }
+
+    // Collateral sufficiency check after haircut (in permille)
+    pub fn is_collateral_sufficient(collateral: int, net_debit: int, haircut_pm: int) -> int {
+        let effective: int = (collateral * (1000 - haircut_pm)) / 1000;
+        if (effective >= net_debit) {
+            return 1;
+        }
+        return 0;
+    }
+}

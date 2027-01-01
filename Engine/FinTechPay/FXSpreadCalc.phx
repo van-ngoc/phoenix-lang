@@ -1,0 +1,18 @@
+module Engine.FinTechPay.FXSpreadCalc {
+    // Bid-ask spread in basis points (10000 bps = 100%)
+    pub fn spread_bps(ask_pm: int, bid_pm: int) -> int {
+        if (ask_pm <= 0 || ask_pm <= bid_pm) {
+            return 0;
+        }
+        return ((ask_pm - bid_pm) * 10000) / ask_pm;
+    }
+
+    // Net currency conversion in cents after FX fee (bps)
+    pub fn convert_net_cents(amount_cents: int, rate_pm: int, fee_bps: int) -> int {
+        if (amount_cents <= 0 || rate_pm <= 0) {
+            return 0;
+        }
+        let gross: int = (amount_cents * rate_pm) / 1000;
+        return gross - ((gross * fee_bps) / 10000);
+    }
+}

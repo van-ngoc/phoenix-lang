@@ -1,0 +1,14 @@
+module Engine.FinTechPay.IBANMod97 {
+    // ISO 7064 Mod 97-10 IBAN validation
+    pub fn is_valid_mod97(iban_num: int) -> int {
+        if ((iban_num % 97) == 1) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Compute 2-digit IBAN check digits: 98 - (bban_shifted mod 97)
+    pub fn compute_check_digits(bban_shifted: int) -> int {
+        return 98 - (bban_shifted % 97);
+    }
+}
