@@ -1,0 +1,16 @@
+module Engine.Videos.ProxyWorkflow {
+    pub fn proxy_dim(master_dim: int, divisor: int) -> int {
+        if (master_dim <= 0 || divisor <= 0) { return 0; }
+        let d: int = master_dim / divisor;
+        // Align to even pixel dimension for YUV420
+        return d - (d % 2);
+    }
+
+    // 1=use proxy (editing preview), 0=use master (final export)
+    pub fn should_use_proxy(is_exporting: int, proxy_ready: int) -> int {
+        if (is_exporting == 0 && proxy_ready != 0) {
+            return 1;
+        }
+        return 0;
+    }
+}

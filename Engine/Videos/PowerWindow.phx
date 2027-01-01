@@ -1,0 +1,11 @@
+module Engine.Videos.PowerWindow {
+    // Elliptical power window mask in permille (0..1000) with softness
+    pub fn ellipse_mask_pm(dx: int, dy: int, rx: int, ry: int) -> int {
+        if (rx <= 0 || ry <= 0) { return 0; }
+        let nx_pm: int = (dx * 1000) / rx;
+        let ny_pm: int = (dy * 1000) / ry;
+        let r2: int = (nx_pm * nx_pm + ny_pm * ny_pm) / 1000;
+        if (r2 >= 1000) { return 0; }
+        return 1000 - r2;
+    }
+}

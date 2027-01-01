@@ -1,0 +1,13 @@
+module Engine.Videos.PictureInPicture {
+    // Action safe margin = 5% (50 permille), Title safe = 10% (100 permille)
+    pub fn safe_margin_px(dim: int, margin_permille: int) -> int {
+        return (dim * margin_permille) / 1000;
+    }
+
+    // Bottom-right PiP X coordinate inside safe margin
+    pub fn pip_bottom_right_x(canvas_w: int, pip_w: int, margin_px: int) -> int {
+        let x: int = canvas_w - pip_w - margin_px;
+        if (x < 0) { return 0; }
+        return x;
+    }
+}

@@ -1,0 +1,18 @@
+module Engine.Videos.RenderFarm {
+    // Number of render chunks for total_frames and frames_per_chunk
+    pub fn job_chunk_count(total_frames: int, frames_per_chunk: int) -> int {
+        if (total_frames <= 0 || frames_per_chunk <= 0) { return 0; }
+        return (total_frames + frames_per_chunk - 1) / frames_per_chunk;
+    }
+
+    // Remaining frames on farm
+    pub fn remaining_frames(total_frames: int, completed_frames: int) -> int {
+        if (completed_frames >= total_frames) { return 0; }
+        return total_frames - completed_frames;
+    }
+
+    pub fn should_reassign_chunk(heartbeat_age_sec: int, worker_timeout_sec: int) -> int {
+        if (heartbeat_age_sec >= worker_timeout_sec) { return 1; }
+        return 0;
+    }
+}

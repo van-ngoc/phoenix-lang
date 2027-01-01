@@ -1,0 +1,15 @@
+module Engine.Videos.RelightingVideo {
+    // Diffuse Lambertian dot product (scaled 0..1000) clamped >= 0
+    pub fn lambert_diffuse_pm(nx: int, ny: int, nz: int, lx: int, ly: int, lz: int) -> int {
+        let dot: int = (nx * lx + ny * ly + nz * lz) / 1000;
+        if (dot < 0) { return 0; }
+        if (dot > 1000) { return 1000; }
+        return dot;
+    }
+
+    // Inverse-square attenuation permille: 1000 / (1 + dist_m^2)
+    pub fn distance_attenuation_pm(dist_m: int) -> int {
+        let d2: int = dist_m * dist_m;
+        return 1000 / (1 + d2);
+    }
+}

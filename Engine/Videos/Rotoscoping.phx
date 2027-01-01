@@ -1,0 +1,13 @@
+module Engine.Videos.Rotoscoping {
+    // Interpolate mask vertex coordinate between keyframes at t_permille
+    pub fn interp_vertex(v0: int, v1: int, t_permille: int) -> int {
+        return v0 + ((v1 - v0) * t_permille) / 1000;
+    }
+
+    // Feather / expand mask radius clamped >= 0
+    pub fn adjust_edge_px(radius: int, delta_px: int) -> int {
+        let r: int = radius + delta_px;
+        if (r < 0) { return 0; }
+        return r;
+    }
+}

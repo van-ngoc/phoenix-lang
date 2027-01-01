@@ -1,0 +1,16 @@
+module Engine.Videos.ReviewAnnotation {
+    // Shot approval statuses: 0=WIP, 1=NEEDS_REVIEW, 2=APPROVED, 3=REJECTED
+    pub fn is_shot_final_approved(status: int, unresolved_notes: int) -> int {
+        if (status == 2 && unresolved_notes == 0) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn is_note_at_frame(note_frame: int, current_frame: int, tolerance_frames: int) -> int {
+        let d: int = current_frame - note_frame;
+        if (d < 0) { d = -d; }
+        if (d <= tolerance_frames) { return 1; }
+        return 0;
+    }
+}

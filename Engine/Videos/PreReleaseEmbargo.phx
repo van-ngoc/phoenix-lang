@@ -1,0 +1,14 @@
+module Engine.Videos.PreReleaseEmbargo {
+    // 1 if release date reached, 0 if still under embargo
+    pub fn is_embargo_lifted(now_ts: int, release_ts: int) -> int {
+        if (now_ts >= release_ts) { return 1; }
+        return 0;
+    }
+
+    // Pre-release screener requires forensic watermark
+    pub fn can_stream_screener(now_ts: int, release_ts: int, has_watermark: int) -> int {
+        if (now_ts >= release_ts) { return 1; }
+        if (has_watermark != 0) { return 1; }
+        return 0;
+    }
+}

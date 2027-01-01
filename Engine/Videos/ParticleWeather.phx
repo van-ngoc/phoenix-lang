@@ -1,0 +1,12 @@
+module Engine.Videos.ParticleWeather {
+    // Rain/snow streak length in px proportional to speed and shutter_angle_deg
+    pub fn streak_length_px(fall_speed_px_per_frame: int, shutter_angle_deg: int) -> int {
+        if (fall_speed_px_per_frame <= 0 || shutter_angle_deg <= 0) { return 0; }
+        return (fall_speed_px_per_frame * shutter_angle_deg) / 360;
+    }
+
+    pub fn layer_particle_count(base_count: int, depth_layer: int) -> int {
+        if (depth_layer <= 0) { return base_count; }
+        return base_count * (depth_layer + 1);
+    }
+}
