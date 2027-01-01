@@ -1,0 +1,17 @@
+module Engine.MiningGeo.OverburdenStress {
+    // Lithostatic vertical stress in kPa: sigma_v = rho * g * depth
+    pub fn vertical_stress_kpa(density_kg_m3: int, depth_m: int) -> int {
+        if (density_kg_m3 <= 0 || depth_m <= 0) {
+            return 0;
+        }
+        return (density_kg_m3 * 981 * depth_m) / 100000;
+    }
+
+    // Terzaghi effective stress in kPa
+    pub fn effective_stress_kpa(total_kpa: int, pore_kpa: int) -> int {
+        if (total_kpa <= pore_kpa) {
+            return 0;
+        }
+        return total_kpa - pore_kpa;
+    }
+}

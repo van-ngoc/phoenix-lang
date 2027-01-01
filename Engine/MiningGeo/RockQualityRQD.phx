@@ -1,0 +1,22 @@
+module Engine.MiningGeo.RockQualityRQD {
+    // Rock Quality Designation (RQD) percentage [0..100]
+    pub fn rqd_percent(sum_core_gt10cm_mm: int, total_run_mm: int) -> int {
+        if (total_run_mm <= 0 || sum_core_gt10cm_mm <= 0) {
+            return 0;
+        }
+        let pct: int = (sum_core_gt10cm_mm * 100) / total_run_mm;
+        if (pct > 100) {
+            return 100;
+        }
+        return pct;
+    }
+
+    // Deere rock mass quality class: 0=very poor, 1=poor, 2=fair, 3=good, 4=excellent
+    pub fn rock_class(rqd_pct: int) -> int {
+        if (rqd_pct < 25) { return 0; }
+        if (rqd_pct < 50) { return 1; }
+        if (rqd_pct < 75) { return 2; }
+        if (rqd_pct < 90) { return 3; }
+        return 4;
+    }
+}

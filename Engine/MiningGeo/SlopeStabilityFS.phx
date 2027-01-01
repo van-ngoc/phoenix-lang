@@ -1,0 +1,17 @@
+module Engine.MiningGeo.SlopeStabilityFS {
+    // Slope Factor of Safety in permille (1500 = FS 1.5)
+    pub fn factor_of_safety_pm(resisting_kn: int, driving_kn: int) -> int {
+        if (driving_kn <= 0 || resisting_kn <= 0) {
+            return 0;
+        }
+        return (resisting_kn * 1000) / driving_kn;
+    }
+
+    // Slope stability threshold check
+    pub fn is_slope_stable(fs_pm: int, min_fs_pm: int) -> int {
+        if (fs_pm >= min_fs_pm) {
+            return 1;
+        }
+        return 0;
+    }
+}

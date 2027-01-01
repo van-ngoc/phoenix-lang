@@ -1,0 +1,17 @@
+module Engine.MiningGeo.DrillMudPressure {
+    // Drilling mud hydrostatic pressure in kPa from specific gravity (permille) and TVD (m)
+    pub fn hydrostatic_kpa(mud_sg_pm: int, tvd_m: int) -> int {
+        if (mud_sg_pm <= 0 || tvd_m <= 0) {
+            return 0;
+        }
+        return (mud_sg_pm * 981 * tvd_m) / 100000;
+    }
+
+    // Safe drilling mud window: pore_kpa <= mud_kpa <= frac_kpa
+    pub fn is_in_mud_window(mud_kpa: int, pore_kpa: int, frac_kpa: int) -> int {
+        if (mud_kpa >= pore_kpa && mud_kpa <= frac_kpa) {
+            return 1;
+        }
+        return 0;
+    }
+}
