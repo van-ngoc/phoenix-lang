@@ -1,0 +1,11 @@
+module Engine.HospitalityHotel.OverbookingGuard {
+    // Maximum bookings allowed given expected no-show rate (bps) and overbooking cap (%)
+    pub fn max_bookings_allowed(total_rooms: int, noshow_bps: int, safety_cap_pct: int) -> int {
+        if (total_rooms <= 0) { return 0; }
+        if (noshow_bps <= 0 || safety_cap_pct <= 0) { return total_rooms; }
+        let extra: int = (total_rooms * noshow_bps) / 10000;
+        let max_extra: int = (total_rooms * safety_cap_pct) / 100;
+        if (extra > max_extra) { extra = max_extra; }
+        return total_rooms + extra;
+    }
+}

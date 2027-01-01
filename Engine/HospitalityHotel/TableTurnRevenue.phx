@@ -1,0 +1,7 @@
+module Engine.HospitalityHotel.TableTurnRevenue {
+    // Restaurant Revenue Per Available Seat Hour (RevPASH) in cents
+    pub fn revpash_cents(revenue_cents: int, seats: int, open_hours: int) -> int {
+        if (revenue_cents <= 0 || seats <= 0 || open_hours <= 0) { return 0; }
+        return revenue_cents / (seats * open_hours);
+    }
+}

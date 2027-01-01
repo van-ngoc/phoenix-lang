@@ -1,0 +1,13 @@
+module Engine.HospitalityHotel.RevPAROccupancy {
+    // Hotel occupancy rate in basis points (bps)
+    pub fn occupancy_bps(rooms_sold: int, rooms_avail: int) -> int {
+        if (rooms_sold <= 0 || rooms_avail <= 0) { return 0; }
+        return (rooms_sold * 10000) / rooms_avail;
+    }
+
+    // Revenue Per Available Room (RevPAR) in cents
+    pub fn revpar_cents(room_rev_cents: int, rooms_avail: int) -> int {
+        if (room_rev_cents <= 0 || rooms_avail <= 0) { return 0; }
+        return room_rev_cents / rooms_avail;
+    }
+}

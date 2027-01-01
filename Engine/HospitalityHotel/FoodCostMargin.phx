@@ -1,0 +1,13 @@
+module Engine.HospitalityHotel.FoodCostMargin {
+    // Food cost percentage in basis points (bps)
+    pub fn food_cost_bps(ingredient_cost_cents: int, menu_price_cents: int) -> int {
+        if (ingredient_cost_cents <= 0 || menu_price_cents <= 0) { return 0; }
+        return (ingredient_cost_cents * 10000) / menu_price_cents;
+    }
+
+    // Target menu price in cents for desired food cost percentage (bps)
+    pub fn target_menu_price_cents(ingredient_cost_cents: int, target_fc_bps: int) -> int {
+        if (ingredient_cost_cents <= 0 || target_fc_bps <= 0) { return 0; }
+        return (ingredient_cost_cents * 10000) / target_fc_bps;
+    }
+}
