@@ -1,0 +1,50 @@
+// Moteur d'affichage (Engine.Display) : primitifs écran, ratio, DPI, centrage et rafraîchissement.
+module Engine.Display {
+    pub fn width() -> int { return win_w(); }
+    pub fn height() -> int { return win_h(); }
+    pub fn clear(argb : int) -> int { return win_clear(argb); }
+    pub fn rect(x : int, y : int, w : int, h : int, argb : int) -> int { return win_rect(x, y, w, h, argb); }
+    pub fn rounded_rect(x : int, y : int, w : int, h : int, radius : int, argb : int) -> int { return win_rounded_rect(x, y, w, h, radius, argb); }
+    pub fn gradient_rect(x : int, y : int, w : int, h : int, c1 : int, c2 : int, vertical : int) -> int { return win_gradient_rect(x, y, w, h, c1, c2, vertical); }
+    pub fn shadow_rect(x : int, y : int, w : int, h : int, radius : int, blur_px : int, argb : int) -> int { return win_shadow_rect(x, y, w, h, radius, blur_px, argb); }
+    pub fn circle(cx : int, cy : int, radius : int, argb : int) -> int { return win_circle(cx, cy, radius, argb); }
+    pub fn line(x1 : int, y1 : int, x2 : int, y2 : int, thickness : int, argb : int) -> int { return win_line(x1, y1, x2, y2, thickness, argb); }
+    pub fn ring(cx : int, cy : int, radius : int, thickness : int, argb : int) -> int { return win_ring(cx, cy, radius, thickness, argb); }
+    pub fn time_ms() -> int { return win_time_ms(); }
+    pub fn set_cursor(cursor_kind : int) -> int { return win_set_cursor(cursor_kind); }
+    pub fn pop_key() -> int { return win_pop_key(); }
+    pub fn text_width(msg : str, scale : int) -> int { return win_text_width(msg, scale); }
+    pub fn clip_push(x : int, y : int, w : int, h : int) -> int { return win_clip_push(x, y, w, h); }
+    pub fn clip_pop() -> int { return win_clip_pop(); }
+    pub fn scroll_y() -> int { return win_scroll_y(); }
+    pub fn text(x : int, y : int, msg : str, argb : int, scale : int) -> int { return win_text(x, y, msg, argb, scale); }
+    pub fn present() -> int { return win_present(); }
+    pub fn poll() -> int { return win_poll_events(); }
+
+    pub fn aspect_ratio_milli(w : int, h : int) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        return (w * 1000) / h;
+    }
+
+    pub fn scale_px(px : int, dpi_pct : int) -> int {
+        if (px <= 0 || dpi_pct <= 0) { return 0; }
+        return (px * dpi_pct) / 100;
+    }
+
+    pub fn center_x(obj_w : int) -> int {
+        let w = win_w();
+        if (w <= obj_w) { return 0; }
+        return (w - obj_w) / 2;
+    }
+
+    pub fn center_y(obj_h : int) -> int {
+        let h = win_h();
+        if (h <= obj_h) { return 0; }
+        return (h - obj_h) / 2;
+    }
+
+    pub fn is_hidpi(w : int, h : int) -> int {
+        if (w >= 2560 || h >= 1440) { return 1; }
+        return 0;
+    }
+}
