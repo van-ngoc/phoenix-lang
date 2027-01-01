@@ -1,0 +1,30 @@
+module Engine.Backend.WAF {
+    // Action: 0=ALLOW, 1=CHALLENGE, 2=BLOCK
+    pub fn evaluate_anomaly(anomaly_score: int, challenge_threshold: int, block_threshold: int) -> int {
+        if (anomaly_score >= block_threshold) {
+            return 2;
+        }
+        if (anomaly_score >= challenge_threshold) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Accumulate rule weights if rule triggered
+    pub fn add_rule_score(current_score: int, triggered: int, weight: int) -> int {
+        if (triggered != 0) {
+            return current_score + weight;
+        }
+        return current_score;
+    }
+
+    pub fn is_ip_blocked(ip_blocked_flag: int, allowlisted: int) -> int {
+        if (allowlisted != 0) {
+            return 0;
+        }
+        if (ip_blocked_flag != 0) {
+            return 1;
+        }
+        return 0;
+    }
+}

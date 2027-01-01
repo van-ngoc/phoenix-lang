@@ -1,0 +1,40 @@
+module Engine.Backend.VectorDB {
+    // Clamp HNSW efSearch >= top_k
+    pub fn resolve_ef_search(requested_ef: int, top_k: int, max_ef: int) -> int {
+        let ef: int = requested_ef;
+        if (ef < top_k) {
+            ef = top_k;
+        }
+        if (ef > max_ef) {
+            ef = max_ef;
+        }
+        return ef;
+    }
+
+    // IVF nprobe clamped to total_lists
+    pub fn clamp_nprobe(nprobe: int, total_lists: int) -> int {
+        if (nprobe <= 0) {
+            return 1;
+        }
+        if (nprobe > total_lists) {
+            return total_lists;
+        }
+        return nprobe;
+    }
+
+    // Distance filter (e.g. L2 distance <= max_dist_milli)
+    pub fn passes_distance(dist_milli: int, max_dist_milli: int) -> int {
+        if (dist_milli <= max_dist_milli) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Estimate index bytes: num_vectors * dims * bytes_per_scalar
+    pub fn index_memory_bytes(num_vectors: int, dims: int, bytes_per_scalar: int) -> int {
+        if (num_vectors <= 0 || dims <= 0 || bytes_per_scalar <= 0) {
+            return 0;
+        }
+        return num_vectors * dims * bytes_per_scalar;
+    }
+}
