@@ -1,0 +1,46 @@
+module Engine.Backend.APIGateway {
+    // API version support check: min_v <= req_v <= max_v
+    pub fn is_version_supported(req_version: int, min_version: int, max_version: int) -> int {
+        if (req_version >= min_version && req_version <= max_version) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Effective timeout clamped to gateway max
+    pub fn resolve_timeout_ms(route_timeout_ms: int, global_max_ms: int) -> int {
+        if (route_timeout_ms <= 0) {
+            return global_max_ms;
+        }
+        if (route_timeout_ms > global_max_ms) {
+            return global_max_ms;
+        }
+        return route_timeout_ms;
+    }
+
+    // Canary routing: 1=canary, 0=primary (canary_percent in 0..100)
+    pub fn route_canary(request_hash: int, canary_percent: int) -> int {
+        if (canary_percent <= 0) {
+            return 0;
+        }
+        if (canary_percent >= 100) {
+            return 1;
+        }
+        let h: int = request_hash;
+        if (h < 0) {
+            h = -h;
+        }
+        if ((h % 100) < canary_percent) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Deprecation header needed if version < current_version
+    pub fn is_deprecated_version(req_version: int, current_version: int) -> int {
+        if (req_version < current_version) {
+            return 1;
+        }
+        return 0;
+    }
+}

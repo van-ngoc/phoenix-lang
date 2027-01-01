@@ -1,0 +1,47 @@
+// Agent DevOps / Déploiement (Engine.AgentDevOpsDeploy) : build de production, perf gate, canary, healthcheck et rollback.
+module Engine.AgentDevOpsDeploy {
+    pub fn target_bare_metal() -> int { return 1; }
+    pub fn target_container_k8s() -> int { return 2; }
+    pub fn target_serverless() -> int { return 3; }
+    pub fn target_edge() -> int { return 4; }
+
+    pub fn strategy_rolling() -> int { return 1; }
+    pub fn strategy_blue_green() -> int { return 2; }
+    pub fn strategy_canary() -> int { return 3; }
+
+    pub fn prod_build_passed(compile_errors : int, bundle_kb : int, max_bundle_kb : int, artifact_signed : int) -> int {
+        if (compile_errors != 0 || artifact_signed == 0) { return 0; }
+        if (bundle_kb <= 0 || max_bundle_kb <= 0 || bundle_kb > max_bundle_kb) { return 0; }
+        return 1;
+    }
+
+    pub fn perf_gate_passed(p95_ms : int, max_p95_ms : int, rps : int, min_rps : int, mem_mb : int, max_mem_mb : int) -> int {
+        if (p95_ms <= 0 || max_p95_ms <= 0 || p95_ms > max_p95_ms) { return 0; }
+        if (rps < min_rps || min_rps <= 0) { return 0; }
+        if (mem_mb <= 0 || max_mem_mb <= 0 || mem_mb > max_mem_mb) { return 0; }
+        return 1;
+    }
+
+    pub fn can_deploy(build_ok : int, qa_ok : int, perf_ok : int, env_ready : int) -> int {
+        if (build_ok == 0 || qa_ok == 0 || perf_ok == 0 || env_ready == 0) { return 0; }
+        return 1;
+    }
+
+    pub fn canary_promote_ok(error_rate_milli : int, max_error_milli : int, soak_sec : int, min_soak_sec : int) -> int {
+        if (error_rate_milli < 0 || max_error_milli < 0 || error_rate_milli > max_error_milli) { return 0; }
+        if (soak_sec < min_soak_sec || min_soak_sec <= 0) { return 0; }
+        return 1;
+    }
+
+    pub fn rollback_needed(health_fail_count : int, max_health_fails : int, error_rate_milli : int, max_error_milli : int) -> int {
+        if (max_health_fails > 0 && health_fail_count >= max_health_fails) { return 1; }
+        if (max_error_milli >= 0 && error_rate_milli > max_error_milli) { return 1; }
+        return 0;
+    }
+
+    pub fn deploy_progress_milli(healthy_replicas : int, desired_replicas : int) -> int {
+        if (desired_replicas <= 0 || healthy_replicas <= 0) { return 0; }
+        if (healthy_replicas >= desired_replicas) { return 1000; }
+        return (healthy_replicas * 1000) / desired_replicas;
+    }
+}
