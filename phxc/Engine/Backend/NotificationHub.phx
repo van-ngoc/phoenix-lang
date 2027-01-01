@@ -1,0 +1,28 @@
+module Engine.Backend.NotificationHub {
+    // Quiet hours check (e.g. 22..7 wraps midnight)
+    pub fn is_quiet_hour(hour_0_23: int, quiet_start: int, quiet_end: int) -> int {
+        if (quiet_start <= quiet_end) {
+            if (hour_0_23 >= quiet_start && hour_0_23 < quiet_end) {
+                return 1;
+            }
+            return 0;
+        }
+        if (hour_0_23 >= quiet_start || hour_0_23 < quiet_end) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn can_send_notification(opted_in: int, is_quiet: int, is_urgent: int, sent_last_hour: int, max_per_hour: int) -> int {
+        if (opted_in == 0) {
+            return 0;
+        }
+        if (is_quiet != 0 && is_urgent == 0) {
+            return 0;
+        }
+        if (sent_last_hour >= max_per_hour && is_urgent == 0) {
+            return 0;
+        }
+        return 1;
+    }
+}

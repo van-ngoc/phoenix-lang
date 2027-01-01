@@ -1,0 +1,61 @@
+// Moteur Parallel-Sync (Engine.ParallelSync) : barrières, sémaphores, RWLock, fan-in, anti-deadlock et CAS backoff.
+module Engine.ParallelSync {
+    pub fn sync_barrier() -> int { return 1; }
+    pub fn sync_mutex() -> int { return 2; }
+    pub fn sync_rwlock() -> int { return 3; }
+    pub fn sync_semaphore() -> int { return 4; }
+
+    pub fn barrier_released(arrived_count : int, total_parties : int) -> int {
+        if (total_parties <= 0 || arrived_count < total_parties) { return 0; }
+        return 1;
+    }
+
+    pub fn semaphore_can_acquire(permits_avail : int, requested : int) -> int {
+        if (permits_avail <= 0 || requested <= 0 || requested > permits_avail) { return 0; }
+        return 1;
+    }
+
+    pub fn rwlock_can_read(writers_active : int, writers_waiting : int) -> int {
+        if (writers_active != 0 || writers_waiting != 0) { return 0; }
+        return 1;
+    }
+
+    pub fn rwlock_can_write(readers_active : int, writers_active : int) -> int {
+        if (readers_active != 0 || writers_active != 0) { return 0; }
+        return 1;
+    }
+
+    pub fn fan_in_complete(done_workers : int, failed_workers : int, total_workers : int, fail_fast : int) -> int {
+        if (total_workers <= 0) { return 1; }
+        if (fail_fast != 0 && failed_workers > 0) { return 1; }
+        if (done_workers + failed_workers >= total_workers) { return 1; }
+        return 0;
+    }
+
+    pub fn lock_order_valid(held_lock_rank : int, next_lock_rank : int) -> int {
+        if (next_lock_rank <= held_lock_rank) { return 0; }
+        return 1;
+    }
+
+    pub fn cas_backoff_us(retries : int, base_us : int, max_us : int) -> int {
+        if (base_us <= 0 || max_us <= 0) { return 0; }
+        if (retries <= 0) {
+            if (base_us > max_us) { return max_us; }
+            return base_us;
+        }
+        let d = base_us;
+        let i = 0;
+        while (i < retries && d < max_us) {
+            d = d * 2;
+            i = i + 1;
+        }
+        if (d > max_us) { return max_us; }
+        return d;
+    }
+
+    pub fn parallel_sync_overhead_milli(sync_us : int, compute_us : int) -> int {
+        if (sync_us <= 0) { return 0; }
+        if (compute_us <= 0) { return 1000; }
+        return (sync_us * 1000) / (sync_us + compute_us);
+    }
+}

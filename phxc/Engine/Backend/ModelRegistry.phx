@@ -1,0 +1,25 @@
+module Engine.Backend.ModelRegistry {
+    // Stages: 0=DEV, 1=STAGING, 2=PRODUCTION, 3=ARCHIVED
+    pub fn can_promote(current_stage: int, target_stage: int, eval_passed: int) -> int {
+        if (eval_passed == 0) {
+            return 0;
+        }
+        if (target_stage == current_stage + 1 && target_stage <= 3) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Shadow traffic mirror decision (1 if shadow copy should run)
+    pub fn should_shadow_mirror(req_hash: int, shadow_percent: int) -> int {
+        if (shadow_percent <= 0) {
+            return 0;
+        }
+        let h: int = req_hash;
+        if (h < 0) { h = -h; }
+        if ((h % 100) < shadow_percent) {
+            return 1;
+        }
+        return 0;
+    }
+}

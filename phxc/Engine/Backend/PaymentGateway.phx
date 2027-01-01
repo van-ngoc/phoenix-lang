@@ -1,0 +1,27 @@
+module Engine.Backend.PaymentGateway {
+    // States: 0=INIT, 1=AUTHORIZED, 2=CAPTURED, 3=REFUNDED, 4=VOIDED
+    pub fn can_capture(state: int, amount_cents: int, authorized_cents: int) -> int {
+        if (state == 1 && amount_cents > 0 && amount_cents <= authorized_cents) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn can_refund(state: int, refund_cents: int, captured_cents: int, already_refunded_cents: int) -> int {
+        if (state != 2) {
+            return 0;
+        }
+        if (refund_cents <= 0 || already_refunded_cents + refund_cents > captured_cents) {
+            return 0;
+        }
+        return 1;
+    }
+
+    // Fee calculation: (amount_cents * bps / 10000) + fixed_fee_cents
+    pub fn processing_fee_cents(amount_cents: int, fee_bps: int, fixed_fee_cents: int) -> int {
+        if (amount_cents <= 0) {
+            return 0;
+        }
+        return (amount_cents * fee_bps) / 10000 + fixed_fee_cents;
+    }
+}

@@ -1,0 +1,46 @@
+module Engine.Backend.Metrics {
+    // Error rate in permille (0..1000)
+    pub fn error_rate_permille(errors: int, total: int) -> int {
+        if (total <= 0) {
+            return 0;
+        }
+        return (errors * 1000) / total;
+    }
+
+    // Requests per second (rounded down)
+    pub fn rps(requests: int, window_sec: int) -> int {
+        if (window_sec <= 0) {
+            return 0;
+        }
+        return requests / window_sec;
+    }
+
+    // Exponentially weighted moving average (alpha in permille 0..1000)
+    pub fn ewma(prev_val: int, sample: int, alpha_permille: int) -> int {
+        let a: int = alpha_permille;
+        if (a < 0) {
+            a = 0;
+        }
+        if (a > 1000) {
+            a = 1000;
+        }
+        return (a * sample + (1000 - a) * prev_val) / 1000;
+    }
+
+    // Histogram bucket index for latency_ms using power-of-two bounds (10, 20, 40, 80, ...)
+    pub fn latency_bucket(latency_ms: int, base_ms: int, max_buckets: int) -> int {
+        if (latency_ms <= base_ms) {
+            return 0;
+        }
+        let bound: int = base_ms;
+        let idx: int = 0;
+        while (idx < max_buckets - 1) {
+            if (latency_ms <= bound) {
+                return idx;
+            }
+            bound = bound * 2;
+            idx = idx + 1;
+        }
+        return max_buckets - 1;
+    }
+}

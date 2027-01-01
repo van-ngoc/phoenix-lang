@@ -1,0 +1,23 @@
+module Engine.Backend.LSMTree {
+    pub fn should_flush_memtable(memtable_bytes: int, max_memtable_bytes: int) -> int {
+        if (memtable_bytes >= max_memtable_bytes) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn should_compact_level(sst_count: int, max_sst_for_level: int) -> int {
+        if (sst_count >= max_sst_for_level) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Write amplification permille: disk_written_bytes * 1000 / user_written_bytes
+    pub fn write_amp_permille(disk_bytes: int, user_bytes: int) -> int {
+        if (user_bytes <= 0) {
+            return 0;
+        }
+        return (disk_bytes * 1000) / user_bytes;
+    }
+}

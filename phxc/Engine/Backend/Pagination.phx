@@ -1,0 +1,32 @@
+module Engine.Backend.Pagination {
+    pub fn clamp_limit(requested_limit: int, default_limit: int, max_limit: int) -> int {
+        if (requested_limit <= 0) {
+            return default_limit;
+        }
+        if (requested_limit > max_limit) {
+            return max_limit;
+        }
+        return requested_limit;
+    }
+
+    pub fn offset_for_page(page_1_indexed: int, page_size: int) -> int {
+        if (page_1_indexed <= 1 || page_size <= 0) {
+            return 0;
+        }
+        return (page_1_indexed - 1) * page_size;
+    }
+
+    pub fn total_pages(total_items: int, page_size: int) -> int {
+        if (total_items <= 0 || page_size <= 0) {
+            return 0;
+        }
+        return (total_items + page_size - 1) / page_size;
+    }
+
+    pub fn has_next(offset: int, page_size: int, total_items: int) -> int {
+        if (offset + page_size < total_items) {
+            return 1;
+        }
+        return 0;
+    }
+}

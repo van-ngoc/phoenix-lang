@@ -1,0 +1,36 @@
+module Engine.Backend.OAuth2 {
+    // PKCE verification (S256 hash comparison)
+    pub fn verify_pkce_hash(computed_challenge: int, stored_challenge: int) -> int {
+        if (computed_challenge != 0 && computed_challenge == stored_challenge) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Scope bitmask check
+    pub fn has_scopes(granted_mask: int, required_mask: int) -> int {
+        if ((granted_mask & required_mask) == required_mask) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Auth code single-use & TTL check
+    pub fn is_auth_code_valid(issued_at: int, ttl_sec: int, now: int, used: int) -> int {
+        if (used != 0) {
+            return 0;
+        }
+        if (now >= issued_at && now < issued_at + ttl_sec) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Refresh token rotation: 1 if reuse detected (revoked/already rotated), 0 if clean
+    pub fn is_refresh_reuse_attack(already_rotated: int) -> int {
+        if (already_rotated != 0) {
+            return 1;
+        }
+        return 0;
+    }
+}
