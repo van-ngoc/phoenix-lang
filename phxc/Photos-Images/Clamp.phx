@@ -1,0 +1,54 @@
+// Module standard Clamp (phxc/Clamp.phx) : bornage, saturation (u8/u16/i8/i16/milli), bouclage cyclique (wrap), ping-pong et zone morte.
+module Clamp {
+    pub fn clamp(v : int, lo : int, hi : int) -> int {
+        let min_v = lo;
+        let max_v = hi;
+        if (min_v > max_v) {
+            min_v = hi;
+            max_v = lo;
+        }
+        if (v < min_v) { return min_v; }
+        if (v > max_v) { return max_v; }
+        return v;
+    }
+
+    pub fn clamp01_milli(v : int) -> int { return Clamp.clamp(v, 0, 1000); }
+    pub fn clamp_signed_milli(v : int) -> int { return Clamp.clamp(v, -1000, 1000); }
+    pub fn clamp_u8(v : int) -> int { return Clamp.clamp(v, 0, 255); }
+    pub fn clamp_u16(v : int) -> int { return Clamp.clamp(v, 0, 65535); }
+    pub fn clamp_i8(v : int) -> int { return Clamp.clamp(v, -128, 127); }
+    pub fn clamp_i16(v : int) -> int { return Clamp.clamp(v, -32768, 32767); }
+
+    pub fn saturate_add(a : int, b : int, lo : int, hi : int) -> int {
+        return Clamp.clamp(a + b, lo, hi);
+    }
+
+    pub fn saturate_sub(a : int, b : int, lo : int, hi : int) -> int {
+        return Clamp.clamp(a - b, lo, hi);
+    }
+
+    pub fn wrap(v : int, lo : int, hi : int) -> int {
+        if (hi <= lo) { return lo; }
+        let span = hi - lo;
+        let m = (v - lo) % span;
+        if (m < 0) { m = m + span; }
+        return lo + m;
+    }
+
+    pub fn ping_pong(v : int, length : int) -> int {
+        if (length <= 0) { return 0; }
+        let period = 2 * length;
+        let m = v % period;
+        if (m < 0) { m = m + period; }
+        if (m > length) { return period - m; }
+        return m;
+    }
+
+    pub fn deadzone(v : int, threshold : int) -> int {
+        if (threshold <= 0) { return v; }
+        let av = v;
+        if (av < 0) { av = -av; }
+        if (av < threshold) { return 0; }
+        return v;
+    }
+}

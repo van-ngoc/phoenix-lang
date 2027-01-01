@@ -1,0 +1,56 @@
+// Module standard Colorize (phxc/Colorize.phx) : colorisation, teinte, mode produit, sépia et préservation de luminance.
+module Colorize {
+    pub fn mode_tint() -> int { return 1; }
+    pub fn mode_multiply() -> int { return 2; }
+    pub fn mode_preserve_luma() -> int { return 3; }
+    pub fn mode_sepia() -> int { return 4; }
+
+    pub fn clamp_u8(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 255) { return 255; }
+        return v;
+    }
+
+    pub fn tint_argb(argb : int, target_rgb : int, strength_milli : int) -> int {
+        let t = strength_milli;
+        if (t < 0) { t = 0; }
+        if (t > 1000) { t = 1000; }
+        let a = (argb >> 24) & 255;
+        let r = (argb >> 16) & 255;
+        let g = (argb >> 8) & 255;
+        let b = argb & 255;
+        let tr = (target_rgb >> 16) & 255;
+        let tg = (target_rgb >> 8) & 255;
+        let tb = target_rgb & 255;
+        let nr = Colorize.clamp_u8(r + (((tr - r) * t) / 1000));
+        let ng = Colorize.clamp_u8(g + (((tg - g) * t) / 1000));
+        let nb = Colorize.clamp_u8(b + (((tb - b) * t) / 1000));
+        return (a << 24) | (nr << 16) | (ng << 8) | nb;
+    }
+
+    pub fn multiply_argb(argb : int, tint_rgb : int) -> int {
+        let a = (argb >> 24) & 255;
+        let r = (((argb >> 16) & 255) * ((tint_rgb >> 16) & 255)) / 255;
+        let g = (((argb >> 8) & 255) * ((tint_rgb >> 8) & 255)) / 255;
+        let b = ((argb & 255) * (tint_rgb & 255)) / 255;
+        return (a << 24) | (r << 16) | (g << 8) | b;
+    }
+
+    pub fn colorize_luma_argb(gray : int, target_rgb : int, strength_milli : int) -> int {
+        let g_val = Colorize.clamp_u8(gray);
+        let base_gray = (255 << 24) | (g_val << 16) | (g_val << 8) | g_val;
+        let tinted = Colorize.multiply_argb(base_gray, target_rgb);
+        return Colorize.tint_argb(base_gray, tinted & 0xFFFFFF, strength_milli);
+    }
+
+    pub fn sepia_argb(argb : int) -> int {
+        let a = (argb >> 24) & 255;
+        let r = (argb >> 16) & 255;
+        let g = (argb >> 8) & 255;
+        let b = argb & 255;
+        let sr = Colorize.clamp_u8(((393 * r) + (769 * g) + (189 * b)) / 1000);
+        let sg = Colorize.clamp_u8(((349 * r) + (686 * g) + (168 * b)) / 1000);
+        let sb = Colorize.clamp_u8(((272 * r) + (534 * g) + (131 * b)) / 1000);
+        return (a << 24) | (sr << 16) | (sg << 8) | sb;
+    }
+}
