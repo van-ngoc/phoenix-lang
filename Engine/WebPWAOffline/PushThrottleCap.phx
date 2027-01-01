@@ -1,0 +1,7 @@
+module Engine.WebPWAOffline.PushThrottleCap {
+    // Returns 1 if Web Push notification budget allows sending within hourly rate cap
+    pub fn can_send_push(sent_last_hour: int, max_per_hour: int) -> int {
+        if (sent_last_hour < max_per_hour) { return 1; }
+        return 0;
+    }
+}

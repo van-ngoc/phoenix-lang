@@ -1,0 +1,7 @@
+module Engine.WebPWAOffline.OfflineQueueLimit {
+    // Returns 1 if offline mutation queue has capacity for another request
+    pub fn can_enqueue(queue_len: int, max_len: int) -> int {
+        if (queue_len < max_len) { return 1; }
+        return 0;
+    }
+}

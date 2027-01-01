@@ -1,0 +1,13 @@
+module Engine.WebPWAOffline.QuotaStorageEvict {
+    // Cache API / IndexedDB storage quota utilization in bps
+    pub fn quota_usage_bps(used_bytes: int, quota_bytes: int) -> int {
+        if (used_bytes <= 0 || quota_bytes <= 0) { return 0; }
+        return (used_bytes * 10000) / quota_bytes;
+    }
+
+    // Returns 1 if LRU cache eviction should run
+    pub fn should_evict_lru(used_bytes: int, quota_bytes: int, high_water_bps: int) -> int {
+        if (quota_usage_bps(used_bytes, quota_bytes) >= high_water_bps) { return 1; }
+        return 0;
+    }
+}

@@ -1,0 +1,11 @@
+module Engine.WebPWAOffline.BackgroundSyncBackoff {
+    // Exponential backoff retry delay in ms for Service Worker Background Sync
+    pub fn retry_delay_ms(attempt: int, base_ms: int, max_ms: int) -> int {
+        if (attempt < 0 || base_ms <= 0) { return 0; }
+        let shift: int = attempt;
+        if (shift > 20) { shift = 20; }
+        let d: int = base_ms << shift;
+        if (max_ms > 0 && d > max_ms) { return max_ms; }
+        return d;
+    }
+}
