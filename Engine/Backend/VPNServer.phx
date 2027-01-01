@@ -1,0 +1,25 @@
+module Engine.Backend.VPNServer {
+    pub fn needs_key_rekey(bytes_sent: int, max_bytes: int, elapsed_sec: int, max_sec: int) -> int {
+        if (bytes_sent >= max_bytes || elapsed_sec >= max_sec) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Clamp tunnel MTU to avoid fragmentation (e.g. outer_mtu - overhead)
+    pub fn clamp_tunnel_mtu(outer_mtu: int, overhead_bytes: int, min_mtu: int) -> int {
+        let m: int = outer_mtu - overhead_bytes;
+        if (m < min_mtu) {
+            return min_mtu;
+        }
+        return m;
+    }
+
+    // Dead Peer Detection (DPD)
+    pub fn is_peer_dead(last_dpd_reply_sec: int, dpd_timeout_sec: int, now: int) -> int {
+        if (now >= last_dpd_reply_sec + dpd_timeout_sec) {
+            return 1;
+        }
+        return 0;
+    }
+}

@@ -1,0 +1,39 @@
+module Engine.Backend.Transaction {
+    // States: 0=INIT, 1=ACTIVE, 2=COMMITTED, 3=ROLLED_BACK
+    pub fn can_commit(state: int, has_errors: int) -> int {
+        if (state == 1 && has_errors == 0) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn next_state(state: int, action: int) -> int {
+        // action: 1=BEGIN, 2=COMMIT, 3=ROLLBACK
+        if (state == 0 && action == 1) {
+            return 1;
+        }
+        if (state == 1 && action == 2) {
+            return 2;
+        }
+        if (state == 1 && action == 3) {
+            return 3;
+        }
+        return state;
+    }
+
+    // Retryable DB errors: 40001 (serialization failure), 40P01->40002 (deadlock)
+    pub fn is_retryable_error(sql_err_code: int) -> int {
+        if (sql_err_code == 40001 || sql_err_code == 40002) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Isolation level: 1=READ_UNCOMMITTED, 2=READ_COMMITTED, 3=REPEATABLE_READ, 4=SERIALIZABLE
+    pub fn prevents_phantom_reads(isolation_level: int) -> int {
+        if (isolation_level >= 4) {
+            return 1;
+        }
+        return 0;
+    }
+}

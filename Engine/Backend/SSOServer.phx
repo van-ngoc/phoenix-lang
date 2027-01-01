@@ -1,0 +1,31 @@
+module Engine.Backend.SSOServer {
+    // JWKS key active check (supports current or previous key during rotation)
+    pub fn is_jwk_valid(kid: int, active_kid: int, prev_kid: int, rotated_at: int, grace_sec: int, now: int) -> int {
+        if (kid == active_kid) {
+            return 1;
+        }
+        if (kid == prev_kid && now < rotated_at + grace_sec) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Assertion / ID token lifetime check
+    pub fn is_assertion_valid(issued_at: int, expires_at: int, clock_skew_sec: int, now: int) -> int {
+        if (now + clock_skew_sec < issued_at) {
+            return 0;
+        }
+        if (now - clock_skew_sec >= expires_at) {
+            return 0;
+        }
+        return 1;
+    }
+
+    // Single Logout (SLO): returns number of remaining active SP sessions after logout
+    pub fn remaining_sp_sessions(active_sp_count: int, logged_out_count: int) -> int {
+        if (logged_out_count >= active_sp_count) {
+            return 0;
+        }
+        return active_sp_count - logged_out_count;
+    }
+}

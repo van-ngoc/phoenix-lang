@@ -1,0 +1,27 @@
+module Engine.Backend.Tenant {
+    // Tier limits: 0=FREE, 1=PRO, 2=ENTERPRISE
+    pub fn max_rpm_for_tier(tier: int) -> int {
+        if (tier <= 0) {
+            return 60;
+        }
+        if (tier == 1) {
+            return 600;
+        }
+        return 6000;
+    }
+
+    pub fn within_quota(used: int, limit: int) -> int {
+        if (used < limit) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Tenant isolation check
+    pub fn same_tenant(resource_tenant_id: int, actor_tenant_id: int) -> int {
+        if (resource_tenant_id > 0 && resource_tenant_id == actor_tenant_id) {
+            return 1;
+        }
+        return 0;
+    }
+}
