@@ -1,0 +1,7 @@
+module Engine.SportsAnalytics.VO2MaxCooper {
+    // Cooper 12-minute run VO2max estimate in milli-(ml/kg/min)
+    pub fn vo2max_milli(dist_m_12min: int) -> int {
+        if (dist_m_12min <= 505) { return 0; }
+        return (((dist_m_12min * 1000) - 504900) * 100) / 4473;
+    }
+}

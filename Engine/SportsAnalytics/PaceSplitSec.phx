@@ -1,0 +1,13 @@
+module Engine.SportsAnalytics.PaceSplitSec {
+    // Running pace in seconds per kilometer
+    pub fn pace_sec_per_km(dist_m: int, elapsed_sec: int) -> int {
+        if (dist_m <= 0 || elapsed_sec <= 0) { return 0; }
+        return (elapsed_sec * 1000) / dist_m;
+    }
+
+    // Projected finish time in seconds at current pace
+    pub fn projected_finish_sec(dist_done_m: int, elapsed_sec: int, target_dist_m: int) -> int {
+        if (dist_done_m <= 0 || elapsed_sec <= 0 || target_dist_m <= 0) { return 0; }
+        return (elapsed_sec * target_dist_m) / dist_done_m;
+    }
+}

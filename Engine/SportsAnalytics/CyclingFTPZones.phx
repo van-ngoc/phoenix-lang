@@ -1,0 +1,14 @@
+module Engine.SportsAnalytics.CyclingFTPZones {
+    // Coggan 7-zone cycling power classification [1..7] from power (W) and FTP (W)
+    pub fn coggan_zone(power_w: int, ftp_w: int) -> int {
+        if (power_w < 0 || ftp_w <= 0) { return 0; }
+        let pct: int = (power_w * 100) / ftp_w;
+        if (pct < 56) { return 1; }
+        if (pct <= 75) { return 2; }
+        if (pct <= 90) { return 3; }
+        if (pct <= 105) { return 4; }
+        if (pct <= 120) { return 5; }
+        if (pct <= 150) { return 6; }
+        return 7;
+    }
+}

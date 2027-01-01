@@ -1,0 +1,11 @@
+module Engine.SportsAnalytics.WinProbLog5 {
+    // Bill James Log5 head-to-head win probability in permille [0..1000]
+    pub fn log5_win_pm(pa_pm: int, pb_pm: int) -> int {
+        if (pa_pm <= 0) { return 0; }
+        if (pa_pm >= 1000) { return 1000; }
+        let num: int = (pa_pm * 1000) - (pa_pm * pb_pm);
+        let den: int = ((pa_pm + pb_pm) * 1000) - (2 * pa_pm * pb_pm);
+        if (den <= 0) { return 500; }
+        return (num * 1000) / den;
+    }
+}
