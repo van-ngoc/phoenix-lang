@@ -1,0 +1,7 @@
+module Engine.RepoCollateral.SecLendingFee {
+    // Securities lending borrow fee in cents over holding period (ACT/360)
+    pub fn borrow_fee_cents(loan_mv_cents: int, fee_bps: int, days: int) -> int {
+        if (loan_mv_cents <= 0 || fee_bps <= 0 || days <= 0) { return 0; }
+        return (loan_mv_cents * fee_bps * days) / 3600000;
+    }
+}

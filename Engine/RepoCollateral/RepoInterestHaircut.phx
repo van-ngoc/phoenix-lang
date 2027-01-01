@@ -1,0 +1,15 @@
+module Engine.RepoCollateral.RepoInterestHaircut {
+    // Initial cash lent in a Repo after collateral haircut in bps
+    pub fn repo_cash_loan_cents(collat_mv_cents: int, haircut_bps: int) -> int {
+        if (collat_mv_cents <= 0 || haircut_bps >= 10000) { return 0; }
+        let hc: int = haircut_bps;
+        if (hc < 0) { hc = 0; }
+        return (collat_mv_cents * (10000 - hc)) / 10000;
+    }
+
+    // Repo interest accrued in cents (ACT/360)
+    pub fn repo_interest_cents(cash_loan_cents: int, repo_rate_bps: int, days: int) -> int {
+        if (cash_loan_cents <= 0 || days <= 0) { return 0; }
+        return (cash_loan_cents * repo_rate_bps * days) / 3600000;
+    }
+}

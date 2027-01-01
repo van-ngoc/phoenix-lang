@@ -1,0 +1,8 @@
+module Engine.RepoCollateral.CollateralMarginCall {
+    // Variation margin call in cents (positive = collateral shortfall to post)
+    pub fn variation_margin_call_cents(cash_loan_cents: int, collat_mv_cents: int, haircut_bps: int) -> int {
+        if (cash_loan_cents <= 0 || haircut_bps >= 10000) { return 0; }
+        let required_mv: int = (cash_loan_cents * 10000) / (10000 - haircut_bps);
+        return required_mv - collat_mv_cents;
+    }
+}

@@ -1,0 +1,9 @@
+module Engine.RepoCollateral.TripartySubstitution {
+    // Minimum market value of replacement collateral in cents for a tri-party repo substitution
+    pub fn required_replacement_mv_cents(cash_loan_cents: int, new_haircut_bps: int) -> int {
+        if (cash_loan_cents <= 0 || new_haircut_bps >= 10000) { return 0; }
+        let hc: int = new_haircut_bps;
+        if (hc < 0) { hc = 0; }
+        return (cash_loan_cents * 10000) / (10000 - hc);
+    }
+}
