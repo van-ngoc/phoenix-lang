@@ -1,0 +1,30 @@
+module Engine.Backend.GraphQLServer {
+    pub fn is_depth_allowed(query_depth: int, max_depth: int) -> int {
+        if (query_depth >= 0 && query_depth <= max_depth) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn is_cost_allowed(query_cost: int, max_cost: int) -> int {
+        if (query_cost >= 0 && query_cost <= max_cost) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Batching efficiency: DataLoader batch count
+    pub fn dataloader_batches(key_count: int, max_batch_size: int) -> int {
+        if (key_count <= 0 || max_batch_size <= 0) {
+            return 0;
+        }
+        return (key_count + max_batch_size - 1) / max_batch_size;
+    }
+
+    pub fn allow_introspection(is_prod: int, allow_in_prod: int) -> int {
+        if (is_prod == 0 || allow_in_prod != 0) {
+            return 1;
+        }
+        return 0;
+    }
+}

@@ -1,0 +1,32 @@
+module Engine.Backend.Idempotency {
+    // States: 0=NEW, 1=IN_PROGRESS, 2=COMPLETED, 3=FAILED
+    // Action: 0=EXECUTE, 1=REPLAY_CACHED, 2=CONFLICT_IN_PROGRESS
+    pub fn resolve_action(state: int, stored_at: int, ttl_sec: int, now: int) -> int {
+        if (state == 0) {
+            return 0;
+        }
+        if (now >= stored_at + ttl_sec) {
+            return 0;
+        }
+        if (state == 1) {
+            return 2;
+        }
+        if (state == 2) {
+            return 1;
+        }
+        // FAILED can be retried
+        return 0;
+    }
+
+    pub fn is_expired(stored_at: int, ttl_sec: int, now: int) -> int {
+        if (now >= stored_at + ttl_sec) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn payload_fingerprint(method: int, route_id: int, body_hash: int) -> int {
+        let h: int = ((method * 16777619) ^ route_id) * 16777619;
+        return (h ^ body_hash) & 2147483647;
+    }
+}

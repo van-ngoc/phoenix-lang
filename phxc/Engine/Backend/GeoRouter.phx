@@ -1,0 +1,19 @@
+module Engine.Backend.GeoRouter {
+    // Select region (0, 1, 2) with lowest RTT among healthy regions
+    pub fn select_nearest_region(rtt0: int, ok0: int, rtt1: int, ok1: int, rtt2: int, ok2: int) -> int {
+        let best_idx: int = -1;
+        let best_rtt: int = 2147483647;
+        if (ok0 != 0 && rtt0 < best_rtt) { best_rtt = rtt0; best_idx = 0; }
+        if (ok1 != 0 && rtt1 < best_rtt) { best_rtt = rtt1; best_idx = 1; }
+        if (ok2 != 0 && rtt2 < best_rtt) { best_rtt = rtt2; best_idx = 2; }
+        return best_idx;
+    }
+
+    // Data residency check: 1 if target_region == required_residency_region (or 0=global)
+    pub fn respects_residency(target_region: int, required_region: int) -> int {
+        if (required_region == 0 || target_region == required_region) {
+            return 1;
+        }
+        return 0;
+    }
+}

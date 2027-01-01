@@ -1,0 +1,41 @@
+module Engine.Backend.HealthCheck {
+    // Status codes: 0=HEALTHY, 1=DEGRADED, 2=UNHEALTHY
+    pub fn evaluate_node(latency_ms: int, max_healthy_ms: int, max_degraded_ms: int, error_rate_permille: int, max_err_permille: int) -> int {
+        if (error_rate_permille > max_err_permille || latency_ms > max_degraded_ms) {
+            return 2;
+        }
+        if (latency_ms > max_healthy_ms) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn has_quorum(healthy_nodes: int, total_nodes: int) -> int {
+        if (total_nodes <= 0) {
+            return 0;
+        }
+        if (healthy_nodes * 2 > total_nodes) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Readiness: 1 if dependencies_ready==1 and shutting_down==0
+    pub fn is_ready(dependencies_ready: int, shutting_down: int) -> int {
+        if (dependencies_ready == 1 && shutting_down == 0) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn probe_backoff_sec(consecutive_failures: int, base_sec: int, max_sec: int) -> int {
+        if (consecutive_failures <= 0) {
+            return base_sec;
+        }
+        let val: int = base_sec * (consecutive_failures + 1);
+        if (val > max_sec) {
+            return max_sec;
+        }
+        return val;
+    }
+}
