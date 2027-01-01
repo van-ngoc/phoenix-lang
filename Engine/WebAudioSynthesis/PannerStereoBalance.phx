@@ -1,0 +1,15 @@
+module Engine.WebAudioSynthesis.PannerStereoBalance {
+    // StereoPannerNode left channel gain in permille [0..1000] for pan in [-1000..1000]
+    pub fn left_gain_pm(pan_pm: int) -> int {
+        if (pan_pm <= 0) { return 1000; }
+        if (pan_pm >= 1000) { return 0; }
+        return 1000 - pan_pm;
+    }
+
+    // StereoPannerNode right channel gain in permille [0..1000] for pan in [-1000..1000]
+    pub fn right_gain_pm(pan_pm: int) -> int {
+        if (pan_pm >= 0) { return 1000; }
+        if (pan_pm <= -1000) { return 0; }
+        return 1000 + pan_pm;
+    }
+}

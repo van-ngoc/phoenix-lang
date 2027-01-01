@@ -1,0 +1,15 @@
+module Engine.WebAudioSynthesis.GainEnvelopeADSR {
+    // Web Audio GainNode ADSR Attack phase gain in permille [0..1000]
+    pub fn attack_gain_pm(elapsed_ms: int, attack_ms: int) -> int {
+        if (elapsed_ms <= 0) { return 0; }
+        if (attack_ms <= 0 || elapsed_ms >= attack_ms) { return 1000; }
+        return (elapsed_ms * 1000) / attack_ms;
+    }
+
+    // ADSR Decay phase gain in permille interpolating from 1000 down to sustain_pm
+    pub fn decay_gain_pm(elapsed_after_attack_ms: int, decay_ms: int, sustain_pm: int) -> int {
+        if (elapsed_after_attack_ms <= 0) { return 1000; }
+        if (decay_ms <= 0 || elapsed_after_attack_ms >= decay_ms) { return sustain_pm; }
+        return 1000 - (((1000 - sustain_pm) * elapsed_after_attack_ms) / decay_ms);
+    }
+}

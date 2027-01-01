@@ -1,0 +1,7 @@
+module Engine.WebAudioSynthesis.AudioBufferFrames {
+    // Converts audio duration in ms to exact PCM sample frame count
+    pub fn ms_to_samples(duration_ms: int, sample_rate_hz: int) -> int {
+        if (duration_ms <= 0 || sample_rate_hz <= 0) { return 0; }
+        return (duration_ms * sample_rate_hz) / 1000;
+    }
+}

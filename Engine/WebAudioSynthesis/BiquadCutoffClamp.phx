@@ -1,0 +1,10 @@
+module Engine.WebAudioSynthesis.BiquadCutoffClamp {
+    // Clamps BiquadFilterNode cutoff frequency safely below Nyquist (sample_rate / 2)
+    pub fn clamp_nyquist_hz(freq_hz: int, sample_rate_hz: int) -> int {
+        let nyq: int = sample_rate_hz / 2;
+        if (nyq <= 20) { return 20; }
+        if (freq_hz < 20) { return 20; }
+        if (freq_hz >= nyq) { return nyq - 1; }
+        return freq_hz;
+    }
+}
