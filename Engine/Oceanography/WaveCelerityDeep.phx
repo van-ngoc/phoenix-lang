@@ -1,0 +1,13 @@
+module Engine.Oceanography.WaveCelerityDeep {
+    // Deep-water gravity wave phase speed in cm/s from period in deci-seconds (0.1 s)
+    pub fn phase_speed_cm_s(period_ds: int) -> int {
+        if (period_ds <= 0) { return 0; }
+        return (1561 * period_ds) / 100;
+    }
+
+    // Deep-water wavelength in decimeters (0.1 m) from period in deci-seconds
+    pub fn wavelength_dm(period_ds: int) -> int {
+        if (period_ds <= 0) { return 0; }
+        return (1561 * period_ds * period_ds) / 10000;
+    }
+}

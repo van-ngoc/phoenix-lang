@@ -1,0 +1,15 @@
+module Engine.Oceanography.EkmanTransport {
+    // Coriolis parameter f in units of 10^-7 s^-1 from sin(latitude) in permille
+    pub fn coriolis_f_1e7(sin_lat_pm: int) -> int {
+        return (1458 * sin_lat_pm) / 1000;
+    }
+
+    // Ekman mass transport in kg/(m*s) from wind stress (mPa) and sin(latitude) in permille
+    pub fn ekman_transport_kg_ms(tau_mpa: int, sin_lat_pm: int) -> int {
+        if (tau_mpa <= 0) { return 0; }
+        let f: int = coriolis_f_1e7(sin_lat_pm);
+        if (f < 0) { f = -f; }
+        if (f <= 0) { return 0; }
+        return (tau_mpa * 10000) / f;
+    }
+}

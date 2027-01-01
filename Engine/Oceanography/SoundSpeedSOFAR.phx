@@ -1,0 +1,7 @@
+module Engine.Oceanography.SoundSpeedSOFAR {
+    // Underwater sound speed in m/s (simplified Mackenzie equation)
+    pub fn sound_speed_m_s(temp_c: int, salinity_psu: int, depth_m: int) -> int {
+        if (depth_m < 0 || salinity_psu < 0) { return 0; }
+        return 1449 + ((46 * temp_c) / 10) + ((134 * (salinity_psu - 35)) / 100) + ((16 * depth_m) / 1000);
+    }
+}

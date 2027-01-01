@@ -1,0 +1,7 @@
+module Engine.Oceanography.SeawaterDensity {
+    // Approximate seawater density in kg/m3 from temperature (C) and salinity (PSU)
+    pub fn density_kg_m3(temp_c: int, salinity_psu: int) -> int {
+        if (salinity_psu < 0 || temp_c < -2 || temp_c > 40) { return 0; }
+        return 1000 + ((78 * salinity_psu) / 100) - ((15 * (temp_c - 4)) / 100);
+    }
+}
