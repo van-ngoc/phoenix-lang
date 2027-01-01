@@ -1,0 +1,22 @@
+module Engine.Videos.LiveIngest {
+    // Jitter buffer target in ms: clamp(2 * jitter_ms, min_buf_ms, max_buf_ms)
+    pub fn jitter_buffer_ms(jitter_ms: int, min_buf_ms: int, max_buf_ms: int) -> int {
+        let b: int = jitter_ms * 2;
+        if (b < min_buf_ms) { return min_buf_ms; }
+        if (b > max_buf_ms) { return max_buf_ms; }
+        return b;
+    }
+
+    pub fn drop_rate_permille(dropped_frames: int, total_frames: int) -> int {
+        if (total_frames <= 0) { return 0; }
+        return (dropped_frames * 1000) / total_frames;
+    }
+
+    // 1 if stream health is acceptable
+    pub fn is_ingest_healthy(drop_permille: int, max_drop_permille: int, keyframe_interval_ms: int, max_kf_ms: int) -> int {
+        if (drop_permille <= max_drop_permille && keyframe_interval_ms <= max_kf_ms) {
+            return 1;
+        }
+        return 0;
+    }
+}
