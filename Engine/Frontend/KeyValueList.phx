@@ -1,0 +1,20 @@
+// Composant KeyValueList UI/UX (Engine.KeyValueList) : paires clé/valeur alignées pour inspecteur et réglages.
+module Engine.KeyValueList {
+    pub fn draw_kv_row(
+        x : int,
+        y : int,
+        w : int,
+        h : int,
+        key_text : str,
+        val_text : str,
+        muted_argb : int,
+        fg_argb : int
+    ) -> int {
+        if (w <= 40 || h <= 0) { return 0; }
+        win_text(x, y + (h / 2) - 7, key_text, muted_argb, 1);
+        let vw = win_text_width(val_text, 1);
+        win_text(x + w - vw, y + (h / 2) - 7, val_text, fg_argb, 1);
+        win_line(x, y + h - 1, x + w, y + h - 1, 1, 0x22FFFFFF);
+        return 1;
+    }
+}

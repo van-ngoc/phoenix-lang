@@ -1,0 +1,14 @@
+// Composant Kbd UI/UX (Engine.Kbd) : badge visuel de raccourci clavier (Ctrl+K, Esc, Enter).
+module Engine.Kbd {
+    pub fn draw_kbd(x : int, y : int, shortcut_text : str, bg_argb : int, border_argb : int, fg_argb : int) -> int {
+        let tw = win_text_width(shortcut_text, 1);
+        let w = tw + 14;
+        let h = 22;
+        win_rounded_rect(x, y, w, h, 4, border_argb);
+        if (w > 2 && h > 2) {
+            win_rounded_rect(x + 1, y + 1, w - 2, h - 2, 3, bg_argb);
+        }
+        win_text(x + 7, y + 4, shortcut_text, fg_argb, 1);
+        return w;
+    }
+}

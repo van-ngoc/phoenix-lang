@@ -1,0 +1,24 @@
+// Composant MarkdownUI (Engine.MarkdownUI) : rendu visuel de titres, citations et listes à puces.
+module Engine.MarkdownUI {
+    pub fn draw_heading(x : int, y : int, level : int, text : str, fg_argb : int) -> int {
+        let sc = 2;
+        if (level == 1) { sc = 3; }
+        win_text(x, y, text, fg_argb, sc);
+        return (sc * 9) + 10;
+    }
+
+    pub fn draw_blockquote(x : int, y : int, w : int, text : str, accent_argb : int, bg_argb : int, fg_argb : int) -> int {
+        if (w <= 20) { return 0; }
+        let h = 34;
+        win_rounded_rect(x, y, w, h, 4, bg_argb);
+        win_rect(x, y, 4, h, accent_argb);
+        win_text(x + 14, y + 9, text, fg_argb, 1);
+        return h + 6;
+    }
+
+    pub fn draw_bullet(x : int, y : int, text : str, dot_argb : int, fg_argb : int) -> int {
+        win_circle(x + 6, y + 7, 3, dot_argb);
+        win_text(x + 18, y, text, fg_argb, 1);
+        return 22;
+    }
+}
