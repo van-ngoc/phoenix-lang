@@ -1,0 +1,101 @@
+// Module standard BitReduction (phxc/BitReduction.phx) : réduction de bits (troncature, arrondi, bitcrush PCM16, packing RGB565 / ARGB4444, dithering Bayer 2x2 et plage dynamique).
+module BitReduction {
+    pub fn clamp_u8(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 255) { return 255; }
+        return v;
+    }
+
+    pub fn clamp_bits(bits : int, max_bits : int) -> int {
+        let b = bits;
+        if (b < 1) { b = 1; }
+        if (b > max_bits) { b = max_bits; }
+        return b;
+    }
+
+    pub fn truncate_u8(v : int, keep_bits : int) -> int {
+        let c = BitReduction.clamp_u8(v);
+        let b = BitReduction.clamp_bits(keep_bits, 8);
+        let shift = 8 - b;
+        return (c >> shift) << shift;
+    }
+
+    pub fn round_u8(v : int, keep_bits : int) -> int {
+        let c = BitReduction.clamp_u8(v);
+        let b = BitReduction.clamp_bits(keep_bits, 8);
+        if (b == 8) { return c; }
+        if (b == 1) {
+            if (c >= 128) { return 255; }
+            return 0;
+        }
+        let levels = (1 << b) - 1;
+        let q = (c * levels + 127) / 255;
+        return BitReduction.clamp_u8((q * 255 + (levels / 2)) / levels);
+    }
+
+    pub fn bitcrush_pcm16(sample : int, keep_bits : int) -> int {
+        let s = sample;
+        if (s < -32768) { s = -32768; }
+        if (s > 32767) { s = 32767; }
+        let b = BitReduction.clamp_bits(keep_bits, 16);
+        let shift = 16 - b;
+        return (s >> shift) << shift;
+    }
+
+    pub fn pack_rgb565(r : int, g : int, b : int) -> int {
+        let r5 = BitReduction.clamp_u8(r) >> 3;
+        let g6 = BitReduction.clamp_u8(g) >> 2;
+        let b5 = BitReduction.clamp_u8(b) >> 3;
+        return (r5 << 11) | (g6 << 5) | b5;
+    }
+
+    pub fn unpack_rgb565_argb(rgb565 : int) -> int {
+        let r5 = (rgb565 >> 11) & 31;
+        let g6 = (rgb565 >> 5) & 63;
+        let b5 = rgb565 & 31;
+        let r = (r5 << 3) | (r5 >> 2);
+        let g = (g6 << 2) | (g6 >> 4);
+        let b = (b5 << 3) | (b5 >> 2);
+        return (255 << 24) | (r << 16) | (g << 8) | b;
+    }
+
+    pub fn pack_argb4444(argb : int) -> int {
+        let a4 = (argb >> 28) & 15;
+        let r4 = (argb >> 20) & 15;
+        let g4 = (argb >> 12) & 15;
+        let b4 = (argb >> 4) & 15;
+        return (a4 << 12) | (r4 << 8) | (g4 << 4) | b4;
+    }
+
+    pub fn unpack_argb4444(argb4444 : int) -> int {
+        let a4 = (argb4444 >> 12) & 15;
+        let r4 = (argb4444 >> 8) & 15;
+        let g4 = (argb4444 >> 4) & 15;
+        let b4 = argb4444 & 15;
+        let a = (a4 << 4) | a4;
+        let r = (r4 << 4) | r4;
+        let g = (g4 << 4) | g4;
+        let b = (b4 << 4) | b4;
+        return (a << 24) | (r << 16) | (g << 8) | b;
+    }
+
+    pub fn dynamic_range_db_approx(bits : int) -> int {
+        if (bits <= 0) { return 0; }
+        return bits * 6;
+    }
+
+    pub fn dither_bayer2x2_u8(v : int, keep_bits : int, x : int, y : int) -> int {
+        let b = BitReduction.clamp_bits(keep_bits, 8);
+        if (b == 8) { return BitReduction.clamp_u8(v); }
+        let px = x & 1;
+        let py = y & 1;
+        let idx = (py << 1) | px;
+        let cell = 0;
+        if (idx == 1) { cell = 2; }
+        if (idx == 2) { cell = 3; }
+        if (idx == 3) { cell = 1; }
+        let step = 1 << (8 - b);
+        let offset = ((cell * 2 - 3) * step) / 8;
+        return BitReduction.round_u8(v + offset, b);
+    }
+}

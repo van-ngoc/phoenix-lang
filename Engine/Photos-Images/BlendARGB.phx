@@ -1,0 +1,81 @@
+// Module standard BlendARGB (phxc/BlendARGB.phx) : application ARGB (modes de fusion normal/multiply/screen/add/darken/lighten/overlay, opacité et teinte).
+module BlendARGB {
+    pub fn mode_normal() -> int { return 0; }
+    pub fn mode_multiply() -> int { return 1; }
+    pub fn mode_screen() -> int { return 2; }
+    pub fn mode_add() -> int { return 3; }
+    pub fn mode_darken() -> int { return 4; }
+    pub fn mode_lighten() -> int { return 5; }
+    pub fn mode_overlay() -> int { return 6; }
+
+    pub fn clamp_u8(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 255) { return 255; }
+        return v;
+    }
+
+    pub fn clamp_milli(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 1000) { return 1000; }
+        return v;
+    }
+
+    pub fn apply_opacity_argb(argb : int, opacity_milli : int) -> int {
+        let op = BlendARGB.clamp_milli(opacity_milli);
+        let a = ((argb >> 24) & 255) * op / 1000;
+        return (BlendARGB.clamp_u8(a) << 24) | (argb & 0x00FFFFFF);
+    }
+
+    pub fn blend_channel(bg : int, fg : int, mode : int) -> int {
+        let b = BlendARGB.clamp_u8(bg);
+        let f = BlendARGB.clamp_u8(fg);
+        if (mode == BlendARGB.mode_multiply()) { return (b * f) / 255; }
+        if (mode == BlendARGB.mode_screen()) { return 255 - (((255 - b) * (255 - f)) / 255); }
+        if (mode == BlendARGB.mode_add()) { return BlendARGB.clamp_u8(b + f); }
+        if (mode == BlendARGB.mode_darken()) {
+            if (b < f) { return b; }
+            return f;
+        }
+        if (mode == BlendARGB.mode_lighten()) {
+            if (b > f) { return b; }
+            return f;
+        }
+        if (mode == BlendARGB.mode_overlay()) {
+            if (b < 128) { return BlendARGB.clamp_u8((2 * b * f) / 255); }
+            return BlendARGB.clamp_u8(255 - ((2 * (255 - b) * (255 - f)) / 255));
+        }
+        return f;
+    }
+
+    pub fn apply_blend_argb(bg_argb : int, fg_argb : int, mode : int, opacity_milli : int) -> int {
+        let op = BlendARGB.clamp_milli(opacity_milli);
+        let fa = (fg_argb >> 24) & 255;
+        let eff_milli = (fa * op) / 255;
+        let ba = (bg_argb >> 24) & 255;
+        let br = (bg_argb >> 16) & 255;
+        let bg = (bg_argb >> 8) & 255;
+        let bb = bg_argb & 255;
+        let mr = BlendARGB.blend_channel(br, (fg_argb >> 16) & 255, mode);
+        let mg = BlendARGB.blend_channel(bg, (fg_argb >> 8) & 255, mode);
+        let mb = BlendARGB.blend_channel(bb, fg_argb & 255, mode);
+        let nr = BlendARGB.clamp_u8(br + (((mr - br) * eff_milli) / 1000));
+        let ng = BlendARGB.clamp_u8(bg + (((mg - bg) * eff_milli) / 1000));
+        let nb = BlendARGB.clamp_u8(bb + (((mb - bb) * eff_milli) / 1000));
+        return (ba << 24) | (nr << 16) | (ng << 8) | nb;
+    }
+
+    pub fn tint_argb(argb : int, tint_color : int, strength_milli : int) -> int {
+        let st = BlendARGB.clamp_milli(strength_milli);
+        let a = (argb >> 24) & 255;
+        let r = (argb >> 16) & 255;
+        let g = (argb >> 8) & 255;
+        let b = argb & 255;
+        let tr = (tint_color >> 16) & 255;
+        let tg = (tint_color >> 8) & 255;
+        let tb = tint_color & 255;
+        let nr = BlendARGB.clamp_u8(r + (((tr - r) * st) / 1000));
+        let ng = BlendARGB.clamp_u8(g + (((tg - g) * st) / 1000));
+        let nb = BlendARGB.clamp_u8(b + (((tb - b) * st) / 1000));
+        return (a << 24) | (nr << 16) | (ng << 8) | nb;
+    }
+}
