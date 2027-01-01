@@ -1,0 +1,13 @@
+module Engine.SignalRadar.CFARThreshold {
+    // Cell-Averaging CFAR radar target detection
+    pub fn ca_cfar_detect(cell_power: int, ref_sum: int, ref_count: int, alpha_pm: int) -> int {
+        if (ref_count <= 0) {
+            return 0;
+        }
+        let thresh: int = (ref_sum * alpha_pm) / (ref_count * 1000);
+        if (cell_power > thresh) {
+            return 1;
+        }
+        return 0;
+    }
+}

@@ -1,0 +1,17 @@
+module Engine.SignalRadar.PulseCompression {
+    // Radar range resolution in cm: dR = c / (2 * B_MHz)
+    pub fn range_res_cm(bandwidth_mhz: int) -> int {
+        if (bandwidth_mhz <= 0) {
+            return 0;
+        }
+        return 15000 / bandwidth_mhz;
+    }
+
+    // Pulse compression Time-Bandwidth Product (TBP)
+    pub fn time_bw_product(pulse_us: int, bandwidth_mhz: int) -> int {
+        if (pulse_us <= 0 || bandwidth_mhz <= 0) {
+            return 0;
+        }
+        return pulse_us * bandwidth_mhz;
+    }
+}

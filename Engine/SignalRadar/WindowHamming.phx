@@ -1,0 +1,12 @@
+module Engine.SignalRadar.WindowHamming {
+    // Symmetric Bartlett triangular window weight in permille [0..1000]
+    pub fn bartlett_weight_pm(idx: int, len: int) -> int {
+        if (len <= 1) { return 1000; }
+        let n_m1: int = len - 1;
+        let dist: int = (2 * idx) - n_m1;
+        if (dist < 0) { dist = -dist; }
+        let w: int = 1000 - ((dist * 1000) / n_m1);
+        if (w < 0) { return 0; }
+        return w;
+    }
+}
