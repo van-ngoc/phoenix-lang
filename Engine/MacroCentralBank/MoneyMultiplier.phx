@@ -1,0 +1,13 @@
+module Engine.MacroCentralBank.MoneyMultiplier {
+    // Fractional-reserve money multiplier in permille (10000 = 10.0x for 10% reserve ratio)
+    pub fn multiplier_pm(reserve_ratio_bps: int) -> int {
+        if (reserve_ratio_bps <= 0) { return 0; }
+        return 10000000 / reserve_ratio_bps;
+    }
+
+    // Maximum broad money supply in cents from monetary base and reserve requirement (bps)
+    pub fn max_money_supply_cents(monetary_base_cents: int, reserve_ratio_bps: int) -> int {
+        if (monetary_base_cents <= 0 || reserve_ratio_bps <= 0) { return 0; }
+        return (monetary_base_cents * 10000) / reserve_ratio_bps;
+    }
+}

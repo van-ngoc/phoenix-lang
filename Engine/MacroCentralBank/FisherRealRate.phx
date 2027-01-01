@@ -1,0 +1,8 @@
+module Engine.MacroCentralBank.FisherRealRate {
+    // Exact Fisher equation real interest rate in bps: (1 + i)/(1 + pi) - 1
+    pub fn real_rate_exact_bps(nominal_bps: int, inflation_bps: int) -> int {
+        let denom: int = 10000 + inflation_bps;
+        if (denom <= 0) { return 0; }
+        return ((nominal_bps - inflation_bps) * 10000) / denom;
+    }
+}

@@ -1,0 +1,8 @@
+module Engine.MacroCentralBank.TaylorRuleRate {
+    // Classic Taylor Rule policy rate target in bps: r* + pi + 0.5*(pi - pi*) + 0.5*output_gap
+    pub fn target_rate_bps(r_star_bps: int, pi_bps: int, pi_target_bps: int, output_gap_bps: int) -> int {
+        let infl_gap: int = (pi_bps - pi_target_bps) / 2;
+        let out_gap: int = output_gap_bps / 2;
+        return r_star_bps + pi_bps + infl_gap + out_gap;
+    }
+}

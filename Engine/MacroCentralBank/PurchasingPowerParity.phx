@@ -1,0 +1,13 @@
+module Engine.MacroCentralBank.PurchasingPowerParity {
+    // Absolute Purchasing Power Parity fair FX rate in permille
+    pub fn ppp_fair_rate_pm(basket_dom_cents: int, basket_for_cents: int) -> int {
+        if (basket_dom_cents <= 0 || basket_for_cents <= 0) { return 0; }
+        return (basket_dom_cents * 1000) / basket_for_cents;
+    }
+
+    // FX valuation misalignment vs PPP in bps (positive = overvalued domestic/quote spot)
+    pub fn misalignment_bps(spot_pm: int, ppp_pm: int) -> int {
+        if (ppp_pm <= 0) { return 0; }
+        return ((spot_pm - ppp_pm) * 10000) / ppp_pm;
+    }
+}
