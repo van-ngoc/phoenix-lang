@@ -1,0 +1,7 @@
+module Engine.WebCalendarSched.DurationSnap15m {
+    // Snaps dragged/resized calendar time in minutes to nearest 15-minute slot
+    pub fn snap_15m(mins: int) -> int {
+        if (mins <= 0) { return 0; }
+        return ((mins + 7) / 15) * 15;
+    }
+}

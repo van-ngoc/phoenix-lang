@@ -1,0 +1,7 @@
+module Engine.WebCalendarSched.TimeSlotOverlap {
+    // Returns 1 if calendar events [s1..e1) and [s2..e2) overlap
+    pub fn slots_overlap(s1: int, e1: int, s2: int, e2: int) -> int {
+        if (s1 < e2 && s2 < e1) { return 1; }
+        return 0;
+    }
+}

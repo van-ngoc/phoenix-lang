@@ -1,0 +1,14 @@
+module Engine.WebCalendarSched.WeekGridColumn {
+    // Vertical Y offset in px for calendar event starting at start_min (0..1439)
+    pub fn event_top_px(start_min: int, px_per_hour: int) -> int {
+        if (start_min <= 0 || px_per_hour <= 0) { return 0; }
+        return (start_min * px_per_hour) / 60;
+    }
+
+    // Event block height in px clamped to min_h_px
+    pub fn event_height_px(duration_min: int, px_per_hour: int, min_h_px: int) -> int {
+        let h: int = (duration_min * px_per_hour) / 60;
+        if (h < min_h_px) { return min_h_px; }
+        return h;
+    }
+}

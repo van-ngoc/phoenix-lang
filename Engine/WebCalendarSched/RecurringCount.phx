@@ -1,0 +1,7 @@
+module Engine.WebCalendarSched.RecurringCount {
+    // Number of recurring calendar event occurrences in [start_day..end_day]
+    pub fn occurrence_count(start_day: int, end_day: int, interval_days: int) -> int {
+        if (end_day < start_day || interval_days <= 0) { return 0; }
+        return ((end_day - start_day) / interval_days) + 1;
+    }
+}
