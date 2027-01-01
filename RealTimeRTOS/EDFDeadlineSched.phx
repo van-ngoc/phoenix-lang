@@ -1,0 +1,14 @@
+module Engine.RealTimeRTOS.EDFDeadlineSched {
+    // EDF necessary and sufficient schedulability test: U <= 100% (1000 permille)
+    pub fn is_edf_schedulable(total_util_pm: int) -> int {
+        if (total_util_pm <= 1000) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Task deadline slack in microseconds
+    pub fn deadline_slack_us(abs_deadline_us: int, finish_us: int) -> int {
+        return abs_deadline_us - finish_us;
+    }
+}

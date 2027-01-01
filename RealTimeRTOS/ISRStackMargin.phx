@@ -1,0 +1,20 @@
+module Engine.RealTimeRTOS.ISRStackMargin {
+    // Free stack headroom in bytes
+    pub fn stack_headroom_bytes(stack_size: int, high_watermark: int) -> int {
+        if (stack_size <= high_watermark) {
+            return 0;
+        }
+        return stack_size - high_watermark;
+    }
+
+    // Stack safety margin check (minimum free percentage)
+    pub fn is_stack_safe(stack_size: int, high_watermark: int, min_margin_pct: int) -> int {
+        if (stack_size <= 0 || high_watermark > stack_size) {
+            return 0;
+        }
+        if (((stack_size - high_watermark) * 100) >= (stack_size * min_margin_pct)) {
+            return 1;
+        }
+        return 0;
+    }
+}

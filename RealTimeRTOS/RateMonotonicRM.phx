@@ -1,0 +1,22 @@
+module Engine.RealTimeRTOS.RateMonotonicRM {
+    // Periodic task CPU utilization in permille
+    pub fn task_util_pm(wcet_us: int, period_us: int) -> int {
+        if (period_us <= 0 || wcet_us <= 0) {
+            return 0;
+        }
+        return (wcet_us * 1000) / period_us;
+    }
+
+    // Liu & Layland Rate-Monotonic schedulability sufficient bound
+    pub fn is_rm_guaranteed(total_util_pm: int, n_tasks: int) -> int {
+        let bound: int = 693;
+        if (n_tasks == 1) { bound = 1000; }
+        if (n_tasks == 2) { bound = 828; }
+        if (n_tasks == 3) { bound = 779; }
+        if (n_tasks == 4) { bound = 756; }
+        if (total_util_pm <= bound) {
+            return 1;
+        }
+        return 0;
+    }
+}

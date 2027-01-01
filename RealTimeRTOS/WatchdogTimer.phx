@@ -1,0 +1,12 @@
+module Engine.RealTimeRTOS.WatchdogTimer {
+    // Windowed Watchdog Timer kick status: -1=too early, 0=valid, 1=timeout
+    pub fn wdt_kick_status(elapsed_ms: int, win_min_ms: int, win_max_ms: int) -> int {
+        if (elapsed_ms < win_min_ms) {
+            return -1;
+        }
+        if (elapsed_ms > win_max_ms) {
+            return 1;
+        }
+        return 0;
+    }
+}
