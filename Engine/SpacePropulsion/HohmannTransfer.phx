@@ -1,0 +1,27 @@
+module Engine.SpacePropulsion.HohmannTransfer {
+    pub fn isqrt(n: int) -> int {
+        if (n <= 0) {
+            return 0;
+        }
+        let x: int = n;
+        let y: int = (x + 1) / 2;
+        while (y < x) {
+            x = y;
+            y = (x + n / x) / 2;
+        }
+        return x;
+    }
+
+    // Hohmann transfer ellipse semi-major axis in km
+    pub fn transfer_semi_major_km(r1_km: int, r2_km: int) -> int {
+        return (r1_km + r2_km) / 2;
+    }
+
+    // Circular orbital velocity in m/s from mu (km^3/s^2) and radius (km)
+    pub fn circular_vel_m_s(mu_km3_s2: int, r_km: int) -> int {
+        if (mu_km3_s2 <= 0 || r_km <= 0) {
+            return 0;
+        }
+        return isqrt((mu_km3_s2 * 1000000) / r_km);
+    }
+}

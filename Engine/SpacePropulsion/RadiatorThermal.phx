@@ -1,0 +1,11 @@
+module Engine.SpacePropulsion.RadiatorThermal {
+    // Stefan-Boltzmann radiative heat rejection in Watts (area in cm^2, temp in K)
+    pub fn radiated_power_w(emissivity_pm: int, area_cm2: int, temp_k: int) -> int {
+        if (emissivity_pm <= 0 || area_cm2 <= 0 || temp_k <= 0) {
+            return 0;
+        }
+        let t2: int = (temp_k * temp_k) / 10000;
+        let t4: int = t2 * t2;
+        return (emissivity_pm * area_cm2 * 567 * t4) / 1000000000;
+    }
+}

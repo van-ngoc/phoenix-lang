@@ -1,0 +1,17 @@
+module Engine.SpacePropulsion.OrbitalEclipse {
+    // Sunlit duration per orbit in minutes
+    pub fn sunlit_minutes(period_min: int, eclipse_min: int) -> int {
+        if (period_min <= eclipse_min) {
+            return 0;
+        }
+        return period_min - eclipse_min;
+    }
+
+    // Orbit-average solar array power balance check
+    pub fn power_margin_ok(gen_w: int, sunlit_min: int, load_w: int, period_min: int, eff_pm: int) -> int {
+        if (gen_w * sunlit_min * eff_pm >= load_w * period_min * 1000) {
+            return 1;
+        }
+        return 0;
+    }
+}

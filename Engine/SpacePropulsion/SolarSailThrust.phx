@@ -1,0 +1,9 @@
+module Engine.SpacePropulsion.SolarSailThrust {
+    // Solar sail radiation force in micronewtons at 1 AU (4.56 uN/m^2 base pressure)
+    pub fn sail_force_un(area_m2: int, refl_pm: int, cos2_theta_pm: int) -> int {
+        if (area_m2 <= 0 || cos2_theta_pm <= 0) {
+            return 0;
+        }
+        return (456 * area_m2 * (1000 + refl_pm) * cos2_theta_pm) / 100000000;
+    }
+}
