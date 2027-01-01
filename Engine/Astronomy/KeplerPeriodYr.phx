@@ -1,0 +1,18 @@
+module Engine.Astronomy.KeplerPeriodYr {
+    pub fn isqrt(n: int) -> int {
+        if (n <= 0) { return 0; }
+        let x: int = n;
+        let y: int = (x + 1) / 2;
+        while (y < x) {
+            x = y;
+            y = (x + n / x) / 2;
+        }
+        return x;
+    }
+
+    // Kepler's 3rd Law orbital period in milli-years from semi-major axis (centi-AU)
+    pub fn orbital_period_milli_yr(a_centi_au: int) -> int {
+        if (a_centi_au <= 0) { return 0; }
+        return isqrt(a_centi_au * a_centi_au * a_centi_au);
+    }
+}

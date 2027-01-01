@@ -1,0 +1,7 @@
+module Engine.Astronomy.RedshiftDistMpc {
+    // Hubble-Lemaitre cosmological distance in Mpc (z in permille, H0 ~70 km/s/Mpc)
+    pub fn hubble_dist_mpc(z_pm: int, h0_km_s_mpc: int) -> int {
+        if (z_pm <= 0 || h0_km_s_mpc <= 0) { return 0; }
+        return (299792 * z_pm) / (h0_km_s_mpc * 1000);
+    }
+}

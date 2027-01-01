@@ -1,0 +1,18 @@
+module Engine.Astronomy.EscapeVelPlanet {
+    pub fn isqrt(n: int) -> int {
+        if (n <= 0) { return 0; }
+        let x: int = n;
+        let y: int = (x + 1) / 2;
+        while (y < x) {
+            x = y;
+            y = (x + n / x) / 2;
+        }
+        return x;
+    }
+
+    // Planetary escape velocity in m/s from mu (km^3/s^2) and radius (km)
+    pub fn escape_vel_m_s(mu_km3_s2: int, radius_km: int) -> int {
+        if (mu_km3_s2 <= 0 || radius_km <= 0) { return 0; }
+        return isqrt((2 * mu_km3_s2 * 1000000) / radius_km);
+    }
+}

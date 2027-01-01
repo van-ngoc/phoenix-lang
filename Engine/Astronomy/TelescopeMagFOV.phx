@@ -1,0 +1,13 @@
+module Engine.Astronomy.TelescopeMagFOV {
+    // Telescope angular magnification: F_obj / F_eyepiece
+    pub fn magnification(focal_obj_mm: int, focal_eye_mm: int) -> int {
+        if (focal_obj_mm <= 0 || focal_eye_mm <= 0) { return 0; }
+        return focal_obj_mm / focal_eye_mm;
+    }
+
+    // Exit pupil diameter in mm
+    pub fn exit_pupil_mm(aperture_mm: int, mag: int) -> int {
+        if (aperture_mm <= 0 || mag <= 0) { return 0; }
+        return aperture_mm / mag;
+    }
+}
