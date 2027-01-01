@@ -1,0 +1,9 @@
+module Engine.WebAccessibility.AriaFocusTrap {
+    // Wraps Tab (+1) / Shift+Tab (-1) keyboard focus inside modal/dialog focus trap
+    pub fn trap_focus_step(current_idx: int, delta: int, focusable_count: int) -> int {
+        if (focusable_count <= 0) { return 0; }
+        let next: int = (current_idx + delta) % focusable_count;
+        if (next < 0) { next = next + focusable_count; }
+        return next;
+    }
+}

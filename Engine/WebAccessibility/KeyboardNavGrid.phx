@@ -1,0 +1,13 @@
+module Engine.WebAccessibility.KeyboardNavGrid {
+    // ARIA grid arrow-key navigation returning linear cell index (row * cols + col)
+    pub fn move_cell(row: int, col: int, d_row: int, d_col: int, rows: int, cols: int) -> int {
+        if (rows <= 0 || cols <= 0) { return 0; }
+        let nr: int = row + d_row;
+        let nc: int = col + d_col;
+        if (nr < 0) { nr = 0; }
+        if (nr >= rows) { nr = rows - 1; }
+        if (nc < 0) { nc = 0; }
+        if (nc >= cols) { nc = cols - 1; }
+        return (nr * cols) + nc;
+    }
+}

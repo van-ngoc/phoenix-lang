@@ -1,0 +1,23 @@
+module Engine.WebAccessibility.ContrastRatioWCAG {
+    // Relative luminance scaled to [0..10000]
+    pub fn rel_luma_10k(r: int, g: int, b: int) -> int {
+        return ((2126 * r) + (7152 * g) + (722 * b)) / 255;
+    }
+
+    // WCAG 2.2 contrast ratio scaled by 100 (450 = 4.50:1 AA normal text)
+    pub fn contrast_ratio_100(l1_10k: int, l2_10k: int) -> int {
+        let hi: int = l1_10k;
+        let lo: int = l2_10k;
+        if (lo > hi) {
+            hi = l2_10k;
+            lo = l1_10k;
+        }
+        return ((hi + 500) * 100) / (lo + 500);
+    }
+
+    // Returns 1 if contrast ratio meets WCAG 2.2 AA normal text (>= 4.50:1)
+    pub fn is_wcag_aa_normal(ratio_100: int) -> int {
+        if (ratio_100 >= 450) { return 1; }
+        return 0;
+    }
+}
