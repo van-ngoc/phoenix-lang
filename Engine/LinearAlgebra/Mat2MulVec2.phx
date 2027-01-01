@@ -1,0 +1,11 @@
+module Engine.LinearAlgebra.Mat2MulVec2 {
+    // X component of 2x2 matrix * 2D vector
+    pub fn mul_x(m00: int, m01: int, x: int, y: int) -> int {
+        return (m00 * x) + (m01 * y);
+    }
+
+    // Y component of 2x2 matrix * 2D vector
+    pub fn mul_y(m10: int, m11: int, x: int, y: int) -> int {
+        return (m10 * x) + (m11 * y);
+    }
+}

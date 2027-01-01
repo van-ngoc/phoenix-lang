@@ -1,0 +1,9 @@
+module Engine.LinearAlgebra.GramSchmidtProj {
+    // Gram-Schmidt orthogonal projection scalar in permille: (u . v) / (v . v)
+    pub fn proj_coeff_pm(u_dot_v: int, v_dot_v: int) -> int {
+        if (v_dot_v == 0) {
+            return 0;
+        }
+        return (u_dot_v * 1000) / v_dot_v;
+    }
+}

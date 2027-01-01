@@ -1,0 +1,14 @@
+module Engine.LinearAlgebra.Mat2DetInv {
+    // 2x2 matrix determinant: ad - bc
+    pub fn det2(a: int, b: int, c: int, d: int) -> int {
+        return (a * d) - (b * c);
+    }
+
+    // Invertibility check (non-singular)
+    pub fn is_invertible2(a: int, b: int, c: int, d: int) -> int {
+        if (det2(a, b, c, d) != 0) {
+            return 1;
+        }
+        return 0;
+    }
+}

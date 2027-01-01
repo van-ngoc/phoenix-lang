@@ -1,0 +1,20 @@
+module Engine.LinearAlgebra.Mat3TraceDiag {
+    // 3x3 matrix trace
+    pub fn trace3(m00: int, m11: int, m22: int) -> int {
+        return m00 + m11 + m22;
+    }
+
+    // Row-wise diagonal dominance check: |diag| >= |off1| + |off2|
+    pub fn is_row_diag_dom(diag: int, off1: int, off2: int) -> int {
+        let ad: int = diag;
+        let a1: int = off1;
+        let a2: int = off2;
+        if (ad < 0) { ad = -ad; }
+        if (a1 < 0) { a1 = -a1; }
+        if (a2 < 0) { a2 = -a2; }
+        if (ad >= (a1 + a2)) {
+            return 1;
+        }
+        return 0;
+    }
+}
