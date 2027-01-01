@@ -1,0 +1,7 @@
+module Engine.SpaceOrbit.GroundPassWindow {
+    // Telemetry volume downloaded in Megabytes (MB) during a ground-station pass
+    pub fn downlink_mb(pass_sec: int, rate_kbps: int) -> int {
+        if (pass_sec <= 0 || rate_kbps <= 0) { return 0; }
+        return (pass_sec * rate_kbps) / 8000;
+    }
+}

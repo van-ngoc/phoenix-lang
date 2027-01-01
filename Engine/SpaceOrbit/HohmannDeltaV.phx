@@ -1,0 +1,19 @@
+module Engine.SpaceOrbit.HohmannDeltaV {
+    fn isqrt(n: int) -> int {
+        if (n <= 0) { return 0; }
+        let x: int = n;
+        let y: int = (x + 1) / 2;
+        while (y < x) {
+            x = y;
+            y = (x + (n / x)) / 2;
+        }
+        return x;
+    }
+
+    // Circular Earth orbital velocity in m/s at altitude alt_km (Re = 6371 km)
+    pub fn circular_vel_m_s(alt_km: int) -> int {
+        if (alt_km < 0) { return 0; }
+        let r_km: int = 6371 + alt_km;
+        return isqrt(398600000000 / r_km);
+    }
+}

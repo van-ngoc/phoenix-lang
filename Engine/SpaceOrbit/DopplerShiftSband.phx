@@ -1,0 +1,7 @@
+module Engine.SpaceOrbit.DopplerShiftSband {
+    // RF Doppler frequency shift in Hz from carrier (MHz) and radial velocity (m/s)
+    pub fn doppler_hz(freq_mhz: int, radial_vel_m_s: int) -> int {
+        if (freq_mhz <= 0) { return 0; }
+        return (freq_mhz * radial_vel_m_s * 1000) / 299792;
+    }
+}

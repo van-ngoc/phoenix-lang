@@ -1,0 +1,8 @@
+module Engine.SpaceOrbit.SolarPanelEclipse {
+    // Spacecraft battery capacity (Wh) required to survive orbital eclipse given DoD and efficiency (pm)
+    pub fn eclipse_battery_wh(load_w: int, eclipse_min: int, dod_pm: int, eff_pm: int) -> int {
+        if (load_w <= 0 || eclipse_min <= 0 || dod_pm <= 0 || eff_pm <= 0) { return 0; }
+        let req_wh: int = (load_w * eclipse_min) / 60;
+        return (req_wh * 1000000) / (dod_pm * eff_pm);
+    }
+}
