@@ -1,0 +1,13 @@
+module Engine.WebI18nLocale.PluralCategoryCLDR {
+    // CLDR English plural rule: 1=one, 5=other
+    pub fn plural_en(n: int) -> int {
+        if (n == 1) { return 1; }
+        return 5;
+    }
+
+    // CLDR French cardinal plural rule: 1=one (0 or 1), 5=other
+    pub fn plural_fr(n: int) -> int {
+        if (n == 0 || n == 1) { return 1; }
+        return 5;
+    }
+}

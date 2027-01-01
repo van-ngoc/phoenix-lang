@@ -1,0 +1,9 @@
+module Engine.WebI18nLocale.CurrencyMinorUnits {
+    // Converts whole currency units to minor units (0 decimals=JPY, 2=EUR/USD, 3=KWD)
+    pub fn to_minor_units(major_int: int, decimals: int) -> int {
+        if (decimals <= 0) { return major_int; }
+        if (decimals == 2) { return major_int * 100; }
+        if (decimals == 3) { return major_int * 1000; }
+        return major_int * 10;
+    }
+}

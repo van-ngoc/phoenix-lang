@@ -1,0 +1,8 @@
+module Engine.WebI18nLocale.TimezoneOffsetMins {
+    // Converts UTC minute-of-day [0..1439] to local time with timezone & DST offsets
+    pub fn utc_to_local_mins(utc_mins: int, offset_mins: int, dst_mins: int) -> int {
+        let m: int = (utc_mins + offset_mins + dst_mins) % 1440;
+        if (m < 0) { m = m + 1440; }
+        return m;
+    }
+}

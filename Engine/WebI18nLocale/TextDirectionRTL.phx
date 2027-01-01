@@ -1,0 +1,7 @@
+module Engine.WebI18nLocale.TextDirectionRTL {
+    // Logical CSS inline-start X coordinate supporting LTR (0) and RTL (1) layouts
+    pub fn inline_start_x(container_w: int, item_w: int, offset_start: int, is_rtl: int) -> int {
+        if (is_rtl == 0) { return offset_start; }
+        return container_w - offset_start - item_w;
+    }
+}
