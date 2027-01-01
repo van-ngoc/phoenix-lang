@@ -1,0 +1,7 @@
+module Engine.LaserOptics.FabryPerotFSR {
+    // Fabry-Perot optical cavity Free Spectral Range (MHz) from cavity length (mm) and index (permille)
+    pub fn fsr_mhz(cavity_len_mm: int, n_index_pm: int) -> int {
+        if (cavity_len_mm <= 0 || n_index_pm <= 0) { return 0; }
+        return 149896000 / (n_index_pm * cavity_len_mm);
+    }
+}

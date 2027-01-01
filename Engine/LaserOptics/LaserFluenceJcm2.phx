@@ -1,0 +1,10 @@
+module Engine.LaserOptics.LaserFluenceJcm2 {
+    // Laser pulse fluence in mJ/cm2 from pulse energy (uJ) and circular spot diameter (um)
+    pub fn fluence_mj_cm2(pulse_uj: int, spot_diam_um: int) -> int {
+        if (pulse_uj <= 0 || spot_diam_um < 10) { return 0; }
+        let d10: int = spot_diam_um / 10;
+        let den: int = 31416 * d10 * d10;
+        if (den <= 0) { return 0; }
+        return (40000000 * pulse_uj) / den;
+    }
+}

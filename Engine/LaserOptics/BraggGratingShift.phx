@@ -1,0 +1,7 @@
+module Engine.LaserOptics.BraggGratingShift {
+    // Fiber Bragg Grating wavelength shift in picometers (pm) from thermal delta (C)
+    pub fn fbg_shift_pm(lambda_nm: int, dt_c: int, thermo_coeff_ppm_c: int) -> int {
+        if (lambda_nm <= 0 || thermo_coeff_ppm_c <= 0) { return 0; }
+        return (lambda_nm * dt_c * thermo_coeff_ppm_c) / 1000;
+    }
+}

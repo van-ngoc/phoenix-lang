@@ -1,0 +1,18 @@
+module Engine.LaserOptics.FiberNumericalAp {
+    fn isqrt(n: int) -> int {
+        if (n <= 0) { return 0; }
+        let x: int = n;
+        let y: int = (x + 1) / 2;
+        while (y < x) {
+            x = y;
+            y = (x + (n / x)) / 2;
+        }
+        return x;
+    }
+
+    // Optical fiber Numerical Aperture in permille from core and cladding refractive indices (permille)
+    pub fn numerical_aperture_pm(n_core_pm: int, n_clad_pm: int) -> int {
+        if (n_core_pm <= n_clad_pm || n_clad_pm <= 0) { return 0; }
+        return isqrt((n_core_pm * n_core_pm) - (n_clad_pm * n_clad_pm));
+    }
+}
