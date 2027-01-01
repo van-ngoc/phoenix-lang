@@ -1,0 +1,14 @@
+module Engine.IPOBookbuilding.IPOPriceRange {
+    // IPO post-offering market capitalization in cents
+    pub fn ipo_market_cap_cents(offer_px_cents: int, total_shares: int) -> int {
+        if (offer_px_cents <= 0 || total_shares <= 0) { return 0; }
+        return offer_px_cents * total_shares;
+    }
+
+    // Final offer price premium/discount vs indicative range midpoint in bps
+    pub fn midpoint_premium_bps(offer_px_cents: int, low_px_cents: int, high_px_cents: int) -> int {
+        let mid: int = (low_px_cents + high_px_cents) / 2;
+        if (mid <= 0) { return 0; }
+        return ((offer_px_cents - mid) * 10000) / mid;
+    }
+}

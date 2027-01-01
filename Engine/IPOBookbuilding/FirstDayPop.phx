@@ -1,0 +1,13 @@
+module Engine.IPOBookbuilding.FirstDayPop {
+    // IPO first-day underpricing ("pop") return in bps
+    pub fn first_day_pop_bps(offer_px_cents: int, close_px_cents: int) -> int {
+        if (offer_px_cents <= 0) { return 0; }
+        return ((close_px_cents - offer_px_cents) * 10000) / offer_px_cents;
+    }
+
+    // Institutional investor mark-to-market Day-1 gain in cents
+    pub fn allocation_gain_cents(allocated_shares: int, offer_px_cents: int, close_px_cents: int) -> int {
+        if (allocated_shares <= 0) { return 0; }
+        return allocated_shares * (close_px_cents - offer_px_cents);
+    }
+}

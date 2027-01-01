@@ -1,0 +1,7 @@
+module Engine.IPOBookbuilding.FreeFloatLockup {
+    // Public Free Float percentage in bps (before or after lock-up expiry)
+    pub fn free_float_bps(public_shares: int, total_shares: int) -> int {
+        if (public_shares <= 0 || total_shares <= 0) { return 0; }
+        return (public_shares * 10000) / total_shares;
+    }
+}

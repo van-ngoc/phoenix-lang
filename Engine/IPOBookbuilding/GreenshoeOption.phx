@@ -1,0 +1,13 @@
+module Engine.IPOBookbuilding.GreenshoeOption {
+    // Maximum overallotment (Greenshoe) shares (typically 1500 bps = 15%)
+    pub fn max_greenshoe_shares(base_shares: int, greenshoe_bps: int) -> int {
+        if (base_shares <= 0 || greenshoe_bps <= 0) { return 0; }
+        return (base_shares * greenshoe_bps) / 10000;
+    }
+
+    // Total IPO gross proceeds in cents including exercised Greenshoe shares
+    pub fn total_gross_proceeds_cents(base_shares: int, exercised_greenshoe_shares: int, offer_px_cents: int) -> int {
+        if (offer_px_cents <= 0) { return 0; }
+        return (base_shares + exercised_greenshoe_shares) * offer_px_cents;
+    }
+}
