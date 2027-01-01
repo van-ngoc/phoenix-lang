@@ -1,0 +1,10 @@
+module Engine.WebCommandPalette.FuzzyMatchScore {
+    pub fn compute_match_score(matched_chars: int, is_prefix: int, word_boundary_hits: int) -> int {
+        let base: int = matched_chars * 10;
+        let prefix_bonus: int = 0;
+        if (is_prefix != 0) {
+            prefix_bonus = 50;
+        }
+        return base + prefix_bonus + (word_boundary_hits * 20);
+    }
+}

@@ -1,0 +1,12 @@
+module Engine.WebCommandPalette.RecentCommandBoost {
+    pub fn frecency_score(use_count: int, age_hours: int) -> int {
+        if (use_count <= 0) {
+            return 0;
+        }
+        let denom: int = age_hours + 1;
+        if (denom < 1) {
+            denom = 1;
+        }
+        return (use_count * 100) / denom;
+    }
+}

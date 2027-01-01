@@ -1,0 +1,18 @@
+module Engine.WebColorPicker.ContrastRatioCheck {
+    pub fn contrast_ratio_x100(l1_pm: int, l2_pm: int) -> int {
+        let hi: int = l1_pm;
+        let lo: int = l2_pm;
+        if (lo > hi) {
+            hi = l2_pm;
+            lo = l1_pm;
+        }
+        return ((hi + 50) * 100) / (lo + 50);
+    }
+
+    pub fn passes_wcag_aa(ratio_x100: int) -> int {
+        if (ratio_x100 >= 450) {
+            return 1;
+        }
+        return 0;
+    }
+}

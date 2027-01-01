@@ -1,0 +1,17 @@
+module Engine.WebCommandPalette.ShortcutKeyMask {
+    pub fn encode_modifier_mask(ctrl: int, shift: int, alt: int, meta: int) -> int {
+        let mask: int = 0;
+        if (ctrl != 0) { mask = mask + 1; }
+        if (shift != 0) { mask = mask + 2; }
+        if (alt != 0) { mask = mask + 4; }
+        if (meta != 0) { mask = mask + 8; }
+        return mask;
+    }
+
+    pub fn has_modifier(mask: int, bit_val: int) -> int {
+        if ((mask & bit_val) != 0) {
+            return 1;
+        }
+        return 0;
+    }
+}

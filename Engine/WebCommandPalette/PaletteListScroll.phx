@@ -1,0 +1,12 @@
+module Engine.WebCommandPalette.PaletteListScroll {
+    pub fn next_active_index(cur: int, delta: int, total: int) -> int {
+        if (total <= 0) {
+            return 0;
+        }
+        let nxt: int = (cur + delta) % total;
+        if (nxt < 0) {
+            nxt = nxt + total;
+        }
+        return nxt;
+    }
+}

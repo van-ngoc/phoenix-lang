@@ -1,0 +1,12 @@
+module Engine.WebColorPicker.SwatchGridIndex {
+    pub fn swatch_index(row: int, col: int, cols: int) -> int {
+        return (row * cols) + col;
+    }
+
+    pub fn swatch_row(idx: int, cols: int) -> int {
+        if (cols <= 0) {
+            return 0;
+        }
+        return idx / cols;
+    }
+}

@@ -1,0 +1,15 @@
+module Engine.WebColorPicker.HsbToHexChannels {
+    pub fn clamp_channel_255(val: int) -> int {
+        if (val < 0) {
+            return 0;
+        }
+        if (val > 255) {
+            return 255;
+        }
+        return val;
+    }
+
+    pub fn perceived_luma_255(r: int, g: int, b: int) -> int {
+        return ((299 * r) + (587 * g) + (114 * b)) / 1000;
+    }
+}

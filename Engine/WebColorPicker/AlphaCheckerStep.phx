@@ -1,0 +1,11 @@
+module Engine.WebColorPicker.AlphaCheckerStep {
+    pub fn alpha_pm_from_slider(pos_px: int, track_w: int) -> int {
+        if (track_w <= 0 || pos_px <= 0) {
+            return 0;
+        }
+        if (pos_px >= track_w) {
+            return 1000;
+        }
+        return (pos_px * 1000) / track_w;
+    }
+}
