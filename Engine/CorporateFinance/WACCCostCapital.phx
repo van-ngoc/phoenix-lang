@@ -1,0 +1,9 @@
+module Engine.CorporateFinance.WACCCostCapital {
+    // Weighted Average Cost of Capital (WACC) in bps after corporate debt tax shield
+    pub fn wacc_bps(equity_cents: int, debt_cents: int, ke_bps: int, kd_bps: int, tax_bps: int) -> int {
+        let total: int = equity_cents + debt_cents;
+        if (total <= 0) { return 0; }
+        let after_tax_kd: int = (kd_bps * (10000 - tax_bps)) / 10000;
+        return ((equity_cents * ke_bps) + (debt_cents * after_tax_kd)) / total;
+    }
+}

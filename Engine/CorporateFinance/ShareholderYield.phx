@@ -1,0 +1,7 @@
+module Engine.CorporateFinance.ShareholderYield {
+    // Total Shareholder Yield in bps: (Dividends + Net Buybacks) / Market Cap
+    pub fn total_yield_bps(dividends_cents: int, net_buybacks_cents: int, market_cap_cents: int) -> int {
+        if (market_cap_cents <= 0) { return 0; }
+        return ((dividends_cents + net_buybacks_cents) * 10000) / market_cap_cents;
+    }
+}

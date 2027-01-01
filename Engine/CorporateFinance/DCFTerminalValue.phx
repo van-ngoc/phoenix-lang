@@ -1,0 +1,7 @@
+module Engine.CorporateFinance.DCFTerminalValue {
+    // Gordon Growth Model DCF Terminal Value in cents: FCF_{n+1} / (WACC - g)
+    pub fn gordon_tv_cents(fcf_next_cents: int, wacc_bps: int, term_growth_bps: int) -> int {
+        if (fcf_next_cents <= 0 || wacc_bps <= term_growth_bps) { return 0; }
+        return (fcf_next_cents * 10000) / (wacc_bps - term_growth_bps);
+    }
+}

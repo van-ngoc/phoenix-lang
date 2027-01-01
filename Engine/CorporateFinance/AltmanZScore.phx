@@ -1,0 +1,7 @@
+module Engine.CorporateFinance.AltmanZScore {
+    // Altman Z-Score in permille (2990 = 2.99 safe zone) from ratios in permille
+    pub fn z_score_pm(wc_ta_pm: int, re_ta_pm: int, ebit_ta_pm: int, mve_tl_pm: int, sales_ta_pm: int) -> int {
+        let s: int = (12 * wc_ta_pm) + (14 * re_ta_pm) + (33 * ebit_ta_pm) + (6 * mve_tl_pm) + (10 * sales_ta_pm);
+        return s / 10;
+    }
+}
