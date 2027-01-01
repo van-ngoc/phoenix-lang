@@ -1,0 +1,26 @@
+module Engine.Videos.YUVConverter {
+    // BT.709 integer Y from RGB (0..255)
+    pub fn rgb_to_y709(r: int, g: int, b: int) -> int {
+        let y: int = (213 * r + 715 * g + 72 * b) / 1000;
+        if (y < 0) { return 0; }
+        if (y > 255) { return 255; }
+        return y;
+    }
+
+    // Frame buffer size in bytes for 8-bit chroma subsampling:
+    // fmt: 444 -> 3*px, 422 -> 2*px, 420 -> 3*px/2
+    pub fn frame_bytes_8bit(width: int, height: int, subsampling: int) -> int {
+        let px: int = width * height;
+        if (px <= 0) { return 0; }
+        if (subsampling == 444) { return px * 3; }
+        if (subsampling == 422) { return px * 2; }
+        return (px * 3) / 2;
+    }
+
+    // Limited range (16..235) to full range (0..255) luma
+    pub fn tv_to_pc_luma(y: int) -> int {
+        if (y <= 16) { return 0; }
+        if (y >= 235) { return 255; }
+        return ((y - 16) * 255) / 219;
+    }
+}

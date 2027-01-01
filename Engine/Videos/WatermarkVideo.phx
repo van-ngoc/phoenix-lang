@@ -1,0 +1,13 @@
+module Engine.Videos.WatermarkVideo {
+    // Deterministic safe-area position (x, y) avoiding edge crop
+    pub fn safe_pos_x(frame_w: int, wm_w: int, margin: int, session_id: int, tick: int) -> int {
+        let avail: int = frame_w - wm_w - margin * 2;
+        if (avail <= 0) { return margin; }
+        let h: int = ((session_id * 1103515245 + tick * 12345) & 2147483647) % avail;
+        return margin + h;
+    }
+
+    pub fn blend_watermark(bg: int, fg: int, alpha_permille: int) -> int {
+        return (bg * (1000 - alpha_permille) + fg * alpha_permille) / 1000;
+    }
+}

@@ -1,0 +1,11 @@
+module Engine.Videos.WireRemoval {
+    // Spatial clean-plate interpolation across wire width
+    pub fn interp_wire_pixel(left_px: int, right_px: int, offset_pm: int) -> int {
+        return (left_px * (1000 - offset_pm) + right_px * offset_pm) / 1000;
+    }
+
+    // Blend clean-plate with original frame using mask_0_255
+    pub fn blend_clean_plate(orig: int, clean: int, mask_0_255: int) -> int {
+        return (orig * (255 - mask_0_255) + clean * mask_0_255) / 255;
+    }
+}

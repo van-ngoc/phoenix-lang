@@ -1,0 +1,13 @@
+module Engine.Videos.VirtualProduction {
+    // Frustum render dimension with overscan margin (permille, e.g. 1100 = 10% overscan)
+    pub fn frustum_overscan_dim(base_dim: int, overscan_permille: int) -> int {
+        if (base_dim <= 0) { return 0; }
+        return (base_dim * overscan_permille) / 1000;
+    }
+
+    // Total ICVFX motion-to-photon latency in ms <= budget_ms
+    pub fn is_icvfx_latency_ok(track_ms: int, render_ms: int, led_scan_ms: int, max_budget_ms: int) -> int {
+        if (track_ms + render_ms + led_scan_ms <= max_budget_ms) { return 1; }
+        return 0;
+    }
+}
