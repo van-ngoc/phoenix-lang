@@ -1,0 +1,9 @@
+module Engine.CompilerOpt.SSADominance {
+    // SSA function inlining profitability heuristic
+    pub fn should_inline(callee_insts: int, call_sites: int, threshold_insts: int) -> int {
+        if (callee_insts <= threshold_insts || call_sites == 1) {
+            return 1;
+        }
+        return 0;
+    }
+}

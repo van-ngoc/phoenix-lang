@@ -1,0 +1,11 @@
+module Engine.CompilerOpt.LoopUnrollCost {
+    // Optimal loop unroll factor within I-cache instruction budget [1..16]
+    pub fn max_unroll_factor(body_insts: int, budget_insts: int) -> int {
+        if (body_insts <= 0 || budget_insts < body_insts) {
+            return 1;
+        }
+        let f: int = budget_insts / body_insts;
+        if (f > 16) { return 16; }
+        return f;
+    }
+}

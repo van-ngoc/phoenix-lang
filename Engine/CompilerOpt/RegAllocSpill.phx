@@ -1,0 +1,17 @@
+module Engine.CompilerOpt.RegAllocSpill {
+    // Loop-depth weighted register spill cost: uses * 10^depth
+    pub fn spill_cost(uses_count: int, loop_depth: int) -> int {
+        if (uses_count <= 0) {
+            return 0;
+        }
+        let weight: int = 1;
+        let d: int = loop_depth;
+        if (d > 4) { d = 4; }
+        let i: int = 0;
+        while (i < d) {
+            weight = weight * 10;
+            i = i + 1;
+        }
+        return uses_count * weight;
+    }
+}

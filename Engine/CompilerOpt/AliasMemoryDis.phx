@@ -1,0 +1,9 @@
+module Engine.CompilerOpt.AliasMemoryDis {
+    // Disjoint memory range NoAlias check: [base1, base1+size1) vs [base2, base2+size2)
+    pub fn is_no_alias(base1: int, size1: int, base2: int, size2: int) -> int {
+        if ((base1 + size1) <= base2 || (base2 + size2) <= base1) {
+            return 1;
+        }
+        return 0;
+    }
+}
