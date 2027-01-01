@@ -1,0 +1,26 @@
+// Grille CSS 12 colonnes responsive (Engine.ResponsiveGrid) : calcul de largeur, décalage et breakpoints.
+module Engine.ResponsiveGrid {
+    pub fn total_cols() -> int { return 12; }
+
+    pub fn col_span_w(container_w : int, span_cols : int, gap : int) -> int {
+        if (container_w <= 0 || span_cols <= 0) { return 0; }
+        let s = span_cols;
+        if (s > 12) { s = 12; }
+        let unit = (container_w - (11 * gap)) / 12;
+        if (unit <= 0) { return 0; }
+        return (unit * s) + ((s - 1) * gap);
+    }
+
+    pub fn col_offset_x(origin_x : int, container_w : int, offset_cols : int, gap : int) -> int {
+        if (offset_cols <= 0 || container_w <= 0) { return origin_x; }
+        let unit = (container_w - (11 * gap)) / 12;
+        if (unit <= 0) { return origin_x; }
+        return origin_x + (offset_cols * (unit + gap));
+    }
+
+    pub fn span_for_breakpoint(viewport_w : int, mobile_span : int, tablet_span : int, desktop_span : int) -> int {
+        if (viewport_w < 640) { return mobile_span; }
+        if (viewport_w < 1024) { return tablet_span; }
+        return desktop_span;
+    }
+}

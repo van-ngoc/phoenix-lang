@@ -1,0 +1,33 @@
+// Composant Rating UI/UX (Engine.Rating) : notation interactive par étoiles / pastilles.
+module Engine.Rating {
+    pub fn draw_rating(
+        x : int,
+        y : int,
+        value : int,
+        max_stars : int,
+        radius : int,
+        active_col : int,
+        muted_col : int,
+        clicked_mask : int
+    ) -> int {
+        if (max_stars <= 0 || radius <= 0) { return value; }
+        let next = value;
+        let step = (radius * 2) + 8;
+        let mx = win_mx();
+        let my = win_my();
+        let clk = clicked_mask & 1;
+        let i = 0;
+        while (i < max_stars) {
+            let cx = x + radius + (i * step);
+            let cy = y + radius;
+            let col = muted_col;
+            if (i < next) { col = active_col; }
+            win_circle(cx, cy, radius, col);
+            if (clk != 0 && mx >= cx - radius && my >= cy - radius && mx <= cx + radius && my <= cy + radius) {
+                next = i + 1;
+            }
+            i = i + 1;
+        }
+        return next;
+    }
+}
