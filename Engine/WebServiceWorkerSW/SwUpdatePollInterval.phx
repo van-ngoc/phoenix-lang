@@ -1,0 +1,11 @@
+module Engine.WebServiceWorkerSW.SwUpdatePollInterval {
+    pub fn clamp_poll_sec(interval_s: int, min_s: int, max_s: int) -> int {
+        if (interval_s < min_s) {
+            return min_s;
+        }
+        if (interval_s > max_s) {
+            return max_s;
+        }
+        return interval_s;
+    }
+}

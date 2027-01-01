@@ -1,0 +1,11 @@
+module Engine.WebServiceWorkerSW.PrecacheBatchProgress {
+    pub fn precache_percent(cached_count: int, total_assets: int) -> int {
+        if (total_assets <= 0 || cached_count <= 0) {
+            return 0;
+        }
+        if (cached_count >= total_assets) {
+            return 100;
+        }
+        return (cached_count * 100) / total_assets;
+    }
+}

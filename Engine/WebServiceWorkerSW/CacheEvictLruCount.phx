@@ -1,0 +1,11 @@
+module Engine.WebServiceWorkerSW.CacheEvictLruCount {
+    pub fn evict_count(cur_entries: int, max_entries: int) -> int {
+        if (max_entries < 0) {
+            return cur_entries;
+        }
+        if (cur_entries > max_entries) {
+            return cur_entries - max_entries;
+        }
+        return 0;
+    }
+}

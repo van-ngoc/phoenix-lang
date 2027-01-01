@@ -1,0 +1,11 @@
+module Engine.WebServiceWorkerSW.NetworkFirstTimeoutMs {
+    pub fn should_fallback_cache(elapsed_ms: int, timeout_ms: int, has_cache: int) -> int {
+        if (has_cache == 0) {
+            return 0;
+        }
+        if (elapsed_ms >= timeout_ms) {
+            return 1;
+        }
+        return 0;
+    }
+}
