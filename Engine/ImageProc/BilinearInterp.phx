@@ -1,0 +1,10 @@
+module Engine.ImageProc.BilinearInterp {
+    // 2D bilinear pixel interpolation (dx_pm, dy_pm in [0..1000])
+    pub fn interp_u8(p00: int, p10: int, p01: int, p11: int, dx_pm: int, dy_pm: int) -> int {
+        let omx: int = 1000 - dx_pm;
+        let omy: int = 1000 - dy_pm;
+        let top: int = (p00 * omx) + (p10 * dx_pm);
+        let bot: int = (p01 * omx) + (p11 * dx_pm);
+        return ((top * omy) + (bot * dy_pm)) / 1000000;
+    }
+}

@@ -1,0 +1,18 @@
+module Engine.ImageProc.SobelEdgeGrad {
+    // L1 gradient magnitude approximation: |Gx| + |Gy|
+    pub fn grad_mag_l1(gx: int, gy: int) -> int {
+        let ax: int = gx;
+        let ay: int = gy;
+        if (ax < 0) { ax = -ax; }
+        if (ay < 0) { ay = -ay; }
+        return ax + ay;
+    }
+
+    // Binary edge threshold test
+    pub fn is_edge(mag: int, thresh: int) -> int {
+        if (mag >= thresh) {
+            return 1;
+        }
+        return 0;
+    }
+}

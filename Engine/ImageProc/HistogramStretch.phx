@@ -1,0 +1,9 @@
+module Engine.ImageProc.HistogramStretch {
+    // Linear min-max contrast stretch to 8-bit [0..255]
+    pub fn stretch_u8(val: int, min_v: int, max_v: int) -> int {
+        if (max_v <= min_v) { return 0; }
+        if (val <= min_v) { return 0; }
+        if (val >= max_v) { return 255; }
+        return ((val - min_v) * 255) / (max_v - min_v);
+    }
+}

@@ -1,0 +1,11 @@
+module Engine.ImageProc.BoxBlurKernel {
+    // Normalize KxK box blur kernel sum to [0..255]
+    pub fn normalize_box_u8(pixel_sum: int, kernel_w: int) -> int {
+        if (kernel_w <= 0 || pixel_sum <= 0) {
+            return 0;
+        }
+        let v: int = pixel_sum / (kernel_w * kernel_w);
+        if (v > 255) { return 255; }
+        return v;
+    }
+}
