@@ -1,0 +1,8 @@
+module Engine.ConstructionBid.CraneReachMoment {
+    // Tower crane load-moment safety check (load_kg * radius_m <= max_moment_kgm)
+    pub fn is_lift_safe(load_kg: int, radius_m: int, max_moment_kgm: int) -> int {
+        if (load_kg <= 0 || radius_m <= 0 || max_moment_kgm <= 0) { return 0; }
+        if ((load_kg * radius_m) <= max_moment_kgm) { return 1; }
+        return 0;
+    }
+}

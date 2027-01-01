@@ -1,0 +1,8 @@
+module Engine.ConstructionBid.BidMarkupConting {
+    // Construction bid price from direct cost, overhead+contingency (bps), and profit margin (bps)
+    pub fn bid_price(direct_cost: int, overhead_bps: int, conting_bps: int, margin_bps: int) -> int {
+        if (direct_cost <= 0) { return 0; }
+        let cost_plus: int = (direct_cost * (10000 + overhead_bps + conting_bps)) / 10000;
+        return (cost_plus * (10000 + margin_bps)) / 10000;
+    }
+}

@@ -1,0 +1,8 @@
+module Engine.ConstructionBid.RetainageRelease {
+    // Remaining retainage held by project stage (0=in_progress, 1=practical_comp, 2=final_release)
+    pub fn retainage_held(total_retainage: int, stage: int) -> int {
+        if (total_retainage <= 0 || stage >= 2) { return 0; }
+        if (stage == 1) { return total_retainage / 2; }
+        return total_retainage;
+    }
+}

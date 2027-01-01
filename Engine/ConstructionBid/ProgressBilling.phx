@@ -1,0 +1,10 @@
+module Engine.ConstructionBid.ProgressBilling {
+    // Monthly construction progress billing net of prior billings and retainage (bps)
+    pub fn net_billable(contract_total: int, pct_done_bps: int, prev_billed: int, retainage_bps: int) -> int {
+        if (contract_total <= 0 || pct_done_bps <= 0) { return 0; }
+        let earned: int = (contract_total * pct_done_bps) / 10000;
+        let gross_curr: int = earned - prev_billed;
+        if (gross_curr <= 0) { return 0; }
+        return (gross_curr * (10000 - retainage_bps)) / 10000;
+    }
+}
