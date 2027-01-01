@@ -1,0 +1,12 @@
+module Engine.EcommerceCart.CartTaxSplit {
+    // Compute VAT/tax in cents from net amount and rate in basis points (bps) with half-up rounding
+    pub fn tax_cents(net_cents: int, rate_bps: int) -> int {
+        if (net_cents <= 0 || rate_bps <= 0) { return 0; }
+        return ((net_cents * rate_bps) + 5000) / 10000;
+    }
+
+    pub fn gross_cents(net_cents: int, rate_bps: int) -> int {
+        if (net_cents <= 0) { return 0; }
+        return net_cents + tax_cents(net_cents, rate_bps);
+    }
+}

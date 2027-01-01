@@ -1,0 +1,17 @@
+module Engine.EcommerceCart.TieredDiscount {
+    // Apply volume-based tiered discount to subtotal in cents
+    pub fn apply_tiered_discount(subtotal_cents: int, qty: int) -> int {
+        if (subtotal_cents <= 0 || qty <= 0) { return 0; }
+        let pay_pct: int = 100;
+        if (qty >= 50) {
+            pay_pct = 80;
+        } else if (qty >= 20) {
+            pay_pct = 85;
+        } else if (qty >= 10) {
+            pay_pct = 90;
+        } else if (qty >= 5) {
+            pay_pct = 95;
+        }
+        return (subtotal_cents * pay_pct) / 100;
+    }
+}

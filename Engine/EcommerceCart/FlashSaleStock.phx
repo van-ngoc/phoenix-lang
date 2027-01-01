@@ -1,0 +1,10 @@
+module Engine.EcommerceCart.FlashSaleStock {
+    // Atomic flash-sale stock reservation capped by available inventory and per-user limit
+    pub fn reserve_units(available: int, requested: int, max_per_user: int) -> int {
+        if (available <= 0 || requested <= 0 || max_per_user <= 0) { return 0; }
+        let res: int = requested;
+        if (res > max_per_user) { res = max_per_user; }
+        if (res > available) { res = available; }
+        return res;
+    }
+}
