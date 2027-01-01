@@ -1,0 +1,25 @@
+module Engine.SupplyChain.FleetRoutingETA {
+    // Estimated travel time in minutes including stop durations
+    pub fn eta_minutes(dist_km: int, avg_kph: int, stops: int, stop_min: int) -> int {
+        if (avg_kph <= 0) {
+            return 0;
+        }
+        return (dist_km * 60) / avg_kph + (stops * stop_min);
+    }
+
+    // Remaining Hours-of-Service driving minutes
+    pub fn hos_remaining_min(driven_min: int, max_daily_min: int) -> int {
+        if (driven_min >= max_daily_min) {
+            return 0;
+        }
+        return max_daily_min - driven_min;
+    }
+
+    // Vehicle payload utilization in permille
+    pub fn load_factor_permille(cargo_kg: int, max_payload_kg: int) -> int {
+        if (max_payload_kg <= 0 || cargo_kg <= 0) {
+            return 0;
+        }
+        return (cargo_kg * 1000) / max_payload_kg;
+    }
+}

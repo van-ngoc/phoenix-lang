@@ -1,0 +1,25 @@
+module Engine.SupplyChain.BinPacking1D {
+    // Lower bound on number of bins required
+    pub fn min_bins_ceil(total_weight: int, bin_cap: int) -> int {
+        if (total_weight <= 0 || bin_cap <= 0) {
+            return 0;
+        }
+        return (total_weight + bin_cap - 1) / bin_cap;
+    }
+
+    // Container utilization in permille
+    pub fn utilization_permille(used_cap: int, total_cap: int) -> int {
+        if (total_cap <= 0 || used_cap <= 0) {
+            return 0;
+        }
+        return (used_cap * 1000) / total_cap;
+    }
+
+    // Returns 1 if item fits in current bin
+    pub fn fits_in_bin(current_load: int, item_size: int, bin_cap: int) -> int {
+        if (current_load + item_size <= bin_cap) {
+            return 1;
+        }
+        return 0;
+    }
+}

@@ -1,0 +1,25 @@
+module Engine.SupplyChain.ColdChainMonitor {
+    // Check if temperature (deci-Celsius, e.g. 40 = 4.0 C) is within safe bounds
+    pub fn is_temp_in_range(temp_dc: int, min_dc: int, max_dc: int) -> int {
+        if (temp_dc >= min_dc && temp_dc <= max_dc) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Thermal excursion degree-minutes (deci-C * min) above max_dc
+    pub fn excursion_deg_min(temp_dc: int, max_dc: int, duration_min: int) -> int {
+        if (temp_dc <= max_dc || duration_min <= 0) {
+            return 0;
+        }
+        return (temp_dc - max_dc) * duration_min;
+    }
+
+    // Spoilage alert when cumulative excursion exceeds budget
+    pub fn is_spoilage_alert(cum_deg_min: int, max_budget: int) -> int {
+        if (cum_deg_min > max_budget) {
+            return 1;
+        }
+        return 0;
+    }
+}

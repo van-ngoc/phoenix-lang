@@ -1,0 +1,35 @@
+module Engine.SupplyChain.EOQInventory {
+    pub fn isqrt(n: int) -> int {
+        if (n <= 0) {
+            return 0;
+        }
+        let x: int = n;
+        let y: int = (x + 1) / 2;
+        while (y < x) {
+            x = y;
+            y = (x + n / x) / 2;
+        }
+        return x;
+    }
+
+    // Wilson Economic Order Quantity: sqrt(2 * D * S / H)
+    pub fn eoq_units(annual_demand: int, order_cost: int, holding_cost: int) -> int {
+        if (annual_demand <= 0 || order_cost <= 0 || holding_cost <= 0) {
+            return 0;
+        }
+        return isqrt((2 * annual_demand * order_cost) / holding_cost);
+    }
+
+    // Reorder Point (ROP)
+    pub fn reorder_point(daily_demand: int, lead_days: int, safety_stock: int) -> int {
+        return (daily_demand * lead_days) + safety_stock;
+    }
+
+    // Returns 1 if inventory reached or fell below ROP
+    pub fn needs_reorder(on_hand: int, rop: int) -> int {
+        if (on_hand <= rop) {
+            return 1;
+        }
+        return 0;
+    }
+}
