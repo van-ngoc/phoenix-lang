@@ -1,0 +1,28 @@
+// Composant GaugeUI (Engine.GaugeUI) : jauge circulaire KPI (CPU/RAM/GPU/progression).
+module Engine.GaugeUI {
+    pub fn draw_gauge(
+        cx : int,
+        cy : int,
+        radius : int,
+        value_milli : int,
+        label_text : str,
+        value_text : str,
+        track_col : int,
+        accent_col : int,
+        fg_argb : int
+    ) -> int {
+        if (radius <= 0) { return 0; }
+        win_ring(cx, cy, radius, 4, track_col);
+        let v = value_milli;
+        if (v < 0) { v = 0; }
+        if (v > 1000) { v = 1000; }
+        if (v > 0) {
+            win_ring(cx, cy, radius - 4, 2, accent_col);
+        }
+        let vw = win_text_width(value_text, 2);
+        let lw = win_text_width(label_text, 1);
+        win_text(cx - (vw / 2), cy - 12, value_text, fg_argb, 2);
+        win_text(cx - (lw / 2), cy + 10, label_text, fg_argb, 1);
+        return 1;
+    }
+}

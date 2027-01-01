@@ -1,0 +1,17 @@
+// Composant HeatmapUI (Engine.HeatmapUI) : matrice d'activité / contributions / attention.
+module Engine.HeatmapUI {
+    pub fn color_for_intensity(val : int, max_val : int) -> int {
+        if (val <= 0 || max_val <= 0) { return 0xFF1E293B; }
+        let pct = (val * 100) / max_val;
+        if (pct < 25) { return 0xFF14532D; }
+        if (pct < 50) { return 0xFF15803D; }
+        if (pct < 75) { return 0xFF22C55E; }
+        return 0xFF4ADE80;
+    }
+
+    pub fn draw_cell(x : int, y : int, sz : int, val : int, max_val : int) -> int {
+        if (sz <= 0) { return 0; }
+        win_rounded_rect(x, y, sz, sz, 3, color_for_intensity(val, max_val));
+        return 1;
+    }
+}

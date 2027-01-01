@@ -1,0 +1,5 @@
+module Engine.GdkX11 {
+    pub fn isX11(widget : int) -> int { return phx_desktop_x11(widget); }
+    // Après Gtk.show, vaut zéro sur un autre backend.
+    pub fn xid(widget : int) -> int { return phx_desktop_xid(widget); }
+}
