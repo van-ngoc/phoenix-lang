@@ -1,0 +1,33 @@
+module Engine.StockMarket.OrderExecution {
+    // Weighted Average Entry Price (PRU) in cents after buying additional shares
+    pub fn avg_entry_price_cents(old_qty: int, old_avg_cents: int, buy_qty: int, buy_price_cents: int) -> int {
+        let tot_qty: int = old_qty + buy_qty;
+        if (tot_qty <= 0) { return 0; }
+        return ((old_qty * old_avg_cents) + (buy_qty * buy_price_cents)) / tot_qty;
+    }
+
+    // Total buy order cost in cents including brokerage fee (bps) and transaction tax (bps)
+    pub fn buy_total_cost_cents(qty: int, price_cents: int, broker_bps: int, tax_bps: int) -> int {
+        if (qty <= 0 || price_cents <= 0) { return 0; }
+        let gross: int = qty * price_cents;
+        let fees: int = (gross * (broker_bps + tax_bps)) / 10000;
+        return gross + fees;
+    }
+
+    // Net realized PnL in cents on share sale after entry/exit brokerage fees (bps)
+    pub fn realized_pnl_cents(qty: int, entry_cents: int, exit_cents: int, fee_bps: int) -> int {
+        if (qty <= 0) { return 0; }
+        let gross_pnl: int = qty * (exit_cents - entry_cents);
+        let fees: int = (qty * (entry_cents + exit_cents) * fee_bps) / 10000;
+        return gross_pnl - fees;
+    }
+
+    // Execution slippage in basis points (bps) relative to arrival benchmark price
+    pub fn slippage_bps(exec_cents: int, arrival_cents: int, is_buy: int) -> int {
+        if (arrival_cents <= 0) { return 0; }
+        if (is_buy == 1) {
+            return ((exec_cents - arrival_cents) * 10000) / arrival_cents;
+        }
+        return ((arrival_cents - exec_cents) * 10000) / arrival_cents;
+    }
+}

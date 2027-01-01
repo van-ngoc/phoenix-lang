@@ -1,0 +1,23 @@
+module Engine.StockMarket.MarginLeverage {
+    // Initial margin required in cents (e.g. 5000 bps = 50% Reg-T)
+    pub fn initial_margin_cents(pos_value_cents: int, init_margin_bps: int) -> int {
+        if (pos_value_cents <= 0 || init_margin_bps <= 0) { return 0; }
+        return (pos_value_cents * init_margin_bps) / 10000;
+    }
+
+    // Long position margin-call trigger price in cents: P_mc = Debt / (Qty * (1 - maint_bps))
+    pub fn long_margin_call_cents(entry_cents: int, init_margin_bps: int, maint_margin_bps: int) -> int {
+        if (entry_cents <= 0 || maint_margin_bps >= 10000) { return 0; }
+        let debt_bps: int = 10000 - init_margin_bps;
+        if (debt_bps <= 0) { return 0; }
+        return (entry_cents * debt_bps) / (10000 - maint_margin_bps);
+    }
+
+    // Short sale net PnL in cents including daily stock-borrow fee (annual_borrow_bps, ACT/360)
+    pub fn short_pnl_cents(qty: int, short_entry_cents: int, cover_cents: int, borrow_bps: int, days_held: int) -> int {
+        if (qty <= 0 || short_entry_cents <= 0) { return 0; }
+        let gross: int = qty * (short_entry_cents - cover_cents);
+        let borrow_cost: int = (qty * short_entry_cents * borrow_bps * days_held) / 3600000;
+        return gross - borrow_cost;
+    }
+}

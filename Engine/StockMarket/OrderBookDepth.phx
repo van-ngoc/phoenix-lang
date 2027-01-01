@@ -1,0 +1,20 @@
+module Engine.StockMarket.OrderBookDepth {
+    // L1/L2 Order Book Imbalance (OBI) in permille [-1000..1000]: (BidQty - AskQty) / (BidQty + AskQty)
+    pub fn book_imbalance_pm(bid_qty: int, ask_qty: int) -> int {
+        let tot: int = bid_qty + ask_qty;
+        if (tot <= 0) { return 0; }
+        return ((bid_qty - ask_qty) * 1000) / tot;
+    }
+
+    // Volume-weighted Micro-Price in cents: (BidPx * AskQty + AskPx * BidQty) / (BidQty + AskQty)
+    pub fn micro_price_cents(bid_px: int, bid_qty: int, ask_px: int, ask_qty: int) -> int {
+        let tot: int = bid_qty + ask_qty;
+        if (tot <= 0) { return 0; }
+        return ((bid_px * ask_qty) + (ask_px * bid_qty)) / tot;
+    }
+
+    // Kyle's Lambda linear price impact in cents for signed order flow
+    pub fn kyle_impact_cents(lambda_pm_per_1k: int, order_qty: int) -> int {
+        return (lambda_pm_per_1k * order_qty) / 1000000;
+    }
+}

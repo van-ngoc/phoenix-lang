@@ -1,0 +1,43 @@
+module Engine.StockMarket.OptionPayoffGreeks {
+    // Intrinsic value in cents (is_call: 1=Call, 0=Put)
+    pub fn intrinsic_cents(spot_cents: int, strike_cents: int, is_call: int) -> int {
+        if (is_call == 1) {
+            if (spot_cents > strike_cents) { return spot_cents - strike_cents; }
+            return 0;
+        }
+        if (strike_cents > spot_cents) { return strike_cents - spot_cents; }
+        return 0;
+    }
+
+    // Extrinsic (time) value in cents = Option Premium - Intrinsic Value
+    pub fn time_value_cents(premium_cents: int, spot_cents: int, strike_cents: int, is_call: int) -> int {
+        let intr: int = intrinsic_cents(spot_cents, strike_cents, is_call);
+        let tv: int = premium_cents - intr;
+        if (tv < 0) { return 0; }
+        return tv;
+    }
+
+    // Net option PnL at expiry per share in cents (is_long: 1=Long, 0=Short/Writer)
+    pub fn expiry_pnl_cents(spot_cents: int, strike_cents: int, premium_cents: int, is_call: int, is_long: int) -> int {
+        let intr: int = intrinsic_cents(spot_cents, strike_cents, is_call);
+        if (is_long == 1) {
+            return intr - premium_cents;
+        }
+        return premium_cents - intr;
+    }
+
+    // Bull Call Spread net PnL per share in cents (long low_k @ p_long, short high_k @ p_short)
+    pub fn bull_call_spread_pnl(spot_cents: int, low_k: int, high_k: int, p_long: int, p_short: int) -> int {
+        let long_leg: int = expiry_pnl_cents(spot_cents, low_k, p_long, 1, 1);
+        let short_leg: int = expiry_pnl_cents(spot_cents, high_k, p_short, 1, 0);
+        return long_leg + short_leg;
+    }
+
+    // Put-Call Parity implied Put price (cents) for zero-dividend European option: P = C - S + K*exp(-rT)
+    pub fn parity_put_cents(call_cents: int, spot_cents: int, strike_cents: int, disc_pm: int) -> int {
+        let pv_k: int = (strike_cents * disc_pm) / 1000;
+        let p: int = call_cents - spot_cents + pv_k;
+        if (p < 0) { return 0; }
+        return p;
+    }
+}

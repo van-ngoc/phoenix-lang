@@ -1,0 +1,21 @@
+module Engine.StockMarket.DividendCorporate {
+    // Ex-dividend adjusted opening reference price in cents (net of gross dividend)
+    pub fn ex_div_price_cents(cum_price_cents: int, div_cents: int) -> int {
+        let p: int = cum_price_cents - div_cents;
+        if (p < 0) { return 0; }
+        return p;
+    }
+
+    // Post-split share quantity for an N-for-1 stock split
+    pub fn split_shares(old_qty: int, split_num: int, split_den: int) -> int {
+        if (old_qty <= 0 || split_num <= 0 || split_den <= 0) { return 0; }
+        return (old_qty * split_num) / split_den;
+    }
+
+    // Theoretical Ex-Rights Price (TERP) in cents for a rights issue
+    pub fn terp_cents(old_shares: int, old_price_cents: int, new_shares: int, sub_price_cents: int) -> int {
+        let tot_s: int = old_shares + new_shares;
+        if (tot_s <= 0) { return 0; }
+        return ((old_shares * old_price_cents) + (new_shares * sub_price_cents)) / tot_s;
+    }
+}

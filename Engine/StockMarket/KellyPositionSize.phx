@@ -1,0 +1,32 @@
+module Engine.StockMarket.KellyPositionSize {
+    // Kelly Criterion optimal capital fraction in basis points (bps): f* = (p*b - q) / b
+    pub fn kelly_fraction_bps(win_prob_pm: int, reward_risk_pm: int) -> int {
+        if (win_prob_pm <= 0 || reward_risk_pm <= 0) { return 0; }
+        let q: int = 1000 - win_prob_pm;
+        let num: int = ((win_prob_pm * reward_risk_pm) / 1000) - q;
+        if (num <= 0) { return 0; }
+        let f: int = (num * 10000000) / (reward_risk_pm * 1000);
+        if (f > 10000) { return 10000; }
+        return f;
+    }
+
+    // Fixed-fractional risk-based share count: (Equity * Risk_bps / 10000) / |Entry - Stop|
+    pub fn risk_position_shares(equity_cents: int, risk_bps: int, entry_cents: int, stop_cents: int) -> int {
+        if (equity_cents <= 0 || risk_bps <= 0) { return 0; }
+        let dist: int = entry_cents - stop_cents;
+        if (dist < 0) { dist = -dist; }
+        if (dist <= 0) { return 0; }
+        let risk_budget: int = (equity_cents * risk_bps) / 10000;
+        return risk_budget / dist;
+    }
+
+    // Trade Reward-to-Risk ratio in permille (2500 = 2.5R)
+    pub fn reward_risk_pm(entry_cents: int, target_cents: int, stop_cents: int) -> int {
+        let risk: int = entry_cents - stop_cents;
+        if (risk < 0) { risk = -risk; }
+        let rew: int = target_cents - entry_cents;
+        if (rew < 0) { rew = -rew; }
+        if (risk <= 0) { return 0; }
+        return (rew * 1000) / risk;
+    }
+}

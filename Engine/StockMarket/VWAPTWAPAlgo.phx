@@ -1,0 +1,30 @@
+module Engine.StockMarket.VWAPTWAPAlgo {
+    // 3-bucket Volume-Weighted Average Price (VWAP) in cents
+    pub fn vwap_3_cents(p1: int, v1: int, p2: int, v2: int, p3: int, v3: int) -> int {
+        let tot_v: int = v1 + v2 + v3;
+        if (tot_v <= 0) { return 0; }
+        return ((p1 * v1) + (p2 * v2) + (p3 * v3)) / tot_v;
+    }
+
+    // Time-Weighted Average Price (TWAP) across 3 equal time slices in cents
+    pub fn twap_3_cents(p1: int, p2: int, p3: int) -> int {
+        return (p1 + p2 + p3) / 3;
+    }
+
+    // Participation Rate (POV) child order slice size given market volume and target POV (bps)
+    pub fn pov_slice_qty(market_vol: int, target_pov_bps: int, remaining_qty: int) -> int {
+        if (market_vol <= 0 || target_pov_bps <= 0 || remaining_qty <= 0) { return 0; }
+        let slice: int = (market_vol * target_pov_bps) / 10000;
+        if (slice > remaining_qty) { return remaining_qty; }
+        return slice;
+    }
+
+    // Implementation Shortfall (IS) in basis points (bps) for institutional execution
+    pub fn impl_shortfall_bps(decision_cents: int, avg_fill_cents: int, is_buy: int) -> int {
+        if (decision_cents <= 0) { return 0; }
+        if (is_buy == 1) {
+            return ((avg_fill_cents - decision_cents) * 10000) / decision_cents;
+        }
+        return ((decision_cents - avg_fill_cents) * 10000) / decision_cents;
+    }
+}
