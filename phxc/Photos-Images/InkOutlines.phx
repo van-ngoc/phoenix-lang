@@ -1,0 +1,67 @@
+// Module standard InkOutlines (phxc/InkOutlines.phx) : contours à l'encre (silhouette, épaisseur effilée, discontinuité de profondeur, extrusion et fusion ARGB).
+module InkOutlines {
+    pub fn clamp_u8(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 255) { return 255; }
+        return v;
+    }
+
+    pub fn clamp_milli(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 1000) { return 1000; }
+        return v;
+    }
+
+    pub fn ink_opacity_milli(edge_mag : int, low_thresh : int, high_thresh : int) -> int {
+        if (high_thresh <= low_thresh) {
+            if (edge_mag >= high_thresh) { return 1000; }
+            return 0;
+        }
+        if (edge_mag <= low_thresh) { return 0; }
+        if (edge_mag >= high_thresh) { return 1000; }
+        return ((edge_mag - low_thresh) * 1000) / (high_thresh - low_thresh);
+    }
+
+    pub fn silhouette_factor_milli(ndotv_milli : int, angle_thresh_milli : int) -> int {
+        if (InkOutlines.clamp_milli(ndotv_milli) <= angle_thresh_milli) { return 1000; }
+        return 0;
+    }
+
+    pub fn tapered_ink_width_px(base_width : int, t_milli : int) -> int {
+        if (base_width <= 0) { return 0; }
+        let t = InkOutlines.clamp_milli(t_milli);
+        let dist_mid = t - 500;
+        if (dist_mid < 0) { dist_mid = -dist_mid; }
+        let factor = 1000 - (2 * dist_mid);
+        let w = (base_width * factor + 500) / 1000;
+        if (w < 1) { return 1; }
+        return w;
+    }
+
+    pub fn depth_discontinuity(d_center : int, d_neighbor : int, depth_thresh : int) -> int {
+        if (depth_thresh <= 0) { return 0; }
+        let d = d_center - d_neighbor;
+        if (d < 0) { d = -d; }
+        if (d >= depth_thresh) { return 1; }
+        return 0;
+    }
+
+    pub fn hull_extrude_offset(normal_comp_milli : int, thickness_px : int) -> int {
+        return (normal_comp_milli * thickness_px) / 1000;
+    }
+
+    pub fn blend_ink_argb(bg_argb : int, ink_argb : int, ink_opacity_milli : int) -> int {
+        let op = InkOutlines.clamp_milli(ink_opacity_milli);
+        let a = (bg_argb >> 24) & 255;
+        let br = (bg_argb >> 16) & 255;
+        let bg = (bg_argb >> 8) & 255;
+        let bb = bg_argb & 255;
+        let ir = (ink_argb >> 16) & 255;
+        let ig = (ink_argb >> 8) & 255;
+        let ib = ink_argb & 255;
+        let nr = InkOutlines.clamp_u8(br + (((ir - br) * op) / 1000));
+        let ng = InkOutlines.clamp_u8(bg + (((ig - bg) * op) / 1000));
+        let nb = InkOutlines.clamp_u8(bb + (((ib - bb) * op) / 1000));
+        return (a << 24) | (nr << 16) | (ng << 8) | nb;
+    }
+}
