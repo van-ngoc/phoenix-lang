@@ -1,0 +1,7 @@
+module Engine.RecruitingTalent.TrainingROIScore {
+    // Employee L&D training program ROI in basis points (bps)
+    pub fn training_roi_bps(net_benefit_cents: int, program_cost_cents: int) -> int {
+        if (program_cost_cents <= 0) { return 0; }
+        return ((net_benefit_cents - program_cost_cents) * 10000) / program_cost_cents;
+    }
+}

@@ -1,0 +1,13 @@
+module Engine.RecruitingTalent.OfferAcceptRate {
+    // Job offer acceptance rate in basis points (bps)
+    pub fn accept_rate_bps(offers_accepted: int, offers_extended: int) -> int {
+        if (offers_accepted <= 0 || offers_extended <= 0) { return 0; }
+        return (offers_accepted * 10000) / offers_extended;
+    }
+
+    // Recruiting Cost-per-Hire in cents
+    pub fn cost_per_hire_cents(recruiting_spend_cents: int, hires: int) -> int {
+        if (recruiting_spend_cents <= 0 || hires <= 0) { return 0; }
+        return recruiting_spend_cents / hires;
+    }
+}

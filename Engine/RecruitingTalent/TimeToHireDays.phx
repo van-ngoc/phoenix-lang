@@ -1,0 +1,13 @@
+module Engine.RecruitingTalent.TimeToHireDays {
+    // Average Time-to-Hire in days
+    pub fn avg_tth_days(total_hire_days: int, hires_count: int) -> int {
+        if (total_hire_days <= 0 || hires_count <= 0) { return 0; }
+        return total_hire_days / hires_count;
+    }
+
+    // Overall ATS applicant-to-hire funnel yield in basis points (bps)
+    pub fn funnel_yield_bps(hires_count: int, total_applicants: int) -> int {
+        if (hires_count <= 0 || total_applicants <= 0) { return 0; }
+        return (hires_count * 10000) / total_applicants;
+    }
+}

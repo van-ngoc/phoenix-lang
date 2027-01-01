@@ -1,0 +1,7 @@
+module Engine.RecruitingTalent.CompRatioBand {
+    // Compensation compa-ratio in permille (1000 = 100% of salary band midpoint)
+    pub fn compa_ratio_pm(salary: int, band_midpoint: int) -> int {
+        if (salary <= 0 || band_midpoint <= 0) { return 0; }
+        return (salary * 1000) / band_midpoint;
+    }
+}
