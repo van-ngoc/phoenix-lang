@@ -1,0 +1,7 @@
+module Engine.WarehouseWMS.PickWaveCapacity {
+    // Number of picking waves (ceiling) required for total_units given cart capacity
+    pub fn waves_needed(total_units: int, cart_cap: int) -> int {
+        if (total_units <= 0 || cart_cap <= 0) { return 0; }
+        return ((total_units + cart_cap) - 1) / cart_cap;
+    }
+}

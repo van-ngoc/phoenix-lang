@@ -1,0 +1,10 @@
+module Engine.WarehouseWMS.CartonFillUtil {
+    // Carton volumetric fill utilization in permille [0..1000]
+    pub fn fill_permille(items_vol_cm3: int, carton_l_cm: int, carton_w_cm: int, carton_h_cm: int) -> int {
+        if (items_vol_cm3 <= 0 || carton_l_cm <= 0 || carton_w_cm <= 0 || carton_h_cm <= 0) { return 0; }
+        let box_vol: int = carton_l_cm * carton_w_cm * carton_h_cm;
+        let util: int = (items_vol_cm3 * 1000) / box_vol;
+        if (util > 1000) { return 1000; }
+        return util;
+    }
+}

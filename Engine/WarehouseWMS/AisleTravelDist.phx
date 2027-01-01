@@ -1,0 +1,7 @@
+module Engine.WarehouseWMS.AisleTravelDist {
+    // S-shape warehouse aisle traversal distance in meters
+    pub fn s_shape_dist_m(aisles_visited: int, aisle_len_m: int, aisle_pitch_m: int) -> int {
+        if (aisles_visited <= 0 || aisle_len_m <= 0 || aisle_pitch_m < 0) { return 0; }
+        return (aisles_visited * aisle_len_m) + ((aisles_visited - 1) * aisle_pitch_m);
+    }
+}
