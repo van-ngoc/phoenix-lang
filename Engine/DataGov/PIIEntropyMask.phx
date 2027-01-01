@@ -1,0 +1,17 @@
+module Engine.DataGov.PIIEntropyMask {
+    // PII masking tier: 0=clear, 1=partial, 2=tokenized, 3=redacted
+    pub fn mask_tier(pii_level: int) -> int {
+        if (pii_level <= 0) { return 0; }
+        if (pii_level == 1) { return 1; }
+        if (pii_level == 2) { return 2; }
+        return 3;
+    }
+
+    // GDPR data retention expiry check
+    pub fn is_retention_expired(age_days: int, ttl_days: int) -> int {
+        if (age_days > ttl_days) {
+            return 1;
+        }
+        return 0;
+    }
+}

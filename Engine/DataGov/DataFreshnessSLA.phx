@@ -1,0 +1,17 @@
+module Engine.DataGov.DataFreshnessSLA {
+    // Data pipeline replication lag in seconds
+    pub fn replication_lag_s(now_ts: int, last_sync_ts: int) -> int {
+        if (now_ts <= last_sync_ts) {
+            return 0;
+        }
+        return now_ts - last_sync_ts;
+    }
+
+    // Freshness SLA compliance check
+    pub fn is_fresh_sla(lag_s: int, max_lag_s: int) -> int {
+        if (lag_s <= max_lag_s) {
+            return 1;
+        }
+        return 0;
+    }
+}

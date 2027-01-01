@@ -1,0 +1,17 @@
+module Engine.DataGov.KAnonymityCheck {
+    // k-Anonymity equivalence class check
+    pub fn is_k_anonymous(min_class_size: int, k_req: int) -> int {
+        if (k_req > 0 && min_class_size >= k_req) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // l-Diversity sensitive attribute check
+    pub fn is_l_diverse(distinct_sensitive: int, l_req: int) -> int {
+        if (l_req > 0 && distinct_sensitive >= l_req) {
+            return 1;
+        }
+        return 0;
+    }
+}
