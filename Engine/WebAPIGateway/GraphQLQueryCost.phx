@@ -1,0 +1,8 @@
+module Engine.WebAPIGateway.GraphQLQueryCost {
+    // Computes GraphQL query complexity cost; returns -1 if exceeding max_cost budget
+    pub fn list_query_cost(base_fields: int, list_limit: int, child_fields: int, max_cost: int) -> int {
+        let cost: int = base_fields + (list_limit * child_fields);
+        if (max_cost > 0 && cost > max_cost) { return -1; }
+        return cost;
+    }
+}

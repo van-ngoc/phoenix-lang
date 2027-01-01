@@ -1,0 +1,15 @@
+module Engine.WebAPIGateway.TokenBucketRate {
+    // Refills API rate-limiter token bucket capped at capacity
+    pub fn tokens_after_refill(cur_tokens: int, capacity: int, elapsed_sec: int, refill_per_sec: int) -> int {
+        let next: int = cur_tokens + (elapsed_sec * refill_per_sec);
+        if (next > capacity) { return capacity; }
+        if (next < 0) { return 0; }
+        return next;
+    }
+
+    // Attempts to consume API request tokens; returns remaining tokens or -1 if 429 rate-limited
+    pub fn try_consume(cur_tokens: int, cost: int) -> int {
+        if (cost < 0 || cur_tokens < cost) { return -1; }
+        return cur_tokens - cost;
+    }
+}

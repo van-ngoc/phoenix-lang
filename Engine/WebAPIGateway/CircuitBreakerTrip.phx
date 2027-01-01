@@ -1,0 +1,7 @@
+module Engine.WebAPIGateway.CircuitBreakerTrip {
+    // API Circuit Breaker state: 0=Closed, 1=Open, 2=HalfOpen
+    pub fn next_breaker_state(cur_state: int, error_count: int, threshold: int) -> int {
+        if (cur_state == 0 && error_count >= threshold) { return 1; }
+        return cur_state;
+    }
+}

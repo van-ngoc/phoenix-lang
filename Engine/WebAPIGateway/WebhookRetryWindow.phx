@@ -1,0 +1,9 @@
+module Engine.WebAPIGateway.WebhookRetryWindow {
+    // Anti-replay HMAC webhook timestamp validation within tolerance window (e.g. 300s)
+    pub fn is_timestamp_fresh(now_sec: int, header_ts_sec: int, tolerance_sec: int) -> int {
+        let diff: int = now_sec - header_ts_sec;
+        if (diff < 0) { diff = -diff; }
+        if (diff <= tolerance_sec) { return 1; }
+        return 0;
+    }
+}
