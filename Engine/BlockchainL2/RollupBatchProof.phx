@@ -1,0 +1,17 @@
+module Engine.BlockchainL2.RollupBatchProof {
+    // Amortized L2 transaction gas cost
+    pub fn amortized_tx_gas(batch_base_gas: int, calldata_gas_per_tx: int, tx_count: int) -> int {
+        if (tx_count <= 0) {
+            return 0;
+        }
+        return (batch_base_gas / tx_count) + calldata_gas_per_tx;
+    }
+
+    // L2 gas savings ratio in permille vs L1
+    pub fn l2_savings_pm(l1_gas: int, l2_gas: int) -> int {
+        if (l1_gas <= 0 || l2_gas >= l1_gas) {
+            return 0;
+        }
+        return ((l1_gas - l2_gas) * 1000) / l1_gas;
+    }
+}

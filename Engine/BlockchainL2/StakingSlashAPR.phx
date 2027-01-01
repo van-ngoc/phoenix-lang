@@ -1,0 +1,17 @@
+module Engine.BlockchainL2.StakingSlashAPR {
+    // Annual staking reward from APR in basis points
+    pub fn annual_reward(stake: int, apr_bps: int) -> int {
+        if (stake <= 0 || apr_bps <= 0) {
+            return 0;
+        }
+        return (stake * apr_bps) / 10000;
+    }
+
+    // Validator slashing penalty from slash rate in basis points
+    pub fn slash_penalty(stake: int, slash_bps: int) -> int {
+        if (stake <= 0 || slash_bps <= 0) {
+            return 0;
+        }
+        return (stake * slash_bps) / 10000;
+    }
+}

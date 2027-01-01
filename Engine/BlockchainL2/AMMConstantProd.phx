@@ -1,0 +1,12 @@
+module Engine.BlockchainL2.AMMConstantProd {
+    // Uniswap-style x*y=k swap output with fee in basis points (e.g. 30 = 0.3%)
+    pub fn swap_amount_out(amount_in: int, reserve_in: int, reserve_out: int, fee_bps: int) -> int {
+        if (amount_in <= 0 || reserve_in <= 0 || reserve_out <= 0) {
+            return 0;
+        }
+        let amt_with_fee: int = amount_in * (10000 - fee_bps);
+        let num: int = amt_with_fee * reserve_out;
+        let den: int = (reserve_in * 10000) + amt_with_fee;
+        return num / den;
+    }
+}
