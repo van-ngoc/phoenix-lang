@@ -1,0 +1,18 @@
+module Engine.SolarPhotovoltaic.PVTiltOptimal {
+    // Optimal solar panel tilt angle in degrees (season: 0=annual, 1=summer, 2=winter)
+    pub fn optimal_tilt_deg(lat_deg: int, season_code: int) -> int {
+        let a: int = lat_deg;
+        if (a < 0) { a = -a; }
+        if (a > 90) { a = 90; }
+        let tilt: int = ((a * 87) / 100) + 3;
+        if (season_code == 1) {
+            tilt = a - 15;
+            if (tilt < 5) { tilt = 5; }
+        } else if (season_code == 2) {
+            tilt = a + 15;
+        }
+        if (tilt < 0) { tilt = 0; }
+        if (tilt > 75) { tilt = 75; }
+        return tilt;
+    }
+}

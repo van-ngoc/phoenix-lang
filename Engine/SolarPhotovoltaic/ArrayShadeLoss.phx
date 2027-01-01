@@ -1,0 +1,11 @@
+module Engine.SolarPhotovoltaic.ArrayShadeLoss {
+    // Total PV array power (W) with partial shading on parallel strings
+    pub fn net_array_w(strings: int, string_w: int, shaded_strings: int, shade_bypass_pm: int) -> int {
+        if (strings <= 0 || string_w <= 0) { return 0; }
+        let sh: int = shaded_strings;
+        if (sh < 0) { sh = 0; }
+        if (sh > strings) { sh = strings; }
+        let unshaded: int = strings - sh;
+        return (unshaded * string_w) + ((sh * string_w * shade_bypass_pm) / 1000);
+    }
+}

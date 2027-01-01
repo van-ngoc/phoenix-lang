@@ -1,0 +1,17 @@
+module Engine.SolarPhotovoltaic.InverterClipLoss {
+    // Inverter AC output power (W) capped by rated AC ceiling
+    pub fn ac_output_w(dc_in_w: int, inv_max_ac_w: int, eff_pm: int) -> int {
+        if (dc_in_w <= 0 || inv_max_ac_w <= 0 || eff_pm <= 0) { return 0; }
+        let raw_ac: int = (dc_in_w * eff_pm) / 1000;
+        if (raw_ac > inv_max_ac_w) { return inv_max_ac_w; }
+        return raw_ac;
+    }
+
+    // Clipped power (W) lost due to inverter AC ceiling
+    pub fn clipped_w(dc_in_w: int, inv_max_ac_w: int, eff_pm: int) -> int {
+        if (dc_in_w <= 0 || inv_max_ac_w <= 0 || eff_pm <= 0) { return 0; }
+        let raw_ac: int = (dc_in_w * eff_pm) / 1000;
+        if (raw_ac > inv_max_ac_w) { return raw_ac - inv_max_ac_w; }
+        return 0;
+    }
+}

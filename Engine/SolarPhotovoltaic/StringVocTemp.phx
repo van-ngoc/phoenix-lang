@@ -1,0 +1,10 @@
+module Engine.SolarPhotovoltaic.StringVocTemp {
+    // PV string open-circuit voltage (mV) adjusted for cold ambient temperature (STC=25 C)
+    pub fn string_voc_mv(panels: int, voc_stc_mv: int, temp_coeff_ppm_c: int, min_temp_c: int) -> int {
+        if (panels <= 0 || voc_stc_mv <= 0) { return 0; }
+        let dt: int = min_temp_c - 25;
+        let voc_panel: int = voc_stc_mv + ((voc_stc_mv * temp_coeff_ppm_c * dt) / 1000000);
+        if (voc_panel < 0) { return 0; }
+        return panels * voc_panel;
+    }
+}
