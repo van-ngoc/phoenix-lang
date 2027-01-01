@@ -1,0 +1,34 @@
+// Moteur Pilot (Engine.Pilot) : pilotage autonome supervisé, preflight, handover humain et kill-switch.
+module Engine.Pilot {
+    pub fn mode_manual() -> int { return 1; }
+    pub fn mode_supervised() -> int { return 2; }
+    pub fn mode_autopilot() -> int { return 3; }
+
+    pub fn can_engage_autopilot(preflight_ok : int, guardrail_ok : int, budget_ok : int, kill_switch : int) -> int {
+        if (kill_switch != 0 || preflight_ok == 0 || guardrail_ok == 0 || budget_ok == 0) { return 0; }
+        return 1;
+    }
+
+    pub fn needs_human_handover(conf_milli : int, min_conf_milli : int, anomalies : int, max_anomalies : int) -> int {
+        if (conf_milli < min_conf_milli) { return 1; }
+        if (max_anomalies > 0 && anomalies >= max_anomalies) { return 1; }
+        return 0;
+    }
+
+    pub fn next_pilot_mode(curr_mode : int, handover_needed : int, kill_switch : int) -> int {
+        if (kill_switch != 0) { return 1; }
+        if (handover_needed != 0 && curr_mode >= 3) { return 2; }
+        return curr_mode;
+    }
+
+    pub fn mission_progress_milli(completed_objectives : int, total_objectives : int) -> int {
+        if (total_objectives <= 0 || completed_objectives <= 0) { return 0; }
+        if (completed_objectives >= total_objectives) { return 1000; }
+        return (completed_objectives * 1000) / total_objectives;
+    }
+
+    pub fn autopilot_step_allowed(mode : int, action_safe : int, step_count : int, max_steps : int) -> int {
+        if (mode < 2 || action_safe == 0 || step_count < 0 || max_steps <= 0 || step_count >= max_steps) { return 0; }
+        return 1;
+    }
+}

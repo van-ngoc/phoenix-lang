@@ -1,0 +1,35 @@
+// Moteur Copilot (Engine.Copilot) : assistance interactive, suggestions inline/ghost-text et validation humaine.
+module Engine.Copilot {
+    pub fn mode_inline() -> int { return 1; }
+    pub fn mode_chat() -> int { return 2; }
+    pub fn mode_review() -> int { return 3; }
+
+    pub fn should_trigger_suggestion(idle_ms : int, debounce_ms : int, line_len : int, min_chars : int) -> int {
+        if (idle_ms < 0 || debounce_ms <= 0 || line_len < 0 || min_chars < 0) { return 0; }
+        if (idle_ms >= debounce_ms && line_len >= min_chars) { return 1; }
+        return 0;
+    }
+
+    pub fn should_show_ghost_text(conf_milli : int, min_conf_milli : int, user_typing : int) -> int {
+        if (user_typing != 0 || min_conf_milli <= 0) { return 0; }
+        if (conf_milli >= min_conf_milli && conf_milli <= 1000) { return 1; }
+        return 0;
+    }
+
+    pub fn requires_human_approval(modifies_files : int, runs_command : int) -> int {
+        if (modifies_files != 0 || runs_command != 0) { return 1; }
+        return 0;
+    }
+
+    pub fn acceptance_rate_milli(accepted : int, shown : int) -> int {
+        if (shown <= 0 || accepted <= 0) { return 0; }
+        if (accepted >= shown) { return 1000; }
+        return (accepted * 1000) / shown;
+    }
+
+    pub fn clamp_suggestion_lines(lines : int, max_lines : int) -> int {
+        if (lines <= 0 || max_lines <= 0) { return 0; }
+        if (lines > max_lines) { return max_lines; }
+        return lines;
+    }
+}
