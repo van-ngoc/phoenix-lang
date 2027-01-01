@@ -1,0 +1,19 @@
+// Composant RichTextUI (Engine.RichTextUI) : liens soulignés cliquables et texte surligné.
+module Engine.RichTextUI {
+    pub fn draw_link(x : int, y : int, label_text : str, link_col : int, clicked_mask : int) -> int {
+        let tw = win_text_width(label_text, 1);
+        win_text(x, y, label_text, link_col, 1);
+        win_line(x, y + 15, x + tw, y + 15, 1, link_col);
+        let mx = win_mx();
+        let my = win_my();
+        if ((clicked_mask & 1) != 0 && mx >= x && my >= y && mx <= x + tw && my <= y + 18) { return 1; }
+        return 0;
+    }
+
+    pub fn draw_highlight(x : int, y : int, label_text : str, hl_bg : int, fg_argb : int) -> int {
+        let tw = win_text_width(label_text, 1);
+        win_rounded_rect(x - 3, y - 2, tw + 6, 18, 3, hl_bg);
+        win_text(x, y, label_text, fg_argb, 1);
+        return tw + 6;
+    }
+}

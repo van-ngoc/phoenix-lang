@@ -1,0 +1,28 @@
+// Moteur de pagination UI/UX (Engine.Pagination) : calcul de pages, offsets et navigation.
+module Engine.Pagination {
+    pub fn total_pages(total_items : int, per_page : int) -> int {
+        if (total_items <= 0 || per_page <= 0) { return 1; }
+        return (total_items + per_page - 1) / per_page;
+    }
+
+    pub fn clamp_page(page : int, max_pages : int) -> int {
+        if (max_pages <= 1 || page <= 1) { return 1; }
+        if (page > max_pages) { return max_pages; }
+        return page;
+    }
+
+    pub fn offset_for_page(page : int, per_page : int) -> int {
+        if (page <= 1 || per_page <= 0) { return 0; }
+        return (page - 1) * per_page;
+    }
+
+    pub fn has_prev(page : int) -> int {
+        if (page > 1) { return 1; }
+        return 0;
+    }
+
+    pub fn has_next(page : int, max_pages : int) -> int {
+        if (page < max_pages) { return 1; }
+        return 0;
+    }
+}

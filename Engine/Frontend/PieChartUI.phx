@@ -1,0 +1,17 @@
+// Composant PieChartUI (Engine.PieChartUI) : anneau donut KPI et légende associée.
+module Engine.PieChartUI {
+    pub fn draw_donut_base(cx : int, cy : int, radius : int, track_col : int, accent_col : int) -> int {
+        if (radius <= 0) { return 0; }
+        win_ring(cx, cy, radius, 8, track_col);
+        win_ring(cx, cy, radius, 4, accent_col);
+        return 1;
+    }
+
+    pub fn draw_legend_item(x : int, y : int, dot_col : int, label_text : str, pct_text : str, fg_argb : int, muted_argb : int) -> int {
+        win_circle(x + 6, y + 7, 5, dot_col);
+        win_text(x + 18, y, label_text, fg_argb, 1);
+        let lw = win_text_width(label_text, 1);
+        win_text(x + 28 + lw, y, pct_text, muted_argb, 1);
+        return 1;
+    }
+}
