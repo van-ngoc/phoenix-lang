@@ -1,0 +1,9 @@
+module Engine.WebCMSHeadless.ReadingTimeWords {
+    // Estimates article reading time in minutes (minimum 1 min)
+    pub fn reading_minutes(word_count: int, wpm: int) -> int {
+        if (word_count <= 0 || wpm <= 0) { return 1; }
+        let mins: int = (word_count + wpm - 1) / wpm;
+        if (mins < 1) { return 1; }
+        return mins;
+    }
+}

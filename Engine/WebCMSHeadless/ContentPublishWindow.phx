@@ -1,0 +1,8 @@
+module Engine.WebCMSHeadless.ContentPublishWindow {
+    // Scheduled CMS content visibility check within [publish_at..unpublish_at)
+    pub fn is_published_now(now_sec: int, publish_at_sec: int, unpublish_at_sec: int) -> int {
+        if (now_sec < publish_at_sec) { return 0; }
+        if (unpublish_at_sec > 0 && now_sec >= unpublish_at_sec) { return 0; }
+        return 1;
+    }
+}

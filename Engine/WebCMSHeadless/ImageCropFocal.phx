@@ -1,0 +1,11 @@
+module Engine.WebCMSHeadless.ImageCropFocal {
+    // Focal-point smart image crop origin in px (focal_pm in [0..1000])
+    pub fn focal_crop_origin(img_size: int, crop_size: int, focal_pm: int) -> int {
+        if (img_size <= crop_size || crop_size <= 0) { return 0; }
+        let center: int = (img_size * focal_pm) / 1000;
+        let origin: int = center - (crop_size / 2);
+        if (origin < 0) { return 0; }
+        if (origin + crop_size > img_size) { return img_size - crop_size; }
+        return origin;
+    }
+}

@@ -1,0 +1,8 @@
+module Engine.WebCMSHeadless.SlugTruncationLen {
+    // Clamps CMS URL slug length to SEO maximum
+    pub fn max_slug_chars(raw_len: int, max_len: int) -> int {
+        if (raw_len <= 0 || max_len <= 0) { return 0; }
+        if (raw_len > max_len) { return max_len; }
+        return raw_len;
+    }
+}
