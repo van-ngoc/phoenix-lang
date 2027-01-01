@@ -1,0 +1,10 @@
+module Engine.AuthIAM.SessionSlidingTTL {
+    // Sliding session expiration renewal capped by absolute session lifetime
+    pub fn renew_expiry(now_ts: int, sliding_ttl: int, abs_max_ts: int) -> int {
+        let next_exp: int = now_ts + sliding_ttl;
+        if (next_exp > abs_max_ts) {
+            return abs_max_ts;
+        }
+        return next_exp;
+    }
+}

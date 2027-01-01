@@ -1,0 +1,10 @@
+module Engine.AuthIAM.RBACBitmask {
+    // RBAC permission bitflag check (perm_bit must be power of 2: 1, 2, 4, 8...)
+    pub fn has_permission(role_mask: int, perm_bit: int) -> int {
+        if (perm_bit <= 0) { return 0; }
+        if (((role_mask / perm_bit) % 2) == 1) {
+            return 1;
+        }
+        return 0;
+    }
+}

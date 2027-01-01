@@ -1,0 +1,16 @@
+module Engine.AuthIAM.MFAHOTPToken {
+    // RFC 4226 6-digit HOTP modulo truncation
+    pub fn truncate_otp6(raw_31bit: int) -> int {
+        let v: int = raw_31bit % 1000000;
+        if (v < 0) { v = v + 1000000; }
+        return v;
+    }
+
+    // Resynchronization lookahead window check
+    pub fn is_hotp_window_match(counter: int, expected: int, lookahead: int) -> int {
+        if (counter >= expected && counter <= (expected + lookahead)) {
+            return 1;
+        }
+        return 0;
+    }
+}

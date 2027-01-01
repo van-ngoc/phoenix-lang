@@ -1,0 +1,9 @@
+module Engine.AuthIAM.TenantQuotaCap {
+    // Multi-tenant resource quota enforcement
+    pub fn allow_tenant_op(used: int, delta: int, plan_limit: int) -> int {
+        if (delta >= 0 && (used + delta) <= plan_limit) {
+            return 1;
+        }
+        return 0;
+    }
+}
