@@ -1,0 +1,18 @@
+module Engine.MemoryGC.BuddyAllocator {
+    // Round allocation size up to next power of 2
+    pub fn next_pow2(n: int) -> int {
+        if (n <= 1) {
+            return 1;
+        }
+        let p: int = 1;
+        while (p < n) {
+            p = p * 2;
+        }
+        return p;
+    }
+
+    // Half-size buddy block when splitting
+    pub fn split_block_size(block_size: int) -> int {
+        return block_size / 2;
+    }
+}

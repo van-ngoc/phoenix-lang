@@ -1,0 +1,17 @@
+module Engine.MemoryGC.SlabSizeClass {
+    // Align object size up to 16-byte slab class
+    pub fn align16(req_bytes: int) -> int {
+        if (req_bytes <= 0) {
+            return 16;
+        }
+        return ((req_bytes + 15) / 16) * 16;
+    }
+
+    // Internal slab fragmentation ratio in permille
+    pub fn internal_frag_pm(req_bytes: int, slab_bytes: int) -> int {
+        if (slab_bytes <= 0 || req_bytes >= slab_bytes) {
+            return 0;
+        }
+        return ((slab_bytes - req_bytes) * 1000) / slab_bytes;
+    }
+}

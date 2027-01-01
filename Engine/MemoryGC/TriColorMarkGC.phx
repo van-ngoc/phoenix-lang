@@ -1,0 +1,10 @@
+module Engine.MemoryGC.TriColorMarkGC {
+    // Tri-color GC invariant check: 0=White, 1=Gray, 2=Black
+    // Returns 1 if Black parent writes a White child (must shade child Gray)
+    pub fn write_barrier_needs_shade(parent_color: int, child_color: int) -> int {
+        if (parent_color == 2 && child_color == 0) {
+            return 1;
+        }
+        return 0;
+    }
+}

@@ -1,0 +1,17 @@
+module Engine.MemoryGC.RefCountCycle {
+    // Decrement reference count and return 1 if object should be freed immediately
+    pub fn dec_and_should_free(ref_count: int) -> int {
+        if ((ref_count - 1) <= 0) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Trial-deletion cycle collector trigger
+    pub fn needs_cycle_collect(ref_count: int, buffered_roots: int, max_roots: int) -> int {
+        if (ref_count > 0 && buffered_roots >= max_roots) {
+            return 1;
+        }
+        return 0;
+    }
+}
