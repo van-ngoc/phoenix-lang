@@ -1,0 +1,14 @@
+module Engine.BehavioralQuantFin.PutCallContrarian {
+    // Equity Put/Call Volume Ratio in permille (1200 = 1.20)
+    pub fn pcr_pm(put_vol: int, call_vol: int) -> int {
+        if (put_vol < 0 || call_vol <= 0) { return 0; }
+        return (put_vol * 1000) / call_vol;
+    }
+
+    // Contrarian sentiment signal: 1=buy extreme fear, -1=fade extreme greed, 0=neutral
+    pub fn contrarian_signal(pcr_pm_val: int, panic_thresh_pm: int, greed_thresh_pm: int) -> int {
+        if (pcr_pm_val >= panic_thresh_pm) { return 1; }
+        if (pcr_pm_val <= greed_thresh_pm) { return -1; }
+        return 0;
+    }
+}

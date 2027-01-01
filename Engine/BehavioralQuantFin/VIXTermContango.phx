@@ -1,0 +1,7 @@
+module Engine.BehavioralQuantFin.VIXTermContango {
+    // VIX Futures Term Structure Contango (+) or Backwardation (-) in bps: (M2 - M1) / M1
+    pub fn vix_contango_bps(vix_m2_pm: int, vix_m1_pm: int) -> int {
+        if (vix_m1_pm <= 0) { return 0; }
+        return ((vix_m2_pm - vix_m1_pm) * 10000) / vix_m1_pm;
+    }
+}

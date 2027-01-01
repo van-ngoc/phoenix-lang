@@ -1,0 +1,8 @@
+module Engine.BehavioralQuantFin.MarketBreadthThrust {
+    // Daily Market Breadth Advancing Ratio in bps: Advancing / (Advancing + Declining)
+    pub fn advance_ratio_bps(advancing: int, declining: int) -> int {
+        let total: int = advancing + declining;
+        if (total <= 0 || advancing <= 0) { return 0; }
+        return (advancing * 10000) / total;
+    }
+}

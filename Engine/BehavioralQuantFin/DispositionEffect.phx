@@ -1,0 +1,7 @@
+module Engine.BehavioralQuantFin.DispositionEffect {
+    // Behavioral Disposition Effect ratio in permille: PGR / PLR (>1000 = selling winners too early)
+    pub fn disposition_ratio_pm(pgr_bps: int, plr_bps: int) -> int {
+        if (pgr_bps < 0 || plr_bps <= 0) { return 0; }
+        return (pgr_bps * 1000) / plr_bps;
+    }
+}
