@@ -1,0 +1,16 @@
+module Engine.Videos.SCTE35Markers {
+    // 1 if splice_insert should trigger within preroll_ms of splice_pts_ms
+    pub fn is_splice_preroll_active(now_pts_ms: int, splice_pts_ms: int, preroll_ms: int) -> int {
+        if (now_pts_ms <= splice_pts_ms && (splice_pts_ms - now_pts_ms) <= preroll_ms) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn is_break_active(now_pts_ms: int, cue_out_ms: int, duration_ms: int) -> int {
+        if (now_pts_ms >= cue_out_ms && now_pts_ms < cue_out_ms + duration_ms) {
+            return 1;
+        }
+        return 0;
+    }
+}

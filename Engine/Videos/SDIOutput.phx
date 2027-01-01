@@ -1,0 +1,13 @@
+module Engine.Videos.SDIOutput {
+    // Required SDI link tier in Gbps: 3=3G-SDI, 6=6G-SDI, 12=12G-SDI
+    pub fn required_sdi_gbps(width: int, height: int, fps: int) -> int {
+        if (width <= 1920 && height <= 1080 && fps <= 60) { return 3; }
+        if (fps <= 30) { return 6; }
+        return 12;
+    }
+
+    pub fn is_sdi_cable_capable(cable_gbps: int, required_gbps: int) -> int {
+        if (cable_gbps >= required_gbps) { return 1; }
+        return 0;
+    }
+}

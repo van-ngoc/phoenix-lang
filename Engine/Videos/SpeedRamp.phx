@@ -1,0 +1,12 @@
+module Engine.Videos.SpeedRamp {
+    // Output duration in ms for clip_ms at speed_permille (e.g. 500 = 0.5x slow-mo -> 2x duration)
+    pub fn ramped_duration_ms(clip_ms: int, speed_permille: int) -> int {
+        if (clip_ms <= 0 || speed_permille <= 0) { return 0; }
+        return (clip_ms * 1000) / speed_permille;
+    }
+
+    // Map output_ts_ms to source_ts_ms at constant speed_permille
+    pub fn source_ts_ms(output_ts_ms: int, speed_permille: int) -> int {
+        return (output_ts_ms * speed_permille) / 1000;
+    }
+}

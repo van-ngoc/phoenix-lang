@@ -1,0 +1,13 @@
+module Engine.Videos.SpatialCinemaAudio {
+    // ITU 5.1 -> Stereo downmix: L_out = L + 0.707*C + 0.707*Ls (707 permille)
+    pub fn downmix_51_left(l: int, c: int, ls: int) -> int {
+        return l + (c * 707) / 1000 + (ls * 707) / 1000;
+    }
+
+    // Clamp Atmos object coordinate within [-1000, +1000] normalized stage
+    pub fn clamp_atmos_coord(coord_milli: int) -> int {
+        if (coord_milli < -1000) { return -1000; }
+        if (coord_milli > 1000) { return 1000; }
+        return coord_milli;
+    }
+}

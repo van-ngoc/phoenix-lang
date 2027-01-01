@@ -1,0 +1,13 @@
+module Engine.Videos.ScreenCapture {
+    // Adaptive FPS: high_fps when dirty_rects > 0, low_fps when idle
+    pub fn adaptive_fps(dirty_rects: int, idle_fps: int, active_fps: int) -> int {
+        if (dirty_rects > 0) { return active_fps; }
+        return idle_fps;
+    }
+
+    // Dirty ratio in permille
+    pub fn dirty_ratio_permille(dirty_tiles: int, total_tiles: int) -> int {
+        if (total_tiles <= 0) { return 0; }
+        return (dirty_tiles * 1000) / total_tiles;
+    }
+}

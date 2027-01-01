@@ -1,0 +1,11 @@
+module Engine.Videos.SkinToneQualifier {
+    // Skin hue key mask (0..1000 permille) around target_hue_deg with width_deg
+    pub fn hue_key_pm(hue_deg: int, target_hue_deg: int, half_width_deg: int) -> int {
+        if (half_width_deg <= 0) { return 0; }
+        let d: int = hue_deg - target_hue_deg;
+        if (d < 0) { d = -d; }
+        if (d > 180) { d = 360 - d; }
+        if (d >= half_width_deg) { return 0; }
+        return ((half_width_deg - d) * 1000) / half_width_deg;
+    }
+}

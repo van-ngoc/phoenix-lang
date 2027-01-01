@@ -1,0 +1,14 @@
+module Engine.Videos.ShotMatching {
+    // Gain permille to match shot_avg_luma to ref_avg_luma
+    pub fn match_exposure_gain_pm(ref_avg_luma: int, shot_avg_luma: int) -> int {
+        if (shot_avg_luma <= 0) { return 1000; }
+        let g: int = (ref_avg_luma * 1000) / shot_avg_luma;
+        if (g < 250) { return 250; }
+        if (g > 4000) { return 4000; }
+        return g;
+    }
+
+    pub fn luma_delta(ref_avg_luma: int, shot_avg_luma: int) -> int {
+        return ref_avg_luma - shot_avg_luma;
+    }
+}

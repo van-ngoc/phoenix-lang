@@ -1,0 +1,14 @@
+module Engine.Videos.SRTTransport {
+    // SRT recommended latency = multiplier * rtt_ms (typically 4x RTT, min 120ms)
+    pub fn recommended_latency_ms(rtt_ms: int, multiplier: int, min_latency_ms: int) -> int {
+        let l: int = rtt_ms * multiplier;
+        if (l < min_latency_ms) { return min_latency_ms; }
+        return l;
+    }
+
+    // Packet loss rate in permille
+    pub fn loss_rate_permille(lost_pkts: int, total_pkts: int) -> int {
+        if (total_pkts <= 0) { return 0; }
+        return (lost_pkts * 1000) / total_pkts;
+    }
+}

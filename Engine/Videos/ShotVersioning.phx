@@ -1,0 +1,12 @@
+module Engine.Videos.ShotVersioning {
+    // 1 if timeline references an outdated VFX shot version
+    pub fn is_shot_outdated(timeline_ver: int, latest_approved_ver: int) -> int {
+        if (timeline_ver < latest_approved_ver) { return 1; }
+        return 0;
+    }
+
+    pub fn next_publish_version(current_ver: int) -> int {
+        if (current_ver < 0) { return 1; }
+        return current_ver + 1;
+    }
+}

@@ -1,0 +1,14 @@
+module Engine.Videos.ShotList {
+    // Coverage progress in permille
+    pub fn coverage_permille(shot_completed: int, shot_planned: int) -> int {
+        if (shot_planned <= 0) { return 1000; }
+        let p: int = (shot_completed * 1000) / shot_planned;
+        if (p > 1000) { return 1000; }
+        return p;
+    }
+
+    pub fn needs_pickup(circle_takes: int) -> int {
+        if (circle_takes <= 0) { return 1; }
+        return 0;
+    }
+}
