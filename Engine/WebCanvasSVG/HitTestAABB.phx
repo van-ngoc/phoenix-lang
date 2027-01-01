@@ -1,0 +1,8 @@
+module Engine.WebCanvasSVG.HitTestAABB {
+    // Axis-aligned bounding box (AABB) hit test for Canvas/SVG interactive shapes
+    pub fn hit_rect(px: int, py: int, rx: int, ry: int, rw: int, rh: int) -> int {
+        if (rw <= 0 || rh <= 0) { return 0; }
+        if (px >= rx && px < rx + rw && py >= ry && py < ry + rh) { return 1; }
+        return 0;
+    }
+}

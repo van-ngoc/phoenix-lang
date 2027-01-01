@@ -1,0 +1,7 @@
+module Engine.WebCanvasSVG.CanvasHiDPIBacking {
+    // Computes physical <canvas> backing store dimension from CSS pixels and DPR (permille)
+    pub fn backing_pixels(css_px: int, dpr_pm: int) -> int {
+        if (css_px <= 0 || dpr_pm <= 0) { return 0; }
+        return (css_px * dpr_pm) / 1000;
+    }
+}

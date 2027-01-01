@@ -1,0 +1,7 @@
+module Engine.WebCanvasSVG.ViewBoxTransform {
+    // Maps SVG viewBox coordinate into rendered pixel coordinate
+    pub fn map_viewbox_coord(val: int, vb_min: int, vb_size: int, px_size: int) -> int {
+        if (vb_size <= 0 || px_size <= 0) { return 0; }
+        return ((val - vb_min) * px_size) / vb_size;
+    }
+}

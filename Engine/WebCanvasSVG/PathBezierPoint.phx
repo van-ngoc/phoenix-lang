@@ -1,0 +1,10 @@
+module Engine.WebCanvasSVG.PathBezierPoint {
+    // Evaluates quadratic SVG Bezier curve Q(p0, p1, p2) at t_pm in [0..1000]
+    pub fn quad_bezier_coord(p0: int, p1: int, p2: int, t_pm: int) -> int {
+        let t: int = t_pm;
+        if (t < 0) { t = 0; }
+        if (t > 1000) { t = 1000; }
+        let u: int = 1000 - t;
+        return ((u * u * p0) + (2 * u * t * p1) + (t * t * p2)) / 1000000;
+    }
+}
