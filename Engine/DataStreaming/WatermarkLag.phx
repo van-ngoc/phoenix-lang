@@ -1,0 +1,17 @@
+module Engine.DataStreaming.WatermarkLag {
+    // Event-time watermark: max_event_ts - max_allowed_lateness
+    pub fn advance_watermark(max_event_ts: int, max_lateness_ms: int) -> int {
+        if (max_event_ts <= max_lateness_ms) {
+            return 0;
+        }
+        return max_event_ts - max_lateness_ms;
+    }
+
+    // Late-arriving event check
+    pub fn is_late_event(event_ts: int, watermark_ts: int) -> int {
+        if (event_ts < watermark_ts) {
+            return 1;
+        }
+        return 0;
+    }
+}

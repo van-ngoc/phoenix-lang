@@ -1,0 +1,13 @@
+module Engine.DataStreaming.TumblingWindow {
+    // Tumbling window inclusive start timestamp
+    pub fn window_start(ts: int, win_ms: int) -> int {
+        if (win_ms <= 0) { return 0; }
+        return (ts / win_ms) * win_ms;
+    }
+
+    // Tumbling window exclusive end timestamp
+    pub fn window_end(ts: int, win_ms: int) -> int {
+        if (win_ms <= 0) { return 0; }
+        return ((ts / win_ms) + 1) * win_ms;
+    }
+}

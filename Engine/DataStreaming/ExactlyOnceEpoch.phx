@@ -1,0 +1,9 @@
+module Engine.DataStreaming.ExactlyOnceEpoch {
+    // Exactly-once producer epoch & sequence number validation
+    pub fn is_idempotent_seq(epoch: int, curr_epoch: int, seq: int, expected_seq: int) -> int {
+        if (epoch == curr_epoch && seq == expected_seq) {
+            return 1;
+        }
+        return 0;
+    }
+}
