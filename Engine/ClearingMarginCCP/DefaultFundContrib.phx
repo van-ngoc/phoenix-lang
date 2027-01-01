@@ -1,0 +1,7 @@
+module Engine.ClearingMarginCCP.DefaultFundContrib {
+    // Clearing member pro-rata Default Fund contribution in cents based on share of CCP Initial Margin
+    pub fn member_df_cents(total_df_cents: int, member_im_cents: int, total_ccp_im_cents: int) -> int {
+        if (total_df_cents <= 0 || member_im_cents <= 0 || total_ccp_im_cents <= 0) { return 0; }
+        return (total_df_cents * member_im_cents) / total_ccp_im_cents;
+    }
+}

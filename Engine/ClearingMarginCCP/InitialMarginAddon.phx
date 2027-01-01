@@ -1,0 +1,9 @@
+module Engine.ClearingMarginCCP.InitialMarginAddon {
+    // Total CCP Initial Margin in cents including concentration and liquidity add-ons (bps)
+    pub fn total_im_cents(base_im_cents: int, conc_addon_bps: int, liq_addon_bps: int) -> int {
+        if (base_im_cents <= 0) { return 0; }
+        let addon_bps: int = conc_addon_bps + liq_addon_bps;
+        if (addon_bps <= 0) { return base_im_cents; }
+        return base_im_cents + ((base_im_cents * addon_bps) / 10000);
+    }
+}

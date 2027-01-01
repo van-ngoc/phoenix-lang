@@ -1,0 +1,13 @@
+module Engine.ClearingMarginCCP.CrossMarginOffset {
+    // Net Initial Margin in cents after correlated portfolio cross-margining offset (bps of smaller leg)
+    pub fn net_im_after_offset_cents(im_leg1_cents: int, im_leg2_cents: int, offset_bps: int) -> int {
+        let gross: int = im_leg1_cents + im_leg2_cents;
+        if (gross <= 0) { return 0; }
+        let min_leg: int = im_leg1_cents;
+        if (im_leg2_cents < min_leg) { min_leg = im_leg2_cents; }
+        let credit: int = (min_leg * offset_bps) / 10000;
+        let res: int = gross - credit;
+        if (res < 0) { return 0; }
+        return res;
+    }
+}

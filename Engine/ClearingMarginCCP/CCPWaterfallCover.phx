@@ -1,0 +1,8 @@
+module Engine.ClearingMarginCCP.CCPWaterfallCover {
+    // Remaining uncovered loss in cents after exhausting CCP default waterfall layers
+    pub fn uncovered_loss_cents(default_loss_cents: int, defaulter_im_cents: int, defaulter_df_cents: int, ccp_sitg_cents: int, mutual_df_cents: int) -> int {
+        let total_cover: int = defaulter_im_cents + defaulter_df_cents + ccp_sitg_cents + mutual_df_cents;
+        if (default_loss_cents <= total_cover) { return 0; }
+        return default_loss_cents - total_cover;
+    }
+}
