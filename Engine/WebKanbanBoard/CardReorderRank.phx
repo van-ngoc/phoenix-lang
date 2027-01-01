@@ -1,0 +1,6 @@
+module Engine.WebKanbanBoard.CardReorderRank {
+    // Integer fractional midpoint rank (LexoRank-style) between adjacent Kanban cards
+    pub fn midpoint_rank(prev_rank: int, next_rank: int) -> int {
+        return (prev_rank + next_rank) / 2;
+    }
+}

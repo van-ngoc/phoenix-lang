@@ -1,0 +1,8 @@
+module Engine.WebIndexedDBSync.SchemaUpgradeStep {
+    pub fn is_valid_upgrade(old_ver: int, new_ver: int) -> int {
+        if (old_ver >= 0 && new_ver > old_ver) {
+            return 1;
+        }
+        return 0;
+    }
+}

@@ -1,0 +1,12 @@
+module Engine.WebGraphQLClient.CursorPageNextOffset {
+    pub fn next_offset(cur_offset: int, page_size: int, total_items: int) -> int {
+        if (total_items <= 0 || page_size <= 0) {
+            return 0;
+        }
+        let nxt: int = cur_offset + page_size;
+        if (nxt >= total_items) {
+            return total_items;
+        }
+        return nxt;
+    }
+}

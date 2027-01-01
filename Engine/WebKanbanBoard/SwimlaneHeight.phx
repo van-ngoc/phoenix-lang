@@ -1,0 +1,7 @@
+module Engine.WebKanbanBoard.SwimlaneHeight {
+    // Kanban swimlane height in px when collapsed or expanded with cards
+    pub fn lane_height_px(is_collapsed: int, header_px: int, card_count: int, card_h_px: int, gap_px: int) -> int {
+        if (is_collapsed != 0 || card_count <= 0) { return header_px; }
+        return header_px + (card_count * card_h_px) + ((card_count - 1) * gap_px);
+    }
+}

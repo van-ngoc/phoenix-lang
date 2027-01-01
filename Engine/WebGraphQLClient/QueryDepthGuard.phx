@@ -1,0 +1,8 @@
+module Engine.WebGraphQLClient.QueryDepthGuard {
+    pub fn is_depth_allowed(depth: int, max_depth: int) -> int {
+        if (depth >= 0 && depth <= max_depth) {
+            return 1;
+        }
+        return 0;
+    }
+}

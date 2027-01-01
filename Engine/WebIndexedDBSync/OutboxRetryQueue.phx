@@ -1,0 +1,17 @@
+module Engine.WebIndexedDBSync.OutboxRetryQueue {
+    pub fn sync_retry_ms(attempts: int, base_ms: int, max_ms: int) -> int {
+        if (attempts <= 0) {
+            return 0;
+        }
+        let d: int = base_ms;
+        let i: int = 1;
+        while (i < attempts && d < max_ms) {
+            d = d * 2;
+            i = i + 1;
+        }
+        if (d > max_ms) {
+            return max_ms;
+        }
+        return d;
+    }
+}

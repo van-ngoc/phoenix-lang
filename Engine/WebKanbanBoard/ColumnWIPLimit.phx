@@ -1,0 +1,8 @@
+module Engine.WebKanbanBoard.ColumnWIPLimit {
+    // Kanban Work-In-Progress (WIP) limit guard before moving card into column
+    pub fn can_accept_card(cur_cards: int, wip_limit: int) -> int {
+        if (wip_limit <= 0) { return 1; }
+        if (cur_cards < wip_limit) { return 1; }
+        return 0;
+    }
+}

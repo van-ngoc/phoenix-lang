@@ -1,0 +1,8 @@
+module Engine.WebKanbanBoard.SprintBurndownPace {
+    // Ideal remaining story points on day N of an Agile sprint
+    pub fn ideal_remaining_pts(total_pts: int, day: int, sprint_days: int) -> int {
+        if (sprint_days <= 0 || day >= sprint_days) { return 0; }
+        if (day <= 0) { return total_pts; }
+        return total_pts - ((total_pts * day) / sprint_days);
+    }
+}

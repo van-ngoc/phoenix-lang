@@ -1,0 +1,11 @@
+module Engine.WebIndexedDBSync.QuotaUsagePercent {
+    pub fn usage_percent(used_kb: int, quota_kb: int) -> int {
+        if (quota_kb <= 0 || used_kb <= 0) {
+            return 0;
+        }
+        if (used_kb >= quota_kb) {
+            return 100;
+        }
+        return (used_kb * 100) / quota_kb;
+    }
+}

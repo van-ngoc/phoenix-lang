@@ -1,0 +1,8 @@
+module Engine.WebIndexedDBSync.WalCompactionTrigger {
+    pub fn should_compact(pending_ops: int, threshold_ops: int) -> int {
+        if (pending_ops >= threshold_ops && threshold_ops > 0) {
+            return 1;
+        }
+        return 0;
+    }
+}

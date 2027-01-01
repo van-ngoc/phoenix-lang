@@ -1,0 +1,8 @@
+module Engine.WebGraphQLClient.BatchDedupeWindowMs {
+    pub fn can_batch_together(dt_ms: int, window_ms: int) -> int {
+        if (dt_ms >= 0 && dt_ms <= window_ms) {
+            return 1;
+        }
+        return 0;
+    }
+}
