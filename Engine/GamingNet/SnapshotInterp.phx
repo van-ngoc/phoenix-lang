@@ -1,0 +1,6 @@
+module Engine.GamingNet.SnapshotInterp {
+    // Linear snapshot interpolation with alpha in permille [0..1000]
+    pub fn lerp_pos(p0: int, p1: int, alpha_pm: int) -> int {
+        return p0 + (((p1 - p0) * alpha_pm) / 1000);
+    }
+}

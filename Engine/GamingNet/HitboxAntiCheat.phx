@@ -1,0 +1,9 @@
+module Engine.GamingNet.HitboxAntiCheat {
+    // Server-authoritative per-tick movement speed validation
+    pub fn is_speed_valid(dx: int, dy: int, max_step: int) -> int {
+        if (((dx * dx) + (dy * dy)) <= (max_step * max_step)) {
+            return 1;
+        }
+        return 0;
+    }
+}

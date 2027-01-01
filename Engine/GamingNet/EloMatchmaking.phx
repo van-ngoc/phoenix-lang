@@ -1,0 +1,16 @@
+module Engine.GamingNet.EloMatchmaking {
+    // Elo rating delta (actual_pm: 1000=win, 500=draw, 0=loss)
+    pub fn elo_delta(k_factor: int, actual_pm: int, expected_pm: int) -> int {
+        return (k_factor * (actual_pm - expected_pm)) / 1000;
+    }
+
+    // Matchmaking skill gap check
+    pub fn is_fair_match(rating_a: int, rating_b: int, max_diff: int) -> int {
+        let diff: int = rating_a - rating_b;
+        if (diff < 0) { diff = -diff; }
+        if (diff <= max_diff) {
+            return 1;
+        }
+        return 0;
+    }
+}

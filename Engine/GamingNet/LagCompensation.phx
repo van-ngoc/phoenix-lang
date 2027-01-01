@@ -1,0 +1,12 @@
+module Engine.GamingNet.LagCompensation {
+    // Server rewind ticks from RTT, client interpolation delay, and tick interval
+    pub fn rewind_ticks(rtt_ms: int, interp_ms: int, tick_ms: int, max_rewind_ticks: int) -> int {
+        if (tick_ms <= 0) {
+            return 0;
+        }
+        let ticks: int = ((rtt_ms / 2) + interp_ms) / tick_ms;
+        if (ticks < 0) { return 0; }
+        if (ticks > max_rewind_ticks) { return max_rewind_ticks; }
+        return ticks;
+    }
+}
