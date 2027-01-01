@@ -1,0 +1,69 @@
+// Module standard Contrast (phxc/Contrast.phx) : contraste linéaire, courbe en S, auto-contraste, Weber/Michelson et WCAG.
+module Contrast {
+    pub fn clamp_u8(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 255) { return 255; }
+        return v;
+    }
+
+    pub fn weber_milli(fg_lum : int, bg_lum : int) -> int {
+        if (bg_lum <= 0) { return 0; }
+        let d = fg_lum - bg_lum;
+        if (d < 0) { d = 0 - d; }
+        return (d * 1000) / bg_lum;
+    }
+
+    pub fn michelson_milli(l_max : int, l_min : int) -> int {
+        if (l_max <= 0 && l_min <= 0) { return 0; }
+        if (l_max <= l_min) { return 0; }
+        return ((l_max - l_min) * 1000) / (l_max + l_min);
+    }
+
+    pub fn wcag_aa_ok(ratio_milli : int, is_large_text : int) -> int {
+        if (is_large_text != 0) {
+            if (ratio_milli >= 3000) { return 1; }
+            return 0;
+        }
+        if (ratio_milli >= 4500) { return 1; }
+        return 0;
+    }
+
+    pub fn wcag_aaa_ok(ratio_milli : int, is_large_text : int) -> int {
+        if (is_large_text != 0) {
+            if (ratio_milli >= 4500) { return 1; }
+            return 0;
+        }
+        if (ratio_milli >= 7000) { return 1; }
+        return 0;
+    }
+
+    pub fn linear_contrast_u8(val : int, contrast_milli : int, pivot : int) -> int {
+        let c = contrast_milli;
+        if (c < 0) { c = 0; }
+        return Contrast.clamp_u8(pivot + (((val - pivot) * c) / 1000));
+    }
+
+    pub fn contrast_argb(argb : int, contrast_milli : int, pivot : int) -> int {
+        let a = (argb >> 24) & 255;
+        let r = Contrast.linear_contrast_u8((argb >> 16) & 255, contrast_milli, pivot);
+        let g = Contrast.linear_contrast_u8((argb >> 8) & 255, contrast_milli, pivot);
+        let b = Contrast.linear_contrast_u8(argb & 255, contrast_milli, pivot);
+        return (a << 24) | (r << 16) | (g << 8) | b;
+    }
+
+    pub fn auto_contrast_u8(val : int, min_val : int, max_val : int) -> int {
+        if (max_val <= min_val) { return Contrast.clamp_u8(val); }
+        return Contrast.clamp_u8(((val - min_val) * 255) / (max_val - min_val));
+    }
+
+    pub fn scurve_contrast_u8(val : int, strength_milli : int) -> int {
+        let v = Contrast.clamp_u8(val);
+        let t = (v * 1000) / 255;
+        let s = (((t * t) / 1000) * (3000 - (2 * t))) / 1000;
+        let s_u8 = (s * 255) / 1000;
+        let st = strength_milli;
+        if (st < 0) { st = 0; }
+        if (st > 1000) { st = 1000; }
+        return Contrast.clamp_u8(v + (((s_u8 - v) * st) / 1000));
+    }
+}

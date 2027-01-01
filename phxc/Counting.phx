@@ -1,0 +1,87 @@
+// Module standard Counting (phxc/Counting.phx) : comptage (plages, chiffres décimaux, popcount/clz/ctz 32 bits, factorielle, permutations et combinaisons).
+module Counting {
+    pub fn range_count(start : int, end_excl : int, step : int) -> int {
+        if (step <= 0 || end_excl <= start) { return 0; }
+        return (end_excl - start + step - 1) / step;
+    }
+
+    pub fn digit_count(n : int) -> int {
+        let v = n;
+        if (v < 0) { v = -v; }
+        if (v == 0) { return 1; }
+        let c = 0;
+        while (v > 0) {
+            v = v / 10;
+            c = c + 1;
+        }
+        return c;
+    }
+
+    pub fn popcount32(val : int) -> int {
+        let v = val & 0xFFFFFFFF;
+        let c = 0;
+        while (v != 0) {
+            v = v & (v - 1);
+            c = c + 1;
+        }
+        return c;
+    }
+
+    pub fn ctz32(val : int) -> int {
+        let v = val & 0xFFFFFFFF;
+        if (v == 0) { return 32; }
+        let c = 0;
+        while ((v & 1) == 0 && c < 32) {
+            v = v >> 1;
+            c = c + 1;
+        }
+        return c;
+    }
+
+    pub fn clz32(val : int) -> int {
+        let v = val & 0xFFFFFFFF;
+        if (v == 0) { return 32; }
+        let c = 0;
+        let mask = 1 << 31;
+        while ((v & mask) == 0 && c < 32) {
+            mask = mask >> 1;
+            c = c + 1;
+        }
+        return c;
+    }
+
+    pub fn factorial(n : int) -> int {
+        if (n < 0 || n > 20) { return 0; }
+        let res = 1;
+        let i = 2;
+        while (i <= n) {
+            res = res * i;
+            i = i + 1;
+        }
+        return res;
+    }
+
+    pub fn permutations(n : int, k : int) -> int {
+        if (n < 0 || k < 0 || k > n) { return 0; }
+        let res = 1;
+        let i = 0;
+        while (i < k) {
+            res = res * (n - i);
+            i = i + 1;
+        }
+        return res;
+    }
+
+    pub fn combinations(n : int, k : int) -> int {
+        if (n < 0 || k < 0 || k > n) { return 0; }
+        let kk = k;
+        if (kk > (n - kk)) { kk = n - kk; }
+        let res = 1;
+        let i = 1;
+        while (i <= kk) {
+            res = (res * (n - kk + i)) / i;
+            i = i + 1;
+        }
+        return res;
+    }
+}
