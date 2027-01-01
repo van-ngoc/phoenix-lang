@@ -1,0 +1,19 @@
+module Engine.ProbabilityStat.ConfidenceInt95 {
+    pub fn isqrt(n: int) -> int {
+        if (n <= 0) { return 0; }
+        let x: int = n;
+        let y: int = (x + 1) / 2;
+        while (y < x) {
+            x = y;
+            y = (x + n / x) / 2;
+        }
+        return x;
+    }
+
+    // 95% confidence interval half-width: 1.96 * stddev / sqrt(N)
+    pub fn margin_err95(stddev: int, n_samples: int) -> int {
+        let sq: int = isqrt(n_samples);
+        if (sq <= 0 || stddev <= 0) { return 0; }
+        return (196 * stddev) / (100 * sq);
+    }
+}

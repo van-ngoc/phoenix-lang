@@ -1,0 +1,14 @@
+module Engine.ProbabilityStat.LinearCongruentRNG {
+    // Classic POSIX-style 31-bit Linear Congruential Generator step
+    pub fn lcg_next(state: int) -> int {
+        let next_s: int = ((1103515245 * state) + 12345) % 2147483648;
+        if (next_s < 0) { next_s = next_s + 2147483648; }
+        return next_s;
+    }
+
+    // Bounded pseudo-random integer in [0..bound-1]
+    pub fn lcg_bounded(state: int, bound: int) -> int {
+        if (bound <= 0) { return 0; }
+        return lcg_next(state) % bound;
+    }
+}

@@ -1,0 +1,8 @@
+module Engine.ProbabilityStat.ChiSquareStat {
+    // Pearson Chi-square cell contribution in milli-units: (O - E)^2 * 1000 / E
+    pub fn chi2_term_milli(observed: int, expected: int) -> int {
+        if (expected <= 0) { return 0; }
+        let diff: int = observed - expected;
+        return (diff * diff * 1000) / expected;
+    }
+}

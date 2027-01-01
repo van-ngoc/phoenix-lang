@@ -1,0 +1,9 @@
+module Engine.ProbabilityStat.BayesPosterior {
+    // Bayes' theorem posterior P(A|B) in permille
+    pub fn posterior_pm(p_b_given_a_pm: int, p_a_pm: int, p_b_pm: int) -> int {
+        if (p_b_pm <= 0) { return 0; }
+        let res: int = (p_b_given_a_pm * p_a_pm) / p_b_pm;
+        if (res > 1000) { return 1000; }
+        return res;
+    }
+}
