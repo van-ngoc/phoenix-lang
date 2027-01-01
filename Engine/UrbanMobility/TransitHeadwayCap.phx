@@ -1,0 +1,7 @@
+module Engine.UrbanMobility.TransitHeadwayCap {
+    // Urban transit line hourly passenger capacity from headway (s) and vehicle capacity
+    pub fn hourly_capacity(headway_sec: int, train_cap: int) -> int {
+        if (headway_sec <= 0 || train_cap <= 0) { return 0; }
+        return (3600 / headway_sec) * train_cap;
+    }
+}

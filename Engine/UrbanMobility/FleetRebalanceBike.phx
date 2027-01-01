@@ -1,0 +1,8 @@
+module Engine.UrbanMobility.FleetRebalanceBike {
+    // Bike-share station rebalance delta (positive=add bikes, negative=remove bikes)
+    pub fn rebalance_delta(current_bikes: int, docks: int, target_fill_bps: int) -> int {
+        if (docks <= 0 || target_fill_bps < 0 || target_fill_bps > 10000) { return 0; }
+        let target: int = (docks * target_fill_bps) / 10000;
+        return target - current_bikes;
+    }
+}

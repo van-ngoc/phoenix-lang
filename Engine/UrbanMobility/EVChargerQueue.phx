@@ -1,0 +1,8 @@
+module Engine.UrbanMobility.EVChargerQueue {
+    // Estimated EV fast-charging queue wait time in minutes
+    pub fn est_wait_min(cars_ahead: int, chargers: int, avg_charge_min: int) -> int {
+        if (cars_ahead < chargers || chargers <= 0 || avg_charge_min <= 0) { return 0; }
+        let rounds: int = cars_ahead / chargers;
+        return rounds * avg_charge_min;
+    }
+}

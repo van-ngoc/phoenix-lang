@@ -1,0 +1,13 @@
+module Engine.UrbanMobility.SurgeMultiplier {
+    // Dynamic ride-hailing surge multiplier in permille [1000..max_surge_pm]
+    pub fn surge_pm(demand: int, supply: int, max_surge_pm: int) -> int {
+        if (max_surge_pm < 1000) { return 1000; }
+        if (demand <= supply || supply <= 0) {
+            if (supply <= 0 && demand > 0) { return max_surge_pm; }
+            return 1000;
+        }
+        let s: int = (demand * 1000) / supply;
+        if (s > max_surge_pm) { return max_surge_pm; }
+        return s;
+    }
+}
