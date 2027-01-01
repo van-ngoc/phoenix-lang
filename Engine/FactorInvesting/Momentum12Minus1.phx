@@ -1,0 +1,7 @@
+module Engine.FactorInvesting.Momentum12Minus1 {
+    // Classic 12-1 Month Momentum signal in bps (price 12m ago vs price 1m ago, skipping recent month)
+    pub fn mom_12_1_bps(px_t0: int, px_t11: int) -> int {
+        if (px_t0 <= 0) { return 0; }
+        return ((px_t11 - px_t0) * 10000) / px_t0;
+    }
+}

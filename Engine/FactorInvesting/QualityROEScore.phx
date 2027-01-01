@@ -1,0 +1,12 @@
+module Engine.FactorInvesting.QualityROEScore {
+    // Return on Equity (ROE) in bps
+    pub fn roe_bps(net_income_cents: int, equity_cents: int) -> int {
+        if (equity_cents <= 0) { return 0; }
+        return (net_income_cents * 10000) / equity_cents;
+    }
+
+    // Composite Quality score in permille rewarding high ROE and low Debt-to-Equity
+    pub fn quality_composite_pm(roe_bps_val: int, debt_to_equity_pm: int) -> int {
+        return (roe_bps_val / 10) - (debt_to_equity_pm / 10);
+    }
+}

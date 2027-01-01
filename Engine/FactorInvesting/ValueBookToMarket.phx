@@ -1,0 +1,13 @@
+module Engine.FactorInvesting.ValueBookToMarket {
+    // Book-to-Market ratio in permille (1200 = 1.2x Value)
+    pub fn btm_pm(book_val_cents: int, market_cap_cents: int) -> int {
+        if (market_cap_cents <= 0) { return 0; }
+        return (book_val_cents * 1000) / market_cap_cents;
+    }
+
+    // Earnings Yield (E/P) in bps
+    pub fn earnings_yield_bps(eps_cents: int, share_px_cents: int) -> int {
+        if (share_px_cents <= 0) { return 0; }
+        return (eps_cents * 10000) / share_px_cents;
+    }
+}

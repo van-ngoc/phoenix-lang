@@ -1,0 +1,7 @@
+module Engine.FactorInvesting.LowVolTiltWeight {
+    // Inverse-variance Low-Volatility Smart Beta weight for asset 1 in bps
+    pub fn inv_var_weight_bps(var1_bps: int, var2_bps: int) -> int {
+        if (var1_bps <= 0 || var2_bps <= 0) { return 0; }
+        return (var2_bps * 10000) / (var1_bps + var2_bps);
+    }
+}
