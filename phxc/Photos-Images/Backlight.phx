@@ -1,0 +1,59 @@
+// Module standard Backlight (phxc/Backlight.phx) : contre-jour (facteur silhouette, translucidité arrière, halo de contre-jour et composition ARGB).
+module Backlight {
+    pub fn clamp_u8(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 255) { return 255; }
+        return v;
+    }
+
+    pub fn clamp_milli(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 1000) { return 1000; }
+        return v;
+    }
+
+    pub fn silhouette_factor_milli(view_dot_light_milli : int, threshold_milli : int) -> int {
+        let back_align = -view_dot_light_milli;
+        let th = Backlight.clamp_milli(threshold_milli);
+        if (back_align <= th) { return 0; }
+        let span = 1000 - th;
+        if (span <= 0) { return 1000; }
+        return Backlight.clamp_milli(((back_align - th) * 1000) / span);
+    }
+
+    pub fn translucency_milli(n_dot_v_milli : int, back_align_milli : int, thickness_milli : int) -> int {
+        let thin = 1000 - Backlight.clamp_milli(thickness_milli);
+        let ba = Backlight.clamp_milli(back_align_milli);
+        let grazing = 1000 - Backlight.clamp_milli(n_dot_v_milli);
+        let t1 = (thin * ba) / 1000;
+        return Backlight.clamp_milli((t1 * grazing) / 1000);
+    }
+
+    pub fn halo_glow_milli(edge_dist : int, halo_radius : int, intensity_milli : int) -> int {
+        if (halo_radius <= 0 || intensity_milli <= 0) { return 0; }
+        if (edge_dist <= 0) { return Backlight.clamp_milli(intensity_milli); }
+        if (edge_dist >= halo_radius) { return 0; }
+        return Backlight.clamp_milli((intensity_milli * (halo_radius - edge_dist)) / halo_radius);
+    }
+
+    pub fn apply_silhouette_argb(argb : int, silhouette_milli : int, ambient_floor_milli : int) -> int {
+        let s = Backlight.clamp_milli(silhouette_milli);
+        let fl = Backlight.clamp_milli(ambient_floor_milli);
+        let gain = 1000 - ((s * (1000 - fl)) / 1000);
+        let a = (argb >> 24) & 255;
+        let r = Backlight.clamp_u8((((argb >> 16) & 255) * gain + 500) / 1000);
+        let g = Backlight.clamp_u8((((argb >> 8) & 255) * gain + 500) / 1000);
+        let b = Backlight.clamp_u8(((argb & 255) * gain + 500) / 1000);
+        return (a << 24) | (r << 16) | (g << 8) | b;
+    }
+
+    pub fn apply_backlight_argb(base_argb : int, light_argb : int, silhouette_milli : int, halo_milli : int) -> int {
+        let sil = Backlight.apply_silhouette_argb(base_argb, silhouette_milli, 200);
+        let h = Backlight.clamp_milli(halo_milli);
+        let a = (sil >> 24) & 255;
+        let r = Backlight.clamp_u8(((sil >> 16) & 255) + ((((light_argb >> 16) & 255) * h + 500) / 1000));
+        let g = Backlight.clamp_u8(((sil >> 8) & 255) + ((((light_argb >> 8) & 255) * h + 500) / 1000));
+        let b = Backlight.clamp_u8((sil & 255) + (((light_argb & 255) * h + 500) / 1000));
+        return (a << 24) | (r << 16) | (g << 8) | b;
+    }
+}
