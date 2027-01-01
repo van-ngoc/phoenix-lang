@@ -1,0 +1,19 @@
+module Engine.Meteorology.WindChillIndex {
+    fn wind_pow016_pm(v: int) -> int {
+        if (v < 15) { return 1294 + ((v - 5) * 25); }
+        if (v < 30) { return 1544 + ((v - 15) * 12); }
+        if (v < 60) { return 1724 + ((v - 30) * 7); }
+        return 1934 + ((v - 60) * 4);
+    }
+
+    // Wind chill temperature in deci-Celsius (0.1 C) for T <= 10.0 C and wind >= 5 km/h
+    pub fn wind_chill_dc(temp_dc: int, wind_kmh: int) -> int {
+        if (temp_dc > 100 || wind_kmh < 5) { return temp_dc; }
+        let v016: int = wind_pow016_pm(wind_kmh);
+        let c1: int = 1312;
+        let c2: int = (6215 * temp_dc) / 1000;
+        let c3: int = (1137 * v016) / 1000;
+        let c4: int = (3965 * temp_dc * v016) / 1000000;
+        return (c1 + c2 - c3 + c4) / 10;
+    }
+}

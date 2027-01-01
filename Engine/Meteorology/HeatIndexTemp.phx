@@ -1,0 +1,9 @@
+module Engine.Meteorology.HeatIndexTemp {
+    // Apparent heat index in deci-Celsius (0.1 C) for T >= 27.0 C and RH >= 40%
+    pub fn heat_index_dc(temp_dc: int, rh_pct: int) -> int {
+        if (temp_dc < 270 || rh_pct < 40) { return temp_dc; }
+        let rh: int = rh_pct;
+        if (rh > 100) { rh = 100; }
+        return temp_dc + (((temp_dc - 250) * (rh - 40)) / 30);
+    }
+}

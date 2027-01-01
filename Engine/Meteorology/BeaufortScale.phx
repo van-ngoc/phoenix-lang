@@ -1,0 +1,18 @@
+module Engine.Meteorology.BeaufortScale {
+    // Convert wind speed (km/h) to WMO Beaufort force scale [0..12]
+    pub fn beaufort_from_kmh(wind_kmh: int) -> int {
+        if (wind_kmh < 1) { return 0; }
+        if (wind_kmh < 6) { return 1; }
+        if (wind_kmh < 12) { return 2; }
+        if (wind_kmh < 20) { return 3; }
+        if (wind_kmh < 29) { return 4; }
+        if (wind_kmh < 39) { return 5; }
+        if (wind_kmh < 50) { return 6; }
+        if (wind_kmh < 62) { return 7; }
+        if (wind_kmh < 75) { return 8; }
+        if (wind_kmh < 89) { return 9; }
+        if (wind_kmh < 103) { return 10; }
+        if (wind_kmh < 118) { return 11; }
+        return 12;
+    }
+}

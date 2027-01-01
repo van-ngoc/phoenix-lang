@@ -1,0 +1,7 @@
+module Engine.Meteorology.CAPEConvection {
+    // Approximate Convective Available Potential Energy (J/kg) from buoyancy (mK) and layer depth (m)
+    pub fn cape_approx_jkg(buoyancy_mk: int, layer_depth_m: int) -> int {
+        if (buoyancy_mk <= 0 || layer_depth_m <= 0) { return 0; }
+        return (981 * buoyancy_mk * layer_depth_m) / 28000000;
+    }
+}
