@@ -1,0 +1,17 @@
+module Engine.MediaStream.FECPacketRecover {
+    // Forward Error Correction bandwidth overhead in permille
+    pub fn fec_overhead_pm(parity_pkts: int, media_pkts: int) -> int {
+        if (media_pkts <= 0 || parity_pkts <= 0) {
+            return 0;
+        }
+        return (parity_pkts * 1000) / media_pkts;
+    }
+
+    // Packet loss burst recoverability check
+    pub fn can_recover_burst(lost_pkts: int, parity_pkts: int) -> int {
+        if (lost_pkts >= 0 && lost_pkts <= parity_pkts) {
+            return 1;
+        }
+        return 0;
+    }
+}

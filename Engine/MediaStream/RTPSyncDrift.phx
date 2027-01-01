@@ -1,0 +1,14 @@
+module Engine.MediaStream.RTPSyncDrift {
+    // Audio-video presentation timestamp skew in ms
+    pub fn av_skew_ms(audio_pts_ms: int, video_pts_ms: int) -> int {
+        return audio_pts_ms - video_pts_ms;
+    }
+
+    // Broadcast lip-sync tolerance check (+/- 45 ms)
+    pub fn is_lipsync_ok(skew_ms: int) -> int {
+        if (skew_ms >= -45 && skew_ms <= 45) {
+            return 1;
+        }
+        return 0;
+    }
+}

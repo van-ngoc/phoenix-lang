@@ -1,0 +1,17 @@
+module Engine.MediaStream.JitterBufferPlay {
+    // Adaptive WebRTC jitter buffer target delay in ms
+    pub fn target_delay_ms(jitter_ms: int, multiplier: int, min_ms: int, max_ms: int) -> int {
+        let d: int = jitter_ms * multiplier;
+        if (d < min_ms) { return min_ms; }
+        if (d > max_ms) { return max_ms; }
+        return d;
+    }
+
+    // Playout buffer underrun check
+    pub fn is_underrun(buffered_ms: int, frame_ms: int) -> int {
+        if (buffered_ms < frame_ms) {
+            return 1;
+        }
+        return 0;
+    }
+}
