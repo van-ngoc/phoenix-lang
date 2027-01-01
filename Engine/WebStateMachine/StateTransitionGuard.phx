@@ -1,0 +1,10 @@
+module Engine.WebStateMachine.StateTransitionGuard {
+    // Deterministic UI async state machine: States(0=idle,1=loading,2=success,3=error), Events(0=FETCH,1=RESOLVE,2=REJECT,3=RESET)
+    pub fn next_fetch_state(cur_state: int, event: int) -> int {
+        if (event == 3) { return 0; }
+        if ((cur_state == 0 || cur_state == 3) && event == 0) { return 1; }
+        if (cur_state == 1 && event == 1) { return 2; }
+        if (cur_state == 1 && event == 2) { return 3; }
+        return cur_state;
+    }
+}

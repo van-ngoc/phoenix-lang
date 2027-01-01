@@ -1,0 +1,8 @@
+module Engine.WebStateMachine.RouterParamDepth {
+    // SPA Router specificity rank: static segments > dynamic :params > * wildcard
+    pub fn route_specificity_score(static_segs: int, param_segs: int, has_wildcard: int) -> int {
+        let wc: int = 0;
+        if (has_wildcard != 0) { wc = 50; }
+        return (static_segs * 100) + (param_segs * 10) - wc;
+    }
+}

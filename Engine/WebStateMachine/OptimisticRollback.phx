@@ -1,0 +1,7 @@
+module Engine.WebStateMachine.OptimisticRollback {
+    // Optimistic UI mutation resolver: commits optimistic_val or rolls back to prev_val on server error
+    pub fn resolve_optimistic(server_ok: int, optimistic_val: int, prev_val: int) -> int {
+        if (server_ok != 0) { return optimistic_val; }
+        return prev_val;
+    }
+}

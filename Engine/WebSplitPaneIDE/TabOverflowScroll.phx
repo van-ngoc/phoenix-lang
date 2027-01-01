@@ -1,0 +1,13 @@
+module Engine.WebSplitPaneIDE.TabOverflowScroll {
+    pub fn ensure_tab_visible_scroll(cur_scroll: int, tab_x: int, tab_w: int, bar_w: int) -> int {
+        if (tab_x < cur_scroll) {
+            return tab_x;
+        }
+        let tab_end: int = tab_x + tab_w;
+        let view_end: int = cur_scroll + bar_w;
+        if (tab_end > view_end) {
+            return tab_end - bar_w;
+        }
+        return cur_scroll;
+    }
+}

@@ -1,0 +1,12 @@
+module Engine.WebSplitPaneIDE.DividerSnapRatio {
+    pub fn clamp_split_pos(pos_px: int, total_px: int, min_a: int, min_b: int) -> int {
+        let max_pos: int = total_px - min_b;
+        if (pos_px < min_a) {
+            return min_a;
+        }
+        if (pos_px > max_pos) {
+            return max_pos;
+        }
+        return pos_px;
+    }
+}

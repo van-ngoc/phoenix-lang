@@ -1,0 +1,8 @@
+module Engine.WebSpreadsheetGrid.FrozenPaneOffset {
+    pub fn effective_scroll_x(scroll_x: int, col_idx: int, frozen_cols: int) -> int {
+        if (col_idx < frozen_cols) {
+            return 0;
+        }
+        return scroll_x;
+    }
+}

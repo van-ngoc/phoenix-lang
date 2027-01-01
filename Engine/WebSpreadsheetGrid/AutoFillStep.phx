@@ -1,0 +1,5 @@
+module Engine.WebSpreadsheetGrid.AutoFillStep {
+    pub fn extrapolate_series(v0: int, v1: int, step_idx: int) -> int {
+        return v0 + ((v1 - v0) * step_idx);
+    }
+}

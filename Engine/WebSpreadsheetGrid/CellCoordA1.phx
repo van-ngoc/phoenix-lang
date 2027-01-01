@@ -1,0 +1,17 @@
+module Engine.WebSpreadsheetGrid.CellCoordA1 {
+    pub fn cell_linear_index(row: int, col: int, max_cols: int) -> int {
+        return (row * max_cols) + col;
+    }
+
+    pub fn range_cell_count(r1: int, c1: int, r2: int, c2: int) -> int {
+        let rows: int = r2 - r1;
+        if (rows < 0) {
+            rows = -rows;
+        }
+        let cols: int = c2 - c1;
+        if (cols < 0) {
+            cols = -cols;
+        }
+        return (rows + 1) * (cols + 1);
+    }
+}

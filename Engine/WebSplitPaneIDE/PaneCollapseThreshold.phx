@@ -1,0 +1,8 @@
+module Engine.WebSplitPaneIDE.PaneCollapseThreshold {
+    pub fn should_collapse_pane(drag_size: int, collapse_below: int) -> int {
+        if (drag_size < collapse_below) {
+            return 1;
+        }
+        return 0;
+    }
+}

@@ -1,0 +1,8 @@
+module Engine.WebStateMachine.InfiniteScrollTrigger {
+    // Returns 1 when user scrolls within threshold_px of bottom and no fetch is inflight
+    pub fn should_load_more(scroll_y: int, viewport_h: int, doc_h: int, threshold_px: int, is_loading: int) -> int {
+        if (is_loading != 0) { return 0; }
+        if ((scroll_y + viewport_h + threshold_px) >= doc_h) { return 1; }
+        return 0;
+    }
+}

@@ -1,0 +1,9 @@
+module Engine.WebSpreadsheetGrid.FormulaSumRange {
+    pub fn sum_3_cells(a: int, b: int, c: int) -> int {
+        return a + b + c;
+    }
+
+    pub fn avg_3_cells(a: int, b: int, c: int) -> int {
+        return (a + b + c) / 3;
+    }
+}
