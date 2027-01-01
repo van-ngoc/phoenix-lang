@@ -1,0 +1,7 @@
+module Engine.WebWorkerThreads.PostMessageChunk {
+    // Number of Transferable chunks needed to stream payload across postMessage
+    pub fn chunk_count(total_bytes: int, chunk_bytes: int) -> int {
+        if (total_bytes <= 0 || chunk_bytes <= 0) { return 0; }
+        return (total_bytes + chunk_bytes - 1) / chunk_bytes;
+    }
+}

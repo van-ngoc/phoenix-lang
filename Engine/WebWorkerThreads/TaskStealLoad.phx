@@ -1,0 +1,7 @@
+module Engine.WebWorkerThreads.TaskStealLoad {
+    // Work-stealing scheduler batch size stolen from busy worker queue
+    pub fn steal_count(victim_queue_len: int) -> int {
+        if (victim_queue_len <= 1) { return 0; }
+        return victim_queue_len / 2;
+    }
+}

@@ -1,0 +1,14 @@
+module Engine.WebWorkerThreads.SharedRingBuffer {
+    // Readable slots in lock-free SharedArrayBuffer SPSC ring buffer
+    pub fn ring_available_read(head: int, tail: int, capacity: int) -> int {
+        if (capacity <= 0) { return 0; }
+        if (head >= tail) { return head - tail; }
+        return (capacity - tail) + head;
+    }
+
+    // Advances circular buffer index modulo capacity
+    pub fn ring_advance(idx: int, capacity: int) -> int {
+        if (capacity <= 0) { return 0; }
+        return (idx + 1) % capacity;
+    }
+}

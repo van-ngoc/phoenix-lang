@@ -1,0 +1,9 @@
+module Engine.WebWorkerThreads.WorkerPoolQueue {
+    // Optimal Web Worker pool size reserving 1 core for browser main thread
+    pub fn optimal_worker_count(hw_concurrency: int, max_cap: int) -> int {
+        let n: int = hw_concurrency - 1;
+        if (n < 1) { n = 1; }
+        if (max_cap > 0 && n > max_cap) { n = max_cap; }
+        return n;
+    }
+}
