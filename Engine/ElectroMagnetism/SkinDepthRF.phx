@@ -1,0 +1,18 @@
+module Engine.ElectroMagnetism.SkinDepthRF {
+    fn isqrt(n: int) -> int {
+        if (n <= 0) { return 0; }
+        let x: int = n;
+        let y: int = (x + 1) / 2;
+        while (y < x) {
+            x = y;
+            y = (x + (n / x)) / 2;
+        }
+        return x;
+    }
+
+    // RF conductor skin depth in micrometers (um) from resistivity (nOhm*m), freq (kHz), mu_r
+    pub fn skin_depth_um(rho_nohm_m: int, freq_khz: int, mu_rel: int) -> int {
+        if (rho_nohm_m <= 0 || freq_khz <= 0 || mu_rel <= 0) { return 0; }
+        return isqrt((253303 * rho_nohm_m) / (freq_khz * mu_rel));
+    }
+}

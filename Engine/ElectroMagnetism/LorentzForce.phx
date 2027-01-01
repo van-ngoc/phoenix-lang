@@ -1,0 +1,9 @@
+module Engine.ElectroMagnetism.LorentzForce {
+    // Magnetic Lorentz force magnitude in nanoNewtons (nN): |q| * v * B * sin(theta)
+    pub fn lorentz_mag_nn(q_uc: int, v_m_s: int, b_mt: int, sin_pm: int) -> int {
+        if (v_m_s < 0 || b_mt <= 0 || sin_pm <= 0) { return 0; }
+        let aq: int = q_uc;
+        if (aq < 0) { aq = -aq; }
+        return (aq * v_m_s * b_mt * sin_pm) / 1000;
+    }
+}

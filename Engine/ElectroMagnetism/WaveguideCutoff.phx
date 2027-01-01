@@ -1,0 +1,20 @@
+module Engine.ElectroMagnetism.WaveguideCutoff {
+    fn isqrt(n: int) -> int {
+        if (n <= 0) { return 0; }
+        let x: int = n;
+        let y: int = (x + 1) / 2;
+        while (y < x) {
+            x = y;
+            y = (x + (n / x)) / 2;
+        }
+        return x;
+    }
+
+    // Rectangular waveguide TE10 mode cutoff frequency in MHz
+    pub fn te10_cutoff_mhz(width_mm: int, eps_rel_pm: int) -> int {
+        if (width_mm <= 0 || eps_rel_pm <= 0) { return 0; }
+        let sqrt_eps_pm: int = isqrt(1000 * eps_rel_pm);
+        if (sqrt_eps_pm <= 0) { return 0; }
+        return 149896000 / (width_mm * sqrt_eps_pm);
+    }
+}

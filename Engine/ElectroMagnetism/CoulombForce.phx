@@ -1,0 +1,11 @@
+module Engine.ElectroMagnetism.CoulombForce {
+    // Electrostatic Coulomb force in milliNewtons (mN) for charges in uC and distance in cm
+    pub fn coulomb_force_mn(q1_uc: int, q2_uc: int, dist_cm: int) -> int {
+        if (dist_cm <= 0) { return 0; }
+        let a1: int = q1_uc;
+        if (a1 < 0) { a1 = -a1; }
+        let a2: int = q2_uc;
+        if (a2 < 0) { a2 = -a2; }
+        return (89880 * a1 * a2) / (dist_cm * dist_cm);
+    }
+}
