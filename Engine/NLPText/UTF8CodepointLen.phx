@@ -1,0 +1,23 @@
+module Engine.NLPText.UTF8CodepointLen {
+    // Valid Unicode scalar value (excluding UTF-16 surrogates 0xD800..0xDFFF)
+    pub fn is_valid_unicode_scalar(cp: int) -> int {
+        if (cp < 0 || cp > 1114111) {
+            return 0;
+        }
+        if (cp >= 55296 && cp <= 57343) {
+            return 0;
+        }
+        return 1;
+    }
+
+    // UTF-8 encoded byte length [1..4], or 0 if invalid
+    pub fn utf8_byte_len(cp: int) -> int {
+        if (is_valid_unicode_scalar(cp) == 0) {
+            return 0;
+        }
+        if (cp <= 127) { return 1; }
+        if (cp <= 2047) { return 2; }
+        if (cp <= 65535) { return 3; }
+        return 4;
+    }
+}

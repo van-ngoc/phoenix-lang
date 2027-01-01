@@ -1,0 +1,17 @@
+module Engine.NLPText.BPETokenBudget {
+    // LLM context window budget check
+    pub fn fits_context_window(prompt_tokens: int, max_completion: int, ctx_limit: int) -> int {
+        if (prompt_tokens >= 0 && max_completion >= 0 && (prompt_tokens + max_completion) <= ctx_limit) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Token cost in milli-cents from price per 1M tokens (cents)
+    pub fn cost_milli_cents(tokens: int, price_per_1m_cents: int) -> int {
+        if (tokens <= 0 || price_per_1m_cents <= 0) {
+            return 0;
+        }
+        return (tokens * price_per_1m_cents) / 1000;
+    }
+}

@@ -1,0 +1,14 @@
+module Engine.NLPText.LevenshteinDist {
+    // Normalized string similarity in permille [0..1000] from edit distance
+    pub fn norm_similarity_pm(edit_dist: int, len_a: int, len_b: int) -> int {
+        let max_len: int = len_a;
+        if (len_b > max_len) { max_len = len_b; }
+        if (max_len <= 0) {
+            return 1000;
+        }
+        if (edit_dist >= max_len) {
+            return 0;
+        }
+        return ((max_len - edit_dist) * 1000) / max_len;
+    }
+}

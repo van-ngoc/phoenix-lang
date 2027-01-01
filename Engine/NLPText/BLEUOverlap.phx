@@ -1,0 +1,17 @@
+module Engine.NLPText.BLEUOverlap {
+    // Modified n-gram clipped count: min(cand_count, ref_max_count)
+    pub fn clipped_count(cand_count: int, ref_max_count: int) -> int {
+        if (cand_count < ref_max_count) {
+            return cand_count;
+        }
+        return ref_max_count;
+    }
+
+    // Modified n-gram precision in permille
+    pub fn precision_pm(clipped_sum: int, total_cand_ngrams: int) -> int {
+        if (total_cand_ngrams <= 0 || clipped_sum <= 0) {
+            return 0;
+        }
+        return (clipped_sum * 1000) / total_cand_ngrams;
+    }
+}
