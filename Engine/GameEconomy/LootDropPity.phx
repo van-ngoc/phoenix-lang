@@ -1,0 +1,10 @@
+module Engine.GameEconomy.LootDropPity {
+    // Effective gacha/loot drop probability in basis points (bps) with soft pity ramp
+    pub fn effective_drop_bps(base_bps: int, pity_count: int, soft_pity_start: int, step_bps: int) -> int {
+        if (base_bps <= 0) { return 0; }
+        if (pity_count < soft_pity_start) { return base_bps; }
+        let prob: int = base_bps + (((pity_count - soft_pity_start) + 1) * step_bps);
+        if (prob > 10000) { return 10000; }
+        return prob;
+    }
+}

@@ -1,0 +1,11 @@
+module Engine.GameEconomy.MatchmakingMMR {
+    // Dynamic MMR matchmaking tolerance window expanding with queue wait time
+    pub fn allowed_mmr_gap(base_gap: int, wait_sec: int, expand_per_sec: int, max_gap: int) -> int {
+        if (base_gap <= 0 || max_gap <= 0) { return 0; }
+        let w: int = wait_sec;
+        if (w < 0) { w = 0; }
+        let gap: int = base_gap + (w * expand_per_sec);
+        if (gap > max_gap) { return max_gap; }
+        return gap;
+    }
+}

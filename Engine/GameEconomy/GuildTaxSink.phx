@@ -1,0 +1,9 @@
+module Engine.GameEconomy.GuildTaxSink {
+    // Net seller gold payout after auction house fee and guild tax (bps)
+    pub fn seller_net_gold(sale_price: int, ah_fee_bps: int, guild_tax_bps: int) -> int {
+        if (sale_price <= 0) { return 0; }
+        let net_bps: int = 10000 - ah_fee_bps - guild_tax_bps;
+        if (net_bps <= 0) { return 0; }
+        return (sale_price * net_bps) / 10000;
+    }
+}
