@@ -1,0 +1,38 @@
+// Composant MetricSparkCard (Engine.MetricSparkCard) : carte KPI avec mini courbe sparkline intégrée.
+module Engine.MetricSparkCard {
+    pub fn draw_metric_spark(
+        x : int,
+        y : int,
+        w : int,
+        h : int,
+        title : str,
+        val_text : str,
+        v0 : int,
+        v1 : int,
+        v2 : int,
+        v3 : int,
+        bg_argb : int,
+        border_argb : int,
+        line_col : int,
+        fg_argb : int,
+        muted_argb : int
+    ) -> int {
+        if (w <= 120 || h <= 80) { return 0; }
+        win_rounded_rect(x, y, w, h, 10, border_argb);
+        win_rounded_rect(x + 1, y + 1, w - 2, h - 2, 9, bg_argb);
+        win_text(x + 16, y + 12, title, muted_argb, 1);
+        win_text(x + 16, y + 36, val_text, fg_argb, 2);
+
+        let sx = x + 16;
+        let sw = (w - 32) / 3;
+        let base_y = y + h - 16;
+        let y0 = base_y - (v0 / 5);
+        let y1 = base_y - (v1 / 5);
+        let y2 = base_y - (v2 / 5);
+        let y3 = base_y - (v3 / 5);
+        win_line(sx, y0, sx + sw, y1, 2, line_col);
+        win_line(sx + sw, y1, sx + (sw * 2), y2, 2, line_col);
+        win_line(sx + (sw * 2), y2, sx + (sw * 3), y3, 2, line_col);
+        return 1;
+    }
+}

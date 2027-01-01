@@ -1,0 +1,54 @@
+// Composant LoginFormUI (Engine.LoginFormUI) : carte de connexion complète avec mémorisation et bouton Connexion.
+module Engine.LoginFormUI {
+    pub fn draw_login_card(
+        x : int,
+        y : int,
+        w : int,
+        h : int,
+        title : str,
+        email_val : str,
+        remember_on : int,
+        bg_argb : int,
+        border_argb : int,
+        accent_argb : int,
+        fg_argb : int,
+        muted_argb : int,
+        clicked_mask : int
+    ) -> int {
+        if (w <= 160 || h <= 200) { return 0; }
+        win_shadow_rect(x, y, w, h, 12, 14, 0x55000000);
+        win_rounded_rect(x, y, w, h, 12, border_argb);
+        win_rounded_rect(x + 1, y + 1, w - 2, h - 2, 11, bg_argb);
+        win_text(x + 24, y + 22, title, fg_argb, 2);
+
+        win_rounded_rect(x + 24, y + 64, w - 48, 36, 6, 0xFF0F172A);
+        if (email_val == "") {
+            win_text(x + 34, y + 75, "email@exemple.com", muted_argb, 1);
+        } else {
+            win_text(x + 34, y + 75, email_val, fg_argb, 1);
+        }
+
+        win_rounded_rect(x + 24, y + 112, w - 48, 36, 6, 0xFF0F172A);
+        win_text(x + 34, y + 123, "********", muted_argb, 1);
+
+        let ry = y + 162;
+        win_rounded_rect(x + 24, ry, 18, 18, 4, border_argb);
+        if (remember_on != 0) {
+            win_rounded_rect(x + 27, ry + 3, 12, 12, 2, accent_argb);
+        }
+        win_text(x + 50, ry + 2, "Se souvenir de moi", muted_argb, 1);
+
+        let by = y + h - 54;
+        win_rounded_rect(x + 24, by, w - 48, 36, 8, accent_argb);
+        let cw = win_text_width("Connexion", 1);
+        win_text(x + 24 + ((w - 48 - cw) / 2), by + 11, "Connexion", 0xFFFFFFFF, 1);
+
+        let mx = win_mx();
+        let my = win_my();
+        if ((clicked_mask & 1) != 0) {
+            if (mx >= x + 24 && my >= by && mx < x + w - 24 && my < by + 36) { return 1; }
+            if (mx >= x + 24 && my >= ry && mx < x + 180 && my < ry + 18) { return 2; }
+        }
+        return 0;
+    }
+}
