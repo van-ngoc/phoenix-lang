@@ -1,0 +1,9 @@
+module Engine.Network.BGPRouting {
+    // Select best BGP route (0 or 1): higher local_pref wins, else shorter as_path
+    pub fn best_route(lp0: int, as_len0: int, lp1: int, as_len1: int) -> int {
+        if (lp0 > lp1) { return 0; }
+        if (lp1 > lp0) { return 1; }
+        if (as_len0 <= as_len1) { return 0; }
+        return 1;
+    }
+}

@@ -1,0 +1,13 @@
+module Engine.Network.NATTable {
+    // Map sequence to ephemeral port in [1024..65535]
+    pub fn alloc_ephemeral_port(seq: int) -> int {
+        let s: int = seq;
+        if (s < 0) { s = -s; }
+        return 1024 + (s % 64512);
+    }
+
+    pub fn is_mapping_expired(last_seen_sec: int, ttl_sec: int, now_sec: int) -> int {
+        if (now_sec >= last_seen_sec + ttl_sec) { return 1; }
+        return 0;
+    }
+}

@@ -1,0 +1,12 @@
+module Engine.Network.TCPCongestion {
+    // AIMD cwnd update: on ACK -> +1 (slow start/CA), on loss -> cwnd / 2
+    pub fn next_cwnd(cwnd: int, ssthresh: int, is_loss: int) -> int {
+        if (is_loss != 0) {
+            let half: int = cwnd / 2;
+            if (half < 2) { return 2; }
+            return half;
+        }
+        if (cwnd < ssthresh) { return cwnd * 2; }
+        return cwnd + 1;
+    }
+}

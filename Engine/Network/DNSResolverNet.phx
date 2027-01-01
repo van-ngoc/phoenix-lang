@@ -1,0 +1,8 @@
+module Engine.Network.DNSResolverNet {
+    // Negative cache TTL = min(soa_minimum, neg_ttl_cap)
+    pub fn negative_cache_ttl(soa_min_ttl: int, cap_sec: int) -> int {
+        if (soa_min_ttl <= 0) { return 0; }
+        if (soa_min_ttl > cap_sec) { return cap_sec; }
+        return soa_min_ttl;
+    }
+}

@@ -1,0 +1,7 @@
+module Engine.Network.VLAN8021Q {
+    // Valid 802.1Q VID range [1..4094]
+    pub fn is_valid_vid(vid: int) -> int {
+        if (vid >= 1 && vid <= 4094) { return 1; }
+        return 0;
+    }
+}

@@ -1,0 +1,7 @@
+module Engine.Network.WireGuardTunnel {
+    // Rekey after 120s or persistent keepalive check
+    pub fn needs_rekey(key_age_sec: int, rekey_after_sec: int) -> int {
+        if (key_age_sec >= rekey_after_sec) { return 1; }
+        return 0;
+    }
+}

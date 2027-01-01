@@ -1,0 +1,8 @@
+module Engine.Network.ARPCache {
+    // State: 0=FAILED, 1=REACHABLE, 2=STALE
+    pub fn arp_state(age_sec: int, reachable_sec: int, expire_sec: int) -> int {
+        if (age_sec >= expire_sec) { return 0; }
+        if (age_sec >= reachable_sec) { return 2; }
+        return 1;
+    }
+}

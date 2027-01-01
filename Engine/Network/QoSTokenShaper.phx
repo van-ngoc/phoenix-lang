@@ -1,0 +1,9 @@
+module Engine.Network.QoSTokenShaper {
+    // DSCP priority class: 46=EF (voice, prio 3), 34=AF41 (video, prio 2), 0=BE (prio 0)
+    pub fn queue_priority(dscp: int) -> int {
+        if (dscp == 46) { return 3; }
+        if (dscp >= 32) { return 2; }
+        if (dscp >= 16) { return 1; }
+        return 0;
+    }
+}

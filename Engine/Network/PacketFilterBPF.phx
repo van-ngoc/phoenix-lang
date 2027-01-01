@@ -1,0 +1,8 @@
+module Engine.Network.PacketFilterBPF {
+    // XDP verdict: 0=XDP_DROP, 1=XDP_PASS, 2=XDP_REDIRECT
+    pub fn xdp_verdict(proto: int, dst_port: int, blocked_port: int, redirect_port: int) -> int {
+        if (dst_port == blocked_port) { return 0; }
+        if (dst_port == redirect_port && proto == 6) { return 2; }
+        return 1;
+    }
+}

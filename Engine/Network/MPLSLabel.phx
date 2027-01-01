@@ -1,0 +1,7 @@
+module Engine.Network.MPLSLabel {
+    // Decrement TTL and check if packet expires (TTL <= 0 -> drop)
+    pub fn forward_ttl(ttl: int) -> int {
+        if (ttl <= 1) { return 0; }
+        return ttl - 1;
+    }
+}
