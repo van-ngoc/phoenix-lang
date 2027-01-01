@@ -1,0 +1,8 @@
+module Engine.WebCookieConsentCMP.ConsentStorageBytes {
+    pub fn fits_cookie_limit(payload_bytes: int, max_bytes: int) -> int {
+        if (payload_bytes >= 0 && payload_bytes <= max_bytes) {
+            return 1;
+        }
+        return 0;
+    }
+}

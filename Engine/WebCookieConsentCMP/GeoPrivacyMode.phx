@@ -1,0 +1,8 @@
+module Engine.WebCookieConsentCMP.GeoPrivacyMode {
+    pub fn requires_strict_opt_in(region_code: int) -> int {
+        if (region_code == 1 || region_code == 2) {
+            return 1;
+        }
+        return 0;
+    }
+}

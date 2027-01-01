@@ -1,0 +1,11 @@
+module Engine.WebCookieConsentCMP.BannerRenewalDue {
+    pub fn needs_renewal(saved_ver: int, cur_ver: int, age_days: int, max_days: int) -> int {
+        if (saved_ver != cur_ver) {
+            return 1;
+        }
+        if (age_days >= max_days) {
+            return 1;
+        }
+        return 0;
+    }
+}
