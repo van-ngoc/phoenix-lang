@@ -1,0 +1,27 @@
+module Engine.Database.BloomFilterBits {
+    // Optimal hash count k = round_down(ln(2) * bits_per_key), minimum 1
+    pub fn optimal_hashes(bits_per_key: int) -> int {
+        let k: int = (bits_per_key * 693) / 1000;
+        if (k < 1) {
+            return 1;
+        }
+        return k;
+    }
+
+    // Total bit array size
+    pub fn total_bits(num_keys: int, bits_per_key: int) -> int {
+        if (num_keys <= 0 || bits_per_key <= 0) {
+            return 0;
+        }
+        return num_keys * bits_per_key;
+    }
+
+    // Total allocated bytes (rounded up)
+    pub fn total_bytes(num_keys: int, bits_per_key: int) -> int {
+        let bits: int = total_bits(num_keys, bits_per_key);
+        if (bits <= 0) {
+            return 0;
+        }
+        return (bits + 7) / 8;
+    }
+}

@@ -1,0 +1,17 @@
+module Engine.Database.MVCCSnapshot {
+    // Snapshot Isolation tuple visibility check (xmax == 0 means live/unmodified)
+    pub fn is_tuple_visible(xmin: int, xmax: int, snap_xid: int) -> int {
+        if (xmin <= snap_xid && (xmax == 0 || xmax > snap_xid)) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // First-committer-wins write-write conflict detection
+    pub fn has_write_conflict(row_xmax: int, tx_start_xid: int) -> int {
+        if (row_xmax != 0 && row_xmax >= tx_start_xid) {
+            return 1;
+        }
+        return 0;
+    }
+}

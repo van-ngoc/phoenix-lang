@@ -1,0 +1,31 @@
+module Engine.Database.LSMCompaction {
+    // Target size in MB for LSM level >= 1: l1_mb * ratio^(level - 1)
+    pub fn level_target_mb(l1_mb: int, ratio: int, level: int) -> int {
+        if (level <= 0 || l1_mb <= 0) {
+            return 0;
+        }
+        let size: int = l1_mb;
+        let i: int = 1;
+        while (i < level) {
+            size = size * ratio;
+            i = i + 1;
+        }
+        return size;
+    }
+
+    // Returns 1 if L0 SSTable count triggers compaction
+    pub fn needs_l0_compaction(l0_files: int, l0_trigger: int) -> int {
+        if (l0_files >= l0_trigger) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Write amplification in permille (1000 = 1.0x)
+    pub fn write_amp_permille(bytes_written: int, logical_bytes: int) -> int {
+        if (logical_bytes <= 0 || bytes_written <= 0) {
+            return 0;
+        }
+        return (bytes_written * 1000) / logical_bytes;
+    }
+}

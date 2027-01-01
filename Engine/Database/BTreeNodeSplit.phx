@@ -1,0 +1,25 @@
+module Engine.Database.BTreeNodeSplit {
+    // Returns 1 if B-Tree node exceeds max_keys and must split
+    pub fn needs_split(key_count: int, max_keys: int) -> int {
+        if (key_count > max_keys) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Returns 1 if non-root B-Tree node is underflowed and needs merge/redistribute
+    pub fn needs_merge(key_count: int, min_keys: int, is_root: int) -> int {
+        if (is_root == 0 && key_count < min_keys) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Page fill factor in permille
+    pub fn fill_factor_permille(used_bytes: int, page_bytes: int) -> int {
+        if (page_bytes <= 0 || used_bytes <= 0) {
+            return 0;
+        }
+        return (used_bytes * 1000) / page_bytes;
+    }
+}
