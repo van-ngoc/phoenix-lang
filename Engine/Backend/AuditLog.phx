@@ -1,0 +1,32 @@
+module Engine.Backend.AuditLog {
+    // Log levels: 0=DEBUG, 1=INFO, 2=WARN, 3=ERROR, 4=CRITICAL
+    pub fn should_emit(event_level: int, min_level: int) -> int {
+        if (event_level >= min_level) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Security-critical event codes: 100=LOGIN_FAIL, 101=ROLE_CHANGE, 102=DELETE_RESOURCE, 103=KEY_ROTATE
+    pub fn is_security_critical(event_code: int) -> int {
+        if (event_code >= 100 && event_code <= 103) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Retention days by level: CRITICAL/ERROR -> long_days, else short_days
+    pub fn retention_days(event_level: int, short_days: int, long_days: int) -> int {
+        if (event_level >= 3) {
+            return long_days;
+        }
+        return short_days;
+    }
+
+    // Tamper-evident chain hash: H(prev_hash, actor_id, event_code, timestamp)
+    pub fn chain_hash(prev_hash: int, actor_id: int, event_code: int, timestamp: int) -> int {
+        let h: int = ((prev_hash ^ actor_id) * 16777619) ^ event_code;
+        let out: int = ((h * 16777619) ^ timestamp) & 2147483647;
+        return out;
+    }
+}
