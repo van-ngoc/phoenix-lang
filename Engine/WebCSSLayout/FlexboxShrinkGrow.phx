@@ -1,0 +1,7 @@
+module Engine.WebCSSLayout.FlexboxShrinkGrow {
+    // Computes final flex item size in px after distributing positive free space via flex-grow
+    pub fn flex_grow_size(base_w: int, free_space: int, item_grow: int, total_grow: int) -> int {
+        if (free_space <= 0 || item_grow <= 0 || total_grow <= 0) { return base_w; }
+        return base_w + ((free_space * item_grow) / total_grow);
+    }
+}

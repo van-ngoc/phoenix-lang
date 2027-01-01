@@ -1,0 +1,9 @@
+module Engine.WebCSSLayout.CSSGridAutoFit {
+    // Computes column count for CSS Grid repeat(auto-fit, minmax(min_col_w, 1fr))
+    pub fn auto_fit_cols(container_w: int, min_col_w: int, gap_px: int) -> int {
+        if (container_w <= 0 || min_col_w <= 0) { return 0; }
+        let cols: int = (container_w + gap_px) / (min_col_w + gap_px);
+        if (cols < 1) { return 1; }
+        return cols;
+    }
+}

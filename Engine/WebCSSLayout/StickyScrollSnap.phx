@@ -1,0 +1,10 @@
+module Engine.WebCSSLayout.StickyScrollSnap {
+    // Computes rendered Y position for CSS position: sticky within container bounds
+    pub fn sticky_y(element_orig_y: int, scroll_y: int, top_offset: int, max_container_bottom: int) -> int {
+        let desired: int = scroll_y + top_offset;
+        let res: int = element_orig_y;
+        if (desired > res) { res = desired; }
+        if (res > max_container_bottom) { res = max_container_bottom; }
+        return res;
+    }
+}

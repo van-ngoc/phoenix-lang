@@ -1,0 +1,13 @@
+module Engine.WebCSSLayout.MediaQueryViewport {
+    // CSS @media (orientation: landscape)
+    pub fn is_landscape(viewport_w: int, viewport_h: int) -> int {
+        if (viewport_w >= viewport_h) { return 1; }
+        return 0;
+    }
+
+    // CSS @media (min-width: min_w) and (max-width: max_w)
+    pub fn matches_min_max_w(viewport_w: int, min_w: int, max_w: int) -> int {
+        if (viewport_w >= min_w && viewport_w <= max_w) { return 1; }
+        return 0;
+    }
+}
