@@ -1,0 +1,14 @@
+module Engine.ForexSpotCarry.CurrencyHedgeRatio {
+    // FX hedge notional in cents for a given hedge ratio in bps (10000 = 100%)
+    pub fn hedge_notional_cents(portfolio_cents: int, hedge_ratio_bps: int) -> int {
+        if (portfolio_cents <= 0 || hedge_ratio_bps <= 0) { return 0; }
+        return (portfolio_cents * hedge_ratio_bps) / 10000;
+    }
+
+    // Net hedged portfolio return in bps
+    pub fn net_hedged_return_bps(asset_ret_bps: int, fx_ret_bps: int, hedge_ratio_bps: int, hedge_cost_bps: int) -> int {
+        let unhedged_fx: int = (fx_ret_bps * (10000 - hedge_ratio_bps)) / 10000;
+        let cost: int = (hedge_cost_bps * hedge_ratio_bps) / 10000;
+        return asset_ret_bps + unhedged_fx - cost;
+    }
+}

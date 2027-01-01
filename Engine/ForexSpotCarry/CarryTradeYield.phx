@@ -1,0 +1,14 @@
+module Engine.ForexSpotCarry.CarryTradeYield {
+    // Total FX carry trade return in bps: interest differential + spot appreciation
+    pub fn carry_return_bps(rate_long_bps: int, rate_short_bps: int, spot_open_pm: int, spot_close_pm: int) -> int {
+        if (spot_open_pm <= 0) { return 0; }
+        let spot_ret_bps: int = ((spot_close_pm - spot_open_pm) * 10000) / spot_open_pm;
+        return (rate_long_bps - rate_short_bps) + spot_ret_bps;
+    }
+
+    // Pure interest carry PnL in cents over holding period (ACT/360)
+    pub fn carry_pnl_cents(notional_cents: int, rate_long_bps: int, rate_short_bps: int, days: int) -> int {
+        if (notional_cents <= 0 || days <= 0) { return 0; }
+        return (notional_cents * (rate_long_bps - rate_short_bps) * days) / 3600000;
+    }
+}

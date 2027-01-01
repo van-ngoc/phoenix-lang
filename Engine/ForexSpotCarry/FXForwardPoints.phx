@@ -1,0 +1,12 @@
+module Engine.ForexSpotCarry.FXForwardPoints {
+    // Covered interest rate parity forward points in permille (ACT/360)
+    pub fn forward_points_pm(spot_pm: int, rate_quote_bps: int, rate_base_bps: int, days: int) -> int {
+        if (spot_pm <= 0 || days <= 0) { return 0; }
+        return (spot_pm * (rate_quote_bps - rate_base_bps) * days) / 3600000;
+    }
+
+    // Outright FX forward rate in permille
+    pub fn forward_rate_pm(spot_pm: int, rate_quote_bps: int, rate_base_bps: int, days: int) -> int {
+        return spot_pm + forward_points_pm(spot_pm, rate_quote_bps, rate_base_bps, days);
+    }
+}
