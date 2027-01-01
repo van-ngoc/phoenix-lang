@@ -1,0 +1,13 @@
+module Engine.SovereignDebtIMF.FXReserveAdequacy {
+    // FX reserve import cover in permille of months (3000 = 3.0 months IMF minimum)
+    pub fn import_cover_months_pm(reserves_cents: int, annual_imports_cents: int) -> int {
+        if (reserves_cents <= 0 || annual_imports_cents <= 0) { return 0; }
+        return (reserves_cents * 12000) / annual_imports_cents;
+    }
+
+    // Guidotti-Greenspan ratio in bps: FX Reserves / Short-Term External Debt (10000 = 100%)
+    pub fn guidotti_ratio_bps(reserves_cents: int, short_term_ext_debt_cents: int) -> int {
+        if (reserves_cents <= 0 || short_term_ext_debt_cents <= 0) { return 0; }
+        return (reserves_cents * 10000) / short_term_ext_debt_cents;
+    }
+}

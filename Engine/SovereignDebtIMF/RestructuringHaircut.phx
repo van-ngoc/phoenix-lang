@@ -1,0 +1,9 @@
+module Engine.SovereignDebtIMF.RestructuringHaircut {
+    // Sovereign debt restructuring Net Present Value (NPV) haircut in bps
+    pub fn npv_haircut_bps(old_par_cents: int, new_npv_cents: int) -> int {
+        if (old_par_cents <= 0) { return 0; }
+        if (new_npv_cents >= old_par_cents) { return 0; }
+        if (new_npv_cents <= 0) { return 10000; }
+        return ((old_par_cents - new_npv_cents) * 10000) / old_par_cents;
+    }
+}

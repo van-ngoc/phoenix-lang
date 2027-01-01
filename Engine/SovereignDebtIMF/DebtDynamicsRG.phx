@@ -1,0 +1,11 @@
+module Engine.SovereignDebtIMF.DebtDynamicsRG {
+    // Sovereign Debt-to-GDP ratio evolution in bps: d * (1 + r)/(1 + g) - primary_balance
+    pub fn next_debt_gdp_bps(debt_gdp_bps: int, real_rate_bps: int, gdp_growth_bps: int, primary_bal_gdp_bps: int) -> int {
+        let denom: int = 10000 + gdp_growth_bps;
+        if (denom <= 0) { return debt_gdp_bps; }
+        let rolled: int = (debt_gdp_bps * (10000 + real_rate_bps)) / denom;
+        let next_d: int = rolled - primary_bal_gdp_bps;
+        if (next_d < 0) { return 0; }
+        return next_d;
+    }
+}

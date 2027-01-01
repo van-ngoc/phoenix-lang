@@ -1,0 +1,8 @@
+module Engine.SovereignDebtIMF.PrimaryBalanceTarget {
+    // Debt-stabilizing primary fiscal balance (% of GDP in bps): d * (r - g) / (1 + g)
+    pub fn stabilizing_pb_bps(debt_gdp_bps: int, real_rate_bps: int, gdp_growth_bps: int) -> int {
+        let denom: int = 10000 + gdp_growth_bps;
+        if (denom <= 0) { return 0; }
+        return (debt_gdp_bps * (real_rate_bps - gdp_growth_bps)) / denom;
+    }
+}
