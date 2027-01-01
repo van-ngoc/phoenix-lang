@@ -1,0 +1,17 @@
+module Engine.Railways.CatenarySag {
+    // Parabolic contact-wire sag in mm: s = (w * L^2) / (8 * T)
+    pub fn sag_mm(weight_n_m: int, span_m: int, tension_n: int) -> int {
+        if (weight_n_m <= 0 || span_m <= 0 || tension_n <= 0) {
+            return 0;
+        }
+        return (weight_n_m * span_m * span_m * 1000) / (8 * tension_n);
+    }
+
+    // Mechanical tension safety envelope
+    pub fn is_tension_safe(tension_n: int, min_tension_n: int, max_tension_n: int) -> int {
+        if (tension_n >= min_tension_n && tension_n <= max_tension_n) {
+            return 1;
+        }
+        return 0;
+    }
+}

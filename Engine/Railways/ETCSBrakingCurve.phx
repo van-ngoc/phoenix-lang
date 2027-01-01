@@ -1,0 +1,17 @@
+module Engine.Railways.ETCSBrakingCurve {
+    // Emergency braking distance in meters from speed (cm/s) and decel (cm/s^2)
+    pub fn eb_distance_m(speed_cm_s: int, decel_cm_s2: int) -> int {
+        if (speed_cm_s <= 0 || decel_cm_s2 <= 0) {
+            return 0;
+        }
+        return (speed_cm_s * speed_cm_s) / (2 * decel_cm_s2 * 100);
+    }
+
+    // ETCS overspeed intervention trigger
+    pub fn is_overspeed(actual_kph: int, ceiling_kph: int) -> int {
+        if (actual_kph > ceiling_kph) {
+            return 1;
+        }
+        return 0;
+    }
+}

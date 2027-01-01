@@ -1,0 +1,17 @@
+module Engine.Railways.AxleLoadLimit {
+    // Average axle load in kg
+    pub fn axle_load_kg(total_mass_kg: int, num_axles: int) -> int {
+        if (total_mass_kg <= 0 || num_axles <= 0) {
+            return 0;
+        }
+        return total_mass_kg / num_axles;
+    }
+
+    // UIC route availability check
+    pub fn is_line_permitted(axle_kg: int, max_line_axle_kg: int) -> int {
+        if (axle_kg > 0 && axle_kg <= max_line_axle_kg) {
+            return 1;
+        }
+        return 0;
+    }
+}

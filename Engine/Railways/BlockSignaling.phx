@@ -1,0 +1,23 @@
+module Engine.Railways.BlockSignaling {
+    // 4-aspect railway signaling: 0=Red, 1=Yellow, 2=DoubleYellow, 3=Green
+    pub fn signal_aspect(clear_blocks_ahead: int) -> int {
+        if (clear_blocks_ahead <= 0) {
+            return 0;
+        }
+        if (clear_blocks_ahead == 1) {
+            return 1;
+        }
+        if (clear_blocks_ahead == 2) {
+            return 2;
+        }
+        return 3;
+    }
+
+    // Interlocking check: block must be unoccupied and route locked
+    pub fn can_enter_block(block_occupied: int, route_locked: int) -> int {
+        if (block_occupied == 0 && route_locked == 1) {
+            return 1;
+        }
+        return 0;
+    }
+}
