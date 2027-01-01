@@ -1,0 +1,8 @@
+module Engine.EquipmentLeasing.SaleLeasebackCash {
+    // Net cash liquidity unlocked in cents from a Sale-and-Leaseback transaction
+    pub fn net_slb_cash_cents(sale_price_cents: int, existing_debt_cents: int, tx_fee_bps: int) -> int {
+        if (sale_price_cents <= 0) { return 0; }
+        let fees: int = (sale_price_cents * tx_fee_bps) / 10000;
+        return sale_price_cents - existing_debt_cents - fees;
+    }
+}

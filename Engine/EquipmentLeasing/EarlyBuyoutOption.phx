@@ -1,0 +1,8 @@
+module Engine.EquipmentLeasing.EarlyBuyoutOption {
+    // Early Buyout Option (EBO) price in cents discounting remaining lease obligations
+    pub fn ebo_price_cents(remaining_rents_cents: int, residual_cents: int, prepay_disc_bps: int) -> int {
+        let gross: int = remaining_rents_cents + residual_cents;
+        if (gross <= 0) { return 0; }
+        return gross - ((gross * prepay_disc_bps) / 10000);
+    }
+}

@@ -1,0 +1,9 @@
+module Engine.EquipmentLeasing.LeasePaymentPMT {
+    // Monthly equipment lease payment in cents using Money Factor (scaled by 100,000, e.g. 250 = 0.0025)
+    pub fn simple_lease_rent_cents(cap_cost_cents: int, residual_cents: int, money_factor_100k: int, term_months: int) -> int {
+        if (cap_cost_cents <= 0 || term_months <= 0) { return 0; }
+        let dep: int = (cap_cost_cents - residual_cents) / term_months;
+        let fin: int = ((cap_cost_cents + residual_cents) * money_factor_100k) / 100000;
+        return dep + fin;
+    }
+}

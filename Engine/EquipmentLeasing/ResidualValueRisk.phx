@@ -1,0 +1,6 @@
+module Engine.EquipmentLeasing.ResidualValueRisk {
+    // End-of-lease residual realization gain (+) or loss (-) in cents vs booked residual value
+    pub fn residual_gain_loss_cents(sale_proceeds_cents: int, booked_residual_cents: int) -> int {
+        return sale_proceeds_cents - booked_residual_cents;
+    }
+}
