@@ -1,0 +1,17 @@
+module Engine.FoodBrewing.PasteurizePUUnits {
+    // Beer pasteurization units (PU) at reference 60 C (z-value ~7 C => 1.393^dT)
+    pub fn pasteurization_pu(temp_c: int, hold_min: int) -> int {
+        if (hold_min <= 0 || temp_c < 45 || temp_c > 85) { return 0; }
+        let pu_m: int = hold_min * 1000;
+        let dt: int = temp_c - 60;
+        while (dt > 0) {
+            pu_m = (pu_m * 1393) / 1000;
+            dt = dt - 1;
+        }
+        while (dt < 0) {
+            pu_m = (pu_m * 1000) / 1393;
+            dt = dt + 1;
+        }
+        return pu_m / 1000;
+    }
+}

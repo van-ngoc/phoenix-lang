@@ -1,0 +1,13 @@
+module Engine.FoodBrewing.BakerPercentage {
+    // Ingredient weight in grams from flour weight and baker's percentage
+    pub fn ingredient_grams(flour_g: int, baker_pct: int) -> int {
+        if (flour_g <= 0 || baker_pct < 0) { return 0; }
+        return (flour_g * baker_pct) / 100;
+    }
+
+    // Dough hydration percentage from water and flour weights
+    pub fn hydration_pct(water_g: int, flour_g: int) -> int {
+        if (water_g < 0 || flour_g <= 0) { return 0; }
+        return (water_g * 100) / flour_g;
+    }
+}

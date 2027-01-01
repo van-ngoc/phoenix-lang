@@ -1,0 +1,17 @@
+module Engine.FoodBrewing.SourdoughInoculate {
+    // Levain/starter weight in grams from flour weight and inoculation percentage
+    pub fn starter_grams(flour_g: int, inoc_pct: int) -> int {
+        if (flour_g <= 0 || inoc_pct <= 0) { return 0; }
+        return (flour_g * inoc_pct) / 100;
+    }
+
+    // Estimated bulk fermentation duration in minutes (baseline 240 min at 20% and 24 C)
+    pub fn bulk_ferment_min(inoc_pct: int, dough_temp_c: int) -> int {
+        if (inoc_pct <= 0 || dough_temp_c < 10 || dough_temp_c > 35) { return 0; }
+        let base_min: int = (240 * 20) / inoc_pct;
+        let temp_factor: int = 100 - ((dough_temp_c - 24) * 8);
+        if (temp_factor < 40) { temp_factor = 40; }
+        if (temp_factor > 180) { temp_factor = 180; }
+        return (base_min * temp_factor) / 100;
+    }
+}

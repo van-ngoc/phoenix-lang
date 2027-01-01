@@ -1,0 +1,7 @@
+module Engine.FoodBrewing.ABVGravityFerment {
+    // Alcohol by volume in permille (52 = 5.2% ABV) from OG and FG in milli-gravity (1050 = 1.050)
+    pub fn abv_permille(og_milli: int, fg_milli: int) -> int {
+        if (og_milli <= fg_milli || fg_milli <= 0) { return 0; }
+        return ((og_milli - fg_milli) * 13125) / 10000;
+    }
+}
