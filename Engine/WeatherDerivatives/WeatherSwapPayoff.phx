@@ -1,0 +1,9 @@
+module Engine.WeatherDerivatives.WeatherSwapPayoff {
+    // Capped Weather Call Option payout in cents: min(cap, max(0, actual - strike) * tick)
+    pub fn weather_call_payout_cents(actual_dd: int, strike_dd: int, tick_cents: int, cap_cents: int) -> int {
+        if (actual_dd <= strike_dd || tick_cents <= 0) { return 0; }
+        let raw: int = (actual_dd - strike_dd) * tick_cents;
+        if (cap_cents > 0 && raw > cap_cents) { return cap_cents; }
+        return raw;
+    }
+}

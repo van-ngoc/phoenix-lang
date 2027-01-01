@@ -1,0 +1,8 @@
+module Engine.WeatherDerivatives.ParametricTrigger {
+    // Linear parametric CAT/weather insurance payout in cents between attachment and exhaustion
+    pub fn parametric_payout_cents(index_val: int, attach_val: int, exhaust_val: int, max_limit_cents: int) -> int {
+        if (index_val <= attach_val || exhaust_val <= attach_val || max_limit_cents <= 0) { return 0; }
+        if (index_val >= exhaust_val) { return max_limit_cents; }
+        return ((index_val - attach_val) * max_limit_cents) / (exhaust_val - attach_val);
+    }
+}

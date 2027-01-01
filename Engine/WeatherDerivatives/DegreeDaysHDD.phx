@@ -1,0 +1,13 @@
+module Engine.WeatherDerivatives.DegreeDaysHDD {
+    // Heating Degree Days (HDD) for a single day (e.g. base 65F or 18C)
+    pub fn hdd_day(avg_temp_deg: int, base_temp_deg: int) -> int {
+        if (base_temp_deg > avg_temp_deg) { return base_temp_deg - avg_temp_deg; }
+        return 0;
+    }
+
+    // Cooling Degree Days (CDD) for a single day
+    pub fn cdd_day(avg_temp_deg: int, base_temp_deg: int) -> int {
+        if (avg_temp_deg > base_temp_deg) { return avg_temp_deg - base_temp_deg; }
+        return 0;
+    }
+}

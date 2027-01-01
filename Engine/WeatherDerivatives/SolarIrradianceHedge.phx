@@ -1,0 +1,9 @@
+module Engine.WeatherDerivatives.SolarIrradianceHedge {
+    // Solar irradiance shortfall hedge payout in cents below P50 strike threshold (bps)
+    pub fn solar_hedge_payout_cents(p50_kwh: int, actual_kwh: int, strike_pct_bps: int, price_per_kwh_cents: int) -> int {
+        if (p50_kwh <= 0 || price_per_kwh_cents <= 0) { return 0; }
+        let strike_kwh: int = (p50_kwh * strike_pct_bps) / 10000;
+        if (actual_kwh >= strike_kwh) { return 0; }
+        return (strike_kwh - actual_kwh) * price_per_kwh_cents;
+    }
+}
