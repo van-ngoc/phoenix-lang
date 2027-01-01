@@ -1,0 +1,15 @@
+module Engine.CreditDerivatives.RecoveryGivenDefault {
+    // Loss Given Default (LGD) in bps: 10000 - recovery_bps
+    pub fn lgd_bps(recovery_bps: int) -> int {
+        if (recovery_bps >= 10000) { return 0; }
+        if (recovery_bps <= 0) { return 10000; }
+        return 10000 - recovery_bps;
+    }
+
+    // Expected Credit Loss (EL = EAD * PD * LGD) in cents
+    pub fn expected_loss_cents(ead_cents: int, pd_bps: int, recovery_bps: int) -> int {
+        if (ead_cents <= 0 || pd_bps <= 0) { return 0; }
+        let lgd: int = lgd_bps(recovery_bps);
+        return (((ead_cents * pd_bps) / 10000) * lgd) / 10000;
+    }
+}

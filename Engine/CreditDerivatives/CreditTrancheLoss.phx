@@ -1,0 +1,9 @@
+module Engine.CreditDerivatives.CreditTrancheLoss {
+    // CDO tranche loss percentage in bps given portfolio loss, attachment and detachment points (all in bps)
+    pub fn tranche_loss_bps(portfolio_loss_bps: int, attach_bps: int, detach_bps: int) -> int {
+        if (detach_bps <= attach_bps) { return 0; }
+        if (portfolio_loss_bps <= attach_bps) { return 0; }
+        if (portfolio_loss_bps >= detach_bps) { return 10000; }
+        return ((portfolio_loss_bps - attach_bps) * 10000) / (detach_bps - attach_bps);
+    }
+}

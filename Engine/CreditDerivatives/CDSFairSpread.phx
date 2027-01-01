@@ -1,0 +1,15 @@
+module Engine.CreditDerivatives.CDSFairSpread {
+    // Credit triangle fair CDS spread in bps: hazard_rate * (1 - recovery)
+    pub fn fair_spread_bps(hazard_bps: int, recovery_bps: int) -> int {
+        if (hazard_bps <= 0 || recovery_bps >= 10000) { return 0; }
+        let rec: int = recovery_bps;
+        if (rec < 0) { rec = 0; }
+        return (hazard_bps * (10000 - rec)) / 10000;
+    }
+
+    // CDS upfront payment in cents given risky PV01 in permille of years (4500 = 4.5y)
+    pub fn cds_upfront_cents(notional_cents: int, market_spread_bps: int, coupon_bps: int, risky_dv01_pm: int) -> int {
+        if (notional_cents <= 0 || risky_dv01_pm <= 0) { return 0; }
+        return (notional_cents * (market_spread_bps - coupon_bps) * risky_dv01_pm) / 10000000;
+    }
+}

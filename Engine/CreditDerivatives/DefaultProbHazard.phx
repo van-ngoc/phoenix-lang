@@ -1,0 +1,22 @@
+module Engine.CreditDerivatives.DefaultProbHazard {
+    // Implied annual hazard rate in bps from CDS spread and recovery rate
+    pub fn implied_hazard_bps(spread_bps: int, recovery_bps: int) -> int {
+        if (spread_bps <= 0 || recovery_bps >= 10000) { return 0; }
+        let rec: int = recovery_bps;
+        if (rec < 0) { rec = 0; }
+        return (spread_bps * 10000) / (10000 - rec);
+    }
+
+    // Cumulative default probability in bps over integer years via discrete survival compounding
+    pub fn cum_default_prob_bps(hazard_bps: int, years: int) -> int {
+        if (hazard_bps <= 0 || years <= 0) { return 0; }
+        if (hazard_bps >= 10000) { return 10000; }
+        let surv: int = 10000;
+        let i: int = 0;
+        while (i < years) {
+            surv = (surv * (10000 - hazard_bps)) / 10000;
+            i = i + 1;
+        }
+        return 10000 - surv;
+    }
+}
