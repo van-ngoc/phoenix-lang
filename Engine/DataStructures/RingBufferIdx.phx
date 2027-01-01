@@ -1,0 +1,13 @@
+module Engine.DataStructures.RingBufferIdx {
+    // Advance circular ring index
+    pub fn next_idx(idx: int, cap: int) -> int {
+        if (cap <= 0) { return 0; }
+        return (idx + 1) % cap;
+    }
+
+    // Number of elements in circular buffer
+    pub fn ring_count(head: int, tail: int, cap: int) -> int {
+        if (cap <= 0) { return 0; }
+        return ((head - tail) + cap) % cap;
+    }
+}

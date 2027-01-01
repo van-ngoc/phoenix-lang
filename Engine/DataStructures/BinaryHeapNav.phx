@@ -1,0 +1,17 @@
+module Engine.DataStructures.BinaryHeapNav {
+    // 0-indexed binary heap parent index
+    pub fn parent_idx(i: int) -> int {
+        if (i <= 0) { return 0; }
+        return (i - 1) / 2;
+    }
+
+    // 0-indexed binary heap left child index
+    pub fn left_child(i: int) -> int {
+        return (2 * i) + 1;
+    }
+
+    // 0-indexed binary heap right child index
+    pub fn right_child(i: int) -> int {
+        return (2 * i) + 2;
+    }
+}

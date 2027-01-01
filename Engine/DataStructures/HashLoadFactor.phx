@@ -1,0 +1,15 @@
+module Engine.DataStructures.HashLoadFactor {
+    // Hash table load factor in permille
+    pub fn load_factor_pm(count: int, buckets: int) -> int {
+        if (buckets <= 0 || count <= 0) { return 0; }
+        return (count * 1000) / buckets;
+    }
+
+    // Rehash trigger when load factor >= max_load_pm (e.g. 750 = 75%)
+    pub fn needs_rehash(count: int, buckets: int, max_load_pm: int) -> int {
+        if ((count * 1000) >= (buckets * max_load_pm)) {
+            return 1;
+        }
+        return 0;
+    }
+}
