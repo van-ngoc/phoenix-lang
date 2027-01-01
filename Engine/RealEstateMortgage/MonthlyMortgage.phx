@@ -1,0 +1,18 @@
+module Engine.RealEstateMortgage.MonthlyMortgage {
+    // Fixed-rate monthly mortgage payment in cents from principal, annual rate (bps), and months
+    pub fn monthly_payment_cents(principal_cents: int, annual_bps: int, months: int) -> int {
+        if (principal_cents <= 0 || months <= 0) { return 0; }
+        if (annual_bps <= 0) { return principal_cents / months; }
+        let r_ppm: int = (annual_bps * 100) / 12;
+        let pow_r: int = 1000000;
+        let i: int = 0;
+        while (i < months) {
+            pow_r = (pow_r * (1000000 + r_ppm)) / 1000000;
+            i = i + 1;
+        }
+        let denom: int = 1000 * (pow_r - 1000000);
+        if (denom <= 0) { return principal_cents / months; }
+        let num_a: int = (principal_cents * r_ppm) / 1000;
+        return (num_a * pow_r) / denom;
+    }
+}

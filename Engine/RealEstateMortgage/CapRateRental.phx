@@ -1,0 +1,17 @@
+module Engine.RealEstateMortgage.CapRateRental {
+    // Annual Net Operating Income (NOI) accounting for vacancy (bps) and operating expenses
+    pub fn annual_noi(gross_rent_yr: int, opex_yr: int, vacancy_bps: int) -> int {
+        if (gross_rent_yr <= 0) { return 0; }
+        let vac: int = vacancy_bps;
+        if (vac < 0) { vac = 0; }
+        if (vac > 10000) { vac = 10000; }
+        let eff_gross: int = (gross_rent_yr * (10000 - vac)) / 10000;
+        return eff_gross - opex_yr;
+    }
+
+    // Property Capitalization Rate in basis points (bps)
+    pub fn cap_rate_bps(annual_noi_amt: int, prop_price: int) -> int {
+        if (prop_price <= 0) { return 0; }
+        return (annual_noi_amt * 10000) / prop_price;
+    }
+}

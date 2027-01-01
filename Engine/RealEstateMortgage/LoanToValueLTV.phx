@@ -1,0 +1,14 @@
+module Engine.RealEstateMortgage.LoanToValueLTV {
+    // Loan-to-Value ratio in basis points (bps)
+    pub fn ltv_bps(loan_amt: int, prop_value: int) -> int {
+        if (loan_amt <= 0 || prop_value <= 0) { return 0; }
+        return (loan_amt * 10000) / prop_value;
+    }
+
+    // Minimum required down payment given max LTV threshold (bps)
+    pub fn min_down_payment(prop_value: int, max_ltv_bps: int) -> int {
+        if (prop_value <= 0 || max_ltv_bps >= 10000) { return 0; }
+        if (max_ltv_bps <= 0) { return prop_value; }
+        return (prop_value * (10000 - max_ltv_bps)) / 10000;
+    }
+}

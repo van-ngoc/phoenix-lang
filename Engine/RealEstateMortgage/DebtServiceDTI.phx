@@ -1,0 +1,16 @@
+module Engine.RealEstateMortgage.DebtServiceDTI {
+    // Debt-to-Income ratio in basis points (bps)
+    pub fn dti_bps(monthly_debt: int, gross_monthly_income: int) -> int {
+        if (monthly_debt <= 0 || gross_monthly_income <= 0) { return 0; }
+        return (monthly_debt * 10000) / gross_monthly_income;
+    }
+
+    // Maximum allowed monthly housing payment given DTI cap (bps) and existing debt
+    pub fn max_housing_payment(gross_monthly_income: int, existing_debt: int, max_dti_bps: int) -> int {
+        if (gross_monthly_income <= 0 || max_dti_bps <= 0) { return 0; }
+        let cap: int = (gross_monthly_income * max_dti_bps) / 10000;
+        let rem: int = cap - existing_debt;
+        if (rem < 0) { return 0; }
+        return rem;
+    }
+}
