@@ -1,0 +1,24 @@
+module Engine.Backend.BackupServer {
+    // RPO check: 1 if time since last backup <= max_rpo_sec
+    pub fn is_rpo_met(last_backup_ts: int, max_rpo_sec: int, now: int) -> int {
+        if (now - last_backup_ts <= max_rpo_sec) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // RTO check: 1 if restore duration <= max_rto_sec
+    pub fn is_rto_met(restore_duration_sec: int, max_rto_sec: int) -> int {
+        if (restore_duration_sec <= max_rto_sec) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn verify_backup_checksum(expected_hash: int, actual_hash: int) -> int {
+        if (expected_hash != 0 && expected_hash == actual_hash) {
+            return 1;
+        }
+        return 0;
+    }
+}

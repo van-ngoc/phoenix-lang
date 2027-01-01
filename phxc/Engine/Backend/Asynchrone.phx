@@ -1,0 +1,52 @@
+// Moteur Asynchrone (Engine.Asynchrone) : event loop, Futures/Promises (all/race), concurrence, timeout et backpressure.
+module Engine.Asynchrone {
+    pub fn future_pending() -> int { return 0; }
+    pub fn future_resolved() -> int { return 1; }
+    pub fn future_rejected() -> int { return 2; }
+    pub fn future_cancelled() -> int { return 3; }
+
+    pub fn mode_event_loop() -> int { return 1; }
+    pub fn mode_work_stealing() -> int { return 2; }
+    pub fn mode_actor_mailbox() -> int { return 3; }
+
+    pub fn can_spawn_task(active_tasks : int, max_concurrency : int, queue_len : int, max_queue : int) -> int {
+        if (active_tasks < 0 || max_concurrency <= 0 || queue_len < 0 || max_queue <= 0) { return 0; }
+        if (active_tasks >= max_concurrency && queue_len >= max_queue) { return 0; }
+        return 1;
+    }
+
+    pub fn is_future_settled(state : int) -> int {
+        if (state != 0) { return 1; }
+        return 0;
+    }
+
+    pub fn promise_all_state(resolved_count : int, rejected_count : int, total : int) -> int {
+        if (rejected_count > 0) { return 2; }
+        if (total <= 0 || resolved_count >= total) { return 1; }
+        return 0;
+    }
+
+    pub fn promise_race_state(resolved_count : int, rejected_count : int) -> int {
+        if (resolved_count > 0) { return 1; }
+        if (rejected_count > 0) { return 2; }
+        return 0;
+    }
+
+    pub fn event_loop_batch_budget(pending_events : int, max_per_tick : int) -> int {
+        if (pending_events <= 0 || max_per_tick <= 0) { return 0; }
+        if (pending_events > max_per_tick) { return max_per_tick; }
+        return pending_events;
+    }
+
+    pub fn async_timeout_expired(elapsed_ms : int, deadline_ms : int, settled : int) -> int {
+        if (settled != 0 || deadline_ms <= 0) { return 0; }
+        if (elapsed_ms >= deadline_ms) { return 1; }
+        return 0;
+    }
+
+    pub fn backpressure_pause(queue_len : int, high_watermark : int) -> int {
+        if (queue_len < 0 || high_watermark <= 0) { return 0; }
+        if (queue_len >= high_watermark) { return 1; }
+        return 0;
+    }
+}

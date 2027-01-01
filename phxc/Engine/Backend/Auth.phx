@@ -1,0 +1,58 @@
+module Engine.Backend.Auth {
+    // Role bitmask constants: 1=USER, 2=MODERATOR, 4=ADMIN, 8=SYSTEM
+    pub fn has_role(user_mask: int, required_role: int) -> int {
+        if ((user_mask & required_role) == required_role) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn grant_role(user_mask: int, role: int) -> int {
+        return user_mask | role;
+    }
+
+    pub fn revoke_role(user_mask: int, role: int) -> int {
+        if ((user_mask & role) == role) {
+            return user_mask ^ role;
+        }
+        return user_mask;
+    }
+
+    // Token expiration check: 1 if valid (issued_at <= now < expires_at), 0 otherwise
+    pub fn is_token_valid(issued_at: int, expires_at: int, now: int) -> int {
+        if (expires_at <= issued_at) {
+            return 0;
+        }
+        if (now < issued_at || now >= expires_at) {
+            return 0;
+        }
+        return 1;
+    }
+
+    // Remaining TTL in seconds (0 if expired)
+    pub fn token_ttl(expires_at: int, now: int) -> int {
+        if (now >= expires_at) {
+            return 0;
+        }
+        return expires_at - now;
+    }
+
+    // Deterministic FNV-1a style 31-bit session hash mix for integer keys
+    pub fn hash_token_pair(user_id: int, nonce: int) -> int {
+        let h: int = 216613626;
+        let x: int = (h ^ (user_id & 65535)) * 16777619;
+        let y: int = ((x ^ (nonce & 65535)) * 16777619) & 2147483647;
+        return y;
+    }
+
+    // Lockout check after failed attempts
+    pub fn is_locked_out(failed_attempts: int, max_attempts: int, last_fail_ts: int, lockout_sec: int, now: int) -> int {
+        if (failed_attempts < max_attempts) {
+            return 0;
+        }
+        if (now < last_fail_ts + lockout_sec) {
+            return 1;
+        }
+        return 0;
+    }
+}

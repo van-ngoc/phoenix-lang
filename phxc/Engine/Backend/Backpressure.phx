@@ -1,0 +1,40 @@
+module Engine.Backend.Backpressure {
+    // Watermark state: 0=NORMAL, 1=PAUSED (above high), 2=RESUMING (between low and high)
+    pub fn watermark_state(queue_depth: int, low_mark: int, high_mark: int, was_paused: int) -> int {
+        if (queue_depth >= high_mark) {
+            return 1;
+        }
+        if (queue_depth <= low_mark) {
+            return 0;
+        }
+        if (was_paused != 0) {
+            return 1;
+        }
+        return 2;
+    }
+
+    // Load shedding: 1 if request should be dropped (priority < min_priority when overloaded)
+    pub fn should_shed(queue_depth: int, high_mark: int, req_priority: int, min_priority_under_load: int) -> int {
+        if (queue_depth < high_mark) {
+            return 0;
+        }
+        if (req_priority < min_priority_under_load) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn grant_credits(available_capacity: int, requested_credits: int, max_batch: int) -> int {
+        if (available_capacity <= 0 || requested_credits <= 0) {
+            return 0;
+        }
+        let granted: int = requested_credits;
+        if (granted > available_capacity) {
+            granted = available_capacity;
+        }
+        if (granted > max_batch) {
+            granted = max_batch;
+        }
+        return granted;
+    }
+}
