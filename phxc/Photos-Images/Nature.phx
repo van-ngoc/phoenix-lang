@@ -1,0 +1,94 @@
+// Module standard Nature (phxc/Nature.phx) : nature et écosystèmes (biomes, saisons, indice NDVI, oscillation au vent, Fresnel eau et teintes foliaires ARGB).
+module Nature {
+    pub fn biome_forest() -> int { return 1; }
+    pub fn biome_meadow() -> int { return 2; }
+    pub fn biome_desert() -> int { return 3; }
+    pub fn biome_tundra() -> int { return 4; }
+    pub fn biome_wetland() -> int { return 5; }
+
+    pub fn season_spring() -> int { return 1; }
+    pub fn season_summer() -> int { return 2; }
+    pub fn season_autumn() -> int { return 3; }
+    pub fn season_winter() -> int { return 4; }
+
+    pub fn clamp_u8(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 255) { return 255; }
+        return v;
+    }
+
+    pub fn clamp_milli(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 1000) { return 1000; }
+        return v;
+    }
+
+    pub fn biome_humidity_milli(biome : int) -> int {
+        if (biome == 1) { return 750; }
+        if (biome == 2) { return 600; }
+        if (biome == 3) { return 150; }
+        if (biome == 4) { return 400; }
+        if (biome == 5) { return 920; }
+        return 500;
+    }
+
+    pub fn ndvi_milli(nir : int, red : int) -> int {
+        let sum = nir + red;
+        if (sum == 0) { return 0; }
+        return ((nir - red) * 1000) / sum;
+    }
+
+    pub fn wind_sway_offset_milli(time_ms : int, period_ms : int, amp_milli : int) -> int {
+        if (period_ms <= 0) { return 0; }
+        let p = ((time_ms % period_ms) * 1000) / period_ms;
+        if (p < 0) { p = p + 1000; }
+        let tri = 0;
+        if (p < 250) {
+            tri = p * 4;
+        } else {
+            if (p < 750) {
+                tri = 1000 - ((p - 250) * 4);
+            } else {
+                tri = -1000 + ((p - 750) * 4);
+            }
+        }
+        return (tri * amp_milli) / 1000;
+    }
+
+    pub fn water_fresnel_milli(cos_theta_milli : int) -> int {
+        let c = Nature.clamp_milli(cos_theta_milli);
+        let inv = 1000 - c;
+        let inv2 = (inv * inv) / 1000;
+        let inv3 = (inv2 * inv) / 1000;
+        return Nature.clamp_milli(20 + ((980 * inv3) / 1000));
+    }
+
+    pub fn foliage_season_argb(base_leaf_argb : int, season : int) -> int {
+        let a = (base_leaf_argb >> 24) & 255;
+        let r = (base_leaf_argb >> 16) & 255;
+        let g = (base_leaf_argb >> 8) & 255;
+        let b = base_leaf_argb & 255;
+        let nr = r;
+        let ng = g;
+        let nb = b;
+        if (season == 1) {
+            nr = Nature.clamp_u8((r * 1100) / 1000);
+            ng = Nature.clamp_u8((g * 1150) / 1000);
+            nb = Nature.clamp_u8((b * 900) / 1000);
+        } else {
+            if (season == 3) {
+                nr = Nature.clamp_u8((g * 1200) / 1000);
+                ng = Nature.clamp_u8((g * 750) / 1000);
+                nb = Nature.clamp_u8((b * 500) / 1000);
+            } else {
+                if (season == 4) {
+                    let gray = (77 * r + 150 * g + 29 * b) >> 8;
+                    nr = Nature.clamp_u8(gray + 20);
+                    ng = Nature.clamp_u8(gray + 25);
+                    nb = Nature.clamp_u8(gray + 35);
+                }
+            }
+        }
+        return (a << 24) | (nr << 16) | (ng << 8) | nb;
+    }
+}
