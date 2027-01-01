@@ -1,0 +1,7 @@
+module Engine.EnergyTrading.PPASettlementCF {
+    // Virtual PPA Contract-for-Difference (CfD) settlement in cents
+    pub fn cfd_payout_cents(mwh: int, strike_cents: int, spot_cents: int) -> int {
+        if (mwh <= 0) { return 0; }
+        return mwh * (strike_cents - spot_cents);
+    }
+}

@@ -1,0 +1,7 @@
+module Engine.EnergyTrading.CurtailmentLoss {
+    // Revenue lost due to grid curtailment (avail_mwh - dispatched_mwh)
+    pub fn curtailed_rev_loss(avail_mwh: int, dispatched_mwh: int, price_per_mwh: int) -> int {
+        if (avail_mwh <= dispatched_mwh || price_per_mwh <= 0) { return 0; }
+        return (avail_mwh - dispatched_mwh) * price_per_mwh;
+    }
+}

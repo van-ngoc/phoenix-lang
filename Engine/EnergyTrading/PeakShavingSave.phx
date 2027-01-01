@@ -1,0 +1,9 @@
+module Engine.EnergyTrading.PeakShavingSave {
+    // Monthly utility demand-charge savings in cents from battery peak shaving
+    pub fn monthly_demand_savings(peak_kw: int, shaved_kw: int, demand_charge_cents_kw: int) -> int {
+        if (peak_kw <= 0 || shaved_kw <= 0 || demand_charge_cents_kw <= 0) { return 0; }
+        let s: int = shaved_kw;
+        if (s > peak_kw) { s = peak_kw; }
+        return s * demand_charge_cents_kw;
+    }
+}
