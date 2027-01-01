@@ -1,0 +1,65 @@
+module Engine.Backend.Queue {
+    // Ring-buffer queue length from head, tail, capacity
+    pub fn len(head: int, tail: int, capacity: int) -> int {
+        if (capacity <= 0) {
+            return 0;
+        }
+        if (tail >= head) {
+            return tail - head;
+        }
+        return capacity - head + tail;
+    }
+
+    pub fn is_empty(head: int, tail: int) -> int {
+        if (head == tail) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn is_full(head: int, tail: int, capacity: int) -> int {
+        if (capacity <= 1) {
+            return 1;
+        }
+        let next_tail: int = (tail + 1) % capacity;
+        if (next_tail == head) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn next_index(index: int, capacity: int) -> int {
+        if (capacity <= 0) {
+            return 0;
+        }
+        return (index + 1) % capacity;
+    }
+
+    // Exponential backoff delay in ms: base_ms * 2^attempt, clamped to max_ms
+    pub fn backoff_ms(attempt: int, base_ms: int, max_ms: int) -> int {
+        if (attempt <= 0) {
+            if (base_ms > max_ms) {
+                return max_ms;
+            }
+            return base_ms;
+        }
+        let delay: int = base_ms;
+        let i: int = 0;
+        while (i < attempt) {
+            delay = delay * 2;
+            if (delay >= max_ms) {
+                return max_ms;
+            }
+            i = i + 1;
+        }
+        return delay;
+    }
+
+    // Dead-letter queue routing: 1 if attempts >= max_retries
+    pub fn should_dead_letter(attempts: int, max_retries: int) -> int {
+        if (attempts >= max_retries) {
+            return 1;
+        }
+        return 0;
+    }
+}

@@ -1,0 +1,17 @@
+module Engine.Backend.RateQuotaGrid {
+    // Local node slice from global quota
+    pub fn local_node_quota(global_quota: int, node_count: int, burst_permille: int) -> int {
+        if (node_count <= 0) {
+            return 0;
+        }
+        let base: int = global_quota / node_count;
+        return base + (base * burst_permille) / 1000;
+    }
+
+    pub fn should_sync_counters(local_delta: int, sync_threshold: int, elapsed_ms: int, sync_interval_ms: int) -> int {
+        if (local_delta >= sync_threshold || elapsed_ms >= sync_interval_ms) {
+            return 1;
+        }
+        return 0;
+    }
+}

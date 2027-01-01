@@ -1,0 +1,59 @@
+module Engine.Backend.RateLimiter {
+    // Token bucket: refill tokens based on elapsed time (milli-tokens or integer units)
+    pub fn refill_tokens(current_tokens: int, capacity: int, elapsed_sec: int, rate_per_sec: int) -> int {
+        if (elapsed_sec <= 0 || rate_per_sec <= 0) {
+            if (current_tokens > capacity) {
+                return capacity;
+            }
+            return current_tokens;
+        }
+        let added: int = elapsed_sec * rate_per_sec;
+        let next_tokens: int = current_tokens + added;
+        if (next_tokens > capacity) {
+            return capacity;
+        }
+        return next_tokens;
+    }
+
+    // Check if cost tokens can be consumed (returns 1 if allowed, 0 if throttled)
+    pub fn allow_request(tokens: int, cost: int) -> int {
+        if (cost <= 0) {
+            return 1;
+        }
+        if (tokens >= cost) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Consume cost tokens if available, otherwise return unchanged tokens
+    pub fn consume_tokens(tokens: int, cost: int) -> int {
+        if (cost <= 0) {
+            return tokens;
+        }
+        if (tokens >= cost) {
+            return tokens - cost;
+        }
+        return tokens;
+    }
+
+    // Fixed window counter: reset count if window expired
+    pub fn window_count(count: int, window_start: int, window_sec: int, now: int) -> int {
+        if (now >= window_start + window_sec) {
+            return 0;
+        }
+        return count;
+    }
+
+    // Retry-After in seconds when throttled (0 if allowed)
+    pub fn retry_after_sec(tokens: int, cost: int, rate_per_sec: int) -> int {
+        if (tokens >= cost) {
+            return 0;
+        }
+        if (rate_per_sec <= 0) {
+            return 1;
+        }
+        let deficit: int = cost - tokens;
+        return (deficit + rate_per_sec - 1) / rate_per_sec;
+    }
+}
