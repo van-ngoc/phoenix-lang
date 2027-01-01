@@ -1,0 +1,13 @@
+module Engine.WebChartCrosshair.TooltipFlipAnchor {
+    pub fn tooltip_x(anchor_x: int, tip_w: int, gap: int, chart_w: int) -> int {
+        let right_x: int = anchor_x + gap;
+        if ((right_x + tip_w) <= chart_w) {
+            return right_x;
+        }
+        let left_x: int = anchor_x - gap - tip_w;
+        if (left_x < 0) {
+            return 0;
+        }
+        return left_x;
+    }
+}

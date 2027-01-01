@@ -1,0 +1,13 @@
+module Engine.WebChartCrosshair.NearestPointIndex {
+    pub fn nearest_idx(mouse_x: int, step_px: int, total_pts: int) -> int {
+        if (step_px <= 0 || total_pts <= 0 || mouse_x <= 0) {
+            return 0;
+        }
+        let idx: int = (mouse_x + (step_px / 2)) / step_px;
+        let max_idx: int = total_pts - 1;
+        if (idx > max_idx) {
+            return max_idx;
+        }
+        return idx;
+    }
+}

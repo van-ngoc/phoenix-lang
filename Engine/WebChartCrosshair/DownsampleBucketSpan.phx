@@ -1,0 +1,8 @@
+module Engine.WebChartCrosshair.DownsampleBucketSpan {
+    pub fn bucket_size(total_pts: int, target_pts: int) -> int {
+        if (target_pts <= 0 || total_pts <= target_pts) {
+            return 1;
+        }
+        return total_pts / target_pts;
+    }
+}

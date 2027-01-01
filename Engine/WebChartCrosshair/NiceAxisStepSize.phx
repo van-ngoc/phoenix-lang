@@ -1,0 +1,17 @@
+module Engine.WebChartCrosshair.NiceAxisStepSize {
+    pub fn nice_step(range_val: int, target_ticks: int) -> int {
+        if (range_val <= 0 || target_ticks <= 0) {
+            return 1;
+        }
+        let raw: int = (range_val + target_ticks - 1) / target_ticks;
+        let pow10: int = 1;
+        while ((pow10 * 10) <= raw) {
+            pow10 = pow10 * 10;
+        }
+        let norm: int = raw / pow10;
+        if (norm <= 1) { return pow10; }
+        if (norm <= 2) { return pow10 * 2; }
+        if (norm <= 5) { return pow10 * 5; }
+        return pow10 * 10;
+    }
+}
