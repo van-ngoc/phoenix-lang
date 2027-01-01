@@ -1,0 +1,7 @@
+module Engine.FundAccountingNAV.HighWaterMarkFee {
+    // Performance fee (e.g. 20% = 2000 bps) charged only on gains above High-Water Mark
+    pub fn perf_fee_cents(nav_cents: int, hwm_cents: int, perf_fee_bps: int) -> int {
+        if (nav_cents <= hwm_cents || perf_fee_bps <= 0) { return 0; }
+        return ((nav_cents - hwm_cents) * perf_fee_bps) / 10000;
+    }
+}

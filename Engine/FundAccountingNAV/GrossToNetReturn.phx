@@ -1,0 +1,9 @@
+module Engine.FundAccountingNAV.GrossToNetReturn {
+    // Hedge fund net return in bps after management fee and performance fee
+    pub fn net_return_bps(gross_ret_bps: int, mgmt_fee_bps: int, perf_fee_bps: int) -> int {
+        let after_mgmt: int = gross_ret_bps - mgmt_fee_bps;
+        if (after_mgmt <= 0 || perf_fee_bps <= 0) { return after_mgmt; }
+        let perf: int = (after_mgmt * perf_fee_bps) / 10000;
+        return after_mgmt - perf;
+    }
+}

@@ -1,0 +1,19 @@
+module Engine.FundAccountingNAV.SubscriptionRedemption {
+    // Anti-dilution swing-priced NAV in cents (full swing on net inflow or outflow)
+    pub fn swung_nav_cents(nav_cents: int, swing_factor_bps: int, is_net_inflow: int) -> int {
+        if (nav_cents <= 0) { return 0; }
+        let adj: int = (nav_cents * swing_factor_bps) / 10000;
+        if (is_net_inflow != 0) {
+            return nav_cents + adj;
+        }
+        let out_nav: int = nav_cents - adj;
+        if (out_nav < 0) { return 0; }
+        return out_nav;
+    }
+
+    // Whole fund shares issued for a cash subscription at swung NAV
+    pub fn shares_issued(sub_amount_cents: int, swung_nav_cents: int) -> int {
+        if (sub_amount_cents <= 0 || swung_nav_cents <= 0) { return 0; }
+        return sub_amount_cents / swung_nav_cents;
+    }
+}

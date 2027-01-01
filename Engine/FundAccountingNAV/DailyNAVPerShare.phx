@@ -1,0 +1,13 @@
+module Engine.FundAccountingNAV.DailyNAVPerShare {
+    // Daily management fee accrual in cents (ACT/365) from Gross Asset Value (GAV)
+    pub fn daily_mgmt_fee_cents(gav_cents: int, mgmt_fee_bps: int) -> int {
+        if (gav_cents <= 0 || mgmt_fee_bps <= 0) { return 0; }
+        return (gav_cents * mgmt_fee_bps) / 3650000;
+    }
+
+    // Net Asset Value (NAV) per share in cents
+    pub fn nav_per_share_cents(net_assets_cents: int, shares_outstanding: int) -> int {
+        if (shares_outstanding <= 0) { return 0; }
+        return net_assets_cents / shares_outstanding;
+    }
+}
