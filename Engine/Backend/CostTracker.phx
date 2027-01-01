@@ -1,0 +1,17 @@
+module Engine.Backend.CostTracker {
+    // Total cost in cents
+    pub fn compute_cost_cents(cpu_hours: int, cpu_cents: int, gpu_hours: int, gpu_cents: int, egress_gb: int, egress_cents: int) -> int {
+        return cpu_hours * cpu_cents + gpu_hours * gpu_cents + egress_gb * egress_cents;
+    }
+
+    // Budget alert: 1 if spent * 1000 / budget >= alert_permille
+    pub fn is_budget_alert(spent_cents: int, budget_cents: int, alert_permille: int) -> int {
+        if (budget_cents <= 0) {
+            return 1;
+        }
+        if ((spent_cents * 1000) / budget_cents >= alert_permille) {
+            return 1;
+        }
+        return 0;
+    }
+}

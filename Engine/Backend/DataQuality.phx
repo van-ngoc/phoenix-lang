@@ -1,0 +1,29 @@
+module Engine.Backend.DataQuality {
+    // Completeness in permille: non_null_rows * 1000 / total_rows
+    pub fn completeness_permille(non_null_rows: int, total_rows: int) -> int {
+        if (total_rows <= 0) {
+            return 1000;
+        }
+        return (non_null_rows * 1000) / total_rows;
+    }
+
+    // Volume drift check: 1 if |today - baseline| * 1000 / baseline > max_drift_permille
+    pub fn has_volume_drift(today_rows: int, baseline_rows: int, max_drift_permille: int) -> int {
+        if (baseline_rows <= 0) {
+            return 0;
+        }
+        let diff: int = today_rows - baseline_rows;
+        if (diff < 0) { diff = -diff; }
+        if ((diff * 1000) / baseline_rows > max_drift_permille) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn is_dataset_fresh(last_updated_ts: int, max_age_sec: int, now: int) -> int {
+        if (now - last_updated_ts <= max_age_sec) {
+            return 1;
+        }
+        return 0;
+    }
+}
