@@ -1,0 +1,12 @@
+module Engine.WebMediaCapture.FpsThrottleTarget {
+    pub fn target_fps(base_fps: int, cpu_load_pct: int, min_fps: int) -> int {
+        let fps: int = base_fps;
+        if (cpu_load_pct >= 85) {
+            fps = base_fps / 2;
+        }
+        if (fps < min_fps) {
+            return min_fps;
+        }
+        return fps;
+    }
+}

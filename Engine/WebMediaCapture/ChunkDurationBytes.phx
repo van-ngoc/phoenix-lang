@@ -1,0 +1,8 @@
+module Engine.WebMediaCapture.ChunkDurationBytes {
+    pub fn estimate_chunk_kb(bitrate_kbps: int, chunk_sec: int) -> int {
+        if (bitrate_kbps <= 0 || chunk_sec <= 0) {
+            return 0;
+        }
+        return (bitrate_kbps * chunk_sec) / 8;
+    }
+}

@@ -1,0 +1,8 @@
+module Engine.WebMediaCapture.AspectFitResolution {
+    pub fn align_dim_multiple(dim_px: int, align: int) -> int {
+        if (align <= 1 || dim_px <= 0) {
+            return dim_px;
+        }
+        return (dim_px / align) * align;
+    }
+}

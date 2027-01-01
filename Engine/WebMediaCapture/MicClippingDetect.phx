@@ -1,0 +1,8 @@
+module Engine.WebMediaCapture.MicClippingDetect {
+    pub fn is_clipping(peak_amp_pm: int, clip_thresh_pm: int) -> int {
+        if (peak_amp_pm >= clip_thresh_pm) {
+            return 1;
+        }
+        return 0;
+    }
+}
