@@ -1,0 +1,10 @@
+module Engine.Gdk {
+    pub fn displayName(widget : int) -> str { return phx_desktop_display(widget); }
+    pub fn width(widget : int) -> int { return phx_desktop_width(widget); }
+    pub fn height(widget : int) -> int { return phx_desktop_height(widget); }
+    // Le premier argument est un widget GTK réalisé, pas un XID.
+    pub fn shapeCombineRegion(widget : int, region : int, dx : int, dy : int) -> int {
+        return phx_desktop_shape(widget, region, dx, dy);
+    }
+    pub fn resetShape(widget : int) -> int { return phx_desktop_shape(widget, 0, 0, 0); }
+}

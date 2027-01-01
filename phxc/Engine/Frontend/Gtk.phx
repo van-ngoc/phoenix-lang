@@ -1,0 +1,19 @@
+module Engine.Gtk {
+    pub fn init() -> int { return phx_desktop_init(); }
+    pub fn window(title : str, width : int, height : int) -> int {
+        return phx_desktop_window(title, width, height);
+    }
+    pub fn add(window : int, child : int) -> int { return phx_desktop_add(window, child); }
+    pub fn resize(window : int, width : int, height : int) -> int {
+        return phx_desktop_resize(window, width, height);
+    }
+    pub fn show(widget : int) -> int { return phx_desktop_show(widget); }
+    pub fn alive(widget : int) -> int { return phx_desktop_alive(widget); }
+    pub fn destroy(widget : int) -> int { return phx_desktop_destroy(widget); }
+    pub fn run(window : int) -> int {
+        while (phx_desktop_alive(window)) {
+            phx_desktop_iterate(1);
+        }
+        return 0;
+    }
+}

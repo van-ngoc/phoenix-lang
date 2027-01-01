@@ -1,0 +1,5 @@
+module Engine.GLib {
+    pub fn pending() -> int { return phx_desktop_pending(); }
+    pub fn iterate(blocking : int) -> int { return phx_desktop_iterate(blocking); }
+    pub fn sleepMs(ms : int) -> int { return phx_desktop_sleep(ms); }
+}

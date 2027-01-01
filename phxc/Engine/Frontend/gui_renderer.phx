@@ -1,0 +1,723 @@
+// Moteur de rendu GUI responsive (barre d'onglets, barre d'adresse, boutons, menu contextuel clic droit).
+module Engine.GuiRenderer {
+    pub fn begin_frame(bg_argb : int) -> int {
+        return win_clear(bg_argb);
+    }
+
+    pub fn poll() -> int {
+        return win_poll_events();
+    }
+
+    pub fn end_frame() -> int {
+        return win_present();
+    }
+
+    pub fn width() -> int {
+        return win_w();
+    }
+
+    pub fn height() -> int {
+        return win_h();
+    }
+
+    pub fn is_compact() -> int {
+        let w = win_w();
+        if (w > 0 && w < 820) { return 1; }
+        return 0;
+    }
+
+    pub fn left_clicked(clicked_mask : int) -> int {
+        if ((clicked_mask & 1) != 0) { return 1; }
+        return 0;
+    }
+
+    pub fn right_clicked(clicked_mask : int) -> int {
+        if ((clicked_mask & 2) != 0 || win_rclick() != 0) { return 1; }
+        return 0;
+    }
+
+    pub fn hit_test(px : int, py : int, x : int, y : int, w : int, h : int) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        if (px < x || py < y) { return 0; }
+        if (px >= x + w || py >= y + h) { return 0; }
+        return 1;
+    }
+
+    pub fn rect(x : int, y : int, w : int, h : int, argb : int) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        return win_rect(x, y, w, h, argb);
+    }
+
+    pub fn border_rect(x : int, y : int, w : int, h : int, bg_argb : int, border_argb : int, border : int) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        if (border > 0) {
+            win_rect(x, y, w, h, border_argb);
+            if (w > border * 2 && h > border * 2) {
+                win_rect(x + border, y + border, w - (border * 2), h - (border * 2), bg_argb);
+            }
+            return 1;
+        }
+        win_rect(x, y, w, h, bg_argb);
+        return 1;
+    }
+
+    pub fn text(x : int, y : int, msg : str, argb : int, scale : int) -> int {
+        if (scale <= 0) { return 0; }
+        return win_text(x, y, msg, argb, scale);
+    }
+
+    pub fn toolbar(y : int, h : int, bg_argb : int, border_argb : int) -> int {
+        let w = win_w();
+        if (w <= 0 || h <= 0) { return 0; }
+        win_rect(0, y, w, h, bg_argb);
+        win_rect(0, y + h - 1, w, 1, border_argb);
+        return 1;
+    }
+
+    pub fn tab_item(x : int, y : int, w : int, h : int, title : str, active : int) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        let bg = 0xFF1A1F2B;
+        let fg = 0xFFB0BAC9;
+        if (active != 0) {
+            bg = 0xFF283347;
+            fg = 0xFFFFFFFF;
+        }
+        border_rect(x, y, w, h, bg, 0xFF334155, 1);
+        win_text(x + 10, y + 8, title, fg, 1);
+        return 1;
+    }
+
+    pub fn address_bar(x : int, y : int, h : int, right_margin : int, url_text : str, focused : int) -> int {
+        let total_w = win_w();
+        let w = total_w - x - right_margin;
+        if (w <= 20 || h <= 0) { return 0; }
+        let border = 0xFF334155;
+        if (focused != 0) { border = 0xFF3B82F6; }
+        border_rect(x, y, w, h, 0xFF0F172A, border, 1);
+        win_text(x + 10, y + 8, url_text, 0xFFE2E8F0, 1);
+        return w;
+    }
+
+    pub fn address_bar_hit(mx : int, my : int, x : int, y : int, h : int, right_margin : int) -> int {
+        let total_w = win_w();
+        let w = total_w - x - right_margin;
+        return search_bar_hit(mx, my, x, y, w, h);
+    }
+
+    pub fn address_bar_right_clicked(x : int, y : int, h : int, right_margin : int, clicked_mask : int) -> int {
+        if (right_clicked(clicked_mask) == 0) { return 0; }
+        return address_bar_hit(win_mx(), win_my(), x, y, h, right_margin);
+    }
+
+    pub fn search_bar(x : int, y : int, w : int, h : int, query_text : str, focused : int) -> int {
+        if (w <= 20 || h <= 0) { return 0; }
+        let border = 0xFF334155;
+        if (focused != 0) { border = 0xFF3B82F6; }
+        border_rect(x, y, w, h, 0xFF0F172A, border, 1);
+        win_text(x + 10, y + 8, query_text, 0xFFE2E8F0, 1);
+        return w;
+    }
+
+    pub fn search_bar_hit(mx : int, my : int, x : int, y : int, w : int, h : int) -> int {
+        if (w <= 20 || h <= 0) { return 0; }
+        return hit_test(mx, my, x - 2, y - 4, w + 4, h + 8);
+    }
+
+    pub fn search_bar_right_clicked(x : int, y : int, w : int, h : int, clicked_mask : int) -> int {
+        if (right_clicked(clicked_mask) == 0) { return 0; }
+        return search_bar_hit(win_mx(), win_my(), x, y, w, h);
+    }
+
+    pub fn search_menu_none() -> int { return -1; }
+    pub fn search_menu_cut() -> int { return 0; }
+    pub fn search_menu_copy() -> int { return 1; }
+    pub fn search_menu_paste() -> int { return 2; }
+    pub fn search_menu_select_all() -> int { return 3; }
+
+    pub fn search_context_menu_clamped_x(mx : int, menu_w : int) -> int {
+        return url_context_menu_clamped_x(mx, menu_w);
+    }
+
+    pub fn search_context_menu_clamped_y(my : int, item_count : int, item_h : int) -> int {
+        return url_context_menu_clamped_y(my, item_count, item_h);
+    }
+
+    pub fn search_context_menu_draw(menu_x : int, menu_y : int, menu_w : int) -> int {
+        return url_context_menu_draw(menu_x, menu_y, menu_w);
+    }
+
+    pub fn search_context_menu_pick(menu_x : int, menu_y : int, menu_w : int, clicked_mask : int) -> int {
+        return url_context_menu_pick(menu_x, menu_y, menu_w, clicked_mask);
+    }
+
+    pub fn url_menu_none() -> int { return -1; }
+    pub fn url_menu_cut() -> int { return 0; }
+    pub fn url_menu_copy() -> int { return 1; }
+    pub fn url_menu_paste() -> int { return 2; }
+    pub fn url_menu_select_all() -> int { return 3; }
+
+    pub fn url_context_menu_clamped_x(mx : int, menu_w : int) -> int {
+        let w = win_w();
+        if (w <= menu_w || mx < 0) { return 0; }
+        if (mx + menu_w > w) { return w - menu_w; }
+        return mx;
+    }
+
+    pub fn url_context_menu_clamped_y(my : int, item_count : int, item_h : int) -> int {
+        let h = win_h();
+        let total_h = (item_count * item_h) + 8;
+        if (h <= total_h || my < 0) { return 0; }
+        if (my + total_h > h) { return h - total_h; }
+        return my;
+    }
+
+    pub fn url_context_menu_draw(menu_x : int, menu_y : int, menu_w : int) -> int {
+        let item_h = 28;
+        let mx = win_mx();
+        let my = win_my();
+        let hov = context_menu_hit(mx, my, menu_x, menu_y, menu_w, 4, item_h);
+        context_menu_bg(menu_x, menu_y, menu_w, 4, item_h);
+        let h0 = 0; if (hov == 0) { h0 = 1; }
+        let h1 = 0; if (hov == 1) { h1 = 1; }
+        let h2 = 0; if (hov == 2) { h2 = 1; }
+        let h3 = 0; if (hov == 3) { h3 = 1; }
+        context_menu_item(menu_x, menu_y, menu_w, item_h, 0, "Couper", h0);
+        context_menu_item(menu_x, menu_y, menu_w, item_h, 1, "Copier", h1);
+        context_menu_item(menu_x, menu_y, menu_w, item_h, 2, "Coller", h2);
+        context_menu_item(menu_x, menu_y, menu_w, item_h, 3, "Tout selectionner", h3);
+        return 1;
+    }
+
+    pub fn url_context_menu_pick(menu_x : int, menu_y : int, menu_w : int, clicked_mask : int) -> int {
+        if (left_clicked(clicked_mask) == 0) { return -1; }
+        return context_menu_hit(win_mx(), win_my(), menu_x, menu_y, menu_w, 4, 28);
+    }
+
+    pub fn copy_text(text : str) -> int {
+        return win_clipboard_set(text);
+    }
+
+    pub fn paste_text() -> str {
+        return win_clipboard_get();
+    }
+
+    pub fn pick_wallpaper_image() -> str {
+        return win_pick_image();
+    }
+
+    pub fn load_wallpaper(path : str) -> int {
+        return win_wallpaper_load(path);
+    }
+
+    pub fn load_wallpaper_fhd(path : str) -> int {
+        return win_wallpaper_load_max(path, 1920, 1080);
+    }
+
+    pub fn load_wallpaper_2k(path : str) -> int {
+        return win_wallpaper_load_max(path, 2560, 1440);
+    }
+
+    pub fn upload_wallpaper(max_w : int, max_h : int) -> str {
+        let mw = max_w;
+        let mh = max_h;
+        if (mw <= 0) { mw = 2560; }
+        if (mh <= 0) { mh = 1440; }
+        let p = pick_wallpaper_image();
+        if (p == "") { return ""; }
+        if (win_wallpaper_load_max(p, mw, mh) == 0) { return ""; }
+        return p;
+    }
+
+    pub fn upload_and_load_wallpaper() -> str {
+        return upload_wallpaper(2560, 1440);
+    }
+
+    pub fn upload_and_load_wallpaper_fhd() -> str {
+        return upload_wallpaper(1920, 1080);
+    }
+
+    pub fn upload_and_load_wallpaper_2k() -> str {
+        return upload_wallpaper(2560, 1440);
+    }
+
+    pub fn wallpaper_is_loaded() -> int {
+        if (win_wallpaper_width() > 0 && win_wallpaper_height() > 0) { return 1; }
+        return 0;
+    }
+
+    pub fn wallpaper_width() -> int {
+        return win_wallpaper_width();
+    }
+
+    pub fn wallpaper_height() -> int {
+        return win_wallpaper_height();
+    }
+
+    pub fn draw_wallpaper(x : int, y : int, w : int, h : int) -> int {
+        return win_wallpaper_draw(x, y, w, h);
+    }
+
+    pub fn draw_wallpaper_full() -> int {
+        return win_wallpaper_draw(0, 0, win_w(), win_h());
+    }
+
+    pub fn wallpaper_path() -> str {
+        return win_wallpaper_path();
+    }
+
+    pub fn clear_wallpaper() -> int {
+        return win_wallpaper_clear();
+    }
+
+    pub fn address_bar_char_index(mx : int, x : int, url_len : int, char_w : int) -> int {
+        if (url_len <= 0) { return 0; }
+        let cw = char_w;
+        if (cw <= 0) { cw = 8; }
+        let rel = mx - (x + 10);
+        if (rel <= 0) { return 0; }
+        let idx = (rel + (cw / 2)) / cw;
+        if (idx > url_len) { return url_len; }
+        return idx;
+    }
+
+    pub fn search_bar_char_index(mx : int, x : int, query_len : int, char_w : int) -> int {
+        return address_bar_char_index(mx, x, query_len, char_w);
+    }
+
+    pub fn search_bar_selectable(
+        x : int,
+        y : int,
+        w : int,
+        h : int,
+        query_text : str,
+        focused : int,
+        sel_start : int,
+        sel_end : int,
+        cursor_pos : int,
+        char_w : int
+    ) -> int {
+        if (w <= 20 || h <= 0) { return 0; }
+        let border = 0xFF334155;
+        if (focused != 0) { border = 0xFF3B82F6; }
+        border_rect(x, y, w, h, 0xFF0F172A, border, 1);
+
+        let cw = char_w;
+        if (cw <= 0) { cw = 8; }
+        let s = text_sel_start(sel_start, sel_end);
+        let e = text_sel_end(sel_start, sel_end);
+        if (e > s) {
+            let sx = x + 10 + (s * cw);
+            let sw = (e - s) * cw;
+            let max_x = x + w - 6;
+            if (sx < max_x) {
+                if (sx + sw > max_x) { sw = max_x - sx; }
+                if (sw > 0 && h > 8) {
+                    win_rect(sx, y + 4, sw, h - 8, 0xFF2563EB);
+                }
+            }
+        }
+
+        win_text(x + 10, y + 8, query_text, 0xFFE2E8F0, 1);
+
+        if (focused != 0 && cursor_pos >= 0 && h > 10) {
+            let cx = x + 10 + (cursor_pos * cw);
+            if (cx < x + w - 6) {
+                win_rect(cx, y + 5, 2, h - 10, 0xFF93C5FD);
+            }
+        }
+        return w;
+    }
+
+    pub fn address_bar_selectable(
+        x : int,
+        y : int,
+        h : int,
+        right_margin : int,
+        url_text : str,
+        focused : int,
+        sel_start : int,
+        sel_end : int,
+        cursor_pos : int,
+        char_w : int
+    ) -> int {
+        let total_w = win_w();
+        let w = total_w - x - right_margin;
+        return search_bar_selectable(x, y, w, h, url_text, focused, sel_start, sel_end, cursor_pos, char_w);
+    }
+
+    pub fn button(x : int, y : int, w : int, h : int, label_text : str, bg_argb : int, fg_argb : int) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        border_rect(x, y, w, h, bg_argb, 0xFF475569, 1);
+        win_text(x + 10, y + 8, label_text, fg_argb, 1);
+        return 1;
+    }
+
+    pub fn status_bar(h : int, msg : str, bg_argb : int, fg_argb : int) -> int {
+        let w = win_w();
+        let total_h = win_h();
+        if (w <= 0 || total_h <= h || h <= 0) { return 0; }
+        let y = total_h - h;
+        win_rect(0, y, w, h, bg_argb);
+        win_text(12, y + 6, msg, fg_argb, 1);
+        return 1;
+    }
+
+    pub fn context_menu_bg(x : int, y : int, w : int, item_count : int, item_h : int) -> int {
+        if (w <= 0 || item_count <= 0 || item_h <= 0) { return 0; }
+        let total_h = (item_count * item_h) + 8;
+        return border_rect(x, y, w, total_h, 0xFF1E293B, 0xFF475569, 1);
+    }
+
+    pub fn context_menu_item(x : int, y : int, w : int, item_h : int, index : int, label_text : str, hovered : int) -> int {
+        if (w <= 8 || item_h <= 0 || index < 0) { return 0; }
+        let iy = y + 4 + (index * item_h);
+        if (hovered != 0) {
+            win_rect(x + 4, iy, w - 8, item_h, 0xFF2563EB);
+        }
+        win_text(x + 12, iy + 7, label_text, 0xFFF8FAFC, 1);
+        return 1;
+    }
+
+    pub fn context_menu_hit(mx : int, my : int, menu_x : int, menu_y : int, menu_w : int, item_count : int, item_h : int) -> int {
+        if (menu_w <= 0 || item_count <= 0 || item_h <= 0) { return -1; }
+        if (mx < menu_x || mx >= menu_x + menu_w) { return -1; }
+        let top = menu_y + 4;
+        let total_h = item_count * item_h;
+        if (my < top || my >= top + total_h) { return -1; }
+        return (my - top) / item_h;
+    }
+
+    // Types de sélection (texte, image, vidéo, son)
+    pub fn sel_none() -> int { return 0; }
+    pub fn sel_text() -> int { return 1; }
+    pub fn sel_image() -> int { return 2; }
+    pub fn sel_video() -> int { return 3; }
+    pub fn sel_audio() -> int { return 4; }
+
+    pub fn mouse_down() -> int {
+        return win_mouse_down();
+    }
+
+    pub fn mouse_x() -> int {
+        return win_mx();
+    }
+
+    pub fn mouse_y() -> int {
+        return win_my();
+    }
+
+    struct MouseSelection {
+        active   : int;
+        dragging : int;
+        kind     : int;
+        anchor   : int;
+        cursor   : int;
+        start_x  : int;
+        start_y  : int;
+        end_x    : int;
+        end_y    : int;
+    }
+
+    pub fn new_selection() -> MouseSelection {
+        return MouseSelection {
+            active: 0,
+            dragging: 0,
+            kind: 0,
+            anchor: 0,
+            cursor: 0,
+            start_x: 0,
+            start_y: 0,
+            end_x: 0,
+            end_y: 0
+        };
+    }
+
+    pub fn update_text_bar_mouse(
+        sel : MouseSelection,
+        x : int,
+        y : int,
+        w : int,
+        h : int,
+        text_len : int,
+        char_w : int
+    ) -> MouseSelection {
+        let mx = win_mx();
+        let my = win_my();
+        let down = (win_mouse_down() & 1);
+        let in_bar = search_bar_hit(mx, my, x, y, w, h);
+        let idx = address_bar_char_index(mx, x, text_len, char_w);
+
+        if (down != 0) {
+            if (sel.dragging == 0) {
+                if (in_bar != 0) {
+                    // Premier clic dans la barre non focalisée -> sélectionne tout le texte (comportement navigateur standard)
+                    if (sel.active == 0 && text_len > 0) {
+                        return MouseSelection {
+                            active: 1,
+                            dragging: 1,
+                            kind: 1,
+                            anchor: 0,
+                            cursor: text_len,
+                            start_x: mx,
+                            start_y: my,
+                            end_x: mx,
+                            end_y: my
+                        };
+                    }
+                    return MouseSelection {
+                        active: 1,
+                        dragging: 1,
+                        kind: 1,
+                        anchor: idx,
+                        cursor: idx,
+                        start_x: mx,
+                        start_y: my,
+                        end_x: mx,
+                        end_y: my
+                    };
+                }
+                return MouseSelection {
+                    active: 0,
+                    dragging: 0,
+                    kind: sel.kind,
+                    anchor: sel.anchor,
+                    cursor: sel.cursor,
+                    start_x: sel.start_x,
+                    start_y: sel.start_y,
+                    end_x: sel.end_x,
+                    end_y: sel.end_y
+                };
+            }
+            // Pendant un glisser déjà démarré dans la barre, on continue à suivre mx même si my déborde
+            return MouseSelection {
+                active: 1,
+                dragging: 1,
+                kind: 1,
+                anchor: sel.anchor,
+                cursor: idx,
+                start_x: sel.start_x,
+                start_y: sel.start_y,
+                end_x: mx,
+                end_y: my
+            };
+        }
+
+        return MouseSelection {
+            active: sel.active,
+            dragging: 0,
+            kind: sel.kind,
+            anchor: sel.anchor,
+            cursor: sel.cursor,
+            start_x: sel.start_x,
+            start_y: sel.start_y,
+            end_x: sel.end_x,
+            end_y: sel.end_y
+        };
+    }
+
+    pub fn update_url_mouse(
+        sel : MouseSelection,
+        x : int,
+        y : int,
+        h : int,
+        right_margin : int,
+        url_len : int,
+        char_w : int
+    ) -> MouseSelection {
+        let total_w = win_w();
+        let w = total_w - x - right_margin;
+        return update_text_bar_mouse(sel, x, y, w, h, url_len, char_w);
+    }
+
+    pub fn update_search_mouse(
+        sel : MouseSelection,
+        x : int,
+        y : int,
+        w : int,
+        h : int,
+        query_len : int,
+        char_w : int
+    ) -> MouseSelection {
+        return update_text_bar_mouse(sel, x, y, w, h, query_len, char_w);
+    }
+
+    pub fn update_box_mouse(sel : MouseSelection, kind : int) -> MouseSelection {
+        let mx = win_mx();
+        let my = win_my();
+        let down = (win_mouse_down() & 1);
+
+        if (down != 0) {
+            if (sel.dragging == 0) {
+                return MouseSelection {
+                    active: 1,
+                    dragging: 1,
+                    kind: kind,
+                    anchor: 0,
+                    cursor: 0,
+                    start_x: mx,
+                    start_y: my,
+                    end_x: mx,
+                    end_y: my
+                };
+            }
+            return MouseSelection {
+                active: 1,
+                dragging: 1,
+                kind: kind,
+                anchor: sel.anchor,
+                cursor: sel.cursor,
+                start_x: sel.start_x,
+                start_y: sel.start_y,
+                end_x: mx,
+                end_y: my
+            };
+        }
+
+        return MouseSelection {
+            active: sel.active,
+            dragging: 0,
+            kind: sel.kind,
+            anchor: sel.anchor,
+            cursor: sel.cursor,
+            start_x: sel.start_x,
+            start_y: sel.start_y,
+            end_x: sel.end_x,
+            end_y: sel.end_y
+        };
+    }
+
+    pub fn text_sel_start(anchor : int, cursor : int) -> int {
+        if (anchor < 0) { anchor = 0; }
+        if (cursor < 0) { cursor = 0; }
+        if (anchor <= cursor) { return anchor; }
+        return cursor;
+    }
+
+    pub fn text_sel_end(anchor : int, cursor : int) -> int {
+        if (anchor < 0) { anchor = 0; }
+        if (cursor < 0) { cursor = 0; }
+        if (anchor >= cursor) { return anchor; }
+        return cursor;
+    }
+
+    pub fn text_sel_len(anchor : int, cursor : int) -> int {
+        return text_sel_end(anchor, cursor) - text_sel_start(anchor, cursor);
+    }
+
+    pub fn select_media_hit(mx : int, my : int, x : int, y : int, w : int, h : int, kind : int) -> int {
+        if (hit_test(mx, my, x, y, w, h) != 0) { return kind; }
+        return 0;
+    }
+
+    pub fn url_bar_interactive(
+        sel : MouseSelection,
+        x : int,
+        y : int,
+        h : int,
+        right_margin : int,
+        url_text : str,
+        url_len : int
+    ) -> MouseSelection {
+        let next = update_url_mouse(sel, x, y, h, right_margin, url_len, 8);
+        address_bar_selectable(x, y, h, right_margin, url_text, next.active, next.anchor, next.cursor, next.cursor, 8);
+        return next;
+    }
+
+    pub fn search_bar_interactive(
+        sel : MouseSelection,
+        x : int,
+        y : int,
+        w : int,
+        h : int,
+        query_text : str,
+        query_len : int
+    ) -> MouseSelection {
+        let next = update_search_mouse(sel, x, y, w, h, query_len, 8);
+        search_bar_selectable(x, y, w, h, query_text, next.active, next.anchor, next.cursor, next.cursor, 8);
+        return next;
+    }
+
+    pub fn hit_test_pad(px : int, py : int, x : int, y : int, w : int, h : int, pad : int) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        if (pad < 0) { pad = 0; }
+        return hit_test(px, py, x - pad, y - pad, w + (pad * 2), h + (pad * 2));
+    }
+
+    pub fn selection_box(x1 : int, y1 : int, x2 : int, y2 : int, border_argb : int) -> int {
+        let sx = x1;
+        let sy = y1;
+        let ex = x2;
+        let ey = y2;
+        if (ex < sx) { sx = x2; ex = x1; }
+        if (ey < sy) { sy = y2; ey = y1; }
+        let w = ex - sx;
+        let h = ey - sy;
+        if (w <= 4 && h <= 4) { return 0; }
+        if (w < 2) { w = 2; }
+        if (h < 2) { h = 2; }
+        win_rect(sx, sy, w, 1, border_argb);
+        win_rect(sx, sy + h - 1, w, 1, border_argb);
+        win_rect(sx, sy, 1, h, border_argb);
+        win_rect(sx + w - 1, sy, 1, h, border_argb);
+        return 1;
+    }
+
+    pub fn selectable_text(x : int, y : int, w : int, h : int, msg : str, selected : int, argb : int, sel_bg_argb : int, scale : int) -> int {
+        if (w <= 0 || h <= 0 || scale <= 0) { return 0; }
+        if (selected != 0) {
+            win_rect(x, y, w, h, sel_bg_argb);
+        }
+        win_text(x + 4, y + 4, msg, argb, scale);
+        return 1;
+    }
+
+    pub fn selectable_image(x : int, y : int, w : int, h : int, label_text : str, selected : int) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        let border = 0xFF334155;
+        let bsize = 1;
+        if (selected != 0) {
+            border = 0xFF38BDF8;
+            bsize = 2;
+        }
+        border_rect(x, y, w, h, 0xFF1E293B, border, bsize);
+        win_text(x + 10, y + 10, label_text, 0xFFE2E8F0, 1);
+        if (selected != 0) {
+            win_rect(x + w - 22, y + 6, 16, 16, 0xFF38BDF8);
+        }
+        return 1;
+    }
+
+    pub fn selectable_video(x : int, y : int, w : int, h : int, title : str, selected : int) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        let border = 0xFF334155;
+        let bsize = 1;
+        if (selected != 0) {
+            border = 0xFFA855F7;
+            bsize = 2;
+        }
+        border_rect(x, y, w, h, 0xFF0F172A, border, bsize);
+        win_rect(x + 10, y + 10, 28, 20, 0xFF7C3AED);
+        win_text(x + 46, y + 12, title, 0xFFF8FAFC, 1);
+        if (selected != 0) {
+            win_rect(x + w - 22, y + 6, 16, 16, 0xFFA855F7);
+        }
+        return 1;
+    }
+
+    pub fn selectable_audio(x : int, y : int, w : int, h : int, title : str, selected : int) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        let border = 0xFF334155;
+        let bsize = 1;
+        if (selected != 0) {
+            border = 0xFF22C55E;
+            bsize = 2;
+        }
+        border_rect(x, y, w, h, 0xFF111827, border, bsize);
+        win_rect(x + 10, y + 10, 8, h - 20, 0xFF22C55E);
+        win_text(x + 26, y + 12, title, 0xFFECFDF5, 1);
+        if (selected != 0) {
+            win_rect(x + w - 22, y + 6, 16, 16, 0xFF22C55E);
+        }
+        return 1;
+    }
+}

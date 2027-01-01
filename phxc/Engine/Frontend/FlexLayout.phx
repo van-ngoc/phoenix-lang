@@ -1,0 +1,94 @@
+// Moteur de layout déclaratif Flexbox & Grid (Engine.FlexLayout) pour interfaces UI/UX responsives.
+module Engine.FlexLayout {
+    pub fn dir_row() -> int { return 0; }
+    pub fn dir_column() -> int { return 1; }
+
+    pub fn justify_start() -> int { return 0; }
+    pub fn justify_center() -> int { return 1; }
+    pub fn justify_end() -> int { return 2; }
+    pub fn justify_space_between() -> int { return 3; }
+
+    pub fn align_start() -> int { return 0; }
+    pub fn align_center() -> int { return 1; }
+    pub fn align_end() -> int { return 2; }
+    pub fn align_stretch() -> int { return 3; }
+
+    pub fn inner_size(total_size : int, pad_start : int, pad_end : int) -> int {
+        let s = total_size - pad_start - pad_end;
+        if (s < 0) { return 0; }
+        return s;
+    }
+
+    pub fn item_main_pos(
+        container_start : int,
+        pad_start : int,
+        container_inner : int,
+        total_items_size : int,
+        index : int,
+        item_size : int,
+        gap : int,
+        item_count : int,
+        justify : int
+    ) -> int {
+        let origin = container_start + pad_start;
+        if (item_count <= 0 || index < 0) { return origin; }
+        let total_gaps = 0;
+        if (item_count > 1) { total_gaps = (item_count - 1) * gap; }
+        let used = total_items_size + total_gaps;
+        let free_space = container_inner - used;
+        if (free_space < 0) { free_space = 0; }
+
+        if (justify == 1) {
+            return origin + (free_space / 2) + (index * (item_size + gap));
+        }
+        if (justify == 2) {
+            return origin + free_space + (index * (item_size + gap));
+        }
+        if (justify == 3 && item_count > 1) {
+            let step_gap = gap + (free_space / (item_count - 1));
+            return origin + (index * (item_size + step_gap));
+        }
+        return origin + (index * (item_size + gap));
+    }
+
+    pub fn item_cross_pos(container_cross_start : int, pad : int, cross_inner : int, item_cross : int, align : int) -> int {
+        let origin = container_cross_start + pad;
+        if (align == 1 && cross_inner > item_cross) { return origin + ((cross_inner - item_cross) / 2); }
+        if (align == 2 && cross_inner > item_cross) { return origin + (cross_inner - item_cross); }
+        return origin;
+    }
+
+    pub fn item_cross_size(cross_inner : int, item_cross : int, align : int) -> int {
+        if (align == 3 && cross_inner > 0) { return cross_inner; }
+        return item_cross;
+    }
+
+    pub fn flex_grow_size(free_space : int, weight : int, total_weight : int) -> int {
+        if (free_space <= 0 || weight <= 0 || total_weight <= 0) { return 0; }
+        return (free_space * weight) / total_weight;
+    }
+
+    pub fn grid_cell_w(container_w : int, cols : int, gap : int) -> int {
+        if (container_w <= 0 || cols <= 0) { return 0; }
+        let avail = container_w - ((cols - 1) * gap);
+        if (avail <= 0) { return 0; }
+        return avail / cols;
+    }
+
+    pub fn grid_cell_x(origin_x : int, col : int, cell_w : int, gap : int) -> int {
+        if (col <= 0) { return origin_x; }
+        return origin_x + (col * (cell_w + gap));
+    }
+
+    pub fn grid_cell_y(origin_y : int, row : int, cell_h : int, gap : int) -> int {
+        if (row <= 0) { return origin_y; }
+        return origin_y + (row * (cell_h + gap));
+    }
+
+    pub fn breakpoint_cols(viewport_w : int) -> int {
+        if (viewport_w < 640) { return 1; }
+        if (viewport_w < 1024) { return 2; }
+        if (viewport_w < 1440) { return 3; }
+        return 4;
+    }
+}
