@@ -1,0 +1,7 @@
+module Engine.SearchRanking.TimeDecayGravity {
+    // Time-decayed ranking score in permille
+    pub fn gravity_score_pm(points: int, age_hours: int) -> int {
+        if (points <= 0 || age_hours < 0) { return 0; }
+        return (points * 1000) / (age_hours + 2);
+    }
+}

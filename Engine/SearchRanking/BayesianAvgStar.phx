@@ -1,0 +1,8 @@
+module Engine.SearchRanking.BayesianAvgStar {
+    // Bayesian damped average rating: (C * m + sum) / (C + n)
+    pub fn bayesian_score(prior_weight: int, prior_mean: int, sum_ratings: int, count: int) -> int {
+        let denom: int = prior_weight + count;
+        if (denom <= 0) { return 0; }
+        return ((prior_weight * prior_mean) + sum_ratings) / denom;
+    }
+}

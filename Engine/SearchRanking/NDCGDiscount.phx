@@ -1,0 +1,15 @@
+module Engine.SearchRanking.NDCGDiscount {
+    // DCG logarithmic rank discount factor in permille (rank 1 = 1000)
+    pub fn dcg_discount_pm(rank_1based: int) -> int {
+        if (rank_1based <= 1) { return 1000; }
+        if (rank_1based == 2) { return 630; }
+        let v: int = rank_1based + 1;
+        let lg: int = 0;
+        while (v >= 2) {
+            v = v / 2;
+            lg = lg + 1;
+        }
+        if (lg <= 0) { return 1000; }
+        return 1000 / lg;
+    }
+}

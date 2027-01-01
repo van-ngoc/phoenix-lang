@@ -1,0 +1,7 @@
+module Engine.SearchRanking.ABSampleSize {
+    // Approximate A/B test sample size per variant (95% conf, 80% power): 16*p*(1-p)/MDE^2
+    pub fn min_samples_per_arm(p_pm: int, mde_pm: int) -> int {
+        if (mde_pm <= 0 || p_pm <= 0 || p_pm >= 1000) { return 0; }
+        return (16 * p_pm * (1000 - p_pm)) / (mde_pm * mde_pm);
+    }
+}
