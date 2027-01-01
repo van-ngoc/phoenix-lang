@@ -1,0 +1,11 @@
+module Engine.WebDataGridVirtual.ColumnResizeClamp {
+    pub fn clamp_col_width(width_px: int, min_w: int, max_w: int) -> int {
+        if (width_px < min_w) {
+            return min_w;
+        }
+        if (width_px > max_w) {
+            return max_w;
+        }
+        return width_px;
+    }
+}

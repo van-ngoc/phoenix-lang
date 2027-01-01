@@ -1,0 +1,11 @@
+module Engine.WebDataGridVirtual.StickyHeaderShadow {
+    pub fn shadow_opacity_pm(scroll_top: int, max_scroll_fade: int) -> int {
+        if (scroll_top <= 0 || max_scroll_fade <= 0) {
+            return 0;
+        }
+        if (scroll_top >= max_scroll_fade) {
+            return 1000;
+        }
+        return (scroll_top * 1000) / max_scroll_fade;
+    }
+}

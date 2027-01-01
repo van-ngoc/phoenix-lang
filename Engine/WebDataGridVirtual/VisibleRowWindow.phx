@@ -1,0 +1,24 @@
+module Engine.WebDataGridVirtual.VisibleRowWindow {
+    pub fn start_row_idx(scroll_top: int, row_h: int, overscan: int) -> int {
+        if (row_h <= 0) {
+            return 0;
+        }
+        let idx: int = (scroll_top / row_h) - overscan;
+        if (idx < 0) {
+            return 0;
+        }
+        return idx;
+    }
+
+    pub fn end_row_idx(scroll_top: int, viewport_h: int, row_h: int, overscan: int, total_rows: int) -> int {
+        if (row_h <= 0 || total_rows <= 0) {
+            return 0;
+        }
+        let idx: int = ((scroll_top + viewport_h) / row_h) + overscan;
+        let max_idx: int = total_rows - 1;
+        if (idx > max_idx) {
+            return max_idx;
+        }
+        return idx;
+    }
+}

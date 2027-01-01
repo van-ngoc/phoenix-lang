@@ -1,0 +1,15 @@
+module Engine.WebDataGridVirtual.VirtualScrollHeight {
+    pub fn total_height_px(total_rows: int, row_h: int) -> int {
+        if (total_rows <= 0 || row_h <= 0) {
+            return 0;
+        }
+        return total_rows * row_h;
+    }
+
+    pub fn offset_y_px(start_row: int, row_h: int) -> int {
+        if (start_row <= 0 || row_h <= 0) {
+            return 0;
+        }
+        return start_row * row_h;
+    }
+}
