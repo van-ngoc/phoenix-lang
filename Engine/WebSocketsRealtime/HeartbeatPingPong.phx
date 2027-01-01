@@ -1,0 +1,7 @@
+module Engine.WebSocketsRealtime.HeartbeatPingPong {
+    // Returns 1 if WebSocket connection exceeded pong heartbeat timeout
+    pub fn is_connection_stale(now_ms: int, last_pong_ms: int, timeout_ms: int) -> int {
+        if ((now_ms - last_pong_ms) > timeout_ms) { return 1; }
+        return 0;
+    }
+}

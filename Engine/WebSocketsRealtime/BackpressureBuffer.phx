@@ -1,0 +1,7 @@
+module Engine.WebSocketsRealtime.BackpressureBuffer {
+    // Returns 1 if WebSocket bufferedAmount exceeds high-water backpressure threshold
+    pub fn should_pause_send(buffered_bytes: int, high_water_bytes: int) -> int {
+        if (buffered_bytes >= high_water_bytes) { return 1; }
+        return 0;
+    }
+}

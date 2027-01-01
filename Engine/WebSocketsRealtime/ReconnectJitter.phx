@@ -1,0 +1,12 @@
+module Engine.WebSocketsRealtime.ReconnectJitter {
+    // Exponential reconnect delay in ms with deterministic jitter percentage
+    pub fn backoff_with_jitter_ms(attempt: int, base_ms: int, max_ms: int, jitter_pct: int) -> int {
+        if (base_ms <= 0) { return 0; }
+        let shift: int = attempt;
+        if (shift < 0) { shift = 0; }
+        if (shift > 16) { shift = 16; }
+        let d: int = base_ms << shift;
+        if (max_ms > 0 && d > max_ms) { d = max_ms; }
+        return d + ((d * jitter_pct) / 100);
+    }
+}

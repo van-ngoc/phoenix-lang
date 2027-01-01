@@ -1,0 +1,8 @@
+module Engine.WebSocketsRealtime.PresenceTTL {
+    // Real-time user presence status: 0=Online, 1=Away, 2=Offline
+    pub fn presence_state(idle_sec: int, away_sec: int, offline_sec: int) -> int {
+        if (idle_sec >= offline_sec) { return 2; }
+        if (idle_sec >= away_sec) { return 1; }
+        return 0;
+    }
+}
