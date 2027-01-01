@@ -1,0 +1,10 @@
+module Engine.InterestRateSwaps.IRSSwapSettlement {
+    // Vanilla Interest Rate Swap (IRS) periodic net settlement in cents (ACT/360)
+    pub fn net_swap_cashflow_cents(notional_cents: int, fixed_bps: int, float_bps: int, days: int, pay_fixed: int) -> int {
+        if (notional_cents <= 0 || days <= 0) { return 0; }
+        if (pay_fixed != 0) {
+            return (notional_cents * (float_bps - fixed_bps) * days) / 3600000;
+        }
+        return (notional_cents * (fixed_bps - float_bps) * days) / 3600000;
+    }
+}

@@ -1,0 +1,7 @@
+module Engine.InterestRateSwaps.SwapDV01Risk {
+    // Interest Rate Swap Dollar Value of 1 bp (DV01) in cents given modified duration in permille
+    pub fn swap_dv01_cents(notional_cents: int, mod_dur_pm: int) -> int {
+        if (notional_cents <= 0 || mod_dur_pm <= 0) { return 0; }
+        return (notional_cents * mod_dur_pm) / 10000000;
+    }
+}

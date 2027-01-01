@@ -1,0 +1,8 @@
+module Engine.InterestRateSwaps.ForwardStartRate {
+    // Linearized forward interest rate in bps between maturity t_short and t_long
+    pub fn forward_rate_approx_bps(rate_long_bps: int, t_long: int, rate_short_bps: int, t_short: int) -> int {
+        let diff_t: int = t_long - t_short;
+        if (diff_t <= 0) { return 0; }
+        return ((rate_long_bps * t_long) - (rate_short_bps * t_short)) / diff_t;
+    }
+}

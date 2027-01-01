@@ -1,0 +1,7 @@
+module Engine.InterestRateSwaps.BasisSwapSpread {
+    // Cross-currency / tenor basis swap spread accrual in cents (ACT/360)
+    pub fn cross_currency_basis_pnl_cents(notional_cents: int, basis_bps: int, days: int) -> int {
+        if (notional_cents <= 0 || days <= 0) { return 0; }
+        return (notional_cents * basis_bps * days) / 3600000;
+    }
+}
