@@ -1,0 +1,8 @@
+module Engine.LogisticsPort.CraneMovesPerHour {
+    // Vessel berth crane turnaround time in hours (ceiling)
+    pub fn vessel_turnaround_hr(total_moves: int, cranes: int, moves_per_crane_hr: int) -> int {
+        if (total_moves <= 0 || cranes <= 0 || moves_per_crane_hr <= 0) { return 0; }
+        let cap: int = cranes * moves_per_crane_hr;
+        return ((total_moves + cap) - 1) / cap;
+    }
+}

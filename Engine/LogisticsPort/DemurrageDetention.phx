@@ -1,0 +1,11 @@
+module Engine.LogisticsPort.DemurrageDetention {
+    // Progressive port container demurrage fee in cents beyond free-time allowance
+    pub fn demurrage_cents(total_days: int, free_days: int, tier1_days: int, rate1_cents: int, rate2_cents: int) -> int {
+        if (total_days <= free_days || free_days < 0) { return 0; }
+        let chg: int = total_days - free_days;
+        if (chg <= tier1_days || tier1_days <= 0) {
+            return chg * rate1_cents;
+        }
+        return (tier1_days * rate1_cents) + ((chg - tier1_days) * rate2_cents);
+    }
+}

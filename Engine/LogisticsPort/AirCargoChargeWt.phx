@@ -1,0 +1,11 @@
+module Engine.LogisticsPort.AirCargoChargeWt {
+    // IATA air freight chargeable weight in kg: max(actual_kg, ceil(L*W*H / 6000))
+    pub fn chargeable_kg(actual_kg: int, len_cm: int, wid_cm: int, hgt_cm: int) -> int {
+        let vol_kg: int = 0;
+        if (len_cm > 0 && wid_cm > 0 && hgt_cm > 0) {
+            vol_kg = ((len_cm * wid_cm * hgt_cm) + 5999) / 6000;
+        }
+        if (actual_kg > vol_kg) { return actual_kg; }
+        return vol_kg;
+    }
+}
