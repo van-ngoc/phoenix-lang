@@ -1,0 +1,19 @@
+module Engine.SecOps.CVSSBaseScore {
+    // CVSS v3 severity tier from deci-score [0..100]: 0=none, 1=low, 2=med, 3=high, 4=critical
+    pub fn severity_tier(score_deci: int) -> int {
+        if (score_deci <= 0) { return 0; }
+        if (score_deci < 40) { return 1; }
+        if (score_deci < 70) { return 2; }
+        if (score_deci < 90) { return 3; }
+        return 4;
+    }
+
+    // Remediation SLA in days by severity tier
+    pub fn patch_sla_days(tier: int) -> int {
+        if (tier == 4) { return 1; }
+        if (tier == 3) { return 7; }
+        if (tier == 2) { return 30; }
+        if (tier == 1) { return 90; }
+        return 0;
+    }
+}

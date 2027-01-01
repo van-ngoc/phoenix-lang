@@ -1,0 +1,17 @@
+module Engine.SecOps.PortScanDetect {
+    // Port scan heuristic trigger
+    pub fn is_port_scan(distinct_ports: int, window_sec: int, port_thresh: int) -> int {
+        if (window_sec > 0 && distinct_ports >= port_thresh) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // SYN-ACK completion ratio in permille (low ratio indicates half-open scan)
+    pub fn syn_ack_ratio_pm(syn_ack: int, syn_sent: int) -> int {
+        if (syn_sent <= 0 || syn_ack <= 0) {
+            return 0;
+        }
+        return (syn_ack * 1000) / syn_sent;
+    }
+}

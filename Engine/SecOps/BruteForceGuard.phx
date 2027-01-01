@@ -1,0 +1,18 @@
+module Engine.SecOps.BruteForceGuard {
+    // Exponential authentication lockout duration in seconds
+    pub fn lockout_seconds(failures: int, base_sec: int, max_sec: int) -> int {
+        if (failures < 3 || base_sec <= 0) {
+            return 0;
+        }
+        let sec: int = base_sec;
+        let i: int = 3;
+        while (i < failures && sec < max_sec) {
+            sec = sec * 2;
+            i = i + 1;
+        }
+        if (sec > max_sec) {
+            return max_sec;
+        }
+        return sec;
+    }
+}
