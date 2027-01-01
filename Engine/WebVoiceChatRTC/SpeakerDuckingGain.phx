@@ -1,0 +1,8 @@
+module Engine.WebVoiceChatRTC.SpeakerDuckingGain {
+    pub fn target_bg_gain_pm(speaker_active: int, duck_pm: int) -> int {
+        if (speaker_active != 0) {
+            return duck_pm;
+        }
+        return 1000;
+    }
+}

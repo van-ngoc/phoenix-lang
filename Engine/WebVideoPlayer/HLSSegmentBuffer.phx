@@ -1,0 +1,14 @@
+module Engine.WebVideoPlayer.HLSSegmentBuffer {
+    // Forward buffered video duration in seconds ahead of playhead
+    pub fn buffer_ahead_sec(buffered_end_sec: int, current_time_sec: int) -> int {
+        let d: int = buffered_end_sec - current_time_sec;
+        if (d < 0) { return 0; }
+        return d;
+    }
+
+    // Returns 1 if HLS/DASH player should fetch next media segment
+    pub fn should_fetch_segment(buffered_end_sec: int, current_time_sec: int, target_buf_sec: int) -> int {
+        if (buffer_ahead_sec(buffered_end_sec, current_time_sec) < target_buf_sec) { return 1; }
+        return 0;
+    }
+}

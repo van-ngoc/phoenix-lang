@@ -1,0 +1,13 @@
+module Engine.WebTourOnboarding.SpotlightCutoutRect {
+    pub fn cutout_x(target_x: int, pad: int) -> int {
+        let res: int = target_x - pad;
+        if (res < 0) {
+            return 0;
+        }
+        return res;
+    }
+
+    pub fn cutout_size(target_dim: int, pad: int) -> int {
+        return target_dim + (pad * 2);
+    }
+}

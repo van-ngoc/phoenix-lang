@@ -1,0 +1,12 @@
+module Engine.WebVoiceChatRTC.JitterBufferTargetMs {
+    pub fn target_buffer_ms(rtt_jitter_ms: int, base_ms: int, max_ms: int) -> int {
+        let target: int = base_ms + (rtt_jitter_ms * 2);
+        if (target < base_ms) {
+            return base_ms;
+        }
+        if (target > max_ms) {
+            return max_ms;
+        }
+        return target;
+    }
+}

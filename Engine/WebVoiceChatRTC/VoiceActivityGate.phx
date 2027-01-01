@@ -1,0 +1,14 @@
+module Engine.WebVoiceChatRTC.VoiceActivityGate {
+    pub fn is_mic_open(level_db: int, open_thresh: int, close_thresh: int, was_open: int) -> int {
+        if (was_open != 0) {
+            if (level_db >= close_thresh) {
+                return 1;
+            }
+            return 0;
+        }
+        if (level_db >= open_thresh) {
+            return 1;
+        }
+        return 0;
+    }
+}

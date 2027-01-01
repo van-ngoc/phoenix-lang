@@ -1,0 +1,14 @@
+module Engine.WebVideoTimeline.PlayheadViewportScroll {
+    pub fn follow_playhead_scroll(cur_scroll: int, playhead_x: int, view_w: int, margin_px: int) -> int {
+        if (playhead_x < (cur_scroll + margin_px)) {
+            let s: int = playhead_x - margin_px;
+            if (s < 0) { return 0; }
+            return s;
+        }
+        let right_bound: int = cur_scroll + view_w - margin_px;
+        if (playhead_x > right_bound) {
+            return playhead_x - view_w + margin_px;
+        }
+        return cur_scroll;
+    }
+}

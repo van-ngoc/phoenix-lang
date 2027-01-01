@@ -1,0 +1,11 @@
+module Engine.WebVoiceChatRTC.AudioPacketLossPct {
+    pub fn loss_rate_pm(lost_pkts: int, total_pkts: int) -> int {
+        if (total_pkts <= 0 || lost_pkts <= 0) {
+            return 0;
+        }
+        if (lost_pkts >= total_pkts) {
+            return 1000;
+        }
+        return (lost_pkts * 1000) / total_pkts;
+    }
+}

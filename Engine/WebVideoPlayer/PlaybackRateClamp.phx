@@ -1,0 +1,15 @@
+module Engine.WebVideoPlayer.PlaybackRateClamp {
+    // Clamps HTML5 <video> playbackRate in permille [250..4000] (0.25x..4.0x)
+    pub fn clamp_rate_pm(rate_pm: int) -> int {
+        if (rate_pm < 250) { return 250; }
+        if (rate_pm > 4000) { return 4000; }
+        return rate_pm;
+    }
+
+    // Real wall-clock remaining seconds at current playback speed
+    pub fn remaining_wall_sec(remaining_media_sec: int, rate_pm: int) -> int {
+        if (remaining_media_sec <= 0) { return 0; }
+        let r: int = clamp_rate_pm(rate_pm);
+        return (remaining_media_sec * 1000) / r;
+    }
+}

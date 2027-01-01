@@ -1,0 +1,7 @@
+module Engine.WebVideoPlayer.SubtitleCueWindow {
+    // Returns 1 if WebVTT subtitle cue is active at playhead_ms
+    pub fn is_cue_active(playhead_ms: int, start_ms: int, end_ms: int) -> int {
+        if (playhead_ms >= start_ms && playhead_ms < end_ms) { return 1; }
+        return 0;
+    }
+}

@@ -1,0 +1,8 @@
+module Engine.WebTourOnboarding.CooldownDismissDays {
+    pub fn can_reshow_tip(days_since_dismiss: int, cooldown_days: int) -> int {
+        if (days_since_dismiss >= cooldown_days) {
+            return 1;
+        }
+        return 0;
+    }
+}

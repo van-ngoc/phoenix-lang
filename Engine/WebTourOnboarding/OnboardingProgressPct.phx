@@ -1,0 +1,11 @@
+module Engine.WebTourOnboarding.OnboardingProgressPct {
+    pub fn progress_percent(completed: int, total: int) -> int {
+        if (total <= 0 || completed <= 0) {
+            return 0;
+        }
+        if (completed >= total) {
+            return 100;
+        }
+        return (completed * 100) / total;
+    }
+}

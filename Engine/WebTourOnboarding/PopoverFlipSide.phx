@@ -1,0 +1,8 @@
+module Engine.WebTourOnboarding.PopoverFlipSide {
+    pub fn choose_vertical_side(target_bottom: int, pop_h: int, viewport_h: int) -> int {
+        if ((target_bottom + pop_h) <= viewport_h) {
+            return 1;
+        }
+        return 0;
+    }
+}

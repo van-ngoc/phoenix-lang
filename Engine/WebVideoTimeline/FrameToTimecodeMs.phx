@@ -1,0 +1,15 @@
+module Engine.WebVideoTimeline.FrameToTimecodeMs {
+    pub fn frame_to_ms(frame_idx: int, fps: int) -> int {
+        if (fps <= 0 || frame_idx <= 0) {
+            return 0;
+        }
+        return (frame_idx * 1000) / fps;
+    }
+
+    pub fn ms_to_frame(time_ms: int, fps: int) -> int {
+        if (fps <= 0 || time_ms <= 0) {
+            return 0;
+        }
+        return (time_ms * fps) / 1000;
+    }
+}

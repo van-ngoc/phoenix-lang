@@ -1,0 +1,9 @@
+module Engine.WebVideoPlayer.SeekThumbnailSprite {
+    // Sprite-sheet thumbnail tile index for timeline hover scrubbing
+    pub fn sprite_tile_index(seek_sec: int, interval_sec: int, total_tiles: int) -> int {
+        if (seek_sec <= 0 || interval_sec <= 0 || total_tiles <= 0) { return 0; }
+        let idx: int = seek_sec / interval_sec;
+        if (idx >= total_tiles) { return total_tiles - 1; }
+        return idx;
+    }
+}

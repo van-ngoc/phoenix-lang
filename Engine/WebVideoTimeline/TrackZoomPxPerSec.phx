@@ -1,0 +1,11 @@
+module Engine.WebVideoTimeline.TrackZoomPxPerSec {
+    pub fn clamp_px_per_sec(px_per_sec: int, min_pps: int, max_pps: int) -> int {
+        if (px_per_sec < min_pps) {
+            return min_pps;
+        }
+        if (px_per_sec > max_pps) {
+            return max_pps;
+        }
+        return px_per_sec;
+    }
+}

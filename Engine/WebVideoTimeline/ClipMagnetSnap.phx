@@ -1,0 +1,12 @@
+module Engine.WebVideoTimeline.ClipMagnetSnap {
+    pub fn snap_clip_edge(edge_ms: int, target_ms: int, threshold_ms: int) -> int {
+        let diff: int = edge_ms - target_ms;
+        if (diff < 0) {
+            diff = -diff;
+        }
+        if (diff <= threshold_ms) {
+            return target_ms;
+        }
+        return edge_ms;
+    }
+}
