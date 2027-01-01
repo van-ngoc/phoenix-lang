@@ -1,0 +1,6 @@
+module Engine.AssetLiabilityALM.DepositBetaModel {
+    // Deposit rate pass-through in bps given central bank rate change and deposit beta (bps)
+    pub fn deposit_rate_change_bps(policy_hike_bps: int, deposit_beta_bps: int) -> int {
+        return (policy_hike_bps * deposit_beta_bps) / 10000;
+    }
+}

@@ -1,0 +1,12 @@
+module Engine.AssetLiabilityALM.NetInterestMargin {
+    // Bank Net Interest Income (NII) in cents
+    pub fn nii_cents(interest_income_cents: int, interest_expense_cents: int) -> int {
+        return interest_income_cents - interest_expense_cents;
+    }
+
+    // Net Interest Margin (NIM) in bps: NII / Average Earning Assets
+    pub fn nim_bps(nii_val_cents: int, earning_assets_cents: int) -> int {
+        if (earning_assets_cents <= 0) { return 0; }
+        return (nii_val_cents * 10000) / earning_assets_cents;
+    }
+}

@@ -1,0 +1,7 @@
+module Engine.AssetLiabilityALM.DurationGapEquity {
+    // Bank Duration Gap in permille of years: D_A - (L/A) * D_L
+    pub fn duration_gap_pm(dur_assets_pm: int, dur_liab_pm: int, assets_cents: int, liab_cents: int) -> int {
+        if (assets_cents <= 0) { return 0; }
+        return dur_assets_pm - ((dur_liab_pm * liab_cents) / assets_cents);
+    }
+}
