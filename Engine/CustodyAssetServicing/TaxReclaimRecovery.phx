@@ -1,0 +1,7 @@
+module Engine.CustodyAssetServicing.TaxReclaimRecovery {
+    // Cross-border dividend Withholding Tax (WHT) reclaimable amount in cents under tax treaty
+    pub fn reclaimable_tax_cents(gross_div_cents: int, statutory_wht_bps: int, treaty_wht_bps: int) -> int {
+        if (gross_div_cents <= 0 || statutory_wht_bps <= treaty_wht_bps) { return 0; }
+        return (gross_div_cents * (statutory_wht_bps - treaty_wht_bps)) / 10000;
+    }
+}

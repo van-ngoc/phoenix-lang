@@ -1,0 +1,7 @@
+module Engine.CustodyAssetServicing.SafekeepingBasisFee {
+    // Monthly global custody safekeeping fee in cents from Assets Under Custody (AUC)
+    pub fn monthly_custody_fee_cents(auc_cents: int, custody_bps: int) -> int {
+        if (auc_cents <= 0 || custody_bps <= 0) { return 0; }
+        return (auc_cents * custody_bps) / 120000;
+    }
+}

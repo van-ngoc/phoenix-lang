@@ -1,0 +1,8 @@
+module Engine.CustodyAssetServicing.ProxyVotingQuorum {
+    // Corporate proxy voting quorum check: returns 1 if voted share percentage >= quorum_bps
+    pub fn is_quorum_met(voted_shares: int, total_shares: int, quorum_bps: int) -> int {
+        if (total_shares <= 0 || voted_shares <= 0) { return 0; }
+        if (((voted_shares * 10000) / total_shares) >= quorum_bps) { return 1; }
+        return 0;
+    }
+}

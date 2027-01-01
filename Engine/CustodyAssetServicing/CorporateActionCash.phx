@@ -1,0 +1,9 @@
+module Engine.CustodyAssetServicing.CorporateActionCash {
+    // Cash-in-lieu payout in cents for fractional share remainder in stock split/spin-off
+    pub fn cash_in_lieu_cents(shares_held: int, split_num: int, split_den: int, share_px_cents: int) -> int {
+        if (shares_held <= 0 || split_num <= 0 || split_den <= 0 || share_px_cents <= 0) { return 0; }
+        let total_num: int = shares_held * split_num;
+        let rem_num: int = total_num % split_den;
+        return (rem_num * share_px_cents) / split_den;
+    }
+}
