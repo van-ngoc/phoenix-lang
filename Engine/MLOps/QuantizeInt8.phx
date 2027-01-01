@@ -1,0 +1,17 @@
+module Engine.MLOps.QuantizeInt8 {
+    // Affine INT8 quantization clamped to [-128, 127]
+    pub fn quantize_affine(x_milli: int, scale_milli: int, zp: int) -> int {
+        if (scale_milli <= 0) {
+            return 0;
+        }
+        let q: int = (x_milli / scale_milli) + zp;
+        if (q < -128) { return -128; }
+        if (q > 127) { return 127; }
+        return q;
+    }
+
+    // Dequantize INT8 back to milli-units
+    pub fn dequantize_milli(q: int, scale_milli: int, zp: int) -> int {
+        return (q - zp) * scale_milli;
+    }
+}

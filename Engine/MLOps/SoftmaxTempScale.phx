@@ -1,0 +1,17 @@
+module Engine.MLOps.SoftmaxTempScale {
+    // Temperature-scaled logit in milli-units
+    pub fn scale_logit(logit_milli: int, temp_milli: int) -> int {
+        if (temp_milli <= 0) {
+            return logit_milli;
+        }
+        return (logit_milli * 1000) / temp_milli;
+    }
+
+    // Top-1 vs Top-2 probability margin check
+    pub fn margin_confidence_ok(top1_pm: int, top2_pm: int, min_gap_pm: int) -> int {
+        if ((top1_pm - top2_pm) >= min_gap_pm) {
+            return 1;
+        }
+        return 0;
+    }
+}

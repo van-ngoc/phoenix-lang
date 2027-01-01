@@ -1,0 +1,25 @@
+module Engine.MLOps.F1PrecisionRecall {
+    // Precision in permille
+    pub fn precision_pm(tp: int, fp: int) -> int {
+        if (tp <= 0 || (tp + fp) <= 0) {
+            return 0;
+        }
+        return (tp * 1000) / (tp + fp);
+    }
+
+    // Recall in permille
+    pub fn recall_pm(tp: int, fn_cnt: int) -> int {
+        if (tp <= 0 || (tp + fn_cnt) <= 0) {
+            return 0;
+        }
+        return (tp * 1000) / (tp + fn_cnt);
+    }
+
+    // Harmonic mean F1-score in permille
+    pub fn f1_pm(prec_pm: int, rec_pm: int) -> int {
+        if ((prec_pm + rec_pm) <= 0) {
+            return 0;
+        }
+        return (2 * prec_pm * rec_pm) / (prec_pm + rec_pm);
+    }
+}
