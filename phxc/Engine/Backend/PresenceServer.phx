@@ -1,0 +1,23 @@
+module Engine.Backend.PresenceServer {
+    // Status: 0=OFFLINE, 1=ONLINE, 2=AWAY
+    pub fn compute_status(last_heartbeat_sec: int, away_after_sec: int, offline_after_sec: int, now: int) -> int {
+        let age: int = now - last_heartbeat_sec;
+        if (age >= offline_after_sec) {
+            return 0;
+        }
+        if (age >= away_after_sec) {
+            return 2;
+        }
+        return 1;
+    }
+
+    pub fn room_fanout_targets(room_members: int, exclude_sender: int) -> int {
+        if (room_members <= 0) {
+            return 0;
+        }
+        if (exclude_sender != 0) {
+            return room_members - 1;
+        }
+        return room_members;
+    }
+}

@@ -1,0 +1,47 @@
+// Moteur de processus (Engine.Process) : cycle de vie, PID, priorités, quotas CPU/RAM et signaux POSIX.
+module Engine.Process {
+    pub fn state_created() -> int { return 0; }
+    pub fn state_running() -> int { return 1; }
+    pub fn state_sleeping() -> int { return 2; }
+    pub fn state_stopped() -> int { return 3; }
+    pub fn state_zombie() -> int { return 4; }
+
+    pub fn sig_hup() -> int { return 1; }
+    pub fn sig_int() -> int { return 2; }
+    pub fn sig_kill() -> int { return 9; }
+    pub fn sig_term() -> int { return 15; }
+
+    pub fn is_valid_pid(pid : int) -> int {
+        if (pid <= 0) { return 0; }
+        return 1;
+    }
+
+    pub fn clamp_nice(nice : int) -> int {
+        if (nice < -20) { return -20; }
+        if (nice > 19) { return 19; }
+        return nice;
+    }
+
+    pub fn can_spawn(active_procs : int, max_procs : int, free_ram_mb : int, min_ram_mb : int) -> int {
+        if (active_procs < 0 || max_procs <= 0 || active_procs >= max_procs) { return 0; }
+        if (free_ram_mb < min_ram_mb) { return 0; }
+        return 1;
+    }
+
+    pub fn within_quota(cpu_ms : int, max_cpu_ms : int, rss_mb : int, max_rss_mb : int) -> int {
+        if (max_cpu_ms > 0 && cpu_ms > max_cpu_ms) { return 0; }
+        if (max_rss_mb > 0 && rss_mb > max_rss_mb) { return 0; }
+        return 1;
+    }
+
+    pub fn needs_reap(state : int) -> int {
+        if (state == 4) { return 1; }
+        return 0;
+    }
+
+    pub fn can_signal(pid : int, sig : int, state : int) -> int {
+        if (is_valid_pid(pid) == 0 || sig <= 0) { return 0; }
+        if (state == 4) { return 0; }
+        return 1;
+    }
+}

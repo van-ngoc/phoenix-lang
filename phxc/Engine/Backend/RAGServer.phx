@@ -1,0 +1,89 @@
+module Engine.Backend.RAGServer {
+    // --- 1. Document Chunking ---
+    // Number of overlapping chunks for doc_tokens given chunk_size and overlap
+    pub fn chunk_count(doc_tokens: int, chunk_size: int, overlap: int) -> int {
+        if (doc_tokens <= 0 || chunk_size <= 0) {
+            return 0;
+        }
+        if (doc_tokens <= chunk_size) {
+            return 1;
+        }
+        let stride: int = chunk_size - overlap;
+        if (stride <= 0) {
+            stride = 1;
+        }
+        return 1 + ((doc_tokens - chunk_size + stride - 1) / stride);
+    }
+
+    // --- 2. Hybrid Retrieval & Reciprocal Rank Fusion (RRF) ---
+    // RRF score scaled by 1_000_000: 1_000_000 / (k + rank)
+    pub fn rrf_score_micro(rank_1_indexed: int, k: int) -> int {
+        if (rank_1_indexed <= 0 || k < 0) {
+            return 0;
+        }
+        return 1000000 / (k + rank_1_indexed);
+    }
+
+    pub fn hybrid_rrf_score_micro(vec_rank: int, bm25_rank: int, k: int) -> int {
+        let s_vec: int = 0;
+        if (vec_rank > 0) {
+            s_vec = 1000000 / (k + vec_rank);
+        }
+        let s_bm25: int = 0;
+        if (bm25_rank > 0) {
+            s_bm25 = 1000000 / (k + bm25_rank);
+        }
+        return s_vec + s_bm25;
+    }
+
+    // --- 3. Relevance Filtering & Reranking ---
+    pub fn passes_similarity_threshold(score_permille: int, min_score_permille: int) -> int {
+        if (score_permille >= min_score_permille) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Clamp top_k to max_top_k
+    pub fn clamp_top_k(requested_k: int, default_k: int, max_k: int) -> int {
+        if (requested_k <= 0) {
+            return default_k;
+        }
+        if (requested_k > max_k) {
+            return max_k;
+        }
+        return requested_k;
+    }
+
+    // --- 4. Context Packing & Freshness ---
+    // Check if adding chunk_tokens fits within remaining context budget
+    pub fn can_pack_chunk(used_tokens: int, chunk_tokens: int, max_context_tokens: int) -> int {
+        if (chunk_tokens < 0) {
+            return 0;
+        }
+        if (used_tokens + chunk_tokens <= max_context_tokens) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Index freshness check: 1 if index needs re-ingestion
+    pub fn needs_reindex(doc_updated_at: int, last_indexed_at: int) -> int {
+        if (doc_updated_at > last_indexed_at) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Citation coverage in permille (grounded_claims * 1000 / total_claims)
+    pub fn grounding_permille(grounded_claims: int, total_claims: int) -> int {
+        if (total_claims <= 0) {
+            return 1000;
+        }
+        let g: int = (grounded_claims * 1000) / total_claims;
+        if (g > 1000) {
+            return 1000;
+        }
+        return g;
+    }
+}
