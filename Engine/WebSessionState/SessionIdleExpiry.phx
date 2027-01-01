@@ -1,0 +1,8 @@
+module Engine.WebSessionState.SessionIdleExpiry {
+    // Validates sliding idle timeout and absolute max session lifetime
+    pub fn is_session_valid(now_sec: int, created_sec: int, last_active_sec: int, idle_ttl: int, abs_ttl: int) -> int {
+        if ((now_sec - last_active_sec) > idle_ttl) { return 0; }
+        if ((now_sec - created_sec) > abs_ttl) { return 0; }
+        return 1;
+    }
+}

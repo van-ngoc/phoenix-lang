@@ -1,0 +1,8 @@
+module Engine.WebSessionState.CSRFTokenMatch {
+    // Validates anti-CSRF token hash and token age within session window
+    pub fn is_csrf_valid(expected_hash: int, submitted_hash: int, token_age_sec: int, max_age_sec: int) -> int {
+        if (token_age_sec < 0 || token_age_sec > max_age_sec) { return 0; }
+        if (expected_hash != 0 && expected_hash == submitted_hash) { return 1; }
+        return 0;
+    }
+}

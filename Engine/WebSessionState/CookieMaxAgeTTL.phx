@@ -1,0 +1,9 @@
+module Engine.WebSessionState.CookieMaxAgeTTL {
+    // Remaining HTTP Cookie Max-Age lifetime in seconds
+    pub fn cookie_remaining_sec(now_sec: int, set_sec: int, max_age_sec: int) -> int {
+        if (max_age_sec <= 0) { return 0; }
+        let rem: int = (set_sec + max_age_sec) - now_sec;
+        if (rem < 0) { return 0; }
+        return rem;
+    }
+}

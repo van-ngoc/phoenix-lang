@@ -1,0 +1,8 @@
+module Engine.WebSessionState.JWTClockSkewCheck {
+    // Validates JWT nbf and exp claims with clock-skew tolerance in seconds
+    pub fn is_jwt_time_valid(now_sec: int, nbf_sec: int, exp_sec: int, skew_sec: int) -> int {
+        if ((now_sec + skew_sec) < nbf_sec) { return 0; }
+        if ((now_sec - skew_sec) >= exp_sec) { return 0; }
+        return 1;
+    }
+}
