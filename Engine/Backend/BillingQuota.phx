@@ -1,0 +1,33 @@
+module Engine.Backend.BillingQuota {
+    pub fn remaining_credits(balance: int, cost: int) -> int {
+        if (cost <= 0) {
+            return balance;
+        }
+        if (balance <= cost) {
+            return 0;
+        }
+        return balance - cost;
+    }
+
+    pub fn overage_units(used: int, included_limit: int) -> int {
+        if (used <= included_limit) {
+            return 0;
+        }
+        return used - included_limit;
+    }
+
+    pub fn overage_cost(used: int, included_limit: int, unit_price_cents: int) -> int {
+        if (used <= included_limit || unit_price_cents <= 0) {
+            return 0;
+        }
+        return (used - included_limit) * unit_price_cents;
+    }
+
+    // Billing cycle check: 1 if cycle expired
+    pub fn cycle_ended(cycle_end_ts: int, now: int) -> int {
+        if (now >= cycle_end_ts) {
+            return 1;
+        }
+        return 0;
+    }
+}
