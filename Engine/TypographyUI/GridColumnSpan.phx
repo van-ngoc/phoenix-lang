@@ -1,0 +1,10 @@
+module Engine.TypographyUI.GridColumnSpan {
+    // Compute pixel width of a multi-column span in a grid with gutters
+    pub fn span_width_px(container_px: int, cols: int, gutter_px: int, span: int) -> int {
+        if (container_px <= 0 || cols <= 0 || span <= 0 || span > cols) { return 0; }
+        let total_gutters: int = (cols - 1) * gutter_px;
+        if (total_gutters >= container_px) { return 0; }
+        let col_w: int = (container_px - total_gutters) / cols;
+        return (span * col_w) + ((span - 1) * gutter_px);
+    }
+}

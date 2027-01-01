@@ -1,0 +1,9 @@
+module Engine.TypographyUI.ClampFluidSize {
+    // Fluid CSS-like clamp(min_sz, linear_interp(vw_px), max_sz)
+    pub fn fluid_clamp_px(vw_px: int, min_vw: int, max_vw: int, min_sz: int, max_sz: int) -> int {
+        if (max_vw <= min_vw) { return min_sz; }
+        if (vw_px <= min_vw) { return min_sz; }
+        if (vw_px >= max_vw) { return max_sz; }
+        return min_sz + (((vw_px - min_vw) * (max_sz - min_sz)) / (max_vw - min_vw));
+    }
+}

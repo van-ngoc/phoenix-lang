@@ -1,0 +1,16 @@
+module Engine.TypographyUI.ContrastRatioWCAG {
+    // WCAG 2.1 contrast ratio in permille (21000 = 21.0:1) from relative luminances [0..1000]
+    pub fn contrast_ratio_pm(lum1_pm: int, lum2_pm: int) -> int {
+        let l1: int = lum1_pm;
+        let l2: int = lum2_pm;
+        if (l1 < 0) { l1 = 0; }
+        if (l2 < 0) { l2 = 0; }
+        let hi: int = l1;
+        let lo: int = l2;
+        if (l2 > l1) {
+            hi = l2;
+            lo = l1;
+        }
+        return ((hi + 50) * 1000) / (lo + 50);
+    }
+}

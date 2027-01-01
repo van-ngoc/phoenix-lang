@@ -1,0 +1,17 @@
+module Engine.TypographyUI.ModularTypeScale {
+    // Compute modular typographic font size in milli-pixels from base_mpx and ratio_pm
+    pub fn scale_size_mpx(base_mpx: int, ratio_pm: int, step: int) -> int {
+        if (base_mpx <= 0 || ratio_pm <= 0) { return 0; }
+        let sz: int = base_mpx;
+        let s: int = step;
+        while (s > 0) {
+            sz = (sz * ratio_pm) / 1000;
+            s = s - 1;
+        }
+        while (s < 0) {
+            sz = (sz * 1000) / ratio_pm;
+            s = s + 1;
+        }
+        return sz;
+    }
+}
