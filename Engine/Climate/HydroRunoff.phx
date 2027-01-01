@@ -1,0 +1,17 @@
+module Engine.Climate.HydroRunoff {
+    // Rational method peak runoff in L/s: Q = C * i(mm/h) * A(ha) * 2.778
+    pub fn rational_runoff_l_s(coeff_pm: int, rain_mm_h: int, area_ha: int) -> int {
+        if (coeff_pm <= 0 || rain_mm_h <= 0 || area_ha <= 0) {
+            return 0;
+        }
+        return (coeff_pm * rain_mm_h * area_ha * 2778) / 1000000;
+    }
+
+    // Flash flood threshold check
+    pub fn is_flash_flood_alert(runoff_l_s: int, channel_cap_l_s: int) -> int {
+        if (runoff_l_s > channel_cap_l_s) {
+            return 1;
+        }
+        return 0;
+    }
+}

@@ -1,0 +1,18 @@
+module Engine.Climate.BarometricAlt {
+    // Barometric altitude in meters (~8.4 m per hPa near sea level)
+    pub fn altitude_m(qnh_hpa: int, pressure_hpa: int) -> int {
+        return ((qnh_hpa - pressure_hpa) * 84) / 10;
+    }
+
+    // 3-hour barometric tendency: -1=falling, 0=steady, 1=rising
+    pub fn pressure_trend_code(p_now_pa: int, p_3h_ago_pa: int) -> int {
+        let delta: int = p_now_pa - p_3h_ago_pa;
+        if (delta <= -150) {
+            return -1;
+        }
+        if (delta >= 150) {
+            return 1;
+        }
+        return 0;
+    }
+}

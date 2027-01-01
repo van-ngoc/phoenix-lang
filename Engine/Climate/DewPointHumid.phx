@@ -1,0 +1,26 @@
+module Engine.Climate.DewPointHumid {
+    // Fast meteorological dew point approximation: Td = T - (100 - RH) / 5
+    pub fn dew_point_c(temp_c: int, rh_pct: int) -> int {
+        let rh: int = rh_pct;
+        if (rh < 0) {
+            rh = 0;
+        }
+        if (rh > 100) {
+            rh = 100;
+        }
+        return temp_c - ((100 - rh) / 5);
+    }
+
+    // Temperature-dewpoint spread in Celsius
+    pub fn dew_spread_c(temp_c: int, dew_c: int) -> int {
+        return temp_c - dew_c;
+    }
+
+    // Radiation fog risk when spread <= 2 C
+    pub fn is_fog_risk(temp_c: int, dew_c: int) -> int {
+        if (temp_c - dew_c <= 2) {
+            return 1;
+        }
+        return 0;
+    }
+}

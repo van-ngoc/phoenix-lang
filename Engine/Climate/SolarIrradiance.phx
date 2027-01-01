@@ -1,0 +1,17 @@
+module Engine.Climate.SolarIrradiance {
+    // Optical air mass in milli-AM (1000 = AM1.0 at zenith)
+    pub fn air_mass_milli(cos_zenith_pm: int) -> int {
+        if (cos_zenith_pm <= 0) {
+            return 38000;
+        }
+        return 1000000 / cos_zenith_pm;
+    }
+
+    // Clear-sky horizontal irradiance in W/m2
+    pub fn clear_sky_w_m2(solar_const_w_m2: int, cos_zenith_pm: int, transmittance_pm: int) -> int {
+        if (cos_zenith_pm <= 0 || transmittance_pm <= 0 || solar_const_w_m2 <= 0) {
+            return 0;
+        }
+        return (solar_const_w_m2 * cos_zenith_pm * transmittance_pm) / 1000000;
+    }
+}
