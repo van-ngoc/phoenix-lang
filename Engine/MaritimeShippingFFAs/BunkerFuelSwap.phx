@@ -1,0 +1,10 @@
+module Engine.MaritimeShippingFFAs.BunkerFuelSwap {
+    // Marine bunker fuel swap (VLSFO/MGO) cash settlement PnL in cents
+    pub fn bunker_swap_pnl_cents(metric_tons: int, floating_px_cents: int, fixed_px_cents: int, is_long: int) -> int {
+        if (metric_tons <= 0) { return 0; }
+        if (is_long != 0) {
+            return metric_tons * (floating_px_cents - fixed_px_cents);
+        }
+        return metric_tons * (fixed_px_cents - floating_px_cents);
+    }
+}

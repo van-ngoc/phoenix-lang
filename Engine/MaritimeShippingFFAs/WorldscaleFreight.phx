@@ -1,0 +1,7 @@
+module Engine.MaritimeShippingFFAs.WorldscaleFreight {
+    // Tanker voyage freight cost in cents from Worldscale Flat Rate and WS points (100 = WS100)
+    pub fn tanker_freight_cents(cargo_tons: int, flat_rate_cents_per_ton: int, ws_points: int) -> int {
+        if (cargo_tons <= 0 || flat_rate_cents_per_ton <= 0 || ws_points <= 0) { return 0; }
+        return (cargo_tons * flat_rate_cents_per_ton * ws_points) / 100;
+    }
+}

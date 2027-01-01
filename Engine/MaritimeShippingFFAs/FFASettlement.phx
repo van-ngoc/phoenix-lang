@@ -1,0 +1,10 @@
+module Engine.MaritimeShippingFFAs.FFASettlement {
+    // Forward Freight Agreement (FFA) cash settlement PnL in cents
+    pub fn ffa_pnl_cents(contract_days: int, settlement_rate_cents: int, contract_rate_cents: int, is_long: int) -> int {
+        if (contract_days <= 0) { return 0; }
+        if (is_long != 0) {
+            return contract_days * (settlement_rate_cents - contract_rate_cents);
+        }
+        return contract_days * (contract_rate_cents - settlement_rate_cents);
+    }
+}

@@ -1,0 +1,10 @@
+module Engine.MaritimeShippingFFAs.DemurrageLaytime {
+    // Maritime laytime settlement in cents (positive = demurrage, negative = 50% dispatch)
+    pub fn laytime_settlement_cents(actual_hours: int, allowed_hours: int, demurrage_per_day_cents: int) -> int {
+        let diff_h: int = actual_hours - allowed_hours;
+        if (diff_h >= 0) {
+            return (diff_h * demurrage_per_day_cents) / 24;
+        }
+        return (diff_h * demurrage_per_day_cents) / 48;
+    }
+}
