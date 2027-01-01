@@ -1,0 +1,73 @@
+// Module standard RiverWave (phxc/RiverWave.phx) : vagues de rivière et hydraulique fluviale (profil de courant, nombre de Froude, ressaut/rapides et écume ARGB).
+module RiverWave {
+    pub fn clamp_u8(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 255) { return 255; }
+        return v;
+    }
+
+    pub fn clamp_milli(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 1000) { return 1000; }
+        return v;
+    }
+
+    pub fn isqrt(n : int) -> int {
+        if (n <= 0) { return 0; }
+        let x = n;
+        let y = (x + 1) / 2;
+        while (y < x) {
+            x = y;
+            y = (x + (n / x)) / 2;
+        }
+        return x;
+    }
+
+    pub fn bank_flow_milli(dist_from_center : int, half_width : int, max_speed_milli : int) -> int {
+        if (half_width <= 0 || max_speed_milli <= 0) { return 0; }
+        let d = dist_from_center;
+        if (d < 0) { d = -d; }
+        if (d >= half_width) { return 0; }
+        let r_milli = (d * 1000) / half_width;
+        let profile = 1000 - ((r_milli * r_milli) / 1000);
+        return (max_speed_milli * profile) / 1000;
+    }
+
+    pub fn froude_milli(velocity_mm_s : int, depth_mm : int) -> int {
+        if (velocity_mm_s <= 0 || depth_mm <= 0) { return 0; }
+        let c_mm_s = RiverWave.isqrt(9810 * depth_mm);
+        if (c_mm_s <= 0) { return 0; }
+        return (velocity_mm_s * 1000) / c_mm_s;
+    }
+
+    pub fn rapid_turbulence_milli(froude_milli : int) -> int {
+        if (froude_milli <= 400) { return 0; }
+        if (froude_milli >= 1400) { return 1000; }
+        return RiverWave.clamp_milli(froude_milli - 400);
+    }
+
+    pub fn standing_rapid_height_milli(x_mm : int, obstacle_mm : int, amp_milli : int, wavelength_mm : int) -> int {
+        if (wavelength_mm <= 0 || x_mm < obstacle_mm) { return 0; }
+        let dist = x_mm - obstacle_mm;
+        let deg = ((dist * 360) / wavelength_mm) % 360;
+        let a = deg;
+        let sign = 1;
+        if (a >= 180) { a = a - 180; sign = -1; }
+        let p = a * (180 - a);
+        let sin_m = sign * ((4 * p * 1000) / (40500 - p));
+        let decay = 1000000 / (1000 + ((dist * 1000) / (wavelength_mm * 2)));
+        return (((sin_m * amp_milli) / 1000) * decay) / 1000;
+    }
+
+    pub fn river_foam_argb(river_argb : int, turbulence_milli : int) -> int {
+        let t = RiverWave.clamp_milli(turbulence_milli);
+        let a = (river_argb >> 24) & 255;
+        let r = (river_argb >> 16) & 255;
+        let g = (river_argb >> 8) & 255;
+        let b = river_argb & 255;
+        let nr = RiverWave.clamp_u8(r + (((235 - r) * t) / 1000));
+        let ng = RiverWave.clamp_u8(g + (((245 - g) * t) / 1000));
+        let nb = RiverWave.clamp_u8(b + (((250 - b) * t) / 1000));
+        return (a << 24) | (nr << 16) | (ng << 8) | nb;
+    }
+}

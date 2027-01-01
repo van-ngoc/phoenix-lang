@@ -1,0 +1,106 @@
+module PHXC.Render {
+
+    import PHXC.Memory;
+    import PHXC.Audit;
+    import PHXC.Neuro.Core;
+
+    // Représente un élément visuel immuable
+    struct GraphicNode {
+        id      : u32;
+        layer   : u8;
+        bounds  : Rect;      // x, y, width, height
+        content : *Buffer;   // Référence à une zone mémoire protégée
+        effect  : u16;       // ID d'effet (ex: flou, transition)
+    }
+
+    // Représente une surface de rendu isolée (Sandbox)
+    struct Surface {
+        id      : u32;
+        bounds  : Rect;
+        owner   : u32; // PID propriétaire
+        buffer  : *u8;
+        size    : u32;
+        version : u64; // Versionnement atomique pour le rendu
+    }
+
+    // Un nœud est une structure de données pure, sans logique d'exécution.
+    struct Node {
+        id    : u32;
+        x, y  : i32;
+        w, h  : i32;
+        color : u32;
+        z_idx : i32;
+    }
+
+    // Structure déclarative de l'interface
+    struct UI_State {
+        nodes: []UI_Node;
+        z_order: u32;
+    }
+
+    // Le Commit : Seul point d'entrée pour modifier l'affichage.
+    // Cette fonction est atomique : soit tout est rendu, soit rien n'est modifié.
+    pub fn commit_scene(nodes: []GraphicNode) -> Result<u32, i32> {
+        // 1. Inférence : Le Neuro.Core vérifie que les nodes ne cachent pas 
+        // de commandes d'injection ou d'accès mémoire illégaux.
+        if (!Neuro.Core.verify_render_safety(nodes)) {
+            return Err(ERR_RENDER_POLICY_VIOLATION);
+        }
+
+        // 2. Rendu : Le noyau transmet au pipeline GPU via un canal sécurisé.
+        return Syscalls.invoke(SYS_RENDER_COMMIT, nodes);
+    }
+
+    // Le moteur de rendu effectue une vérification de collision logicielle
+    // et de débordement mémoire avant de copier les pixels vers le GPU.
+    pub fn composite(s: Surface) -> Result<u32, i32> {
+        // Validation que la surface appartient bien à l'ID du processus appelant
+        if (!Memory.verify_ownership(s.buffer, Process.current_id())) {
+            return Err(ERR_ACCESS_VIOLATION);
+        }
+        
+        // Copie sécurisée par matériel (DMA avec vérification de limite)
+        return Syscalls.invoke(SYS_RENDER_GPU_DMA, s);
+    }
+
+    // Le moteur de rendu verrouille la mémoire via MPU avant toute opération
+    pub fn commit(s: &Surface) -> Result<u32, i32> {
+        // 1. Validation de propriété stricte
+        if (s.owner != Process.id()) {
+            Audit.log_violation(ERR_FORBIDDEN_ACCESS, s.owner);
+            return Err(ERR_ACCESS_VIOLATION);
+        }
+        
+        // 2. Vérification de l'intégrité de l'Arena mémoire
+        if (!Memory.validate_region(s.buffer, s.size)) {
+            return Err(ERR_MEMORY_CORRUPTION);
+        }
+        
+        // 3. Passage au GPU via le bus sécurisé
+        return Syscalls.invoke(SYS_RENDER_COMMIT, s);
+    }
+
+    // Le moteur ne prend que des états, pas des commandes impératives.
+    pub fn commit(state: UI_State) {
+        if (!validate_state(state)) {
+            panic("RENDER_INJECTION_DETECTED");
+        }
+        Syscalls.invoke(SYS_RENDER_DISPLAY, state);
+    }
+
+    // Le rendu est une projection d'un état vers une surface.
+    // L'application ne "dessine" pas, elle "publie" un état.
+    pub fn push_frame(nodes: []Node) -> Result<bool, i32> {
+        // 1. Validation de géométrie :
+        // Le noyau vérifie que aucun nœud n'est en dehors des limites autorisées
+        for n in nodes {
+            if (!validate_bounds(n)) {
+                return Err(ERR_RENDER_OOB); // Out Of Bounds
+            }
+        }
+
+        // 2. Commit atomique :
+        // Le noyau applique le changement au graphe de scène (Scene Graph)
+        return Syscalls.invoke(SYS_RENDER_COMMIT, nodes);
+    }
+}

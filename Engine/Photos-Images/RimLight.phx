@@ -1,0 +1,61 @@
+// Module standard RimLight (phxc/RimLight.phx) : éclairage de contour / rim light (Fresnel, seuil dur/doux, modulation directionnelle, contre-jour et addition ARGB).
+module RimLight {
+    pub fn clamp_milli(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 1000) { return 1000; }
+        return v;
+    }
+
+    pub fn clamp_u8(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 255) { return 255; }
+        return v;
+    }
+
+    pub fn rim_fresnel_milli(ndotv_milli : int, power_exp : int) -> int {
+        let base = 1000 - RimLight.clamp_milli(ndotv_milli);
+        if (power_exp <= 0) { return 1000; }
+        let res = 1000;
+        let i = 0;
+        while (i < power_exp && i < 32) {
+            res = (res * base) / 1000;
+            i = i + 1;
+        }
+        return res;
+    }
+
+    pub fn smooth_rim_milli(ndotv_milli : int, min_edge_milli : int, max_edge_milli : int) -> int {
+        let r = 1000 - RimLight.clamp_milli(ndotv_milli);
+        if (max_edge_milli <= min_edge_milli) {
+            if (r >= max_edge_milli) { return 1000; }
+            return 0;
+        }
+        if (r <= min_edge_milli) { return 0; }
+        if (r >= max_edge_milli) { return 1000; }
+        return ((r - min_edge_milli) * 1000) / (max_edge_milli - min_edge_milli);
+    }
+
+    pub fn hard_rim_milli(ndotv_milli : int, threshold_milli : int) -> int {
+        let r = 1000 - RimLight.clamp_milli(ndotv_milli);
+        if (r >= threshold_milli) { return 1000; }
+        return 0;
+    }
+
+    pub fn directional_rim_milli(rim_milli : int, ndotl_milli : int) -> int {
+        return (RimLight.clamp_milli(rim_milli) * RimLight.clamp_milli(ndotl_milli)) / 1000;
+    }
+
+    pub fn backlight_rim_milli(rim_milli : int, vdotl_signed_milli : int) -> int {
+        let back = -vdotl_signed_milli;
+        return (RimLight.clamp_milli(rim_milli) * RimLight.clamp_milli(back)) / 1000;
+    }
+
+    pub fn apply_rim_argb(base_argb : int, rim_color : int, rim_milli : int) -> int {
+        let r_int = RimLight.clamp_milli(rim_milli);
+        let a = (base_argb >> 24) & 255;
+        let nr = RimLight.clamp_u8(((base_argb >> 16) & 255) + ((((rim_color >> 16) & 255) * r_int) / 1000));
+        let ng = RimLight.clamp_u8(((base_argb >> 8) & 255) + ((((rim_color >> 8) & 255) * r_int) / 1000));
+        let nb = RimLight.clamp_u8((base_argb & 255) + (((rim_color & 255) * r_int) / 1000));
+        return (a << 24) | (nr << 16) | (ng << 8) | nb;
+    }
+}
