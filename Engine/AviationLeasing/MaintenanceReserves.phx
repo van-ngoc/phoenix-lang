@@ -1,0 +1,13 @@
+module Engine.AviationLeasing.MaintenanceReserves {
+    // Monthly aircraft Maintenance Reserve accrual in cents (Flight Hours + Engine Cycles)
+    pub fn monthly_reserve_cents(flight_hours: int, fh_rate_cents: int, engine_cycles: int, cycle_rate_cents: int) -> int {
+        let total: int = 0;
+        if (flight_hours > 0 && fh_rate_cents > 0) {
+            total = total + (flight_hours * fh_rate_cents);
+        }
+        if (engine_cycles > 0 && cycle_rate_cents > 0) {
+            total = total + (engine_cycles * cycle_rate_cents);
+        }
+        return total;
+    }
+}

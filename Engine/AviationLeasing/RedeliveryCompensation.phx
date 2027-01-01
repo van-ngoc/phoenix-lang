@@ -1,0 +1,6 @@
+module Engine.AviationLeasing.RedeliveryCompensation {
+    // Lease-end technical redelivery adjustment in cents (positive = lessee pays lessor for life deficit)
+    pub fn redelivery_adj_cents(remaining_hours: int, baseline_hours: int, rate_per_hour_cents: int) -> int {
+        return (baseline_hours - remaining_hours) * rate_per_hour_cents;
+    }
+}

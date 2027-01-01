@@ -1,0 +1,7 @@
+module Engine.AviationLeasing.LeaseRateFactor {
+    // Monthly aircraft operating lease rent in cents from Current Market Value and Lease Rate Factor (bps)
+    pub fn monthly_rent_cents(aircraft_cmv_cents: int, lrf_bps: int) -> int {
+        if (aircraft_cmv_cents <= 0 || lrf_bps <= 0) { return 0; }
+        return (aircraft_cmv_cents * lrf_bps) / 10000;
+    }
+}

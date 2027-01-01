@@ -1,0 +1,7 @@
+module Engine.AviationLeasing.EETCAircraftLTV {
+    // Enhanced Equipment Trust Certificate (EETC) cumulative tranche Loan-to-Value in bps
+    pub fn tranche_ltv_bps(cum_debt_cents: int, aircraft_value_cents: int) -> int {
+        if (cum_debt_cents <= 0 || aircraft_value_cents <= 0) { return 0; }
+        return (cum_debt_cents * 10000) / aircraft_value_cents;
+    }
+}
