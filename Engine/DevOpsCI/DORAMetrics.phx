@@ -1,0 +1,9 @@
+module Engine.DevOpsCI.DORAMetrics {
+    // DORA performance tier from Change Failure Rate (permille) and MTTR (minutes): 3=Elite, 2=High, 1=Med, 0=Low
+    pub fn dora_tier(cfr_pm: int, mttr_min: int) -> int {
+        if (cfr_pm <= 50 && mttr_min <= 60) { return 3; }
+        if (cfr_pm <= 150 && mttr_min <= 1440) { return 2; }
+        if (cfr_pm <= 300) { return 1; }
+        return 0;
+    }
+}

@@ -1,0 +1,9 @@
+module Engine.DevOpsCI.CanaryRollout {
+    // Canary deployment gate: 1=promote, -1=rollback
+    pub fn canary_action(err_rate_pm: int, max_err_pm: int, p99_ms: int, max_p99_ms: int) -> int {
+        if (err_rate_pm > max_err_pm || p99_ms > max_p99_ms) {
+            return -1;
+        }
+        return 1;
+    }
+}

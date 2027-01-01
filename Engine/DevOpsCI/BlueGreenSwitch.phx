@@ -1,0 +1,12 @@
+module Engine.DevOpsCI.BlueGreenSwitch {
+    // Blue/Green traffic cutover readiness check
+    pub fn is_green_ready(healthy_pods: int, total_pods: int, min_pct: int) -> int {
+        if (total_pods <= 0) {
+            return 0;
+        }
+        if ((healthy_pods * 100) >= (total_pods * min_pct)) {
+            return 1;
+        }
+        return 0;
+    }
+}

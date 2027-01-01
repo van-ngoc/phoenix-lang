@@ -1,0 +1,17 @@
+module Engine.DevOpsCI.BuildCacheKey {
+    // CI build cache hit rate in permille
+    pub fn cache_hit_rate_pm(hits: int, total: int) -> int {
+        if (total <= 0 || hits <= 0) {
+            return 0;
+        }
+        return (hits * 1000) / total;
+    }
+
+    // Total CI compute time saved in seconds
+    pub fn time_saved_sec(hits: int, avg_compile_sec: int) -> int {
+        if (hits <= 0 || avg_compile_sec <= 0) {
+            return 0;
+        }
+        return hits * avg_compile_sec;
+    }
+}
