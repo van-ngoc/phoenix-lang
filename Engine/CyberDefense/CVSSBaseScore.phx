@@ -1,0 +1,10 @@
+module Engine.CyberDefense.CVSSBaseScore {
+    // Simplified CVSS-style severity score [0..100] from impact [0..60] and exploitability [0..40]
+    pub fn severity_x10(impact_x10: int, exploit_x10: int) -> int {
+        if (impact_x10 <= 0) { return 0; }
+        let s: int = impact_x10 + exploit_x10;
+        if (s > 100) { return 100; }
+        if (s < 0) { return 0; }
+        return s;
+    }
+}

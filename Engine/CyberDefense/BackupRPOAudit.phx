@@ -1,0 +1,14 @@
+module Engine.CyberDefense.BackupRPOAudit {
+    // Check if last verified backup age satisfies RPO limit (1=compliant, 0=stale)
+    pub fn is_backup_fresh(age_min: int, rpo_limit_min: int) -> int {
+        if (age_min < 0 || rpo_limit_min <= 0) { return 0; }
+        if (age_min <= rpo_limit_min) { return 1; }
+        return 0;
+    }
+
+    // Backup restore drill success rate in basis points (bps)
+    pub fn restore_success_bps(passed_drills: int, total_drills: int) -> int {
+        if (passed_drills <= 0 || total_drills <= 0) { return 0; }
+        return (passed_drills * 10000) / total_drills;
+    }
+}

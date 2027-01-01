@@ -1,0 +1,13 @@
+module Engine.CyberDefense.PhishingClickRate {
+    // Phishing simulation click rate in basis points (bps)
+    pub fn click_rate_bps(clicked: int, sent: int) -> int {
+        if (clicked <= 0 || sent <= 0) { return 0; }
+        return (clicked * 10000) / sent;
+    }
+
+    // Phishing user report rate in basis points (bps)
+    pub fn report_rate_bps(reported: int, sent: int) -> int {
+        if (reported <= 0 || sent <= 0) { return 0; }
+        return (reported * 10000) / sent;
+    }
+}

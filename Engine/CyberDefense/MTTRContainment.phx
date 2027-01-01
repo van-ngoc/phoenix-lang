@@ -1,0 +1,13 @@
+module Engine.CyberDefense.MTTRContainment {
+    // SOC Mean Time to Detect (MTTD) in minutes
+    pub fn mttd_min(total_detect_min: int, alert_count: int) -> int {
+        if (total_detect_min <= 0 || alert_count <= 0) { return 0; }
+        return total_detect_min / alert_count;
+    }
+
+    // SOC Mean Time to Contain (MTTC) in minutes
+    pub fn mttc_min(total_contain_min: int, incident_count: int) -> int {
+        if (total_contain_min <= 0 || incident_count <= 0) { return 0; }
+        return total_contain_min / incident_count;
+    }
+}
