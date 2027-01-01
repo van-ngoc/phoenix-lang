@@ -1,0 +1,19 @@
+module Engine.RetailPricing.GrossMarginMarkup {
+    // Gross margin in basis points (bps) relative to selling price
+    pub fn margin_bps(cost: int, price: int) -> int {
+        if (price <= 0) { return 0; }
+        return ((price - cost) * 10000) / price;
+    }
+
+    // Markup in basis points (bps) relative to unit cost
+    pub fn markup_bps(cost: int, price: int) -> int {
+        if (cost <= 0) { return 0; }
+        return ((price - cost) * 10000) / cost;
+    }
+
+    // Target selling price for desired gross margin (bps)
+    pub fn price_from_margin(cost: int, target_margin_bps: int) -> int {
+        if (cost <= 0 || target_margin_bps >= 10000) { return 0; }
+        return (cost * 10000) / (10000 - target_margin_bps);
+    }
+}

@@ -1,0 +1,7 @@
+module Engine.RetailPricing.LoyaltyPointsTier {
+    // Loyalty points earned from spend (cents) and tier multiplier (permille, 1000=1x, 1500=1.5x)
+    pub fn earned_points(spend_cents: int, tier_mult_pm: int) -> int {
+        if (spend_cents <= 0 || tier_mult_pm <= 0) { return 0; }
+        return (spend_cents * tier_mult_pm) / 100000;
+    }
+}

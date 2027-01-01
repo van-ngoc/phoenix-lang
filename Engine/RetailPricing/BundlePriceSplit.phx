@@ -1,0 +1,7 @@
+module Engine.RetailPricing.BundlePriceSplit {
+    // Proportional revenue allocation for an item within a discounted bundle
+    pub fn allocated_share(item_list_price: int, total_list_price: int, bundle_price: int) -> int {
+        if (item_list_price <= 0 || total_list_price <= 0 || bundle_price <= 0) { return 0; }
+        return (item_list_price * bundle_price) / total_list_price;
+    }
+}

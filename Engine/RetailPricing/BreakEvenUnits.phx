@@ -1,0 +1,9 @@
+module Engine.RetailPricing.BreakEvenUnits {
+    // Minimum unit volume (ceiling) required to cover fixed costs
+    pub fn breakeven_qty(fixed_costs: int, unit_price: int, unit_var_cost: int) -> int {
+        if (fixed_costs <= 0) { return 0; }
+        let contrib: int = unit_price - unit_var_cost;
+        if (contrib <= 0) { return 0; }
+        return ((fixed_costs + contrib) - 1) / contrib;
+    }
+}
