@@ -1,0 +1,17 @@
+module Engine.ColorScience.SRGBLuminance {
+    // Rec.709 relative luminance in permille [0..1000]
+    pub fn rec709_luma_pm(r_pm: int, g_pm: int, b_pm: int) -> int {
+        return ((2126 * r_pm) + (7152 * g_pm) + (722 * b_pm)) / 10000;
+    }
+
+    // WCAG contrast ratio in milli-units (e.g. 4500 = 4.5:1)
+    pub fn wcag_contrast_milli(l1_pm: int, l2_pm: int) -> int {
+        let hi: int = l1_pm;
+        let lo: int = l2_pm;
+        if (lo > hi) {
+            hi = l2_pm;
+            lo = l1_pm;
+        }
+        return ((hi + 50) * 1000) / (lo + 50);
+    }
+}

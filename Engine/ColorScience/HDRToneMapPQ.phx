@@ -1,0 +1,17 @@
+module Engine.ColorScience.HDRToneMapPQ {
+    // Reinhard global tone mapping operator in permille: L / (1 + L)
+    pub fn reinhard_map_pm(lum_pm: int) -> int {
+        if (lum_pm <= 0) {
+            return 0;
+        }
+        return (lum_pm * 1000) / (1000 + lum_pm);
+    }
+
+    // Mastering display nit clipping check
+    pub fn is_clipped_nit(nits: int, max_master_nits: int) -> int {
+        if (nits > max_master_nits) {
+            return 1;
+        }
+        return 0;
+    }
+}

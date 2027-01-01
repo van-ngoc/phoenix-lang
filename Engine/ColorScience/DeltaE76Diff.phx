@@ -1,0 +1,14 @@
+module Engine.ColorScience.DeltaE76Diff {
+    // Squared CIE76 perceptual color distance: dE^2 = dL^2 + da^2 + db^2
+    pub fn delta_e_sq(dl: int, da: int, db: int) -> int {
+        return (dl * dl) + (da * da) + (db * db);
+    }
+
+    // Just Noticeable Difference (JND) color match check
+    pub fn is_imperceptible(de_sq: int, jnd_thresh: int) -> int {
+        if (de_sq <= (jnd_thresh * jnd_thresh)) {
+            return 1;
+        }
+        return 0;
+    }
+}
