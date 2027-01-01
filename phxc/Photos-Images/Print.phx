@@ -1,0 +1,62 @@
+// Module standard Print (phxc/Print.phx) : impression et prépresse (formats papier A4/A3/Letter/A5, DPI, fonds perdus, TAC CMJN et compensation d'engraissement).
+module Print {
+    pub fn paper_a4() -> int { return 1; }
+    pub fn paper_a3() -> int { return 2; }
+    pub fn paper_letter() -> int { return 3; }
+    pub fn paper_a5() -> int { return 4; }
+
+    pub fn clamp_milli(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 1000) { return 1000; }
+        return v;
+    }
+
+    pub fn paper_width_mm(paper_id : int) -> int {
+        if (paper_id == 2) { return 297; }
+        if (paper_id == 3) { return 216; }
+        if (paper_id == 4) { return 148; }
+        return 210;
+    }
+
+    pub fn paper_height_mm(paper_id : int) -> int {
+        if (paper_id == 2) { return 420; }
+        if (paper_id == 3) { return 279; }
+        if (paper_id == 4) { return 210; }
+        return 297;
+    }
+
+    pub fn print_size_px(size_mm : int, dpi : int) -> int {
+        if (size_mm <= 0 || dpi <= 0) { return 0; }
+        return (size_mm * dpi * 10 + 127) / 254;
+    }
+
+    pub fn bleed_box_mm(size_mm : int, bleed_mm : int) -> int {
+        if (size_mm <= 0) { return 0; }
+        let b = bleed_mm;
+        if (b < 0) { b = 0; }
+        return size_mm + (2 * b);
+    }
+
+    pub fn total_ink_coverage_pct(c_pct : int, m_pct : int, y_pct : int, k_pct : int) -> int {
+        return c_pct + m_pct + y_pct + k_pct;
+    }
+
+    pub fn is_tac_safe(c_pct : int, m_pct : int, y_pct : int, k_pct : int, max_tac_pct : int) -> int {
+        let tac = Print.total_ink_coverage_pct(c_pct, m_pct, y_pct, k_pct);
+        if (tac <= max_tac_pct) { return 1; }
+        return 0;
+    }
+
+    pub fn dot_gain_compensate_milli(ink_milli : int, gain_milli : int) -> int {
+        let ink = Print.clamp_milli(ink_milli);
+        let g = Print.clamp_milli(gain_milli);
+        let mid = (ink * (1000 - ink)) / 250;
+        let delta = (g * mid) / 1000;
+        return Print.clamp_milli(ink - delta);
+    }
+
+    pub fn effective_dpi(pixel_width : int, print_width_mm : int) -> int {
+        if (pixel_width <= 0 || print_width_mm <= 0) { return 0; }
+        return (pixel_width * 254) / (print_width_mm * 10);
+    }
+}

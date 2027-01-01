@@ -1,0 +1,77 @@
+// Module standard Portrait (phxc/Portrait.phx) : portrait (cadrage, ligne des yeux, détection teinte peau, lissage peau ARGB, bokeh CoC et réchauffement peau).
+module Portrait {
+    pub fn frame_headshot() -> int { return 1; }
+    pub fn frame_bust() -> int { return 2; }
+    pub fn frame_half_body() -> int { return 3; }
+    pub fn frame_full_body() -> int { return 4; }
+
+    pub fn clamp_u8(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 255) { return 255; }
+        return v;
+    }
+
+    pub fn clamp_milli(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 1000) { return 1000; }
+        return v;
+    }
+
+    pub fn eye_line_y(frame_height : int) -> int {
+        if (frame_height <= 0) { return 0; }
+        return (frame_height * 333) / 1000;
+    }
+
+    pub fn headroom_px(frame_height : int, framing : int) -> int {
+        if (frame_height <= 0) { return 0; }
+        let pct = 10;
+        if (framing == 1) { pct = 8; }
+        if (framing == 3) { pct = 12; }
+        if (framing == 4) { pct = 15; }
+        return (frame_height * pct) / 100;
+    }
+
+    pub fn is_skin_tone_rgb(r : int, g : int, b : int) -> int {
+        if (r <= 95 || g <= 40 || b <= 20) { return 0; }
+        if (r <= g || r <= b) { return 0; }
+        if ((r - g) <= 15) { return 0; }
+        let mn = g;
+        if (b < mn) { mn = b; }
+        if ((r - mn) <= 15) { return 0; }
+        return 1;
+    }
+
+    pub fn skin_smooth_blend_argb(orig_argb : int, blurred_argb : int, smooth_milli : int) -> int {
+        let a = (orig_argb >> 24) & 255;
+        let r = (orig_argb >> 16) & 255;
+        let g = (orig_argb >> 8) & 255;
+        let b = orig_argb & 255;
+        if (Portrait.is_skin_tone_rgb(r, g, b) == 0) { return orig_argb; }
+        let t = Portrait.clamp_milli(smooth_milli);
+        let br = (blurred_argb >> 16) & 255;
+        let bg = (blurred_argb >> 8) & 255;
+        let bb = blurred_argb & 255;
+        let nr = Portrait.clamp_u8(r + (((br - r) * t) / 1000));
+        let ng = Portrait.clamp_u8(g + (((bg - g) * t) / 1000));
+        let nb = Portrait.clamp_u8(b + (((bb - b) * t) / 1000));
+        return (a << 24) | (nr << 16) | (ng << 8) | nb;
+    }
+
+    pub fn bokeh_coc_milli(focal_mm : int, aperture_tenths : int, subject_dist_cm : int) -> int {
+        if (focal_mm <= 0 || aperture_tenths <= 0 || subject_dist_cm <= 0) { return 0; }
+        return (focal_mm * focal_mm * 10) / (aperture_tenths * subject_dist_cm);
+    }
+
+    pub fn portrait_warm_skin_argb(argb : int, warmth_milli : int) -> int {
+        let a = (argb >> 24) & 255;
+        let r = (argb >> 16) & 255;
+        let g = (argb >> 8) & 255;
+        let b = argb & 255;
+        if (Portrait.is_skin_tone_rgb(r, g, b) == 0) { return argb; }
+        let w = Portrait.clamp_milli(warmth_milli);
+        let delta = (w * 20) / 1000;
+        let nr = Portrait.clamp_u8(r + delta);
+        let nb = Portrait.clamp_u8(b - delta);
+        return (a << 24) | (nr << 16) | (g << 8) | nb;
+    }
+}
