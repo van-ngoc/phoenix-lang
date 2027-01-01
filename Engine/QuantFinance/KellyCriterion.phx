@@ -1,0 +1,18 @@
+module Engine.QuantFinance.KellyCriterion {
+    // Full Kelly optimal bet fraction in permille [0..1000]
+    pub fn full_kelly_pm(win_prob_pm: int, odds_b_pm: int) -> int {
+        if (odds_b_pm <= 0) {
+            return 0;
+        }
+        let loss_prob_pm: int = 1000 - win_prob_pm;
+        let k: int = ((win_prob_pm * odds_b_pm) - (loss_prob_pm * 1000)) / odds_b_pm;
+        if (k < 0) { return 0; }
+        if (k > 1000) { return 1000; }
+        return k;
+    }
+
+    // Half-Kelly conservative fraction in permille
+    pub fn half_kelly_pm(full_k_pm: int) -> int {
+        return full_k_pm / 2;
+    }
+}

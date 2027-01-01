@@ -1,0 +1,17 @@
+module Engine.QuantFinance.VaRParametric {
+    // 95% Parametric Value-at-Risk (z = 1.645)
+    pub fn var95_amount(portfolio_val: int, daily_vol_bps: int) -> int {
+        if (portfolio_val <= 0 || daily_vol_bps <= 0) {
+            return 0;
+        }
+        return (portfolio_val * daily_vol_bps * 1645) / 10000000;
+    }
+
+    // 99% Parametric Value-at-Risk (z = 2.326)
+    pub fn var99_amount(portfolio_val: int, daily_vol_bps: int) -> int {
+        if (portfolio_val <= 0 || daily_vol_bps <= 0) {
+            return 0;
+        }
+        return (portfolio_val * daily_vol_bps * 2326) / 10000000;
+    }
+}

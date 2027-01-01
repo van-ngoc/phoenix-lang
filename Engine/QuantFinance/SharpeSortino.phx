@@ -1,0 +1,9 @@
+module Engine.QuantFinance.SharpeSortino {
+    // Sharpe ratio in milli-units (e.g. 1500 = 1.50) from bps returns and volatility
+    pub fn sharpe_milli(port_ret_bps: int, rf_bps: int, vol_bps: int) -> int {
+        if (vol_bps <= 0) {
+            return 0;
+        }
+        return ((port_ret_bps - rf_bps) * 1000) / vol_bps;
+    }
+}

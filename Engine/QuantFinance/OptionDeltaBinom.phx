@@ -1,0 +1,9 @@
+module Engine.QuantFinance.OptionDeltaBinom {
+    // 1-step binomial tree option hedge delta in permille
+    pub fn binomial_delta_pm(cu: int, cd: int, su: int, sd: int) -> int {
+        if (su <= sd) {
+            return 0;
+        }
+        return ((cu - cd) * 1000) / (su - sd);
+    }
+}
