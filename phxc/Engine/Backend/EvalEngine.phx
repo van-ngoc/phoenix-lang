@@ -1,0 +1,27 @@
+module Engine.Backend.EvalEngine {
+    pub fn precision_permille(tp: int, fp: int) -> int {
+        let denom: int = tp + fp;
+        if (denom <= 0) { return 0; }
+        return (tp * 1000) / denom;
+    }
+
+    pub fn recall_permille(tp: int, fn_count: int) -> int {
+        let denom: int = tp + fn_count;
+        if (denom <= 0) { return 0; }
+        return (tp * 1000) / denom;
+    }
+
+    pub fn f1_permille(prec_permille: int, rec_permille: int) -> int {
+        let denom: int = prec_permille + rec_permille;
+        if (denom <= 0) { return 0; }
+        return (2 * prec_permille * rec_permille) / denom;
+    }
+
+    // Regression gate: 1 if candidate_score >= baseline_score - max_drop_permille
+    pub fn passes_regression_gate(baseline_permille: int, candidate_permille: int, max_drop_permille: int) -> int {
+        if (candidate_permille >= baseline_permille - max_drop_permille) {
+            return 1;
+        }
+        return 0;
+    }
+}

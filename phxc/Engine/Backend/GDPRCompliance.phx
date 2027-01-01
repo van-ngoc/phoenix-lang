@@ -1,0 +1,26 @@
+module Engine.Backend.GDPRCompliance {
+    pub fn is_consent_valid(consent_mask: int, required_purpose_bit: int, withdrawn: int) -> int {
+        if (withdrawn != 0) {
+            return 0;
+        }
+        if ((consent_mask & required_purpose_bit) == required_purpose_bit && required_purpose_bit > 0) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn is_retention_expired(collected_at: int, max_retention_sec: int, now: int) -> int {
+        if (now >= collected_at + max_retention_sec) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Right to be forgotten SLA (e.g. 30 days = 2592000 sec)
+    pub fn is_erasure_sla_met(requested_at: int, completed_at: int, max_sla_sec: int) -> int {
+        if (completed_at >= requested_at && completed_at - requested_at <= max_sla_sec) {
+            return 1;
+        }
+        return 0;
+    }
+}
