@@ -1,0 +1,7 @@
+module Engine.InflationLinkedTIPS.DeflationFloorValue {
+    // TIPS maturity redemption in cents with par deflation floor: max(Par, Adjusted Principal)
+    pub fn maturity_redemption_cents(par_cents: int, adj_principal_cents: int) -> int {
+        if (adj_principal_cents < par_cents) { return par_cents; }
+        return adj_principal_cents;
+    }
+}

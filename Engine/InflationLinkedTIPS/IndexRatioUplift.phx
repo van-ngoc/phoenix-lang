@@ -1,0 +1,7 @@
+module Engine.InflationLinkedTIPS.IndexRatioUplift {
+    // Inflation-indexed bond adjusted principal in cents: Par * (CPI_settle / CPI_issue)
+    pub fn adjusted_principal_cents(par_cents: int, cpi_settle_pm: int, cpi_issue_pm: int) -> int {
+        if (par_cents <= 0 || cpi_settle_pm <= 0 || cpi_issue_pm <= 0) { return 0; }
+        return (par_cents * cpi_settle_pm) / cpi_issue_pm;
+    }
+}

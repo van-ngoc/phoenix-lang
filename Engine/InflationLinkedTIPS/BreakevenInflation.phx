@@ -1,0 +1,6 @@
+module Engine.InflationLinkedTIPS.BreakevenInflation {
+    // Market-implied Breakeven Inflation rate in bps: Nominal Treasury Yield - TIPS Real Yield
+    pub fn breakeven_bps(nominal_yield_bps: int, real_yield_bps: int) -> int {
+        return nominal_yield_bps - real_yield_bps;
+    }
+}

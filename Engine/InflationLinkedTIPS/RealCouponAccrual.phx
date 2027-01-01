@@ -1,0 +1,7 @@
+module Engine.InflationLinkedTIPS.RealCouponAccrual {
+    // Semi-annual TIPS coupon payment in cents computed on inflation-adjusted principal
+    pub fn semi_annual_coupon_cents(adj_principal_cents: int, real_coupon_bps: int) -> int {
+        if (adj_principal_cents <= 0 || real_coupon_bps <= 0) { return 0; }
+        return (adj_principal_cents * real_coupon_bps) / 20000;
+    }
+}
