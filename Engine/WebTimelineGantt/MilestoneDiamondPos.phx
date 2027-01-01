@@ -1,0 +1,9 @@
+module Engine.WebTimelineGantt.MilestoneDiamondPos {
+    pub fn milestone_center_x(day_idx: int, px_per_day: int) -> int {
+        return day_idx * px_per_day;
+    }
+
+    pub fn total_slack_days(late_start: int, early_start: int) -> int {
+        return late_start - early_start;
+    }
+}

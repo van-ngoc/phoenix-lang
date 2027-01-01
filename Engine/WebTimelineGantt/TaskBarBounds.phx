@@ -1,0 +1,13 @@
+module Engine.WebTimelineGantt.TaskBarBounds {
+    pub fn bar_x_px(start_day: int, px_per_day: int) -> int {
+        return start_day * px_per_day;
+    }
+
+    pub fn bar_width_px(duration_days: int, px_per_day: int, min_w: int) -> int {
+        let w: int = duration_days * px_per_day;
+        if (w < min_w) {
+            return min_w;
+        }
+        return w;
+    }
+}

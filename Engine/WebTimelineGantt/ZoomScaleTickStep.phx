@@ -1,0 +1,11 @@
+module Engine.WebTimelineGantt.ZoomScaleTickStep {
+    pub fn tick_step_days(px_per_day: int) -> int {
+        if (px_per_day >= 24) {
+            return 1;
+        }
+        if (px_per_day >= 6) {
+            return 7;
+        }
+        return 30;
+    }
+}

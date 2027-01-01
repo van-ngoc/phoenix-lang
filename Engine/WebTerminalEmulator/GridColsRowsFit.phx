@@ -1,0 +1,12 @@
+module Engine.WebTerminalEmulator.GridColsRowsFit {
+    pub fn fit_cells(container_dim: int, pad_px: int, cell_dim: int) -> int {
+        if (cell_dim <= 0) {
+            return 1;
+        }
+        let avail: int = container_dim - (pad_px * 2);
+        if (avail < cell_dim) {
+            return 1;
+        }
+        return avail / cell_dim;
+    }
+}

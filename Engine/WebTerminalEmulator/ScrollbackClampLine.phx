@@ -1,0 +1,15 @@
+module Engine.WebTerminalEmulator.ScrollbackClampLine {
+    pub fn clamp_scroll_line(line_idx: int, total_lines: int, visible_rows: int) -> int {
+        let max_scroll: int = total_lines - visible_rows;
+        if (max_scroll < 0) {
+            max_scroll = 0;
+        }
+        if (line_idx < 0) {
+            return 0;
+        }
+        if (line_idx > max_scroll) {
+            return max_scroll;
+        }
+        return line_idx;
+    }
+}

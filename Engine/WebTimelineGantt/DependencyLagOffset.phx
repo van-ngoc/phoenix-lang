@@ -1,0 +1,9 @@
+module Engine.WebTimelineGantt.DependencyLagOffset {
+    pub fn earliest_start_day(pred_end_day: int, lag_days: int) -> int {
+        let res: int = pred_end_day + lag_days;
+        if (res < 0) {
+            return 0;
+        }
+        return res;
+    }
+}
