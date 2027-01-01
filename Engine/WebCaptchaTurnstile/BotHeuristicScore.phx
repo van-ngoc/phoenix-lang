@@ -1,0 +1,11 @@
+module Engine.WebCaptchaTurnstile.BotHeuristicScore {
+    pub fn trust_score_pct(pointer_moves: int, key_variance: int, headless_flag: int) -> int {
+        if (headless_flag != 0) {
+            return 0;
+        }
+        let score: int = (pointer_moves * 2) + key_variance;
+        if (score < 0) { return 0; }
+        if (score > 100) { return 100; }
+        return score;
+    }
+}

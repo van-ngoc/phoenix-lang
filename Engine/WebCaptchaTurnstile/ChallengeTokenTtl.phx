@@ -1,0 +1,11 @@
+module Engine.WebCaptchaTurnstile.ChallengeTokenTtl {
+    pub fn is_token_valid(issued_s: int, now_s: int, ttl_s: int) -> int {
+        if (now_s < issued_s) {
+            return 0;
+        }
+        if ((now_s - issued_s) <= ttl_s) {
+            return 1;
+        }
+        return 0;
+    }
+}

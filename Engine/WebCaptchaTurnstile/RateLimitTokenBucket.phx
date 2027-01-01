@@ -1,0 +1,13 @@
+module Engine.WebCaptchaTurnstile.RateLimitTokenBucket {
+    pub fn remaining_tokens(prev_tokens: int, elapsed_s: int, refill_per_s: int, cap: int, cost: int) -> int {
+        let refilled: int = prev_tokens + (elapsed_s * refill_per_s);
+        if (refilled > cap) {
+            refilled = cap;
+        }
+        let after: int = refilled - cost;
+        if (after < 0) {
+            return -1;
+        }
+        return after;
+    }
+}
