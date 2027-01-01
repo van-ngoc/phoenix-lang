@@ -1,0 +1,14 @@
+module Engine.FixedIncome.ZeroCouponYield {
+    // Zero-coupon bond present value in cents discounted at annual yield (bps) over N years
+    pub fn zcb_price_cents(face_cents: int, yield_bps: int, years: int) -> int {
+        if (face_cents <= 0) { return 0; }
+        if (years <= 0 || yield_bps <= 0) { return face_cents; }
+        let v: int = face_cents;
+        let y: int = 0;
+        while (y < years) {
+            v = (v * 10000) / (10000 + yield_bps);
+            y = y + 1;
+        }
+        return v;
+    }
+}

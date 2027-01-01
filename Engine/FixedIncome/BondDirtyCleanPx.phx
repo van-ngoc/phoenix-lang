@@ -1,0 +1,13 @@
+module Engine.FixedIncome.BondDirtyCleanPx {
+    // Bond accrued interest in cents for current coupon period
+    pub fn accrued_interest_cents(face_cents: int, coupon_bps: int, days_accrued: int, period_days: int, freq: int) -> int {
+        if (face_cents <= 0 || coupon_bps <= 0 || days_accrued <= 0 || period_days <= 0 || freq <= 0) { return 0; }
+        let period_cpn: int = (face_cents * coupon_bps) / (10000 * freq);
+        return (period_cpn * days_accrued) / period_days;
+    }
+
+    // Dirty (full) bond price = Clean price + Accrued interest
+    pub fn dirty_price_cents(clean_cents: int, accrued_cents: int) -> int {
+        return clean_cents + accrued_cents;
+    }
+}

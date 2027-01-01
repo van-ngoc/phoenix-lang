@@ -1,0 +1,8 @@
+module Engine.FixedIncome.DurationConvexity {
+    // Bond relative price change in bps from Modified Duration (pm), Convexity (pm), and yield shock (bps)
+    pub fn price_change_bps(mod_dur_pm: int, conv_pm: int, dy_bps: int) -> int {
+        let dur_term: int = -(mod_dur_pm * dy_bps) / 1000;
+        let conv_term: int = (conv_pm * dy_bps * dy_bps) / 20000000;
+        return dur_term + conv_term;
+    }
+}

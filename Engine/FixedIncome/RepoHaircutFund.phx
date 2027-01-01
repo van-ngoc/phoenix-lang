@@ -1,0 +1,14 @@
+module Engine.FixedIncome.RepoHaircutFund {
+    // Cash lent in a Repo transaction after collateral haircut (bps)
+    pub fn repo_cash_lent(collateral_val: int, haircut_bps: int) -> int {
+        if (collateral_val <= 0 || haircut_bps >= 10000) { return 0; }
+        return (collateral_val * (10000 - haircut_bps)) / 10000;
+    }
+
+    // Repo repurchase amount including ACT/360 financing interest
+    pub fn repo_repurchase_amt(cash_lent: int, repo_bps: int, days: int) -> int {
+        if (cash_lent <= 0) { return 0; }
+        if (repo_bps <= 0 || days <= 0) { return cash_lent; }
+        return cash_lent + ((cash_lent * repo_bps * days) / 3600000);
+    }
+}
