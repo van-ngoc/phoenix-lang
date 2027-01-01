@@ -1,0 +1,7 @@
+module Engine.ProjectFinance.PLCRProjectLife {
+    // Project Life Coverage Ratio (PLCR) in permille including concession tail cash flows
+    pub fn plcr_pm(npv_cfads_project_life_cents: int, debt_balance_cents: int) -> int {
+        if (npv_cfads_project_life_cents <= 0 || debt_balance_cents <= 0) { return 0; }
+        return (npv_cfads_project_life_cents * 1000) / debt_balance_cents;
+    }
+}

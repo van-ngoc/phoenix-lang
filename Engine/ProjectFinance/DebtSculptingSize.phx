@@ -1,0 +1,7 @@
+module Engine.ProjectFinance.DebtSculptingSize {
+    // Sculpted periodic debt service in cents given CFADS and target DSCR in permille (1300 = 1.30x)
+    pub fn sculpted_debt_service_cents(cfads_period_cents: int, target_dscr_pm: int) -> int {
+        if (cfads_period_cents <= 0 || target_dscr_pm <= 0) { return 0; }
+        return (cfads_period_cents * 1000) / target_dscr_pm;
+    }
+}

@@ -1,0 +1,6 @@
+module Engine.ProjectFinance.CFADSCashFlow {
+    // Cash Flow Available for Debt Service (CFADS) in cents for infrastructure/PPP projects
+    pub fn cfads_cents(ebitda_cents: int, cash_taxes_cents: int, maint_capex_cents: int, wc_increase_cents: int) -> int {
+        return ebitda_cents - cash_taxes_cents - maint_capex_cents - wc_increase_cents;
+    }
+}

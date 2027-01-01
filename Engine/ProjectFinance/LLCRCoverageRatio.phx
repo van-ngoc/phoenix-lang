@@ -1,0 +1,7 @@
+module Engine.ProjectFinance.LLCRCoverageRatio {
+    // Loan Life Coverage Ratio (LLCR) in permille (1400 = 1.40x)
+    pub fn llcr_pm(npv_cfads_loan_life_cents: int, debt_balance_cents: int) -> int {
+        if (npv_cfads_loan_life_cents <= 0 || debt_balance_cents <= 0) { return 0; }
+        return (npv_cfads_loan_life_cents * 1000) / debt_balance_cents;
+    }
+}
