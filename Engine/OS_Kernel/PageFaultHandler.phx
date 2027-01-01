@@ -1,0 +1,9 @@
+module Engine.OS_Kernel.PageFaultHandler {
+    // Fault type: 0=SEGFAULT, 1=COW_COPY, 2=DEMAND_ALLOC
+    pub fn classify_fault(present: int, is_write: int, is_cow: int, addr_mapped: int) -> int {
+        if (addr_mapped == 0) { return 0; }
+        if (present != 0 && is_write != 0 && is_cow != 0) { return 1; }
+        if (present == 0) { return 2; }
+        return 0;
+    }
+}

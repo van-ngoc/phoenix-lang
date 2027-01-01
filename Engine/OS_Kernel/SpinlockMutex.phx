@@ -1,0 +1,9 @@
+module Engine.OS_Kernel.SpinlockMutex {
+    // Exponential spin backoff capped at max_spins
+    pub fn next_spin_count(curr_spins: int, max_spins: int) -> int {
+        let s: int = curr_spins * 2;
+        if (s < 1) { return 1; }
+        if (s > max_spins) { return max_spins; }
+        return s;
+    }
+}

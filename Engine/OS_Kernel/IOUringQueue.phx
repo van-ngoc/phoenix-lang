@@ -1,0 +1,9 @@
+module Engine.OS_Kernel.IOUringQueue {
+    // Submission/Completion ring available entries
+    pub fn ring_free(head: int, tail: int, ring_size: int) -> int {
+        if (ring_size <= 0) { return 0; }
+        let used: int = tail - head;
+        if (used < 0) { used = used + ring_size; }
+        return ring_size - used;
+    }
+}

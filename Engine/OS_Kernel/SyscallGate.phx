@@ -1,0 +1,8 @@
+module Engine.OS_Kernel.SyscallGate {
+    // Validate syscall number and user-space pointer range [min_user, task_size)
+    pub fn is_valid_syscall(nr: int, max_nr: int, user_ptr: int, task_size: int) -> int {
+        if (nr < 0 || nr > max_nr) { return 0; }
+        if (user_ptr <= 0 || user_ptr >= task_size) { return 0; }
+        return 1;
+    }
+}

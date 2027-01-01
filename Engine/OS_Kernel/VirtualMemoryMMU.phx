@@ -1,0 +1,18 @@
+module Engine.OS_Kernel.VirtualMemoryMMU {
+    // 4KB page number and page offset
+    pub fn page_number(vaddr: int) -> int {
+        return vaddr / 4096;
+    }
+
+    pub fn page_offset(vaddr: int) -> int {
+        return vaddr % 4096;
+    }
+
+    // PTE permissions: bit 0=PRESENT, 1=WRITE, 2=USER
+    pub fn is_access_allowed(pte_flags: int, is_write: int, is_user: int) -> int {
+        if ((pte_flags & 1) == 0) { return 0; }
+        if (is_write != 0 && (pte_flags & 2) == 0) { return 0; }
+        if (is_user != 0 && (pte_flags & 4) == 0) { return 0; }
+        return 1;
+    }
+}

@@ -1,0 +1,11 @@
+module Engine.OS_Kernel.SlabAllocator {
+    pub fn objects_per_slab(slab_bytes: int, obj_bytes: int) -> int {
+        if (obj_bytes <= 0 || slab_bytes < obj_bytes) { return 0; }
+        return slab_bytes / obj_bytes;
+    }
+
+    pub fn internal_waste_bytes(slab_bytes: int, obj_bytes: int) -> int {
+        if (obj_bytes <= 0 || slab_bytes < obj_bytes) { return slab_bytes; }
+        return slab_bytes % obj_bytes;
+    }
+}

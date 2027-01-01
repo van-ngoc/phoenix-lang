@@ -1,0 +1,12 @@
+module Engine.OS_Kernel.CFSScheduler {
+    // Virtual runtime increment: delta_exec_ns * 1024 / weight
+    pub fn vruntime_delta(delta_exec_ns: int, weight: int) -> int {
+        if (weight <= 0) { return delta_exec_ns; }
+        return (delta_exec_ns * 1024) / weight;
+    }
+
+    pub fn pick_next_vruntime(vr0: int, vr1: int) -> int {
+        if (vr0 <= vr1) { return 0; }
+        return 1;
+    }
+}

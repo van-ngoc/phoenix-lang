@@ -1,0 +1,8 @@
+module Engine.OS_Kernel.InterruptAPIC {
+    // Deliver IRQ iff irq_priority > current_tpr && interrupts_enabled != 0
+    pub fn should_deliver_irq(irq_prio: int, current_tpr: int, interrupts_enabled: int) -> int {
+        if (interrupts_enabled == 0) { return 0; }
+        if (irq_prio > current_tpr) { return 1; }
+        return 0;
+    }
+}

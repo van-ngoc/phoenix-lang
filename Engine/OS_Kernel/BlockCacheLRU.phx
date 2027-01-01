@@ -1,0 +1,8 @@
+module Engine.OS_Kernel.BlockCacheLRU {
+    // Trigger background pdflush writeback if dirty_pages * 1000 / total_pages >= dirty_bg_pm
+    pub fn needs_writeback(dirty_pages: int, total_pages: int, dirty_bg_pm: int) -> int {
+        if (total_pages <= 0) { return 0; }
+        if ((dirty_pages * 1000) / total_pages >= dirty_bg_pm) { return 1; }
+        return 0;
+    }
+}

@@ -1,0 +1,8 @@
+module Engine.OS_Kernel.EpollEventLoop {
+    // Clamp ready events returned by epoll_wait to max_events
+    pub fn clamp_events(ready_count: int, max_events: int) -> int {
+        if (ready_count <= 0) { return 0; }
+        if (ready_count > max_events) { return max_events; }
+        return ready_count;
+    }
+}

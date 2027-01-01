@@ -1,0 +1,7 @@
+module Engine.OS_Kernel.ProcessSignals {
+    // Signal numbers: 9=SIGKILL, 19=SIGSTOP (uncatchable)
+    pub fn is_catchable(sig: int) -> int {
+        if (sig == 9 || sig == 19) { return 0; }
+        return 1;
+    }
+}
