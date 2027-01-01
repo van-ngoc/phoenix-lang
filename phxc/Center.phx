@@ -1,0 +1,37 @@
+// Module standard Center (phxc/Center.phx) : centrage d'éléments, barycentres, symétrie axiale et distance au centre.
+module Center {
+    pub fn rect_center_x(x : int, w : int) -> int { return x + (w / 2); }
+    pub fn rect_center_y(y : int, h : int) -> int { return y + (h / 2); }
+
+    pub fn center_in_span(container_start : int, container_size : int, item_size : int) -> int {
+        return container_start + ((container_size - item_size) / 2);
+    }
+
+    pub fn center_x_in_rect(cx : int, cw : int, iw : int) -> int {
+        return Center.center_in_span(cx, cw, iw);
+    }
+
+    pub fn center_y_in_rect(cy : int, ch : int, ih : int) -> int {
+        return Center.center_in_span(cy, ch, ih);
+    }
+
+    pub fn centroid2(a : int, b : int) -> int { return (a + b) / 2; }
+    pub fn centroid3(a : int, b : int, c : int) -> int { return (a + b + c) / 3; }
+    pub fn centroid4(a : int, b : int, c : int, d : int) -> int { return (a + b + c + d) / 4; }
+
+    pub fn weighted_center(a : int, wa : int, b : int, wb : int) -> int {
+        let denom = wa + wb;
+        if (denom == 0) { return 0; }
+        return (a * wa + b * wb) / denom;
+    }
+
+    pub fn mirror_around(v : int, center : int) -> int {
+        return 2 * center - v;
+    }
+
+    pub fn dist_from_center_sq(px : int, py : int, cx : int, cy : int) -> int {
+        let dx = px - cx;
+        let dy = py - cy;
+        return dx * dx + dy * dy;
+    }
+}
