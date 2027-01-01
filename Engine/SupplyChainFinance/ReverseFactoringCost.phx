@@ -1,0 +1,11 @@
+module Engine.SupplyChainFinance.ReverseFactoringCost {
+    // Reverse Factoring (buyer-led SCF) net cash proceeds paid to supplier in cents (ACT/360)
+    pub fn supplier_net_proceeds_cents(invoice_cents: int, spread_bps: int, sofr_bps: int, tenor_days: int) -> int {
+        if (invoice_cents <= 0) { return 0; }
+        if (tenor_days <= 0) { return invoice_cents; }
+        let cost: int = (invoice_cents * (sofr_bps + spread_bps) * tenor_days) / 3600000;
+        let net: int = invoice_cents - cost;
+        if (net < 0) { return 0; }
+        return net;
+    }
+}

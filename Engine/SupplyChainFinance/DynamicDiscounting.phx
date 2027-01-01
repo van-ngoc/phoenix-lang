@@ -1,0 +1,7 @@
+module Engine.SupplyChainFinance.DynamicDiscounting {
+    // Buyer dynamic early-payment discount earned in cents (ACT/365)
+    pub fn early_pay_discount_cents(invoice_cents: int, annual_apr_bps: int, days_early: int) -> int {
+        if (invoice_cents <= 0 || annual_apr_bps <= 0 || days_early <= 0) { return 0; }
+        return (invoice_cents * annual_apr_bps * days_early) / 3650000;
+    }
+}

@@ -1,0 +1,7 @@
+module Engine.SupplyChainFinance.InventoryFinancingLTV {
+    // Asset-based lending (ABL) inventory borrowing base in cents: Inventory * NOLV * Advance Rate
+    pub fn borrowing_base_cents(inventory_val_cents: int, nolv_bps: int, advance_bps: int) -> int {
+        if (inventory_val_cents <= 0 || nolv_bps <= 0 || advance_bps <= 0) { return 0; }
+        return (((inventory_val_cents * nolv_bps) / 10000) * advance_bps) / 10000;
+    }
+}
