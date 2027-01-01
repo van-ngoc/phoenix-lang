@@ -1,0 +1,13 @@
+module Engine.TextileApparel.YarnCountDenier {
+    // Convert yarn linear density from Denier (g/9000m) to decitex (g/10000m)
+    pub fn denier_to_dtex(denier: int) -> int {
+        if (denier <= 0) { return 0; }
+        return (denier * 10) / 9;
+    }
+
+    // Convert yarn Tex (g/1000m) to Metric Number Nm (m/g)
+    pub fn tex_to_nm(tex: int) -> int {
+        if (tex <= 0) { return 0; }
+        return 1000 / tex;
+    }
+}

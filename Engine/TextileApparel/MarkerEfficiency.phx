@@ -1,0 +1,7 @@
+module Engine.TextileApparel.MarkerEfficiency {
+    // Garment cutting marker efficiency in basis points (bps)
+    pub fn marker_eff_bps(pattern_area_cm2: int, fabric_area_cm2: int) -> int {
+        if (pattern_area_cm2 <= 0 || fabric_area_cm2 <= 0) { return 0; }
+        return (pattern_area_cm2 * 10000) / fabric_area_cm2;
+    }
+}

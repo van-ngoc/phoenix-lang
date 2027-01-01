@@ -1,0 +1,9 @@
+module Engine.TextileApparel.GarmentSizeScale {
+    // Linear garment pattern grading in mm relative to base sample size
+    pub fn graded_measure_mm(base_mm: int, size_step: int, grade_inc_mm: int) -> int {
+        if (base_mm <= 0) { return 0; }
+        let res: int = base_mm + (size_step * grade_inc_mm);
+        if (res < 0) { return 0; }
+        return res;
+    }
+}

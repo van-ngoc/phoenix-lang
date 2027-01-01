@@ -1,0 +1,7 @@
+module Engine.TextileApparel.FabricGSMWeight {
+    // Fabric roll mass in grams from width (cm), length (m), and areal density (GSM = g/m2)
+    pub fn roll_weight_g(width_cm: int, length_m: int, gsm: int) -> int {
+        if (width_cm <= 0 || length_m <= 0 || gsm <= 0) { return 0; }
+        return (width_cm * length_m * gsm) / 100;
+    }
+}
