@@ -1,0 +1,14 @@
+module Engine.EmbeddedCAN.ADCVoltConvert {
+    // Convert raw ADC reading (10/12/16-bit) to millivolts
+    pub fn raw_to_mv(raw: int, vref_mv: int, bits: int) -> int {
+        if (raw <= 0 || vref_mv <= 0 || bits <= 0) { return 0; }
+        let max_cnt: int = 1;
+        let i: int = 0;
+        while (i < bits) {
+            max_cnt = max_cnt * 2;
+            i = i + 1;
+        }
+        max_cnt = max_cnt - 1;
+        return (raw * vref_mv) / max_cnt;
+    }
+}

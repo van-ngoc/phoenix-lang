@@ -1,0 +1,11 @@
+module Engine.EmbeddedCAN.BLDCCommutation {
+    // 6-step BLDC trapezoidal commutation sequence [0..5]
+    pub fn next_step6(curr_step: int, dir: int) -> int {
+        return ((curr_step + dir) % 6 + 6) % 6;
+    }
+
+    // Electrical RPM from mechanical RPM and motor pole pairs
+    pub fn elec_rpm(mech_rpm: int, pole_pairs: int) -> int {
+        return mech_rpm * pole_pairs;
+    }
+}

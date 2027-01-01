@@ -1,0 +1,15 @@
+module Engine.EmbeddedCAN.I2CBaudPullup {
+    // I2C SCL clock divider from peripheral clock (kHz) and target SCL (kHz)
+    pub fn clk_divider(pclk_khz: int, scl_khz: int) -> int {
+        if (pclk_khz <= 0 || scl_khz <= 0) { return 0; }
+        return pclk_khz / (2 * scl_khz);
+    }
+
+    // Standard (100 kHz), Fast (400 kHz), or Fast-Plus (1 MHz) I2C mode check
+    pub fn is_valid_i2c_mode(scl_khz: int) -> int {
+        if (scl_khz == 100 || scl_khz == 400 || scl_khz == 1000) {
+            return 1;
+        }
+        return 0;
+    }
+}

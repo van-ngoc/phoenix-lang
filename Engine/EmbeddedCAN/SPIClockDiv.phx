@@ -1,0 +1,11 @@
+module Engine.EmbeddedCAN.SPIClockDiv {
+    // Select smallest power-of-2 SPI prescaler [2..256] <= max_slave_khz
+    pub fn select_prescaler(pclk_khz: int, max_slave_khz: int) -> int {
+        if (pclk_khz <= 0 || max_slave_khz <= 0) { return 256; }
+        let div: int = 2;
+        while (div < 256 && (pclk_khz / div) > max_slave_khz) {
+            div = div * 2;
+        }
+        return div;
+    }
+}
