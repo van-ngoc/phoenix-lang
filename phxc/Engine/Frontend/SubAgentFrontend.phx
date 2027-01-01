@@ -1,0 +1,29 @@
+// Sous-agent Frontend (Engine.SubAgentFrontend) : vues, routage, gestion d'état et appels API.
+module Engine.SubAgentFrontend {
+    pub fn state_idle() -> int { return 0; }
+    pub fn state_loading() -> int { return 1; }
+    pub fn state_ready() -> int { return 2; }
+    pub fn state_error() -> int { return 3; }
+
+    pub fn route_is_valid(path_len : int, has_guard : int, view_bound : int) -> int {
+        if (path_len <= 0 || has_guard < 0 || view_bound == 0) { return 0; }
+        return 1;
+    }
+
+    pub fn route_depth_ok(segments : int, max_segments : int) -> int {
+        if (segments <= 0 || max_segments <= 0 || segments > max_segments) { return 0; }
+        return 1;
+    }
+
+    pub fn next_ui_state(curr : int, fetch_started : int, fetch_ok : int, fetch_err : int) -> int {
+        if (fetch_err != 0) { return 3; }
+        if (fetch_ok != 0) { return 2; }
+        if (fetch_started != 0) { return 1; }
+        return curr;
+    }
+
+    pub fn can_fetch_api(is_online : int, auth_token_ok : int, debounce_elapsed : int) -> int {
+        if (is_online == 0 || auth_token_ok == 0 || debounce_elapsed == 0) { return 0; }
+        return 1;
+    }
+}
