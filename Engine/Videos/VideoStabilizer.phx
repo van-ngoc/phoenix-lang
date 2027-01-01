@@ -1,0 +1,20 @@
+module Engine.Videos.VideoStabilizer {
+    // Low-pass trajectory smoothing (alpha in permille)
+    pub fn smooth_trajectory(prev_smooth: int, raw_pos: int, alpha_permille: int) -> int {
+        return (alpha_permille * raw_pos + (1000 - alpha_permille) * prev_smooth) / 1000;
+    }
+
+    // Clamp stabilization offset within crop margin
+    pub fn clamp_crop_offset(offset_px: int, margin_px: int) -> int {
+        if (offset_px > margin_px) { return margin_px; }
+        if (offset_px < -margin_px) { return -margin_px; }
+        return offset_px;
+    }
+
+    // Effective output width after symmetric stabilization crop
+    pub fn stabilized_width(src_width: int, margin_px: int) -> int {
+        let w: int = src_width - margin_px * 2;
+        if (w < 0) { return 0; }
+        return w;
+    }
+}

@@ -1,0 +1,16 @@
+module Engine.Videos.VideoAnalytics {
+    // Completion rate in permille
+    pub fn completion_permille(watched_ms: int, duration_ms: int) -> int {
+        if (duration_ms <= 0 || watched_ms <= 0) { return 0; }
+        let c: int = (watched_ms * 1000) / duration_ms;
+        if (c > 1000) { return 1000; }
+        return c;
+    }
+
+    // Rebuffer ratio in permille: rebuffer_ms * 1000 / (watched_ms + rebuffer_ms)
+    pub fn rebuffer_ratio_permille(rebuffer_ms: int, watched_ms: int) -> int {
+        let total: int = watched_ms + rebuffer_ms;
+        if (total <= 0) { return 0; }
+        return (rebuffer_ms * 1000) / total;
+    }
+}

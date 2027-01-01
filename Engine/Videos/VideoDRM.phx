@@ -1,0 +1,16 @@
+module Engine.Videos.VideoDRM {
+    // License playback validity: not expired and HDCP level sufficient
+    pub fn can_play_protected(license_expires_at: int, now: int, device_hdcp_level: int, required_hdcp_level: int) -> int {
+        if (now >= license_expires_at) { return 0; }
+        if (device_hdcp_level < required_hdcp_level) { return 0; }
+        return 1;
+    }
+
+    // Required HDCP level: 4K (>1080p) requires HDCP 22 (2.2), HD requires 14 (1.4)
+    pub fn required_hdcp_for_height(height_px: int) -> int {
+        if (height_px > 1080) {
+            return 22;
+        }
+        return 14;
+    }
+}

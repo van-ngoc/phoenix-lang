@@ -1,0 +1,21 @@
+module Engine.Videos.VideoQuality {
+    // Mean Squared Error (MSE) for 1D block sum_sq_err / pixel_count
+    pub fn mse_from_sse(sum_sq_err: int, pixel_count: int) -> int {
+        if (pixel_count <= 0) { return 0; }
+        return sum_sq_err / pixel_count;
+    }
+
+    // Blocking artifact ratio in permille (boundary_diff * 1000 / interior_diff)
+    pub fn blocking_ratio_permille(boundary_diff: int, interior_diff: int) -> int {
+        if (interior_diff <= 0) { return 0; }
+        return (boundary_diff * 1000) / interior_diff;
+    }
+
+    // QoE score in permille (penalize rebuffer_ms and low bitrate)
+    pub fn qoe_score_permille(base_score_pm: int, rebuffer_count: int, stall_penalty_pm: int) -> int {
+        let s: int = base_score_pm - rebuffer_count * stall_penalty_pm;
+        if (s < 0) { return 0; }
+        if (s > 1000) { return 1000; }
+        return s;
+    }
+}

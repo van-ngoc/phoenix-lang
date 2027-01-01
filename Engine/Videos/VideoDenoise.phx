@@ -1,0 +1,13 @@
+module Engine.Videos.VideoDenoise {
+    // Motion-Compensated Temporal Filtering (MCTF) blend weight based on SAD confidence
+    pub fn temporal_weight_permille(sad: int, max_sad: int, base_weight_pm: int) -> int {
+        if (sad >= max_sad || max_sad <= 0) {
+            return 0;
+        }
+        return (base_weight_pm * (max_sad - sad)) / max_sad;
+    }
+
+    pub fn blend_mctf(curr: int, prev_mc: int, weight_pm: int) -> int {
+        return (curr * (1000 - weight_pm) + prev_mc * weight_pm) / 1000;
+    }
+}

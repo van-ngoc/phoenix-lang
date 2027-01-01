@@ -1,0 +1,29 @@
+module Engine.Videos.VideoEncoder {
+    // Frame type: 0=I-frame, 1=P-frame, 2=B-frame
+    pub fn frame_type(frame_idx: int, gop_size: int, b_frames: int) -> int {
+        if (gop_size <= 1 || (frame_idx % gop_size) == 0) {
+            return 0;
+        }
+        let step: int = b_frames + 1;
+        if (step <= 1 || (frame_idx % step) == 0) {
+            return 1;
+        }
+        return 2;
+    }
+
+    // Target bits per frame for CBR
+    pub fn target_frame_bits(bitrate_kbps: int, fps: int) -> int {
+        if (fps <= 0 || bitrate_kbps <= 0) {
+            return 0;
+        }
+        return (bitrate_kbps * 1000) / fps;
+    }
+
+    // Estimate encoded file size in KB
+    pub fn estimate_size_kb(bitrate_kbps: int, duration_sec: int) -> int {
+        if (bitrate_kbps <= 0 || duration_sec <= 0) {
+            return 0;
+        }
+        return (bitrate_kbps * duration_sec) / 8;
+    }
+}

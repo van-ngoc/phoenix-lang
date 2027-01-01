@@ -1,0 +1,14 @@
+module Engine.Videos.VideoUpscale {
+    pub fn output_dim(src_dim: int, scale_factor: int) -> int {
+        if (src_dim <= 0 || scale_factor <= 0) { return 0; }
+        return src_dim * scale_factor;
+    }
+
+    pub fn tile_grid_count(width: int, height: int, tile_size: int, overlap: int) -> int {
+        let stride: int = tile_size - overlap;
+        if (stride <= 0 || width <= 0 || height <= 0) { return 0; }
+        let cols: int = (width + stride - 1) / stride;
+        let rows: int = (height + stride - 1) / stride;
+        return cols * rows;
+    }
+}
