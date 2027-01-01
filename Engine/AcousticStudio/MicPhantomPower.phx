@@ -1,0 +1,12 @@
+module Engine.AcousticStudio.MicPhantomPower {
+    // IEC 61938 P48 phantom power voltage at microphone pins (mV) after 3.4 kOhm matched drop
+    pub fn mic_pin_voltage_mv(supply_mv: int, total_current_ua: int) -> int {
+        if (supply_mv <= 0) { return 0; }
+        let cur: int = total_current_ua;
+        if (cur < 0) { cur = 0; }
+        let drop_mv: int = (cur * 34) / 10;
+        let v: int = supply_mv - drop_mv;
+        if (v < 0) { return 0; }
+        return v;
+    }
+}

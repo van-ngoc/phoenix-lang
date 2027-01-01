@@ -1,0 +1,7 @@
+module Engine.AcousticStudio.RoomModalFreq {
+    // Studio room axial standing-wave resonant frequency in Hz (mode_n >= 1, dim in cm)
+    pub fn axial_mode_hz(mode_n: int, dim_cm: int, speed_m_s: int) -> int {
+        if (mode_n <= 0 || dim_cm <= 0 || speed_m_s <= 0) { return 0; }
+        return (50 * mode_n * speed_m_s) / dim_cm;
+    }
+}

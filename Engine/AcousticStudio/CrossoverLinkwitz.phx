@@ -1,0 +1,15 @@
+module Engine.AcousticStudio.CrossoverLinkwitz {
+    // Two-way loudspeaker crossover woofer power allocation (W)
+    pub fn woofer_power_w(total_w: int, lf_share_pm: int) -> int {
+        if (total_w <= 0 || lf_share_pm <= 0) { return 0; }
+        let s: int = lf_share_pm;
+        if (s > 1000) { s = 1000; }
+        return (total_w * s) / 1000;
+    }
+
+    // Two-way loudspeaker crossover tweeter power allocation (W)
+    pub fn tweeter_power_w(total_w: int, lf_share_pm: int) -> int {
+        if (total_w <= 0) { return 0; }
+        return total_w - woofer_power_w(total_w, lf_share_pm);
+    }
+}

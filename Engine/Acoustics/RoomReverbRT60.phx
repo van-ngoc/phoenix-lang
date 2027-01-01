@@ -1,0 +1,17 @@
+module Engine.Acoustics.RoomReverbRT60 {
+    // Sabine reverberation time RT60 in milliseconds: 161 * V(m^3) / A(m^2)
+    pub fn sabine_rt60_ms(vol_m3: int, equiv_abs_m2: int) -> int {
+        if (vol_m3 <= 0 || equiv_abs_m2 <= 0) {
+            return 0;
+        }
+        return (161 * vol_m3) / equiv_abs_m2;
+    }
+
+    // Speech intelligibility RT60 window check
+    pub fn is_speech_optimal(rt60_ms: int, min_ms: int, max_ms: int) -> int {
+        if (rt60_ms >= min_ms && rt60_ms <= max_ms) {
+            return 1;
+        }
+        return 0;
+    }
+}

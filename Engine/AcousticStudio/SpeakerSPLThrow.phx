@@ -1,0 +1,22 @@
+module Engine.AcousticStudio.SpeakerSPLThrow {
+    fn ten_log10(n: int) -> int {
+        if (n <= 1) { return 0; }
+        let v: int = n;
+        let db: int = 0;
+        while (v >= 10) {
+            db = db + 10;
+            v = v / 10;
+        }
+        while (v >= 2) {
+            db = db + 3;
+            v = v / 2;
+        }
+        return db;
+    }
+
+    // Loudspeaker SPL (dB) at distance (m) from 1W/1m sensitivity and amplifier power (W)
+    pub fn spl_at_dist_db(sens_1w_1m: int, power_w: int, dist_m: int) -> int {
+        if (power_w <= 0 || dist_m <= 0) { return 0; }
+        return sens_1w_1m + ten_log10(power_w) - (2 * ten_log10(dist_m));
+    }
+}

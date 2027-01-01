@@ -1,0 +1,10 @@
+module Engine.Acoustics.DopplerAcoustic {
+    // Acoustic Doppler observed frequency in Hz (positive velocities = approaching)
+    pub fn observed_freq_hz(src_freq_hz: int, sound_m_s: int, obs_vel_m_s: int, src_vel_m_s: int) -> int {
+        let denom: int = sound_m_s - src_vel_m_s;
+        if (denom <= 0 || src_freq_hz <= 0) {
+            return 0;
+        }
+        return (src_freq_hz * (sound_m_s + obs_vel_m_s)) / denom;
+    }
+}

@@ -1,0 +1,23 @@
+module Engine.Acoustics.HelmholtzResonator {
+    pub fn isqrt(n: int) -> int {
+        if (n <= 0) {
+            return 0;
+        }
+        let x: int = n;
+        let y: int = (x + 1) / 2;
+        while (y < x) {
+            x = y;
+            y = (x + n / x) / 2;
+        }
+        return x;
+    }
+
+    // Helmholtz cavity resonant frequency in Hz
+    pub fn resonant_freq_hz(speed_m_s: int, neck_area_cm2: int, vol_l: int, eff_len_cm: int) -> int {
+        if (speed_m_s <= 0 || neck_area_cm2 <= 0 || vol_l <= 0 || eff_len_cm <= 0) {
+            return 0;
+        }
+        let ratio: int = (neck_area_cm2 * 10000) / (vol_l * eff_len_cm);
+        return (speed_m_s * isqrt(ratio)) / 199;
+    }
+}

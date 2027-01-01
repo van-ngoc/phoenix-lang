@@ -1,0 +1,23 @@
+module Engine.Acoustics.DecibelSPL {
+    // Free-field SPL attenuation (~6 dB per distance doubling from 1 m reference)
+    pub fn free_field_spl_at_dist(spl_1m_db: int, dist_m: int) -> int {
+        if (dist_m <= 1) {
+            return spl_1m_db;
+        }
+        let atten: int = 0;
+        let d: int = dist_m;
+        while (d >= 2) {
+            atten = atten + 6;
+            d = d / 2;
+        }
+        return spl_1m_db - atten;
+    }
+
+    // Hearing exposure safety check
+    pub fn is_hearing_safe(spl_db: int, limit_db: int) -> int {
+        if (spl_db <= limit_db) {
+            return 1;
+        }
+        return 0;
+    }
+}
