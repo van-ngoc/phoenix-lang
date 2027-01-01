@@ -1,0 +1,15 @@
+module Engine.AudioSynth.WaveFoldClip {
+    // Symmetric hard clipper [-limit, limit]
+    pub fn hard_clip(sample: int, limit: int) -> int {
+        if (sample > limit) { return limit; }
+        if (sample < -limit) { return -limit; }
+        return sample;
+    }
+
+    // Single-stage wavefolder reflection
+    pub fn wavefold_once(sample: int, limit: int) -> int {
+        if (sample > limit) { return (2 * limit) - sample; }
+        if (sample < -limit) { return (-2 * limit) - sample; }
+        return sample;
+    }
+}

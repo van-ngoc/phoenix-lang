@@ -1,0 +1,17 @@
+module Engine.AudioSynth.BPMBeatTicks {
+    // Microseconds per quarter note (MIDI Set Tempo)
+    pub fn us_per_quarter(bpm: int) -> int {
+        if (bpm <= 0) {
+            return 0;
+        }
+        return 60000000 / bpm;
+    }
+
+    // Microseconds per MIDI tick from BPM and PPQN
+    pub fn us_per_tick(bpm: int, ppqn: int) -> int {
+        if (bpm <= 0 || ppqn <= 0) {
+            return 0;
+        }
+        return 60000000 / (bpm * ppqn);
+    }
+}

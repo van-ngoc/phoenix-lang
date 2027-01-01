@@ -1,0 +1,24 @@
+module Engine.AudioSynth.MIDINoteFreq {
+    // Standard MIDI note range [0..127]
+    pub fn is_valid_midi_note(note: int) -> int {
+        if (note >= 0 && note <= 127) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Exact A-note octave frequency in Hz (A4 = MIDI 69 = 440 Hz)
+    pub fn a_octave_freq_hz(midi_note: int) -> int {
+        let f: int = 440;
+        let n: int = midi_note;
+        while (n >= 81) {
+            f = f * 2;
+            n = n - 12;
+        }
+        while (n <= 57) {
+            f = f / 2;
+            n = n + 12;
+        }
+        return f;
+    }
+}

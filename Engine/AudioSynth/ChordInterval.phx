@@ -1,0 +1,16 @@
+module Engine.AudioSynth.ChordInterval {
+    // Pitch-class interval in semitones [0..11]
+    pub fn semitone_interval(root_note: int, upper_note: int) -> int {
+        let diff: int = (upper_note - root_note) % 12;
+        if (diff < 0) { diff = diff + 12; }
+        return diff;
+    }
+
+    // Perfect fifth interval check (7 semitones)
+    pub fn is_perfect_fifth(semitones: int) -> int {
+        if (semitones == 7) {
+            return 1;
+        }
+        return 0;
+    }
+}
