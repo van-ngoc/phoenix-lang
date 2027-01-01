@@ -1,0 +1,37 @@
+module Engine.AntennaRF.MicrostripImped {
+    fn isqrt(n: int) -> int {
+        if (n <= 0) { return 0; }
+        let x: int = n;
+        let y: int = (x + 1) / 2;
+        while (y < x) {
+            x = y;
+            y = (x + (n / x)) / 2;
+        }
+        return x;
+    }
+
+    fn ln_pm(x_pm: int) -> int {
+        if (x_pm <= 1000) { return 0; }
+        let v: int = x_pm;
+        let k: int = 0;
+        while (v >= 2000) {
+            v = v / 2;
+            k = k + 1;
+        }
+        let u: int = v - 1000;
+        let frac: int = (2000 * u) / (2000 + u);
+        return (k * 693) + frac;
+    }
+
+    // IPC-2141 approximate microstrip characteristic impedance in Ohms
+    pub fn z0_approx_ohm(width_um: int, height_um: int, thickness_um: int, eps_r_pm: int) -> int {
+        if (width_um <= 0 || height_um <= 0 || thickness_um < 0 || eps_r_pm <= 0) { return 0; }
+        let den_w: int = (8 * width_um) + (10 * thickness_um);
+        if (den_w <= 0) { return 0; }
+        let arg_pm: int = (59800 * height_um) / den_w;
+        let ln_v: int = ln_pm(arg_pm);
+        let sq_eps: int = isqrt(1000 * (eps_r_pm + 1410));
+        if (sq_eps <= 0) { return 0; }
+        return (87 * ln_v) / sq_eps;
+    }
+}

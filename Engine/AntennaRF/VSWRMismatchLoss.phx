@@ -1,0 +1,13 @@
+module Engine.AntennaRF.VSWRMismatchLoss {
+    // Reflection coefficient magnitude |Gamma| in permille from VSWR (1000 = 1.000)
+    pub fn gamma_pm(vswr_pm: int) -> int {
+        if (vswr_pm <= 1000) { return 0; }
+        return ((vswr_pm - 1000) * 1000) / (vswr_pm + 1000);
+    }
+
+    // Reflected power fraction in permille from VSWR
+    pub fn reflected_power_pm(vswr_pm: int) -> int {
+        let g: int = gamma_pm(vswr_pm);
+        return (g * g) / 1000;
+    }
+}

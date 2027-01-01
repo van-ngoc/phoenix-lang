@@ -1,0 +1,20 @@
+module Engine.AntennaRF.LinkFresnelZone {
+    fn isqrt(n: int) -> int {
+        if (n <= 0) { return 0; }
+        let x: int = n;
+        let y: int = (x + 1) / 2;
+        while (y < x) {
+            x = y;
+            y = (x + (n / x)) / 2;
+        }
+        return x;
+    }
+
+    // First Fresnel zone radius in mm at distances d1_m, d2_m and frequency (MHz)
+    pub fn fresnel_r1_mm(d1_m: int, d2_m: int, freq_mhz: int) -> int {
+        if (d1_m <= 0 || d2_m <= 0 || freq_mhz <= 0) { return 0; }
+        let num: int = 300000000 * d1_m * d2_m;
+        let den: int = freq_mhz * (d1_m + d2_m);
+        return isqrt(num / den);
+    }
+}

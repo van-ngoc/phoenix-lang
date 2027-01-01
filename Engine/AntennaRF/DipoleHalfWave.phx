@@ -1,0 +1,7 @@
+module Engine.AntennaRF.DipoleHalfWave {
+    // Half-wave dipole physical length in mm from frequency (MHz) and velocity factor (permille)
+    pub fn dipole_len_mm(freq_mhz: int, vf_pm: int) -> int {
+        if (freq_mhz <= 0 || vf_pm <= 0) { return 0; }
+        return (149896 * vf_pm) / (freq_mhz * 1000);
+    }
+}
