@@ -1,0 +1,7 @@
+module Engine.RoyaltyStreaming.MusicCatalogValuation {
+    // Music IP catalog valuation in cents: Net Publisher's Share (NPS) * Multiple (permille)
+    pub fn catalog_ev_cents(nps_annual_cents: int, nps_multiple_pm: int) -> int {
+        if (nps_annual_cents <= 0 || nps_multiple_pm <= 0) { return 0; }
+        return (nps_annual_cents * nps_multiple_pm) / 1000;
+    }
+}

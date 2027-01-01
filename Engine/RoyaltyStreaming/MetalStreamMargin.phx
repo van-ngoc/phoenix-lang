@@ -1,0 +1,7 @@
+module Engine.RoyaltyStreaming.MetalStreamMargin {
+    // Precious metals streaming cash flow in cents: Ounces * (Spot Price - Fixed Delivery Price)
+    pub fn stream_cashflow_cents(ounces_delivered: int, spot_px_cents: int, fixed_delivery_px_cents: int) -> int {
+        if (ounces_delivered <= 0) { return 0; }
+        return ounces_delivered * (spot_px_cents - fixed_delivery_px_cents);
+    }
+}

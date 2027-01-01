@@ -1,0 +1,10 @@
+module Engine.RoyaltyStreaming.RoyaltyStepDown {
+    // Tiered royalty calculation in cents with step-down/step-up rate above revenue threshold
+    pub fn tiered_royalty_cents(revenue_cents: int, threshold_cents: int, rate_low_bps: int, rate_high_bps: int) -> int {
+        if (revenue_cents <= 0) { return 0; }
+        if (revenue_cents <= threshold_cents) {
+            return (revenue_cents * rate_low_bps) / 10000;
+        }
+        return ((threshold_cents * rate_low_bps) + ((revenue_cents - threshold_cents) * rate_high_bps)) / 10000;
+    }
+}

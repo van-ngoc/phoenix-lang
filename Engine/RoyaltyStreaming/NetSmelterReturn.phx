@@ -1,0 +1,8 @@
+module Engine.RoyaltyStreaming.NetSmelterReturn {
+    // Mining Net Smelter Return (NSR) royalty payout in cents after treatment and refining charges
+    pub fn nsr_royalty_cents(gross_smelter_rev_cents: int, treatment_refining_cents: int, nsr_bps: int) -> int {
+        let net_smelter: int = gross_smelter_rev_cents - treatment_refining_cents;
+        if (net_smelter <= 0 || nsr_bps <= 0) { return 0; }
+        return (net_smelter * nsr_bps) / 10000;
+    }
+}
