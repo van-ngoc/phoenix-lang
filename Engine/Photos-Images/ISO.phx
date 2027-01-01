@@ -1,0 +1,91 @@
+// Module standard ISO (phxc/ISO.phx) : sensibilité capteur ISO (paliers ISO, double ISO natif, Auto-ISO, plage dynamique et exposition ARGB).
+module ISO {
+    pub fn iso_100() -> int { return 100; }
+    pub fn iso_200() -> int { return 200; }
+    pub fn iso_400() -> int { return 400; }
+    pub fn iso_800() -> int { return 800; }
+    pub fn iso_1600() -> int { return 1600; }
+    pub fn iso_3200() -> int { return 3200; }
+    pub fn iso_6400() -> int { return 6400; }
+    pub fn iso_12800() -> int { return 12800; }
+
+    pub fn clamp_u8(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 255) { return 255; }
+        return v;
+    }
+
+    pub fn clamp_iso(iso : int, min_iso : int, max_iso : int) -> int {
+        if (min_iso > max_iso) { return min_iso; }
+        if (iso < min_iso) { return min_iso; }
+        if (iso > max_iso) { return max_iso; }
+        return iso;
+    }
+
+    pub fn ev_delta_stops(iso : int, base_iso : int) -> int {
+        if (iso <= 0 || base_iso <= 0) { return 0; }
+        let stops = 0;
+        let cur = base_iso;
+        while (cur * 2 <= iso && stops < 20) {
+            cur = cur * 2;
+            stops = stops + 1;
+        }
+        while (iso * 2 <= cur && stops > -20) {
+            cur = cur / 2;
+            stops = stops - 1;
+        }
+        return stops;
+    }
+
+    pub fn dual_native_gain_milli(iso : int, low_native_iso : int, high_native_iso : int) -> int {
+        if (iso <= 0 || low_native_iso <= 0 || high_native_iso <= 0) { return 1000; }
+        if (iso >= high_native_iso) {
+            return (iso * 1000) / high_native_iso;
+        }
+        return (iso * 1000) / low_native_iso;
+    }
+
+    pub fn auto_iso(target_gain_milli : int, base_iso : int, min_iso : int, max_iso : int) -> int {
+        if (base_iso <= 0 || target_gain_milli <= 0) { return min_iso; }
+        let raw = (base_iso * target_gain_milli) / 1000;
+        return ISO.clamp_iso(raw, min_iso, max_iso);
+    }
+
+    pub fn snap_third_stop_iso(iso : int) -> int {
+        if (iso <= 112) { return 100; }
+        if (iso <= 142) { return 125; }
+        if (iso <= 180) { return 160; }
+        if (iso <= 225) { return 200; }
+        if (iso <= 285) { return 250; }
+        if (iso <= 360) { return 320; }
+        if (iso <= 450) { return 400; }
+        if (iso <= 570) { return 500; }
+        if (iso <= 720) { return 640; }
+        if (iso <= 900) { return 800; }
+        if (iso <= 1125) { return 1000; }
+        if (iso <= 1425) { return 1250; }
+        if (iso <= 2400) { return 1600; }
+        if (iso <= 4800) { return 3200; }
+        return 6400;
+    }
+
+    pub fn dynamic_range_stops_milli(iso : int, base_iso : int, base_dr_milli : int) -> int {
+        let delta = ISO.ev_delta_stops(iso, base_iso);
+        let dr = base_dr_milli;
+        if (delta > 0) {
+            dr = base_dr_milli - (delta * 1000);
+        }
+        if (dr < 4000) { return 4000; }
+        return dr;
+    }
+
+    pub fn apply_iso_exposure_argb(argb : int, iso : int, base_iso : int) -> int {
+        if (base_iso <= 0 || iso <= 0) { return argb; }
+        let gain = (iso * 1000) / base_iso;
+        let a = (argb >> 24) & 255;
+        let r = ISO.clamp_u8((((argb >> 16) & 255) * gain + 500) / 1000);
+        let g = ISO.clamp_u8((((argb >> 8) & 255) * gain + 500) / 1000);
+        let b = ISO.clamp_u8(((argb & 255) * gain + 500) / 1000);
+        return (a << 24) | (r << 16) | (g << 8) | b;
+    }
+}
