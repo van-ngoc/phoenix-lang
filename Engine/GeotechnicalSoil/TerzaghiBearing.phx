@@ -1,0 +1,10 @@
+module Engine.GeotechnicalSoil.TerzaghiBearing {
+    // Terzaghi strip footing ultimate bearing capacity in kPa
+    pub fn ultimate_bearing_kpa(cohesion_kpa: int, gamma_kn_m3: int, depth_dm: int, width_dm: int, nc: int, nq: int, ng: int) -> int {
+        if (gamma_kn_m3 <= 0 || width_dm <= 0) { return 0; }
+        let t1: int = cohesion_kpa * nc;
+        let t2: int = (gamma_kn_m3 * depth_dm * nq) / 10;
+        let t3: int = (gamma_kn_m3 * width_dm * ng) / 20;
+        return t1 + t2 + t3;
+    }
+}

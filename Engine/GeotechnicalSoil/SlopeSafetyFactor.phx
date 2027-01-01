@@ -1,0 +1,14 @@
+module Engine.GeotechnicalSoil.SlopeSafetyFactor {
+    // Infinite slope stability Factor of Safety in permille (1000 = 1.000 FS)
+    pub fn infinite_slope_fs_pm(cohesion_kpa: int, gamma_kn_m3: int, depth_dm: int, cos_pm: int, sin_pm: int, tan_phi_pm: int) -> int {
+        if (gamma_kn_m3 <= 0 || depth_dm <= 0 || cos_pm <= 0 || sin_pm <= 0) { return 0; }
+        let c_pa: int = cohesion_kpa * 1000;
+        let gz_pa: int = gamma_kn_m3 * depth_dm * 100;
+        let cos2_pm: int = (cos_pm * cos_pm) / 1000;
+        let resisting: int = c_pa + ((gz_pa * cos2_pm * tan_phi_pm) / 1000000);
+        let sincos_pm: int = (sin_pm * cos_pm) / 1000;
+        let driving: int = (gz_pa * sincos_pm) / 1000;
+        if (driving <= 0) { return 0; }
+        return (resisting * 1000) / driving;
+    }
+}

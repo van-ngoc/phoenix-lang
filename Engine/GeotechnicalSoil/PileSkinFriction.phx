@@ -1,0 +1,7 @@
+module Engine.GeotechnicalSoil.PileSkinFriction {
+    // Cylindrical pile shaft skin friction capacity in kN
+    pub fn skin_capacity_kn(diam_mm: int, len_dm: int, unit_qs_kpa: int) -> int {
+        if (diam_mm <= 0 || len_dm <= 0 || unit_qs_kpa <= 0) { return 0; }
+        return (31416 * diam_mm * len_dm * unit_qs_kpa) / 100000000;
+    }
+}

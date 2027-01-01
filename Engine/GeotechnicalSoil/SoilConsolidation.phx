@@ -1,0 +1,7 @@
+module Engine.GeotechnicalSoil.SoilConsolidation {
+    // Primary soil consolidation time in days from Tv (permille), drainage path (mm), and cv (mm2/day)
+    pub fn consolidation_days(tv_pm: int, hdr_mm: int, cv_mm2_day: int) -> int {
+        if (tv_pm <= 0 || hdr_mm <= 0 || cv_mm2_day <= 0) { return 0; }
+        return (tv_pm * hdr_mm * hdr_mm) / (1000 * cv_mm2_day);
+    }
+}
