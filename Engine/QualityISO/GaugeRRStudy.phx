@@ -1,0 +1,19 @@
+module Engine.QualityISO.GaugeRRStudy {
+    fn isqrt(n: int) -> int {
+        if (n <= 0) { return 0; }
+        let x: int = n;
+        let y: int = (x + 1) / 2;
+        while (y < x) {
+            x = y;
+            y = (x + (n / x)) / 2;
+        }
+        return x;
+    }
+
+    // Combined Gauge R&R percentage of tolerance in permille (100 = 10.0%)
+    pub fn grr_pct_pm(ev_rep: int, av_reprod: int, total_tol: int) -> int {
+        if (ev_rep < 0 || av_reprod < 0 || total_tol <= 0) { return 0; }
+        let grr: int = isqrt((ev_rep * ev_rep) + (av_reprod * av_reprod));
+        return (grr * 1000) / total_tol;
+    }
+}

@@ -1,0 +1,13 @@
+module Engine.QualityISO.DefectRateDPMO {
+    // Defects Per Million Opportunities (DPMO)
+    pub fn dpmo(defects: int, units: int, opps_per_unit: int) -> int {
+        if (defects <= 0 || units <= 0 || opps_per_unit <= 0) { return 0; }
+        return (defects * 1000000) / (units * opps_per_unit);
+    }
+
+    // First Pass Yield (FPY) in basis points (bps)
+    pub fn fpy_bps(good_first_pass: int, total_started: int) -> int {
+        if (good_first_pass <= 0 || total_started <= 0) { return 0; }
+        return (good_first_pass * 10000) / total_started;
+    }
+}

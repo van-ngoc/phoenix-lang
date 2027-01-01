@@ -1,0 +1,8 @@
+module Engine.QualityISO.AQLSamplePlan {
+    // ISO 2859-1 AQL lot acceptance check (1=accept, 0=reject)
+    pub fn is_lot_accepted(defects_found: int, accept_num: int) -> int {
+        if (defects_found < 0 || accept_num < 0) { return 0; }
+        if (defects_found <= accept_num) { return 1; }
+        return 0;
+    }
+}

@@ -1,0 +1,20 @@
+module Engine.QualityISO.ControlChartUCL {
+    // Shewhart SPC Upper Control Limit (mean + 3*sigma)
+    pub fn ucl_3sigma(mean_val: int, sigma: int) -> int {
+        return mean_val + (3 * sigma);
+    }
+
+    // Shewhart SPC Lower Control Limit (mean - 3*sigma)
+    pub fn lcl_3sigma(mean_val: int, sigma: int) -> int {
+        return mean_val - (3 * sigma);
+    }
+
+    // Check if sample measurement lies within 3-sigma control limits
+    pub fn is_in_control(sample_val: int, mean_val: int, sigma: int) -> int {
+        if (sigma < 0) { return 0; }
+        let lo: int = lcl_3sigma(mean_val, sigma);
+        let hi: int = ucl_3sigma(mean_val, sigma);
+        if (sample_val >= lo && sample_val <= hi) { return 1; }
+        return 0;
+    }
+}
