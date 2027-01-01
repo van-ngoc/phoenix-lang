@@ -1,0 +1,7 @@
+module Engine.WebFontsTypography.BaselineGridSnap {
+    // Rounds vertical text block height up to nearest rhythmic Baseline Grid multiple
+    pub fn snap_baseline_px(raw_h_px: int, baseline_px: int) -> int {
+        if (raw_h_px <= 0 || baseline_px <= 0) { return 0; }
+        return ((raw_h_px + baseline_px - 1) / baseline_px) * baseline_px;
+    }
+}

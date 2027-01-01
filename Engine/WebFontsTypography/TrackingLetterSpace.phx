@@ -1,0 +1,6 @@
+module Engine.WebFontsTypography.TrackingLetterSpace {
+    // Converts CSS letter-spacing in permille of em (50 = 0.05em) to pixels scaled by 100
+    pub fn tracking_px_100(font_px: int, em_pm: int) -> int {
+        return (font_px * em_pm) / 10;
+    }
+}

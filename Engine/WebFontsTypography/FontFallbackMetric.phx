@@ -1,0 +1,7 @@
+module Engine.WebFontsTypography.FontFallbackMetric {
+    // CSS @font-face size-adjust percentage to match x-height and prevent CLS on font swap
+    pub fn size_adjust_pct(webfont_x_height_pm: int, fallback_x_height_pm: int) -> int {
+        if (webfont_x_height_pm <= 0 || fallback_x_height_pm <= 0) { return 100; }
+        return (webfont_x_height_pm * 100) / fallback_x_height_pm;
+    }
+}

@@ -1,0 +1,8 @@
+module Engine.WebFontsTypography.FluidClampSize {
+    // Fluid CSS clamp(min_px, preferred, max_px) interpolation across viewport_w
+    pub fn fluid_font_px(viewport_w: int, min_vw: int, max_vw: int, min_px: int, max_px: int) -> int {
+        if (viewport_w <= min_vw || max_vw <= min_vw) { return min_px; }
+        if (viewport_w >= max_vw) { return max_px; }
+        return min_px + (((viewport_w - min_vw) * (max_px - min_px)) / (max_vw - min_vw));
+    }
+}
