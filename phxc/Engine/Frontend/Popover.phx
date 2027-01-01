@@ -1,0 +1,29 @@
+// Composant Popover UI/UX (Engine.Popover) : menu flottant ancré et borné au viewport.
+module Engine.Popover {
+    pub fn clamped_x(anchor_x : int, pop_w : int, viewport_w : int) -> int {
+        if (viewport_w <= pop_w || anchor_x < 0) { return 0; }
+        if (anchor_x + pop_w > viewport_w) { return viewport_w - pop_w - 8; }
+        return anchor_x;
+    }
+
+    pub fn clamped_y(anchor_y : int, anchor_h : int, pop_h : int, viewport_h : int) -> int {
+        let below = anchor_y + anchor_h + 6;
+        if (viewport_h > 0 && below + pop_h > viewport_h) {
+            let above = anchor_y - pop_h - 6;
+            if (above >= 0) { return above; }
+        }
+        return below;
+    }
+
+    pub fn draw_popover(anchor_x : int, anchor_y : int, anchor_h : int, w : int, h : int, bg_argb : int, border_argb : int) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        let px = clamped_x(anchor_x, w, win_w());
+        let py = clamped_y(anchor_y, anchor_h, h, win_h());
+        win_shadow_rect(px, py, w, h, 8, 12, 0x65000000);
+        win_rounded_rect(px, py, w, h, 8, border_argb);
+        if (w > 2 && h > 2) {
+            win_rounded_rect(px + 1, py + 1, w - 2, h - 2, 7, bg_argb);
+        }
+        return 1;
+    }
+}

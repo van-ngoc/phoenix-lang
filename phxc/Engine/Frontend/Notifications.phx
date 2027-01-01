@@ -1,0 +1,28 @@
+// Moteur de notifications UI/UX (Engine.Notifications) : niveaux sémantiques et empilement vertical.
+module Engine.Notifications {
+    pub fn level_info() -> int { return 1; }
+    pub fn level_success() -> int { return 2; }
+    pub fn level_warning() -> int { return 3; }
+    pub fn level_error() -> int { return 4; }
+
+    pub fn bg_for_level(level : int) -> int {
+        if (level == 2) { return 0xFF166534; }
+        if (level == 3) { return 0xFF92400E; }
+        if (level == 4) { return 0xFF991B1B; }
+        return 0xFF1E3A8A;
+    }
+
+    pub fn stack_y(bottom_y : int, index : int, item_h : int, gap : int) -> int {
+        if (index < 0 || item_h <= 0) { return bottom_y; }
+        return bottom_y - ((index + 1) * item_h) - (index * gap);
+    }
+
+    pub fn draw_alert(x : int, y : int, w : int, h : int, msg : str, level : int) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        let bg = bg_for_level(level);
+        win_shadow_rect(x, y, w, h, 8, 10, 0x55000000);
+        win_rounded_rect(x, y, w, h, 8, bg);
+        win_text(x + 14, y + (h / 2) - 7, msg, 0xFFFFFFFF, 1);
+        return 1;
+    }
+}
