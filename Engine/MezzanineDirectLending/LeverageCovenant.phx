@@ -1,0 +1,14 @@
+module Engine.MezzanineDirectLending.LeverageCovenant {
+    // Net Debt / EBITDA leverage ratio in permille (4500 = 4.50x)
+    pub fn net_leverage_pm(net_debt_cents: int, ebitda_cents: int) -> int {
+        if (ebitda_cents <= 0) { return 99999; }
+        if (net_debt_cents <= 0) { return 0; }
+        return (net_debt_cents * 1000) / ebitda_cents;
+    }
+
+    // Returns 1 if Net Leverage breaches maximum maintenance covenant
+    pub fn is_covenant_breached(net_debt_cents: int, ebitda_cents: int, max_lev_pm: int) -> int {
+        if (net_leverage_pm(net_debt_cents, ebitda_cents) > max_lev_pm) { return 1; }
+        return 0;
+    }
+}

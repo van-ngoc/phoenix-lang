@@ -1,0 +1,7 @@
+module Engine.MezzanineDirectLending.OIDAmortization {
+    // Effective private credit yield in bps including straight-line OID amortization
+    pub fn annual_oid_yield_bps(coupon_bps: int, oid_bps: int, avg_life_years: int) -> int {
+        if (avg_life_years <= 0) { return coupon_bps; }
+        return coupon_bps + (oid_bps / avg_life_years);
+    }
+}

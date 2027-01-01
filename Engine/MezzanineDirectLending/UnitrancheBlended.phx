@@ -1,0 +1,8 @@
+module Engine.MezzanineDirectLending.UnitrancheBlended {
+    // Unitranche blended interest rate in bps across First-Out and Last-Out tranches
+    pub fn blended_rate_bps(first_out_cents: int, first_rate_bps: int, last_out_cents: int, last_rate_bps: int) -> int {
+        let total: int = first_out_cents + last_out_cents;
+        if (total <= 0) { return 0; }
+        return ((first_out_cents * first_rate_bps) + (last_out_cents * last_rate_bps)) / total;
+    }
+}

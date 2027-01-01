@@ -1,0 +1,7 @@
+module Engine.MezzanineDirectLending.MakeWholePenalty {
+    // Direct lending early prepayment call protection penalty in cents (e.g. 102/101 call)
+    pub fn call_penalty_cents(prepay_principal_cents: int, call_prem_bps: int) -> int {
+        if (prepay_principal_cents <= 0 || call_prem_bps <= 0) { return 0; }
+        return (prepay_principal_cents * call_prem_bps) / 10000;
+    }
+}
