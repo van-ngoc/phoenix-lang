@@ -1,0 +1,11 @@
+module Engine.WebBillingMetered.ProrataCycleCents {
+    pub fn prorated_cents(monthly_cents: int, remaining_days: int, cycle_days: int) -> int {
+        if (cycle_days <= 0 || remaining_days <= 0 || monthly_cents <= 0) {
+            return 0;
+        }
+        if (remaining_days >= cycle_days) {
+            return monthly_cents;
+        }
+        return (monthly_cents * remaining_days) / cycle_days;
+    }
+}

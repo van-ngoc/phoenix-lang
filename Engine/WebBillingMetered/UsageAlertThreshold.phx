@@ -1,0 +1,11 @@
+module Engine.WebBillingMetered.UsageAlertThreshold {
+    pub fn alert_tier(used: int, quota: int) -> int {
+        if (quota <= 0) {
+            return 2;
+        }
+        let pct: int = (used * 100) / quota;
+        if (pct >= 100) { return 2; }
+        if (pct >= 80) { return 1; }
+        return 0;
+    }
+}

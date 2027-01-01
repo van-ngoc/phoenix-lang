@@ -1,0 +1,8 @@
+module Engine.WebBillingMetered.TieredUnitOverage {
+    pub fn billable_overage(used_units: int, included_units: int) -> int {
+        if (used_units <= included_units) {
+            return 0;
+        }
+        return used_units - included_units;
+    }
+}

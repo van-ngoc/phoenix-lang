@@ -1,0 +1,9 @@
+module Engine.WebBillingMetered.GracePeriodRemainingDays {
+    pub fn days_left_grace(days_past_due: int, grace_days: int) -> int {
+        let left: int = grace_days - days_past_due;
+        if (left < 0) {
+            return 0;
+        }
+        return left;
+    }
+}
