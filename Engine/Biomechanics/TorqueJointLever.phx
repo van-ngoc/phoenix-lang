@@ -1,0 +1,7 @@
+module Engine.Biomechanics.TorqueJointLever {
+    // Joint torque in mN*m from load mass (kg), lever arm (mm), and sin(angle) in permille
+    pub fn joint_torque_mnm(mass_kg: int, lever_mm: int, sin_pm: int) -> int {
+        if (mass_kg <= 0 || lever_mm <= 0 || sin_pm <= 0) { return 0; }
+        return (mass_kg * 9810 * lever_mm * sin_pm) / 1000000;
+    }
+}

@@ -1,0 +1,11 @@
+module Engine.Biomechanics.MetabolicBMR {
+    // Basal Metabolic Rate (kcal/day) via Mifflin-St Jeor (is_male: 1=male, 0=female)
+    pub fn bmr_kcal(weight_kg: int, height_cm: int, age_yr: int, is_male: int) -> int {
+        if (weight_kg <= 0 || height_cm <= 0 || age_yr <= 0) { return 0; }
+        let s: int = -161;
+        if (is_male == 1) { s = 5; }
+        let res: int = (10 * weight_kg) + ((625 * height_cm) / 100) - (5 * age_yr) + s;
+        if (res < 0) { return 0; }
+        return res;
+    }
+}

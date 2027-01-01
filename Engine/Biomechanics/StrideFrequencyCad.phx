@@ -1,0 +1,7 @@
+module Engine.Biomechanics.StrideFrequencyCad {
+    // Running/walking cadence in steps per minute from speed (mm/s) and stride length (mm)
+    pub fn cadence_spm(speed_mm_s: int, stride_mm: int) -> int {
+        if (speed_mm_s <= 0 || stride_mm <= 0) { return 0; }
+        return (speed_mm_s * 60) / stride_mm;
+    }
+}

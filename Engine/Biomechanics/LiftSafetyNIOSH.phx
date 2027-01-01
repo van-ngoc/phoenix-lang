@@ -1,0 +1,17 @@
+module Engine.Biomechanics.LiftSafetyNIOSH {
+    // Simplified NIOSH Recommended Weight Limit in grams
+    pub fn rwl_grams(horiz_cm: int, vert_cm: int, freq_pm: int) -> int {
+        if (horiz_cm <= 0 || vert_cm < 0 || freq_pm <= 0) { return 0; }
+        let hm_pm: int = 1000;
+        if (horiz_cm > 25) {
+            hm_pm = 25000 / horiz_cm;
+        }
+        let dv: int = vert_cm - 75;
+        if (dv < 0) { dv = -dv; }
+        let vm_pm: int = 1000 - (3 * dv);
+        if (vm_pm < 0) { vm_pm = 0; }
+        let step1: int = (23000 * hm_pm) / 1000;
+        let step2: int = (step1 * vm_pm) / 1000;
+        return (step2 * freq_pm) / 1000;
+    }
+}
