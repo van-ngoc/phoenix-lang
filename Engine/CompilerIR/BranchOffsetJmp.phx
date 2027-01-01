@@ -1,0 +1,14 @@
+module Engine.CompilerIR.BranchOffsetJmp {
+    // PC-relative branch displacement: target - (pc + insn_len)
+    pub fn rel_offset(target_addr: int, pc_addr: int, insn_len: int) -> int {
+        return target_addr - (pc_addr + insn_len);
+    }
+
+    // Short 8-bit signed relative jump eligibility [-128..127]
+    pub fn fits_rel8(offset: int) -> int {
+        if (offset >= -128 && offset <= 127) {
+            return 1;
+        }
+        return 0;
+    }
+}

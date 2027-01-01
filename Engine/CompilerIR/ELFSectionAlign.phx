@@ -1,0 +1,12 @@
+module Engine.CompilerIR.ELFSectionAlign {
+    // ELF program header congruence check: p_vaddr == p_offset (mod p_align)
+    pub fn is_page_congruent(p_vaddr: int, p_offset: int, p_align: int) -> int {
+        if (p_align <= 0) {
+            return 0;
+        }
+        if ((p_vaddr % p_align) == (p_offset % p_align)) {
+            return 1;
+        }
+        return 0;
+    }
+}

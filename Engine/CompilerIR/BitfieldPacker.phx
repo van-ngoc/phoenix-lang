@@ -1,0 +1,11 @@
+module Engine.CompilerIR.BitfieldPacker {
+    // Pack 6-bit opcode, 10-bit reg, and 16-bit immediate into 32-bit instruction word
+    pub fn pack_op_rd_imm(op: int, rd: int, imm16: int) -> int {
+        return (op * 67108864) + (rd * 65536) + (imm16 % 65536);
+    }
+
+    // Extract 16-bit immediate field
+    pub fn extract_imm16(insn: int) -> int {
+        return insn % 65536;
+    }
+}
