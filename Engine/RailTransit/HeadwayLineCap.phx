@@ -1,0 +1,8 @@
+module Engine.RailTransit.HeadwayLineCap {
+    // Maximum metro/rail trains per hour from dwell, block clearance, and safety buffer (s)
+    pub fn trains_per_hour(dwell_sec: int, block_clear_sec: int, buffer_sec: int) -> int {
+        let headway: int = dwell_sec + block_clear_sec + buffer_sec;
+        if (headway <= 0) { return 0; }
+        return 3600 / headway;
+    }
+}

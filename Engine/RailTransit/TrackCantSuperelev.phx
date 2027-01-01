@@ -1,0 +1,7 @@
+module Engine.RailTransit.TrackCantSuperelev {
+    // Standard-gauge railway track equilibrium superelevation (cant) in mm
+    pub fn equilibrium_cant_mm(speed_kmh: int, radius_m: int) -> int {
+        if (speed_kmh <= 0 || radius_m <= 0) { return 0; }
+        return (118 * speed_kmh * speed_kmh) / (10 * radius_m);
+    }
+}

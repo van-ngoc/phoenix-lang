@@ -1,0 +1,9 @@
+module Engine.RailTransit.BrakingSafeDist {
+    // Rail emergency stopping distance in meters from speed (km/h), reaction (0.1s), decel (cm/s2)
+    pub fn stopping_dist_m(speed_kmh: int, react_ds: int, decel_cm_s2: int) -> int {
+        if (speed_kmh <= 0 || decel_cm_s2 <= 0) { return 0; }
+        let react_m: int = (speed_kmh * react_ds) / 36;
+        let brake_m: int = (speed_kmh * speed_kmh * 5000) / (1296 * decel_cm_s2);
+        return react_m + brake_m;
+    }
+}

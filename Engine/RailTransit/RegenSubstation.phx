@@ -1,0 +1,8 @@
+module Engine.RailTransit.RegenSubstation {
+    // Regenerative rail braking energy recovered at substation in kWh
+    pub fn regen_kwh(mass_t: int, v1_kmh: int, v2_kmh: int, eff_pm: int) -> int {
+        if (mass_t <= 0 || eff_pm <= 0 || v1_kmh <= v2_kmh || v2_kmh < 0) { return 0; }
+        let dv2: int = (v1_kmh * v1_kmh) - (v2_kmh * v2_kmh);
+        return (mass_t * dv2 * eff_pm) / 93312000;
+    }
+}
