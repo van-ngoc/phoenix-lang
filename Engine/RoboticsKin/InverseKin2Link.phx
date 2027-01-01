@@ -1,0 +1,13 @@
+module Engine.RoboticsKin.InverseKin2Link {
+    // 2-DOF planar arm workspace reachability check: |L1 - L2| <= d <= L1 + L2
+    pub fn is_reachable(l1: int, l2: int, target_x: int, target_y: int) -> int {
+        let d2: int = (target_x * target_x) + (target_y * target_y);
+        let diff: int = l1 - l2;
+        if (diff < 0) { diff = -diff; }
+        let sum: int = l1 + l2;
+        if (d2 >= (diff * diff) && d2 <= (sum * sum)) {
+            return 1;
+        }
+        return 0;
+    }
+}

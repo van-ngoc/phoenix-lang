@@ -1,0 +1,17 @@
+module Engine.RoboticsKin.LidarScanFilter {
+    // Valid LiDAR range gate in mm
+    pub fn is_valid_range_mm(dist_mm: int, min_mm: int, max_mm: int) -> int {
+        if (dist_mm >= min_mm && dist_mm <= max_mm) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Emergency obstacle proximity check
+    pub fn is_obstacle_close(dist_mm: int, stop_mm: int) -> int {
+        if (dist_mm > 0 && dist_mm <= stop_mm) {
+            return 1;
+        }
+        return 0;
+    }
+}

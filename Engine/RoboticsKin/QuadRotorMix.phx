@@ -1,0 +1,17 @@
+module Engine.RoboticsKin.QuadRotorMix {
+    pub fn clamp_pwm(val: int) -> int {
+        if (val < 0) { return 0; }
+        if (val > 1000) { return 1000; }
+        return val;
+    }
+
+    // X-frame quadrotor front-left motor command [0..1000]
+    pub fn motor_front_left(throttle: int, roll: int, pitch: int, yaw: int) -> int {
+        return clamp_pwm(throttle + roll + pitch - yaw);
+    }
+
+    // X-frame quadrotor front-right motor command [0..1000]
+    pub fn motor_front_right(throttle: int, roll: int, pitch: int, yaw: int) -> int {
+        return clamp_pwm(throttle - roll + pitch + yaw);
+    }
+}

@@ -1,0 +1,14 @@
+module Engine.RoboticsKin.DiffDriveOdometry {
+    // Differential drive linear velocity in mm/s
+    pub fn linear_vel_mm_s(v_left_mm_s: int, v_right_mm_s: int) -> int {
+        return (v_left_mm_s + v_right_mm_s) / 2;
+    }
+
+    // Differential drive angular velocity in mrad/s
+    pub fn angular_vel_mrad_s(v_left_mm_s: int, v_right_mm_s: int, track_mm: int) -> int {
+        if (track_mm <= 0) {
+            return 0;
+        }
+        return ((v_right_mm_s - v_left_mm_s) * 1000) / track_mm;
+    }
+}
