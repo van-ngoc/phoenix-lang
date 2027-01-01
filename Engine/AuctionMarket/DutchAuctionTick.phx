@@ -1,0 +1,10 @@
+module Engine.AuctionMarket.DutchAuctionTick {
+    // Descending Dutch auction price at elapsed_ticks, floored at reserve_price
+    pub fn current_price(start_price: int, reserve_price: int, drop_per_tick: int, elapsed_ticks: int) -> int {
+        if (start_price <= reserve_price) { return reserve_price; }
+        if (elapsed_ticks <= 0 || drop_per_tick <= 0) { return start_price; }
+        let p: int = start_price - (drop_per_tick * elapsed_ticks);
+        if (p < reserve_price) { return reserve_price; }
+        return p;
+    }
+}

@@ -1,0 +1,20 @@
+module Engine.AuctionMarket.OrderBookSpread {
+    // Order book bid-ask spread
+    pub fn bid_ask_spread(best_bid: int, best_ask: int) -> int {
+        if (best_ask <= best_bid) { return 0; }
+        return best_ask - best_bid;
+    }
+
+    // Order book mid-price
+    pub fn mid_price(best_bid: int, best_ask: int) -> int {
+        if (best_bid <= 0 || best_ask <= 0) { return 0; }
+        return (best_bid + best_ask) / 2;
+    }
+
+    // Relative bid-ask spread in basis points (bps)
+    pub fn spread_bps(best_bid: int, best_ask: int) -> int {
+        let mid: int = mid_price(best_bid, best_ask);
+        if (mid <= 0 || best_ask <= best_bid) { return 0; }
+        return ((best_ask - best_bid) * 10000) / mid;
+    }
+}

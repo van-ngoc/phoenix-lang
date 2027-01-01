@@ -1,0 +1,22 @@
+module Engine.AuctionMarket.VickreySecondPrice {
+    // Vickrey second-price sealed-bid auction clearing price among 3 bids and reserve
+    pub fn clearing_price(b1: int, b2: int, b3: int, reserve: int) -> int {
+        let max1: int = b1;
+        let max2: int = 0;
+        if (b2 > max1) {
+            max2 = max1;
+            max1 = b2;
+        } else {
+            max2 = b2;
+        }
+        if (b3 > max1) {
+            max2 = max1;
+            max1 = b3;
+        } else if (b3 > max2) {
+            max2 = b3;
+        }
+        if (max1 < reserve) { return 0; }
+        if (max2 < reserve) { return reserve; }
+        return max2;
+    }
+}
