@@ -1,0 +1,14 @@
+module Engine.PharmaClinical.ColdExcursionMKT {
+    // Thermal excursion stability budget consumed in permille
+    pub fn excursion_budget_used_pm(accum_deg_min: int, max_deg_min: int) -> int {
+        if (accum_deg_min <= 0 || max_deg_min <= 0) { return 0; }
+        return (accum_deg_min * 1000) / max_deg_min;
+    }
+
+    // Cold-chain excursion compliance check (1=valid, 0=breached)
+    pub fn is_cold_chain_valid(accum_deg_min: int, max_deg_min: int) -> int {
+        if (accum_deg_min < 0 || max_deg_min <= 0) { return 0; }
+        if (accum_deg_min <= max_deg_min) { return 1; }
+        return 0;
+    }
+}

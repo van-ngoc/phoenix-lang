@@ -1,0 +1,9 @@
+module Engine.PharmaClinical.TrialPowerSample {
+    // Target enrollment per clinical trial arm (ceiling) accounting for expected dropout (bps)
+    pub fn enrolled_per_arm(evaluable_needed: int, dropout_bps: int) -> int {
+        if (evaluable_needed <= 0 || dropout_bps >= 10000) { return 0; }
+        if (dropout_bps <= 0) { return evaluable_needed; }
+        let keep_bps: int = 10000 - dropout_bps;
+        return ((evaluable_needed * 10000) + keep_bps - 1) / keep_bps;
+    }
+}

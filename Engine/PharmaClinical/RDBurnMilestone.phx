@@ -1,0 +1,12 @@
+module Engine.PharmaClinical.RDBurnMilestone {
+    // R&D phase budget variance (positive = overspend)
+    pub fn milestone_variance(actual_spend: int, planned_spend: int) -> int {
+        return actual_spend - planned_spend;
+    }
+
+    // R&D budget burn progress in basis points (bps)
+    pub fn burn_progress_bps(actual_spend: int, total_budget: int) -> int {
+        if (actual_spend <= 0 || total_budget <= 0) { return 0; }
+        return (actual_spend * 10000) / total_budget;
+    }
+}
