@@ -1,0 +1,39 @@
+// Panneau latéral glissant (Engine.Drawer) : animation d'ouverture gauche/droite et rendu.
+module Engine.Drawer {
+    pub fn side_left() -> int { return 0; }
+    pub fn side_right() -> int { return 1; }
+
+    pub fn animated_x(side : int, panel_w : int, viewport_w : int, progress_milli : int) -> int {
+        let p = progress_milli;
+        if (p < 0) { p = 0; }
+        if (p > 1000) { p = 1000; }
+        if (side == 0) {
+            return -panel_w + ((panel_w * p) / 1000);
+        }
+        return viewport_w - ((panel_w * p) / 1000);
+    }
+
+    pub fn draw_drawer(
+        side : int,
+        panel_w : int,
+        progress_milli : int,
+        title : str,
+        bg_argb : int,
+        border_argb : int,
+        fg_argb : int
+    ) -> int {
+        let ww = win_w();
+        let wh = win_h();
+        if (ww <= 0 || wh <= 0 || panel_w <= 0 || progress_milli <= 0) { return 0; }
+        let x = animated_x(side, panel_w, ww, progress_milli);
+        win_shadow_rect(x, 0, panel_w, wh, 0, 14, 0x70000000);
+        win_rect(x, 0, panel_w, wh, bg_argb);
+        if (side == 0) {
+            win_line(x + panel_w - 1, 0, x + panel_w - 1, wh, 1, border_argb);
+        } else {
+            win_line(x, 0, x, wh, 1, border_argb);
+        }
+        win_text(x + 18, 20, title, fg_argb, 2);
+        return 1;
+    }
+}

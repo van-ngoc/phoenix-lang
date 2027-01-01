@@ -1,0 +1,23 @@
+// Composant DiffView UI/UX (Engine.DiffView) : affichage de lignes ajoutées, supprimées et contexte.
+module Engine.DiffView {
+    pub fn kind_context() -> int { return 0; }
+    pub fn kind_add() -> int { return 1; }
+    pub fn kind_del() -> int { return 2; }
+
+    pub fn bg_for_kind(kind : int) -> int {
+        if (kind == 1) { return 0x3322C55E; }
+        if (kind == 2) { return 0x33EF4444; }
+        return 0xFF0F172A;
+    }
+
+    pub fn draw_diff_line(x : int, y : int, w : int, h : int, kind : int, line_text : str, fg_argb : int) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        win_rect(x, y, w, h, bg_for_kind(kind));
+        let prefix = " ";
+        if (kind == 1) { prefix = "+"; }
+        if (kind == 2) { prefix = "-"; }
+        win_text(x + 8, y + (h / 2) - 7, prefix, fg_argb, 1);
+        win_text(x + 24, y + (h / 2) - 7, line_text, fg_argb, 1);
+        return 1;
+    }
+}
