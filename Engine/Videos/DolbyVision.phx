@@ -1,0 +1,15 @@
+module Engine.Videos.DolbyVision {
+    // Validate L1 dynamic metadata ordering: 0 <= min_pq <= mid_pq <= max_pq <= 4095 (12-bit PQ)
+    pub fn is_valid_l1_metadata(min_pq: int, mid_pq: int, max_pq: int) -> int {
+        if (min_pq < 0 || max_pq > 4095) { return 0; }
+        if (min_pq <= mid_pq && mid_pq <= max_pq) { return 1; }
+        return 0;
+    }
+
+    // Clamp trim gain offset in milli (-500..+500)
+    pub fn clamp_trim_milli(trim_milli: int) -> int {
+        if (trim_milli < -500) { return -500; }
+        if (trim_milli > 500) { return 500; }
+        return trim_milli;
+    }
+}

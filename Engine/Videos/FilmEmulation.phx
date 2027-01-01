@@ -1,0 +1,16 @@
+module Engine.Videos.FilmEmulation {
+    // Simple Log-to-linear contrast lift (0..1000 permille)
+    pub fn log_to_rec709_luma(log_val: int, shadow_toe: int, highlight_roll: int) -> int {
+        let v: int = log_val - shadow_toe;
+        if (v <= 0) { return 0; }
+        let out: int = (v * 255) / (255 - shadow_toe - highlight_roll);
+        if (out > 255) { return 255; }
+        return out;
+    }
+
+    pub fn halation_blend(base_r: int, glow_r: int, strength_pm: int) -> int {
+        let r: int = base_r + (glow_r * strength_pm) / 1000;
+        if (r > 255) { return 255; }
+        return r;
+    }
+}

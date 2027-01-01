@@ -1,0 +1,16 @@
+module Engine.Videos.FalseColor {
+    // Zones: 0=CRUSHED (<10), 1=SHADOWS (10..44), 2=MID_GREY (45..55), 3=SKIN (56..70), 4=HIGHLIGHTS (71..95), 5=CLIP (>95)
+    pub fn ire_zone(ire: int) -> int {
+        if (ire < 10) { return 0; }
+        if (ire <= 44) { return 1; }
+        if (ire <= 55) { return 2; }
+        if (ire <= 70) { return 3; }
+        if (ire <= 95) { return 4; }
+        return 5;
+    }
+
+    pub fn is_skin_exposed(ire: int) -> int {
+        if (ire >= 56 && ire <= 70) { return 1; }
+        return 0;
+    }
+}

@@ -1,0 +1,17 @@
+module Engine.Videos.FlickerRemoval {
+    // Gain permille to match frame_avg_luma to temporal_target_luma
+    pub fn deflicker_gain_pm(temporal_target_luma: int, frame_avg_luma: int) -> int {
+        if (frame_avg_luma <= 0) { return 1000; }
+        let g: int = (temporal_target_luma * 1000) / frame_avg_luma;
+        if (g < 500) { return 500; }
+        if (g > 2000) { return 2000; }
+        return g;
+    }
+
+    pub fn apply_deflicker(val: int, gain_pm: int) -> int {
+        let out: int = (val * gain_pm) / 1000;
+        if (out < 0) { return 0; }
+        if (out > 255) { return 255; }
+        return out;
+    }
+}

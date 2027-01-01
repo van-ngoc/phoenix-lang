@@ -1,0 +1,14 @@
+module Engine.Videos.EDL_AAF {
+    // Total source frames required including head and tail handles for VFX/color conform
+    pub fn conform_span_frames(edit_duration_frames: int, head_handle: int, tail_handle: int) -> int {
+        if (edit_duration_frames <= 0) { return 0; }
+        return edit_duration_frames + head_handle + tail_handle;
+    }
+
+    pub fn has_sufficient_handles(src_in: int, src_out: int, src_total_frames: int, req_handle: int) -> int {
+        if (src_in >= req_handle && (src_total_frames - src_out) >= req_handle) {
+            return 1;
+        }
+        return 0;
+    }
+}

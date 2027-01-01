@@ -1,0 +1,18 @@
+module Engine.Videos.DepthMapVideo {
+    // Circle of confusion (bokeh radius px) proportional to |z - focal_z|
+    pub fn bokeh_radius_px(z_depth: int, focal_z: int, max_blur_px: int, max_depth: int) -> int {
+        if (max_depth <= 0) { return 0; }
+        let dz: int = z_depth - focal_z;
+        if (dz < 0) { dz = -dz; }
+        let r: int = (dz * max_blur_px) / max_depth;
+        if (r > max_blur_px) { return max_blur_px; }
+        return r;
+    }
+
+    // Quantize 16-bit depth (0..65535) to 8-bit (0..255)
+    pub fn depth16_to_8(d16: int) -> int {
+        if (d16 <= 0) { return 0; }
+        if (d16 >= 65535) { return 255; }
+        return d16 / 256;
+    }
+}

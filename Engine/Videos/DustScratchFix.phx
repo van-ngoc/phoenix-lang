@@ -1,0 +1,14 @@
+module Engine.Videos.DustScratchFix {
+    // Detect temporal dust/scratch spike if |curr - avg(prev, next)| >= spike_thresh
+    pub fn is_dust_impulse(prev_val: int, curr_val: int, next_val: int, spike_thresh: int) -> int {
+        let ref_val: int = (prev_val + next_val) / 2;
+        let diff: int = curr_val - ref_val;
+        if (diff < 0) { diff = -diff; }
+        if (diff >= spike_thresh) { return 1; }
+        return 0;
+    }
+
+    pub fn clean_impulse(prev_val: int, next_val: int) -> int {
+        return (prev_val + next_val) / 2;
+    }
+}

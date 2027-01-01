@@ -1,0 +1,28 @@
+module Engine.Videos.Deinterlacing {
+    // Field parity: tff=1 -> even lines first (0), tff=0 -> odd lines first (1)
+    pub fn first_field_parity(tff: int) -> int {
+        if (tff != 0) {
+            return 0;
+        }
+        return 1;
+    }
+
+    // Bob deinterlace doubles frame rate
+    pub fn bob_output_fps(interlaced_fps: int) -> int {
+        if (interlaced_fps <= 0) { return 0; }
+        return interlaced_fps * 2;
+    }
+
+    // Temporal Yadif-style median clamp between prev, curr, next
+    pub fn clamp_field_sample(curr: int, prev: int, next_val: int) -> int {
+        let lo: int = prev;
+        let hi: int = next_val;
+        if (lo > hi) {
+            lo = next_val;
+            hi = prev;
+        }
+        if (curr < lo) { return lo; }
+        if (curr > hi) { return hi; }
+        return curr;
+    }
+}

@@ -1,0 +1,14 @@
+module Engine.Videos.FaceBlur {
+    // Expand bounding box with safety margin (permille of box size)
+    pub fn expand_box_dim(dim: int, margin_permille: int) -> int {
+        if (dim <= 0) { return 0; }
+        return dim + (dim * margin_permille) / 1000;
+    }
+
+    // Keep blur active during short occlusion (frames_since_seen <= max_hold_frames)
+    pub fn should_hold_blur(detected: int, frames_since_seen: int, max_hold_frames: int) -> int {
+        if (detected != 0) { return 1; }
+        if (frames_since_seen <= max_hold_frames) { return 1; }
+        return 0;
+    }
+}

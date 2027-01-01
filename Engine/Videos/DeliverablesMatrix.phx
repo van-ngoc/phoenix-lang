@@ -1,0 +1,12 @@
+module Engine.Videos.DeliverablesMatrix {
+    // Deliverables bitmask: 1=MASTER_4K, 2=IMF, 4=TEXTLESS, 8=ME_AUDIO, 16=TRAILER
+    pub fn is_package_complete(delivered_mask: int, required_mask: int) -> int {
+        if ((delivered_mask & required_mask) == required_mask) { return 1; }
+        return 0;
+    }
+
+    pub fn missing_deliverable_mask(delivered_mask: int, required_mask: int) -> int {
+        let present: int = delivered_mask & required_mask;
+        return required_mask ^ present;
+    }
+}
