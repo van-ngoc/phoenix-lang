@@ -1,0 +1,14 @@
+module Engine.Render3D.Camera3D {
+    // Clamp vertical FOV in degrees [10..120]
+    pub fn clamp_fov_deg(fov_deg: int) -> int {
+        if (fov_deg < 10) { return 10; }
+        if (fov_deg > 120) { return 120; }
+        return fov_deg;
+    }
+
+    // Aspect ratio in permille (width * 1000 / height)
+    pub fn aspect_permille(width: int, height: int) -> int {
+        if (height <= 0) { return 1000; }
+        return (width * 1000) / height;
+    }
+}

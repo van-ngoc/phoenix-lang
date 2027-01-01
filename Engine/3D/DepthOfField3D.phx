@@ -1,0 +1,11 @@
+module Engine.Render3D.DepthOfField3D {
+    // Circle of confusion in pixels: max_coc_px * |dist - focus_dist| / focus_range
+    pub fn coc_radius_px(dist: int, focus_dist: int, focus_range: int, max_coc_px: int) -> int {
+        if (focus_range <= 0) { return 0; }
+        let d: int = dist - focus_dist;
+        if (d < 0) { d = -d; }
+        let c: int = (d * max_coc_px) / focus_range;
+        if (c > max_coc_px) { return max_coc_px; }
+        return c;
+    }
+}

@@ -1,0 +1,11 @@
+module Engine.Render3D.InverseKinematics {
+    // Clamp 2-bone IK target distance within [|len1 - len2|, len1 + len2]
+    pub fn clamp_reach(target_dist: int, len1: int, len2: int) -> int {
+        let min_r: int = len1 - len2;
+        if (min_r < 0) { min_r = -min_r; }
+        let max_r: int = len1 + len2;
+        if (target_dist < min_r) { return min_r; }
+        if (target_dist > max_r) { return max_r; }
+        return target_dist;
+    }
+}

@@ -1,0 +1,15 @@
+module Engine.Render3D.ParticleSystem3D {
+    // Normalized particle age in permille (0..1000)
+    pub fn age_permille(age_ms: int, lifetime_ms: int) -> int {
+        if (lifetime_ms <= 0 || age_ms >= lifetime_ms) { return 1000; }
+        if (age_ms <= 0) { return 0; }
+        return (age_ms * 1000) / lifetime_ms;
+    }
+
+    pub fn spawn_count_clamped(active: int, requested: int, max_particles: int) -> int {
+        if (active >= max_particles || requested <= 0) { return 0; }
+        let room: int = max_particles - active;
+        if (requested > room) { return room; }
+        return requested;
+    }
+}

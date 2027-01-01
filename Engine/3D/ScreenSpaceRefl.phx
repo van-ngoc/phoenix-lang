@@ -1,0 +1,16 @@
+module Engine.Render3D.ScreenSpaceRefl {
+    // Edge fade permille (0 at screen border, 1000 inside safe margin)
+    pub fn edge_fade_pm(uv_pm: int, margin_pm: int) -> int {
+        if (margin_pm <= 0) { return 1000; }
+        let dist: int = uv_pm;
+        if (1000 - uv_pm < dist) { dist = 1000 - uv_pm; }
+        if (dist <= 0) { return 0; }
+        if (dist >= margin_pm) { return 1000; }
+        return (dist * 1000) / margin_pm;
+    }
+
+    pub fn ssr_step_size(max_dist: int, max_steps: int) -> int {
+        if (max_steps <= 0) { return max_dist; }
+        return max_dist / max_steps;
+    }
+}

@@ -1,0 +1,14 @@
+module Engine.Render3D.WaterSurface3D {
+    // Superpose 2 wave heights with amplitude_pm weighting
+    pub fn combine_waves(h1: int, h2: int, amp1_pm: int, amp2_pm: int) -> int {
+        return (h1 * amp1_pm + h2 * amp2_pm) / 1000;
+    }
+
+    // Water Fresnel reflectance (F0 = 20 permille = 0.02)
+    pub fn water_fresnel_pm(cos_theta_pm: int) -> int {
+        let inv: int = 1000 - cos_theta_pm;
+        if (inv < 0) { inv = 0; }
+        let inv2: int = (inv * inv) / 1000;
+        return 20 + (980 * inv2) / 1000;
+    }
+}

@@ -1,0 +1,8 @@
+module Engine.Render3D.PathTracingMIS {
+    // Balance heuristic weight permille: pdf_a / (pdf_a + pdf_b) * 1000
+    pub fn mis_balance_weight_pm(pdf_a: int, pdf_b: int) -> int {
+        let denom: int = pdf_a + pdf_b;
+        if (denom <= 0 || pdf_a <= 0) { return 0; }
+        return (pdf_a * 1000) / denom;
+    }
+}

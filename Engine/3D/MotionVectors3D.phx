@@ -1,0 +1,11 @@
+module Engine.Render3D.MotionVectors3D {
+    pub fn screen_velocity(curr_px: int, prev_px: int) -> int {
+        return curr_px - prev_px;
+    }
+
+    // TAA history blend weight decreases when motion magnitude is high
+    pub fn taa_history_weight_pm(vel_mag_px: int, max_vel_px: int, base_hist_pm: int) -> int {
+        if (max_vel_px <= 0 || vel_mag_px >= max_vel_px) { return 0; }
+        return (base_hist_pm * (max_vel_px - vel_mag_px)) / max_vel_px;
+    }
+}

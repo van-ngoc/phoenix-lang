@@ -1,0 +1,13 @@
+module Engine.Render3D.TerrainLOD {
+    // Morph factor (0..1000 permille) between morph_start and morph_end distance
+    pub fn morph_factor_pm(dist: int, morph_start: int, morph_end: int) -> int {
+        if (dist <= morph_start) { return 0; }
+        if (dist >= morph_end || morph_end <= morph_start) { return 1000; }
+        return ((dist - morph_start) * 1000) / (morph_end - morph_start);
+    }
+
+    pub fn quadtree_leaf_count(grid_size: int) -> int {
+        if (grid_size <= 0) { return 0; }
+        return grid_size * grid_size;
+    }
+}

@@ -1,0 +1,8 @@
+module Engine.Render3D.VariableRateShading {
+    // VRS shading rate divisor: 1=1x1 (full), 2=2x2 (quarter), 4=4x4 (1/16th)
+    pub fn select_vrs_divisor(motion_px: int, edge_contrast: int, motion_thresh: int, contrast_thresh: int) -> int {
+        if (edge_contrast >= contrast_thresh) { return 1; }
+        if (motion_px >= motion_thresh) { return 4; }
+        return 2;
+    }
+}

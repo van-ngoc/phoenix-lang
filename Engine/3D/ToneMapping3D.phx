@@ -1,0 +1,12 @@
+module Engine.Render3D.ToneMapping3D {
+    // Smooth eye adaptation exposure_pm toward target_exposure_pm
+    pub fn adapt_exposure_pm(curr_exp_pm: int, target_exp_pm: int, speed_pm: int) -> int {
+        return curr_exp_pm + ((target_exp_pm - curr_exp_pm) * speed_pm) / 1000;
+    }
+
+    pub fn clamp_luminance_pm(luma_pm: int, min_pm: int, max_pm: int) -> int {
+        if (luma_pm < min_pm) { return min_pm; }
+        if (luma_pm > max_pm) { return max_pm; }
+        return luma_pm;
+    }
+}

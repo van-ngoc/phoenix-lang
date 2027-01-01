@@ -1,0 +1,15 @@
+module Engine.Render3D.PostProcessSSAO {
+    // Ambient occlusion factor (0..1000 permille) from occluded_samples / total_samples
+    pub fn ao_factor_permille(occluded_samples: int, total_samples: int, intensity_pm: int) -> int {
+        if (total_samples <= 0) { return 1000; }
+        let occ_pm: int = (occluded_samples * intensity_pm) / total_samples;
+        if (occ_pm >= 1000) { return 0; }
+        return 1000 - occ_pm;
+    }
+
+    // Bloom threshold extraction
+    pub fn bloom_extract(luma: int, threshold: int) -> int {
+        if (luma <= threshold) { return 0; }
+        return luma - threshold;
+    }
+}

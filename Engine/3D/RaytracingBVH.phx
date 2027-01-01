@@ -1,0 +1,12 @@
+module Engine.Render3D.RaytracingBVH {
+    // Surface Area Heuristic (SAH) cost: traversal_cost + (sa_left * n_left + sa_right * n_right) / sa_parent
+    pub fn sah_split_cost(sa_parent: int, sa_left: int, n_left: int, sa_right: int, n_right: int, trav_cost: int) -> int {
+        if (sa_parent <= 0) { return trav_cost; }
+        return trav_cost + (sa_left * n_left + sa_right * n_right) / sa_parent;
+    }
+
+    pub fn should_subdivide_leaf(tri_count: int, max_leaf_tris: int, depth: int, max_depth: int) -> int {
+        if (tri_count > max_leaf_tris && depth < max_depth) { return 1; }
+        return 0;
+    }
+}

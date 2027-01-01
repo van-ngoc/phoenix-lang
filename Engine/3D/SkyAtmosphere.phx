@@ -1,0 +1,14 @@
+module Engine.Render3D.SkyAtmosphere {
+    // Sun zenith factor in permille (0 at horizon, 1000 at zenith 90 deg)
+    pub fn sun_elevation_pm(sun_deg: int) -> int {
+        if (sun_deg <= 0) { return 0; }
+        if (sun_deg >= 90) { return 1000; }
+        return (sun_deg * 1000) / 90;
+    }
+
+    // Air mass factor increases near horizon (1000 at zenith, up to 10000 near horizon)
+    pub fn optical_depth_pm(sun_elev_pm: int) -> int {
+        if (sun_elev_pm <= 100) { return 10000; }
+        return 1000000 / sun_elev_pm;
+    }
+}

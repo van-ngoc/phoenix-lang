@@ -1,0 +1,7 @@
+module Engine.Render3D.MeshletsNanite {
+    // Number of meshlets (clusters) for total_tris with max_tris_per_meshlet (typically 128)
+    pub fn meshlet_count(total_tris: int, max_tris_per_meshlet: int) -> int {
+        if (total_tris <= 0 || max_tris_per_meshlet <= 0) { return 0; }
+        return (total_tris + max_tris_per_meshlet - 1) / max_tris_per_meshlet;
+    }
+}

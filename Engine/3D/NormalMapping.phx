@@ -1,0 +1,10 @@
+module Engine.Render3D.NormalMapping {
+    // Decode 8-bit normal channel (0..255) to signed milli (-1000..+1000)
+    pub fn decode_normal_milli(c8: int) -> int {
+        return ((c8 * 2000) / 255) - 1000;
+    }
+
+    pub fn scale_tangent_xy(val_milli: int, strength_pm: int) -> int {
+        return (val_milli * strength_pm) / 1000;
+    }
+}

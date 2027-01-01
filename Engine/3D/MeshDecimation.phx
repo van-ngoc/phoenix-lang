@@ -1,0 +1,13 @@
+module Engine.Render3D.MeshDecimation {
+    // Target triangle count after reduction ratio_permille (e.g. 500 = 50% tris)
+    pub fn target_triangles(src_tris: int, ratio_pm: int, min_tris: int) -> int {
+        let t: int = (src_tris * ratio_pm) / 1000;
+        if (t < min_tris) { return min_tris; }
+        return t;
+    }
+
+    pub fn can_collapse_edge(quadric_err_micro: int, max_err_micro: int) -> int {
+        if (quadric_err_micro <= max_err_micro) { return 1; }
+        return 0;
+    }
+}

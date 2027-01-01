@@ -1,0 +1,12 @@
+module Engine.Render3D.VolumetricFog {
+    // Linear fog factor permille (0=clear, 1000=full fog)
+    pub fn fog_density_pm(dist: int, start_dist: int, end_dist: int) -> int {
+        if (dist <= start_dist) { return 0; }
+        if (dist >= end_dist || end_dist <= start_dist) { return 1000; }
+        return ((dist - start_dist) * 1000) / (end_dist - start_dist);
+    }
+
+    pub fn apply_fog(scene_col: int, fog_col: int, fog_pm: int) -> int {
+        return (scene_col * (1000 - fog_pm) + fog_col * fog_pm) / 1000;
+    }
+}

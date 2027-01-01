@@ -1,0 +1,8 @@
+module Engine.Render3D.DecalProjection {
+    // Fade decal opacity at grazing surface angles (n_dot_proj_pm in 0..1000)
+    pub fn angle_fade_pm(n_dot_proj_pm: int, cutoff_pm: int) -> int {
+        if (n_dot_proj_pm <= cutoff_pm) { return 0; }
+        if (cutoff_pm >= 1000) { return 0; }
+        return ((n_dot_proj_pm - cutoff_pm) * 1000) / (1000 - cutoff_pm);
+    }
+}

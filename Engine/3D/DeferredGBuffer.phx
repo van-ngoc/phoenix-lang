@@ -1,0 +1,15 @@
+module Engine.Render3D.DeferredGBuffer {
+    // G-Buffer VRAM bytes = width * height * bytes_per_pixel
+    pub fn gbuffer_bytes(width: int, height: int, bytes_per_pixel: int) -> int {
+        if (width <= 0 || height <= 0 || bytes_per_pixel <= 0) { return 0; }
+        return width * height * bytes_per_pixel;
+    }
+
+    // Forward+ tile count for tile_px (e.g. 16x16)
+    pub fn tile_count(width: int, height: int, tile_px: int) -> int {
+        if (width <= 0 || height <= 0 || tile_px <= 0) { return 0; }
+        let cols: int = (width + tile_px - 1) / tile_px;
+        let rows: int = (height + tile_px - 1) / tile_px;
+        return cols * rows;
+    }
+}

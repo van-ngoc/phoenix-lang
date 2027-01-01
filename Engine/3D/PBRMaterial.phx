@@ -1,0 +1,19 @@
+module Engine.Render3D.PBRMaterial {
+    // Schlick Fresnel approximation (F0 in permille, cos_theta in permille 0..1000)
+    pub fn fresnel_schlick_pm(f0_pm: int, cos_theta_pm: int) -> int {
+        let inv: int = 1000 - cos_theta_pm;
+        if (inv < 0) { inv = 0; }
+        // (inv/1000)^2 approximation for fast integer PBR
+        let inv2: int = (inv * inv) / 1000;
+        let f: int = f0_pm + ((1000 - f0_pm) * inv2) / 1000;
+        if (f > 1000) { return 1000; }
+        return f;
+    }
+
+    // Clamp roughness permille [40..1000] to avoid zero-division specular spikes
+    pub fn clamp_roughness_pm(roughness_pm: int) -> int {
+        if (roughness_pm < 40) { return 40; }
+        if (roughness_pm > 1000) { return 1000; }
+        return roughness_pm;
+    }
+}

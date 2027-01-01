@@ -1,0 +1,9 @@
+module Engine.Render3D.TessellationLOD {
+    // Adaptive tessellation factor [1..max_factor] inversely proportional to distance
+    pub fn tess_factor(dist: int, min_dist: int, max_dist: int, max_factor: int) -> int {
+        if (dist <= min_dist) { return max_factor; }
+        if (dist >= max_dist || max_dist <= min_dist) { return 1; }
+        let f: int = 1 + ((max_dist - dist) * (max_factor - 1)) / (max_dist - min_dist);
+        return f;
+    }
+}

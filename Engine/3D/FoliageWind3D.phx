@@ -1,0 +1,7 @@
+module Engine.Render3D.FoliageWind3D {
+    // Vertex bend displacement proportional to height_pm^2 * wind_strength
+    pub fn vertex_bend_mm(height_pm: int, wind_strength: int) -> int {
+        let h2: int = (height_pm * height_pm) / 1000;
+        return (h2 * wind_strength) / 1000;
+    }
+}

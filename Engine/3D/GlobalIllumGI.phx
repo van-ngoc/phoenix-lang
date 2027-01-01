@@ -1,0 +1,11 @@
+module Engine.Render3D.GlobalIllumGI {
+    // 1D linear probe interpolation between probe0 and probe1 at t_pm (0..1000)
+    pub fn interp_probe(p0: int, p1: int, t_pm: int) -> int {
+        return p0 + ((p1 - p0) * t_pm) / 1000;
+    }
+
+    pub fn probe_grid_count(nx: int, ny: int, nz: int) -> int {
+        if (nx <= 0 || ny <= 0 || nz <= 0) { return 0; }
+        return nx * ny * nz;
+    }
+}

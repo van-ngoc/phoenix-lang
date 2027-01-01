@@ -1,0 +1,15 @@
+module Engine.Render3D.LODSelector {
+    // Select LOD 0..3 based on camera distance
+    pub fn select_lod(dist: int, d0: int, d1: int, d2: int) -> int {
+        if (dist <= d0) { return 0; }
+        if (dist <= d1) { return 1; }
+        if (dist <= d2) { return 2; }
+        return 3;
+    }
+
+    // Screen-space projected pixel size for object_radius at distance
+    pub fn projected_px(obj_radius: int, dist: int, focal_px: int) -> int {
+        if (dist <= 0) { return focal_px; }
+        return (obj_radius * focal_px) / dist;
+    }
+}

@@ -1,0 +1,8 @@
+module Engine.Render3D.SubsurfaceScatter {
+    // Transmission factor permille through thin geometry of thickness_mm
+    pub fn transmission_pm(thickness_mm: int, max_thickness_mm: int, sss_strength_pm: int) -> int {
+        if (max_thickness_mm <= 0 || thickness_mm >= max_thickness_mm) { return 0; }
+        if (thickness_mm <= 0) { return sss_strength_pm; }
+        return (sss_strength_pm * (max_thickness_mm - thickness_mm)) / max_thickness_mm;
+    }
+}

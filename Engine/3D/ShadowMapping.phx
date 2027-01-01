@@ -1,0 +1,16 @@
+module Engine.Render3D.ShadowMapping {
+    // Cascade Shadow Map (CSM) cascade index (0..num_cascades-1) for view_z
+    pub fn select_cascade(view_z: int, split0: int, split1: int, split2: int) -> int {
+        if (view_z <= split0) { return 0; }
+        if (view_z <= split1) { return 1; }
+        if (view_z <= split2) { return 2; }
+        return 3;
+    }
+
+    // Slope-scaled depth bias in micro-units
+    pub fn depth_bias_micro(base_bias: int, slope_scale: int, n_dot_l_pm: int) -> int {
+        let sin_factor: int = 1000 - n_dot_l_pm;
+        if (sin_factor < 0) { sin_factor = 0; }
+        return base_bias + (slope_scale * sin_factor) / 1000;
+    }
+}

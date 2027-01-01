@@ -1,0 +1,12 @@
+module Engine.Render3D.SkeletalAnim {
+    // Linear Blend Skinning (LBS) for 2 bone weights (w0 + w1 = 1000 permille)
+    pub fn blend_2bones(p0: int, w0_pm: int, p1: int, w1_pm: int) -> int {
+        return (p0 * w0_pm + p1 * w1_pm) / 1000;
+    }
+
+    // Keyframe loop wrap
+    pub fn loop_frame(frame_idx: int, anim_length: int) -> int {
+        if (anim_length <= 0) { return 0; }
+        return frame_idx % anim_length;
+    }
+}

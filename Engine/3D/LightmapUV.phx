@@ -1,0 +1,14 @@
+module Engine.Render3D.LightmapUV {
+    // Required lightmap resolution (power of 2) or texel count for surface_meters * texels_per_meter
+    pub fn required_texels(surface_meters: int, texels_per_meter: int) -> int {
+        if (surface_meters <= 0 || texels_per_meter <= 0) { return 0; }
+        return surface_meters * texels_per_meter;
+    }
+
+    // Usable UV span after symmetric padding_px
+    pub fn usable_atlas_px(atlas_size_px: int, padding_px: int) -> int {
+        let u: int = atlas_size_px - padding_px * 2;
+        if (u < 0) { return 0; }
+        return u;
+    }
+}

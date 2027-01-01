@@ -1,0 +1,12 @@
+module Engine.Render3D.InstancedMesh {
+    // Number of GPU draw calls needed for total_instances with max_per_batch
+    pub fn draw_call_count(total_instances: int, max_per_batch: int) -> int {
+        if (total_instances <= 0 || max_per_batch <= 0) { return 0; }
+        return (total_instances + max_per_batch - 1) / max_per_batch;
+    }
+
+    pub fn instance_buffer_bytes(instance_count: int, mat4_bytes: int) -> int {
+        if (instance_count <= 0 || mat4_bytes <= 0) { return 0; }
+        return instance_count * mat4_bytes;
+    }
+}

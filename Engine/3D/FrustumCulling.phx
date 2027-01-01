@@ -1,0 +1,14 @@
+module Engine.Render3D.FrustumCulling {
+    // Fast sphere-in-depth-range check [near_z, far_z]
+    pub fn is_sphere_in_z_range(center_z: int, radius: int, near_z: int, far_z: int) -> int {
+        if (center_z + radius < near_z) { return 0; }
+        if (center_z - radius > far_z) { return 0; }
+        return 1;
+    }
+
+    // Half-space plane test: signed_dist >= -radius -> 1 (visible/intersecting)
+    pub fn is_sphere_inside_plane(signed_dist: int, radius: int) -> int {
+        if (signed_dist >= -radius) { return 1; }
+        return 0;
+    }
+}
