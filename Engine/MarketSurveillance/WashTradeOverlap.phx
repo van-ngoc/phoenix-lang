@@ -1,0 +1,7 @@
+module Engine.MarketSurveillance.WashTradeOverlap {
+    // Detects self-trading / wash trading between identical beneficial owner IDs
+    pub fn is_wash_trade(buy_entity_id: int, sell_entity_id: int, qty_match: int) -> int {
+        if (qty_match > 0 && buy_entity_id == sell_entity_id) { return 1; }
+        return 0;
+    }
+}

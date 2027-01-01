@@ -1,0 +1,11 @@
+module Engine.MarketSurveillance.PriceManipulationBand {
+    // Limit Up-Limit Down (LULD) circuit breaker check: returns 1 if price deviates beyond band_bps
+    pub fn is_luld_triggered(trade_px_cents: int, ref_px_cents: int, band_bps: int) -> int {
+        if (ref_px_cents <= 0 || band_bps <= 0) { return 0; }
+        let diff: int = trade_px_cents - ref_px_cents;
+        if (diff < 0) { diff = -diff; }
+        let dev_bps: int = (diff * 10000) / ref_px_cents;
+        if (dev_bps > band_bps) { return 1; }
+        return 0;
+    }
+}

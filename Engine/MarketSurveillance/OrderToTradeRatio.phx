@@ -1,0 +1,14 @@
+module Engine.MarketSurveillance.OrderToTradeRatio {
+    // Order-to-Trade Ratio (OTR) for HFT layering/spoofing surveillance
+    pub fn otr_ratio(orders: int, trades: int) -> int {
+        if (orders <= 0) { return 0; }
+        if (trades <= 0) { return orders; }
+        return orders / trades;
+    }
+
+    // Returns 1 if Order-to-Trade Ratio breaches regulatory threshold
+    pub fn is_spoofing_alert(orders: int, trades: int, max_otr: int) -> int {
+        if (otr_ratio(orders, trades) > max_otr) { return 1; }
+        return 0;
+    }
+}

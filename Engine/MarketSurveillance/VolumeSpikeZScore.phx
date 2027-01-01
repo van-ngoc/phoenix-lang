@@ -1,0 +1,7 @@
+module Engine.MarketSurveillance.VolumeSpikeZScore {
+    // Abnormal pre-announcement trading volume Z-score in permille (3000 = +3.0 sigma)
+    pub fn vol_zscore_pm(current_vol: int, avg_vol: int, std_vol: int) -> int {
+        if (std_vol <= 0) { return 0; }
+        return ((current_vol - avg_vol) * 1000) / std_vol;
+    }
+}
