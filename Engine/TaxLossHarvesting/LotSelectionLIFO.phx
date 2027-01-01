@@ -1,0 +1,9 @@
+module Engine.TaxLossHarvesting.LotSelectionLIFO {
+    // Tax savings in cents from Highest-In-First-Out (HIFO) vs FIFO tax-lot accounting
+    pub fn tax_savings_hifo_vs_fifo_cents(sale_px_cents: int, fifo_cost_cents: int, hifo_cost_cents: int, shares: int, tax_bps: int) -> int {
+        if (shares <= 0 || tax_bps <= 0 || sale_px_cents <= 0) { return 0; }
+        let cost_diff: int = (hifo_cost_cents - fifo_cost_cents) * shares;
+        if (cost_diff <= 0) { return 0; }
+        return (cost_diff * tax_bps) / 10000;
+    }
+}

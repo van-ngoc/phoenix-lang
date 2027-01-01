@@ -1,0 +1,14 @@
+module Engine.TaxLossHarvesting.NetTaxGains {
+    // Net taxable capital gains in cents after offsetting with harvested tax losses
+    pub fn taxable_gain_cents(realized_gains_cents: int, harvested_losses_cents: int) -> int {
+        let net: int = realized_gains_cents - harvested_losses_cents;
+        if (net <= 0) { return 0; }
+        return net;
+    }
+
+    // Direct tax liability reduction in cents from harvested losses
+    pub fn tax_saved_cents(harvested_losses_cents: int, marginal_tax_bps: int) -> int {
+        if (harvested_losses_cents <= 0 || marginal_tax_bps <= 0) { return 0; }
+        return (harvested_losses_cents * marginal_tax_bps) / 10000;
+    }
+}

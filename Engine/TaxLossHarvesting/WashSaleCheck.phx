@@ -1,0 +1,9 @@
+module Engine.TaxLossHarvesting.WashSaleCheck {
+    // IRS 30-day Wash-Sale Rule check: returns 1 if replacement purchase is within +/-30 days
+    pub fn is_wash_sale(sale_day: int, repurchase_day: int) -> int {
+        let diff: int = repurchase_day - sale_day;
+        if (diff < 0) { diff = -diff; }
+        if (diff <= 30) { return 1; }
+        return 0;
+    }
+}

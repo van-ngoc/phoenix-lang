@@ -1,0 +1,7 @@
+module Engine.TaxLossHarvesting.TaxAlphaBps {
+    // Annualized Tax Alpha in bps added to after-tax portfolio return
+    pub fn tax_alpha_bps(tax_saved_cents: int, portfolio_nav_cents: int) -> int {
+        if (tax_saved_cents <= 0 || portfolio_nav_cents <= 0) { return 0; }
+        return (tax_saved_cents * 10000) / portfolio_nav_cents;
+    }
+}
