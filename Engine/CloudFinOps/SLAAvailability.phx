@@ -1,0 +1,17 @@
+module Engine.CloudFinOps.SLAAvailability {
+    // Allowed downtime error budget in seconds (sla_per_100k: 99900 = 99.9%)
+    pub fn error_budget_sec(sla_per_100k: int, period_sec: int) -> int {
+        if (sla_per_100k >= 100000 || period_sec <= 0) {
+            return 0;
+        }
+        return ((100000 - sla_per_100k) * period_sec) / 100000;
+    }
+
+    // SRE Error Budget burn check
+    pub fn is_budget_exhausted(downtime_sec: int, budget_sec: int) -> int {
+        if (downtime_sec > budget_sec) {
+            return 1;
+        }
+        return 0;
+    }
+}

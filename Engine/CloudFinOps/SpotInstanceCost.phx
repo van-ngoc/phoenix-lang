@@ -1,0 +1,17 @@
+module Engine.CloudFinOps.SpotInstanceCost {
+    // Monthly cluster cost in cents (730 h/month standard)
+    pub fn monthly_cost_cents(hourly_cents: int, nodes: int, hours_per_month: int) -> int {
+        if (hourly_cents <= 0 || nodes <= 0 || hours_per_month <= 0) {
+            return 0;
+        }
+        return hourly_cents * nodes * hours_per_month;
+    }
+
+    // Spot discount savings in permille vs On-Demand
+    pub fn spot_savings_pm(on_demand_cents: int, spot_cents: int) -> int {
+        if (on_demand_cents <= 0 || spot_cents >= on_demand_cents) {
+            return 0;
+        }
+        return ((on_demand_cents - spot_cents) * 1000) / on_demand_cents;
+    }
+}

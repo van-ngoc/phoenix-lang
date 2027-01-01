@@ -1,0 +1,13 @@
+module Engine.CloudFinOps.AutoScaleHPA {
+    // Kubernetes HPA desired replicas: ceil(curr * metric / target) clamped [min_rep, max_rep]
+    pub fn desired_replicas(curr_replicas: int, curr_metric: int, target_metric: int, min_rep: int, max_rep: int) -> int {
+        if (target_metric <= 0 || curr_replicas <= 0) {
+            return min_rep;
+        }
+        let num: int = curr_replicas * curr_metric;
+        let rep: int = (num + target_metric - 1) / target_metric;
+        if (rep < min_rep) { return min_rep; }
+        if (rep > max_rep) { return max_rep; }
+        return rep;
+    }
+}

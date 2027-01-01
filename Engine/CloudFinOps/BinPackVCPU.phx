@@ -1,0 +1,22 @@
+module Engine.CloudFinOps.BinPackVCPU {
+    // Maximum homogeneous pods fitting on a worker node (CPU in mCPU, RAM in MiB)
+    pub fn pods_fit_node(pod_mcpu: int, pod_mib: int, node_mcpu: int, node_mib: int) -> int {
+        if (pod_mcpu <= 0 || pod_mib <= 0) {
+            return 0;
+        }
+        let by_cpu: int = node_mcpu / pod_mcpu;
+        let by_ram: int = node_mib / pod_mib;
+        if (by_cpu < by_ram) {
+            return by_cpu;
+        }
+        return by_ram;
+    }
+
+    // Unallocated CPU slack ratio in permille
+    pub fn cpu_slack_permille(used_mcpu: int, cap_mcpu: int) -> int {
+        if (cap_mcpu <= 0 || used_mcpu >= cap_mcpu) {
+            return 0;
+        }
+        return ((cap_mcpu - used_mcpu) * 1000) / cap_mcpu;
+    }
+}
