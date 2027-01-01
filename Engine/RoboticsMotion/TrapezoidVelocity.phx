@@ -1,0 +1,17 @@
+module Engine.RoboticsMotion.TrapezoidVelocity {
+    // Distance covered during linear acceleration phase in mm
+    pub fn accel_dist_mm(v_max_mm_s: int, t_acc_ms: int) -> int {
+        if (v_max_mm_s <= 0 || t_acc_ms <= 0) {
+            return 0;
+        }
+        return (v_max_mm_s * t_acc_ms) / 2000;
+    }
+
+    // Total trapezoidal profile distance in mm
+    pub fn total_dist_mm(v_max_mm_s: int, t_acc_ms: int, t_cruise_ms: int, t_dec_ms: int) -> int {
+        if (v_max_mm_s <= 0) {
+            return 0;
+        }
+        return (v_max_mm_s * (t_acc_ms + (2 * t_cruise_ms) + t_dec_ms)) / 2000;
+    }
+}

@@ -1,0 +1,9 @@
+module Engine.RoboticsMotion.SafetyStopZone {
+    // ISO 13855 dynamic safety stopping distance in mm
+    pub fn iso13855_stop_mm(vel_mm_s: int, t_resp_ms: int, t_stop_ms: int, margin_mm: int) -> int {
+        if (vel_mm_s <= 0) {
+            return margin_mm;
+        }
+        return ((vel_mm_s * (t_resp_ms + t_stop_ms)) / 1000) + margin_mm;
+    }
+}
