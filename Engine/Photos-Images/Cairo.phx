@@ -1,0 +1,14 @@
+module Engine.Cairo {
+    pub fn region() -> int { return phx_desktop_region(); }
+    pub fn unionRect(region : int, x : int, y : int, w : int, h : int) -> int {
+        return phx_desktop_unionRect(region, x, y, w, h);
+    }
+    pub fn subtractRect(region : int, x : int, y : int, w : int, h : int) -> int {
+        return phx_desktop_subtractRect(region, x, y, w, h);
+    }
+    pub fn contains(region : int, x : int, y : int) -> int {
+        return phx_desktop_contains(region, x, y);
+    }
+    pub fn isEmpty(region : int) -> int { return phx_desktop_regionEmpty(region); }
+    pub fn destroy(region : int) -> int { return phx_desktop_regionDestroy(region); }
+}
