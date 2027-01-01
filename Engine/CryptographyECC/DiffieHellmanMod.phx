@@ -1,0 +1,18 @@
+module Engine.CryptographyECC.DiffieHellmanMod {
+    // Square-and-multiply modular exponentiation: (base^exp) mod p
+    pub fn mod_pow(base: int, exp: int, mod_p: int) -> int {
+        if (mod_p <= 1) { return 0; }
+        let res: int = 1;
+        let b: int = base % mod_p;
+        if (b < 0) { b = b + mod_p; }
+        let e: int = exp;
+        while (e > 0) {
+            if ((e % 2) == 1) {
+                res = (res * b) % mod_p;
+            }
+            b = (b * b) % mod_p;
+            e = e / 2;
+        }
+        return res;
+    }
+}

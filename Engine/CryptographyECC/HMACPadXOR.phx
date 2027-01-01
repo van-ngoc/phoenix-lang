@@ -1,0 +1,9 @@
+module Engine.CryptographyECC.HMACPadXOR {
+    // RFC 2104 HMAC key zero-padding bytes (or block_size if key requires pre-hashing)
+    pub fn hmac_zero_pad_bytes(key_len: int, block_size: int) -> int {
+        if (key_len > block_size) {
+            return block_size;
+        }
+        return block_size - key_len;
+    }
+}

@@ -1,0 +1,12 @@
+module Engine.CryptographyECC.NoncesReplayWin {
+    // Sliding anti-replay sequence window check (IPsec / DTLS / WireGuard style)
+    pub fn is_nonce_in_window(seq: int, highest_seq: int, win_size: int) -> int {
+        if (seq > highest_seq) {
+            return 1;
+        }
+        if (seq >= 0 && (highest_seq - seq) < win_size) {
+            return 1;
+        }
+        return 0;
+    }
+}

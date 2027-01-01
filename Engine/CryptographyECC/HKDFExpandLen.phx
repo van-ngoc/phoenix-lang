@@ -1,0 +1,17 @@
+module Engine.CryptographyECC.HKDFExpandLen {
+    // Number of HMAC blocks required for RFC 5869 HKDF-Expand
+    pub fn hkdf_blocks(okm_len: int, hash_len: int) -> int {
+        if (okm_len <= 0 || hash_len <= 0) {
+            return 0;
+        }
+        return (okm_len + hash_len - 1) / hash_len;
+    }
+
+    // RFC 5869 output key material limit: L <= 255 * HashLen
+    pub fn is_valid_okm_len(okm_len: int, hash_len: int) -> int {
+        if (okm_len > 0 && okm_len <= (255 * hash_len)) {
+            return 1;
+        }
+        return 0;
+    }
+}
