@@ -1,0 +1,7 @@
+module Engine.Seismology.SeismicMomentMw {
+    // Seismic moment M0 in units of 10^15 N*m from rigidity (GPa), fault area (km2), and slip (mm)
+    pub fn moment_1e15_nm(rigidity_gpa: int, area_km2: int, slip_mm: int) -> int {
+        if (rigidity_gpa <= 0 || area_km2 <= 0 || slip_mm <= 0) { return 0; }
+        return (rigidity_gpa * area_km2 * slip_mm) / 1000;
+    }
+}

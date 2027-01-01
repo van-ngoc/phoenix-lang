@@ -1,0 +1,8 @@
+module Engine.Seismology.PeakGroundAccel {
+    // Far-field Peak Ground Acceleration (mm/s2) attenuation with epicentral distance
+    pub fn pga_mm_s2(source_pga_mm_s2: int, dist_km: int, ref_dist_km: int) -> int {
+        if (source_pga_mm_s2 <= 0 || dist_km <= 0 || ref_dist_km <= 0) { return 0; }
+        if (dist_km <= ref_dist_km) { return source_pga_mm_s2; }
+        return (source_pga_mm_s2 * ref_dist_km) / dist_km;
+    }
+}

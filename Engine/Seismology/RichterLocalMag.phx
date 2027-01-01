@@ -1,0 +1,24 @@
+module Engine.Seismology.RichterLocalMag {
+    fn log10_milli(n: int) -> int {
+        if (n <= 1) { return 0; }
+        let v: int = n;
+        let p: int = 0;
+        let pow10: int = 1;
+        while ((pow10 * 10) <= v) {
+            pow10 = pow10 * 10;
+            p = p + 1;
+        }
+        let rem_pm: int = ((v - pow10) * 1000) / pow10;
+        let frac: int = (rem_pm * 1000) / (2302 + rem_pm);
+        return (p * 1000) + frac;
+    }
+
+    // Richter local magnitude (milli-ML) from Wood-Anderson amplitude (um) and distance (km)
+    pub fn ml_milli(amp_um: int, dist_km: int) -> int {
+        if (amp_um < 1000 || dist_km < 1) { return 0; }
+        let amp_mm: int = amp_um / 1000;
+        let log_a: int = log10_milli(amp_mm);
+        let log_d: int = log10_milli(dist_km);
+        return log_a + ((276 * log_d) / 100) - 2480;
+    }
+}

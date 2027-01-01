@@ -1,0 +1,8 @@
+module Engine.Seismology.EpicenterDistPS {
+    // Epicentral distance in km from S-P arrival time difference (ms) and P/S velocities (m/s)
+    pub fn dist_km_from_sp(dt_sp_ms: int, vp_m_s: int, vs_m_s: int) -> int {
+        if (dt_sp_ms <= 0 || vp_m_s <= vs_m_s || vs_m_s <= 0) { return 0; }
+        let k_factor: int = (vp_m_s * vs_m_s) / (vp_m_s - vs_m_s);
+        return (dt_sp_ms * k_factor) / 1000000;
+    }
+}
