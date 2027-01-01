@@ -1,0 +1,24 @@
+// Composant FeatureCard UI/UX (Engine.FeatureCard) : carte de fonctionnalité avec pastille et description.
+module Engine.FeatureCard {
+    pub fn draw_feature_card(
+        x : int,
+        y : int,
+        w : int,
+        h : int,
+        title : str,
+        desc : str,
+        icon_bg : int,
+        bg_argb : int,
+        border_argb : int,
+        fg_argb : int,
+        muted_argb : int
+    ) -> int {
+        if (w <= 60 || h <= 60) { return 0; }
+        win_rounded_rect(x, y, w, h, 10, border_argb);
+        win_rounded_rect(x + 1, y + 1, w - 2, h - 2, 9, bg_argb);
+        win_circle(x + 30, y + 30, 14, icon_bg);
+        win_text(x + 16, y + 56, title, fg_argb, 2);
+        phx_disp_text_wrap(x + 16, y + 84, w - 32, desc, muted_argb, 1);
+        return 1;
+    }
+}
