@@ -1,0 +1,9 @@
+module Engine.LegalCompliance.SLACreditCalc {
+    // Contractual SLA service credit percentage from availability (per 100,000)
+    pub fn credit_percent(avail_per_100k: int) -> int {
+        if (avail_per_100k >= 99900) { return 0; }
+        if (avail_per_100k >= 99000) { return 10; }
+        if (avail_per_100k >= 95000) { return 25; }
+        return 50;
+    }
+}

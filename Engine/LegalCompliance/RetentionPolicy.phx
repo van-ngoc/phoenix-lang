@@ -1,0 +1,9 @@
+module Engine.LegalCompliance.RetentionPolicy {
+    // Legal-hold aware data purge eligibility check
+    pub fn can_purge_record(age_days: int, min_retain_days: int, legal_hold: int) -> int {
+        if (legal_hold == 0 && age_days > min_retain_days) {
+            return 1;
+        }
+        return 0;
+    }
+}

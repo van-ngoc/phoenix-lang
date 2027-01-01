@@ -1,0 +1,16 @@
+module Engine.LegalCompliance.AuditTrailHash {
+    // Tamper-evident audit log chaining hash
+    pub fn chain_step_hash(prev_hash: int, event_id: int, ts: int) -> int {
+        let h: int = ((prev_hash * 131) + (event_id * 31) + ts) % 1000000007;
+        if (h < 0) { h = h + 1000000007; }
+        return h;
+    }
+
+    // Strict monotonic audit sequence verification
+    pub fn is_seq_valid(prev_id: int, curr_id: int) -> int {
+        if (curr_id == (prev_id + 1)) {
+            return 1;
+        }
+        return 0;
+    }
+}

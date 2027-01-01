@@ -1,0 +1,20 @@
+module Engine.LegalCompliance.GDPRConsentTTL {
+    // Active GDPR consent check (not revoked and within TTL)
+    pub fn is_consent_active(now_ts: int, granted_ts: int, ttl_sec: int, revoked: int) -> int {
+        if (revoked == 0 && now_ts >= granted_ts && (now_ts - granted_ts) <= ttl_sec) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Purpose bitflag check (required_bit must be a power of 2: 1, 2, 4, 8...)
+    pub fn has_purpose_bit(mask: int, required_bit: int) -> int {
+        if (required_bit <= 0) {
+            return 0;
+        }
+        if (((mask / required_bit) % 2) == 1) {
+            return 1;
+        }
+        return 0;
+    }
+}
