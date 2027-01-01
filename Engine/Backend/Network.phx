@@ -1,0 +1,41 @@
+// Moteur réseau (Network) : connexions TCP/TLS, bande passante, latence, backoff et pare-feu local.
+module Engine.Network {
+    pub fn proto_tcp() -> int { return 1; }
+    pub fn proto_tls() -> int { return 2; }
+    pub fn proto_http() -> int { return 3; }
+    pub fn proto_https() -> int { return 4; }
+    pub fn proto_ws() -> int { return 5; }
+
+    pub fn is_valid_port(port : int) -> int {
+        if (port <= 0 || port > 65535) { return 0; }
+        return 1;
+    }
+
+    pub fn is_encrypted(proto : int) -> int {
+        if (proto == 2 || proto == 4) { return 1; }
+        return 0;
+    }
+
+    pub fn can_open_socket(open_sockets : int, max_sockets : int, port : int) -> int {
+        if (is_valid_port(port) == 0) { return 0; }
+        if (open_sockets < 0 || max_sockets <= 0 || open_sockets >= max_sockets) { return 0; }
+        return 1;
+    }
+
+    pub fn backoff_delay_ms(attempt : int, base_ms : int, max_ms : int) -> int {
+        if (base_ms <= 0 || max_ms <= 0) { return 0; }
+        let d = base_ms;
+        let i = 0;
+        while (i < attempt && d < max_ms) {
+            d = d * 2;
+            i = i + 1;
+        }
+        if (d > max_ms) { return max_ms; }
+        return d;
+    }
+
+    pub fn bandwidth_kbps(bytes_sent : int, elapsed_ms : int) -> int {
+        if (bytes_sent <= 0 || elapsed_ms <= 0) { return 0; }
+        return (bytes_sent * 8) / elapsed_ms;
+    }
+}

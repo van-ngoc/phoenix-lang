@@ -1,0 +1,28 @@
+module Engine.Backend.PubSub {
+    // Topic mask matching: 1 if subscriber mask covers event topic bit
+    pub fn matches_topic(sub_mask: int, topic_bit: int) -> int {
+        if (topic_bit <= 0) {
+            return 0;
+        }
+        if ((sub_mask & topic_bit) == topic_bit) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Effective fanout count clamped to max_fanout
+    pub fn fanout_count(subscriber_count: int, max_fanout: int) -> int {
+        if (subscriber_count <= 0) {
+            return 0;
+        }
+        if (subscriber_count > max_fanout) {
+            return max_fanout;
+        }
+        return subscriber_count;
+    }
+
+    // Priority queue score: higher priority + age bonus
+    pub fn delivery_score(priority: int, age_ms: int) -> int {
+        return priority * 1000 + (age_ms / 100);
+    }
+}

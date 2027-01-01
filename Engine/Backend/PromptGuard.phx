@@ -1,0 +1,19 @@
+module Engine.Backend.PromptGuard {
+    // Action: 0=ALLOW, 1=REDACT_PII, 2=BLOCK_INJECTION
+    pub fn evaluate_prompt(injection_score: int, block_threshold: int, has_pii: int, token_len: int, max_tokens: int) -> int {
+        if (token_len > max_tokens || injection_score >= block_threshold) {
+            return 2;
+        }
+        if (has_pii != 0) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn is_length_safe(token_len: int, max_tokens: int) -> int {
+        if (token_len >= 0 && token_len <= max_tokens) {
+            return 1;
+        }
+        return 0;
+    }
+}

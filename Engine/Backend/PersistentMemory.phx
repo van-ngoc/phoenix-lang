@@ -1,0 +1,68 @@
+// Moteur de mémoire persistante : portées, rétention, expiration TTL, compaction et flush disque.
+module Engine.PersistentMemory {
+    pub fn scope_session() -> int { return 1; }
+    pub fn scope_user() -> int { return 2; }
+    pub fn scope_workspace() -> int { return 3; }
+    pub fn scope_global() -> int { return 4; }
+
+    pub fn policy_lru() -> int { return 1; }
+    pub fn policy_pin() -> int { return 2; }
+
+    pub fn default_max_entries() -> int { return 4096; }
+    pub fn default_ttl_sec() -> int { return 2592000; }
+
+    pub fn is_valid_entry(key_len : int, val_len : int, max_key_len : int, max_val_len : int) -> int {
+        if (key_len <= 0 || val_len <= 0) { return 0; }
+        if (max_key_len <= 0 || max_val_len <= 0) { return 0; }
+        if (key_len > max_key_len || val_len > max_val_len) { return 0; }
+        return 1;
+    }
+
+    pub fn can_store(used_entries : int, max_entries : int, key_len : int, val_len : int) -> int {
+        if (used_entries < 0 || max_entries <= 0) { return 0; }
+        if (used_entries >= max_entries) { return 0; }
+        if (key_len <= 0 || val_len <= 0) { return 0; }
+        return 1;
+    }
+
+    pub fn is_expired(created_sec : int, now_sec : int, ttl_sec : int) -> int {
+        if (ttl_sec <= 0) { return 0; }
+        if (now_sec < created_sec) { return 0; }
+        if (now_sec - created_sec >= ttl_sec) { return 1; }
+        return 0;
+    }
+
+    pub fn retention_score_milli(base_importance_milli : int, access_count : int, age_hours : int, pinned : int) -> int {
+        if (pinned != 0) { return 1000; }
+        let score = base_importance_milli;
+        if (score < 0) { score = 0; }
+        if (score > 1000) { score = 1000; }
+        if (access_count > 0) {
+            let bonus = access_count * 25;
+            if (bonus > 300) { bonus = 300; }
+            score = score + bonus;
+        }
+        if (age_hours > 0) {
+            let decay = age_hours * 2;
+            if (decay > 600) { decay = 600; }
+            score = score - decay;
+        }
+        if (score < 0) { return 0; }
+        if (score > 1000) { return 1000; }
+        return score;
+    }
+
+    pub fn should_flush(dirty_count : int, batch_size : int, elapsed_ms : int, flush_interval_ms : int) -> int {
+        if (dirty_count <= 0) { return 0; }
+        if (batch_size > 0 && dirty_count >= batch_size) { return 1; }
+        if (flush_interval_ms > 0 && elapsed_ms >= flush_interval_ms) { return 1; }
+        return 0;
+    }
+
+    pub fn compaction_needed(dead_entries : int, total_entries : int, max_dead_pct : int) -> int {
+        if (total_entries <= 0 || dead_entries <= 0 || max_dead_pct <= 0) { return 0; }
+        let pct = (dead_entries * 100) / total_entries;
+        if (pct >= max_dead_pct) { return 1; }
+        return 0;
+    }
+}

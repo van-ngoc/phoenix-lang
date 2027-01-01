@@ -1,0 +1,28 @@
+module Engine.Backend.PolicyEngine {
+    // Explicit Deny overrides Allow: 1=ALLOW, 0=DENY
+    pub fn evaluate_allow_deny(has_allow: int, has_explicit_deny: int) -> int {
+        if (has_explicit_deny != 0) {
+            return 0;
+        }
+        if (has_allow != 0) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // ABAC clearance check: subject_clearance >= resource_classification
+    pub fn has_clearance(subject_clearance: int, resource_classification: int) -> int {
+        if (subject_clearance >= resource_classification) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Time-window policy: 1 if start_hour <= current_hour < end_hour
+    pub fn within_access_hours(current_hour: int, start_hour: int, end_hour: int) -> int {
+        if (current_hour >= start_hour && current_hour < end_hour) {
+            return 1;
+        }
+        return 0;
+    }
+}
