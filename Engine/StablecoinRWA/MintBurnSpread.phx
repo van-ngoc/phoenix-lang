@@ -1,0 +1,9 @@
+module Engine.StablecoinRWA.MintBurnSpread {
+    // Net stablecoin/RWA tokens minted in cents after institutional minting fee (bps)
+    pub fn net_tokens_minted_cents(deposit_cents: int, mint_fee_bps: int) -> int {
+        if (deposit_cents <= 0 || mint_fee_bps >= 10000) { return 0; }
+        let fee: int = mint_fee_bps;
+        if (fee < 0) { fee = 0; }
+        return (deposit_cents * (10000 - fee)) / 10000;
+    }
+}

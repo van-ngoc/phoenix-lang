@@ -1,0 +1,8 @@
+module Engine.StablecoinRWA.TBillTokenYield {
+    // Net tokenized US Treasury Bill (RWA) yield passed to token holders in bps
+    pub fn net_onchain_apy_bps(tbill_yield_bps: int, protocol_fee_bps: int) -> int {
+        let net: int = tbill_yield_bps - protocol_fee_bps;
+        if (net < 0) { return 0; }
+        return net;
+    }
+}

@@ -1,0 +1,7 @@
+module Engine.StablecoinRWA.PegDeviationBps {
+    // Stablecoin market price de-peg deviation in bps vs target (e.g. 10000 = $1.0000)
+    pub fn peg_deviation_bps(mkt_px_10k: int, target_10k: int) -> int {
+        if (target_10k <= 0) { return 0; }
+        return ((mkt_px_10k - target_10k) * 10000) / target_10k;
+    }
+}

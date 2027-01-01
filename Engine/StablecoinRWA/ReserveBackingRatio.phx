@@ -1,0 +1,7 @@
+module Engine.StablecoinRWA.ReserveBackingRatio {
+    // Stablecoin reserve backing ratio in bps (10000 = 100% backed by T-Bills + Cash)
+    pub fn backing_ratio_bps(tbills_cents: int, cash_cents: int, supply_cents: int) -> int {
+        if (supply_cents <= 0) { return 0; }
+        return ((tbills_cents + cash_cents) * 10000) / supply_cents;
+    }
+}
