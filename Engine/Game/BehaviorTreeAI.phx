@@ -1,0 +1,13 @@
+module Engine.Game.BehaviorTreeAI {
+    // Status: 0=FAILURE, 1=SUCCESS, 2=RUNNING
+    pub fn inverter_node(child_status: int) -> int {
+        if (child_status == 0) { return 1; }
+        if (child_status == 1) { return 0; }
+        return 2;
+    }
+
+    pub fn cooldown_ready(now_ms: int, last_run_ms: int, cooldown_ms: int) -> int {
+        if (now_ms >= last_run_ms + cooldown_ms) { return 1; }
+        return 0;
+    }
+}

@@ -1,0 +1,7 @@
+module Engine.Game.ProceduralGen {
+    // Deterministic 2D chunk seed from world_seed, cx, cy
+    pub fn chunk_seed(world_seed: int, cx: int, cy: int) -> int {
+        let h: int = (world_seed ^ (cx * 73856093) ^ (cy * 19349663)) & 2147483647;
+        return h;
+    }
+}

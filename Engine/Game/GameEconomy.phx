@@ -1,0 +1,7 @@
+module Engine.Game.GameEconomy {
+    // Auction house tax in coins: amount * tax_bps / 10000
+    pub fn auction_tax(amount: int, tax_bps: int) -> int {
+        if (amount <= 0 || tax_bps <= 0) { return 0; }
+        return (amount * tax_bps) / 10000;
+    }
+}

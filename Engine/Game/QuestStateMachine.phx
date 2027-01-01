@@ -1,0 +1,11 @@
+module Engine.Game.QuestStateMachine {
+    pub fn can_accept_quest(completed_mask: int, prereq_mask: int) -> int {
+        if ((completed_mask & prereq_mask) == prereq_mask) { return 1; }
+        return 0;
+    }
+
+    pub fn is_objective_done(progress: int, target: int) -> int {
+        if (progress >= target) { return 1; }
+        return 0;
+    }
+}

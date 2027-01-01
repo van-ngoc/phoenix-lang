@@ -1,0 +1,9 @@
+module Engine.Game.ThirdPersonCam {
+    // Spring-arm distance clamped to wall hit distance
+    pub fn resolve_arm_distance(desired_dist: int, wall_hit_dist: int, has_hit: int, min_dist: int) -> int {
+        let d: int = desired_dist;
+        if (has_hit != 0 && wall_hit_dist < d) { d = wall_hit_dist; }
+        if (d < min_dist) { return min_dist; }
+        return d;
+    }
+}

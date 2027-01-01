@@ -1,0 +1,14 @@
+module Engine.Game.RollbackNetcode {
+    // Number of frames to rollback and resimulate
+    pub fn rollback_frames(curr_frame: int, confirmed_frame: int, max_rollback: int) -> int {
+        if (curr_frame <= confirmed_frame) { return 0; }
+        let d: int = curr_frame - confirmed_frame;
+        if (d > max_rollback) { return max_rollback; }
+        return d;
+    }
+
+    pub fn input_delay_frames(rtt_ms: int, frame_ms: int) -> int {
+        if (frame_ms <= 0 || rtt_ms <= 0) { return 0; }
+        return (rtt_ms / 2) / frame_ms;
+    }
+}

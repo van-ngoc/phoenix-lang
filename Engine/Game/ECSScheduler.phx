@@ -1,0 +1,9 @@
+module Engine.Game.ECSScheduler {
+    // Entity matches system query iff (entity_mask & required_mask) == required_mask && (entity_mask & excluded_mask) == 0
+    pub fn matches_query(entity_mask: int, required_mask: int, excluded_mask: int) -> int {
+        if ((entity_mask & required_mask) == required_mask && (entity_mask & excluded_mask) == 0) {
+            return 1;
+        }
+        return 0;
+    }
+}

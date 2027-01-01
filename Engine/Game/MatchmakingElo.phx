@@ -1,0 +1,14 @@
+module Engine.Game.MatchmakingElo {
+    // 1 if two players are within expanded elo_window
+    pub fn can_match_elo(elo_a: int, elo_b: int, max_diff: int) -> int {
+        let d: int = elo_a - elo_b;
+        if (d < 0) { d = -d; }
+        if (d <= max_diff) { return 1; }
+        return 0;
+    }
+
+    // Simplified Elo update on win (actual=1, expected_pm in 0..1000)
+    pub fn elo_delta_win(k_factor: int, expected_pm: int) -> int {
+        return (k_factor * (1000 - expected_pm)) / 1000;
+    }
+}

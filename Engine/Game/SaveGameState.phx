@@ -1,0 +1,11 @@
+module Engine.Game.SaveGameState {
+    pub fn is_save_compatible(save_ver: int, min_supported_ver: int, current_ver: int) -> int {
+        if (save_ver >= min_supported_ver && save_ver <= current_ver) { return 1; }
+        return 0;
+    }
+
+    pub fn verify_save_checksum(stored_hash: int, computed_hash: int) -> int {
+        if (stored_hash != 0 && stored_hash == computed_hash) { return 1; }
+        return 0;
+    }
+}

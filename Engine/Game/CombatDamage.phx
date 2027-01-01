@@ -1,0 +1,9 @@
+module Engine.Game.CombatDamage {
+    // Damage with crit multiplier_pm and armor mitigation: raw * (1000 - armor_pm) / 1000
+    pub fn compute_damage(base_dmg: int, is_crit: int, crit_mult_pm: int, armor_mitigation_pm: int, iframes_active: int) -> int {
+        if (iframes_active != 0 || base_dmg <= 0) { return 0; }
+        let d: int = base_dmg;
+        if (is_crit != 0) { d = (d * crit_mult_pm) / 1000; }
+        return (d * (1000 - armor_mitigation_pm)) / 1000;
+    }
+}

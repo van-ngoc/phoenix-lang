@@ -1,0 +1,7 @@
+module Engine.Game.GameTelemetry {
+    // Frame time budget check: 1 if frame_ms <= target_frame_ms (e.g. 16ms for 60fps)
+    pub fn is_frame_on_budget(frame_ms: int, target_frame_ms: int) -> int {
+        if (frame_ms <= target_frame_ms) { return 1; }
+        return 0;
+    }
+}

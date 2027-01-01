@@ -1,0 +1,11 @@
+module Engine.Game.ReplayRecorder {
+    pub fn is_desync_detected(local_checksum: int, remote_checksum: int) -> int {
+        if (local_checksum != remote_checksum) { return 1; }
+        return 0;
+    }
+
+    pub fn replay_buffer_bytes(total_frames: int, bytes_per_input: int) -> int {
+        if (total_frames <= 0 || bytes_per_input <= 0) { return 0; }
+        return total_frames * bytes_per_input;
+    }
+}

@@ -1,0 +1,12 @@
+module Engine.Game.DialogueTree {
+    pub fn is_choice_unlocked(story_flags_mask: int, required_flags_mask: int) -> int {
+        if ((story_flags_mask & required_flags_mask) == required_flags_mask) { return 1; }
+        return 0;
+    }
+
+    pub fn display_duration_ms(char_count: int, ms_per_char: int, min_ms: int) -> int {
+        let d: int = char_count * ms_per_char;
+        if (d < min_ms) { return min_ms; }
+        return d;
+    }
+}

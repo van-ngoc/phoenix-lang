@@ -1,0 +1,14 @@
+module Engine.Game.PathfindingAStar {
+    // Manhattan heuristic distance for 2D grid
+    pub fn manhattan_h(x1: int, y1: int, x2: int, y2: int) -> int {
+        let dx: int = x2 - x1;
+        if (dx < 0) { dx = -dx; }
+        let dy: int = y2 - y1;
+        if (dy < 0) { dy = -dy; }
+        return dx + dy;
+    }
+
+    pub fn f_score(g_cost: int, h_cost: int) -> int {
+        return g_cost + h_cost;
+    }
+}

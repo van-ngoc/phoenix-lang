@@ -1,0 +1,12 @@
+module Engine.Game.InventorySystem {
+    pub fn can_add_weight(curr_weight: int, add_weight: int, max_weight: int) -> int {
+        if (curr_weight + add_weight <= max_weight) { return 1; }
+        return 0;
+    }
+
+    pub fn stack_remainder(curr_stack: int, add_count: int, max_stack: int) -> int {
+        let total: int = curr_stack + add_count;
+        if (total <= max_stack) { return 0; }
+        return total - max_stack;
+    }
+}

@@ -1,0 +1,8 @@
+module Engine.Game.WorldStreaming {
+    // Hysteresis chunk streaming: 1=KEEP_LOADED, 0=UNLOAD
+    pub fn chunk_state(dist: int, load_radius: int, unload_radius: int, was_loaded: int) -> int {
+        if (dist <= load_radius) { return 1; }
+        if (dist > unload_radius) { return 0; }
+        return was_loaded;
+    }
+}
