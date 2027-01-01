@@ -1,0 +1,8 @@
+module Engine.WebOAuthOIDC.WebAuthnSignCount {
+    // WebAuthn Passkey signCount clone-detection check (returns 0 if possible cloned key)
+    pub fn is_sign_count_valid(stored_count: int, new_count: int) -> int {
+        if (stored_count == 0 && new_count == 0) { return 1; }
+        if (new_count > stored_count) { return 1; }
+        return 0;
+    }
+}

@@ -1,0 +1,7 @@
+module Engine.WebOAuthOIDC.PKCEChallengeLen {
+    // RFC 7636 OAuth 2.1 PKCE code_verifier length check [43..128]
+    pub fn is_valid_pkce_len(verifier_len: int) -> int {
+        if (verifier_len >= 43 && verifier_len <= 128) { return 1; }
+        return 0;
+    }
+}

@@ -1,0 +1,7 @@
+module Engine.WebOAuthOIDC.OAuthScopeMask {
+    // Returns 1 if OAuth token granted_mask satisfies all bits in required_mask
+    pub fn has_all_scopes(granted_mask: int, required_mask: int) -> int {
+        if ((granted_mask & required_mask) == required_mask) { return 1; }
+        return 0;
+    }
+}
