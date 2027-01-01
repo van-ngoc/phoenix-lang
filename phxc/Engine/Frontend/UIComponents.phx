@@ -1,0 +1,221 @@
+// Bibliothèque de composants UI/UX modernes (Engine.UIComponents) : cartes, boutons, switch, slider, modales, scroll.
+module Engine.UIComponents {
+    pub fn hit(px : int, py : int, x : int, y : int, w : int, h : int) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        if (px < x || py < y || px >= x + w || py >= y + h) { return 0; }
+        return 1;
+    }
+
+    pub fn card(x : int, y : int, w : int, h : int, radius : int, bg_argb : int, border_argb : int) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        win_rounded_rect(x, y, w, h, radius, border_argb);
+        if (w > 2 && h > 2) {
+            win_rounded_rect(x + 1, y + 1, w - 2, h - 2, radius, bg_argb);
+        }
+        return 1;
+    }
+
+    pub fn pill_button(
+        x : int,
+        y : int,
+        w : int,
+        h : int,
+        label_text : str,
+        bg_argb : int,
+        hover_bg_argb : int,
+        fg_argb : int,
+        clicked_mask : int
+    ) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        let hov = hit(win_mx(), win_my(), x, y, w, h);
+        let bg = bg_argb;
+        if (hov != 0) { bg = hover_bg_argb; }
+        win_rounded_rect(x, y, w, h, h / 2, bg);
+        win_text(x + 14, y + (h / 2) - 7, label_text, fg_argb, 1);
+        if (hov != 0 && ((clicked_mask & 1) != 0)) { return 1; }
+        return 0;
+    }
+
+    pub fn toggle_switch(
+        x : int,
+        y : int,
+        w : int,
+        h : int,
+        state : int,
+        on_argb : int,
+        off_argb : int,
+        clicked_mask : int
+    ) -> int {
+        let next = state;
+        if (hit(win_mx(), win_my(), x, y, w, h) != 0 && ((clicked_mask & 1) != 0)) {
+            if (next != 0) { next = 0; } else { next = 1; }
+        }
+        if (w > 0 && h > 0) {
+            let bg = off_argb;
+            if (next != 0) { bg = on_argb; }
+            win_rounded_rect(x, y, w, h, h / 2, bg);
+            let knob_sz = h - 4;
+            if (knob_sz > 0) {
+                let kx = x + 2;
+                if (next != 0) { kx = x + w - knob_sz - 2; }
+                win_rounded_rect(kx, y + 2, knob_sz, knob_sz, knob_sz / 2, 0xFFFFFFFF);
+            }
+        }
+        return next;
+    }
+
+    pub fn progress_bar(x : int, y : int, w : int, h : int, value_milli : int, track_argb : int, fill_argb : int) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        let v = value_milli;
+        if (v < 0) { v = 0; }
+        if (v > 1000) { v = 1000; }
+        win_rounded_rect(x, y, w, h, h / 2, track_argb);
+        let fw = (w * v) / 1000;
+        if (fw > 0) {
+            win_rounded_rect(x, y, fw, h, h / 2, fill_argb);
+        }
+        return 1;
+    }
+
+    pub fn slider_h(x : int, y : int, w : int, h : int, value_milli : int, track_argb : int, fill_argb : int) -> int {
+        let v = value_milli;
+        if (v < 0) { v = 0; }
+        if (v > 1000) { v = 1000; }
+        let mx = win_mx();
+        let my = win_my();
+        if (w > 0 && (win_mouse_down() & 1) != 0 && hit(mx, my, x, y - 4, w, h + 8) != 0) {
+            v = ((mx - x) * 1000) / w;
+            if (v < 0) { v = 0; }
+            if (v > 1000) { v = 1000; }
+        }
+        progress_bar(x, y, w, h, v, track_argb, fill_argb);
+        return v;
+    }
+
+    pub fn badge(x : int, y : int, w : int, label_text : str, bg_argb : int, fg_argb : int) -> int {
+        if (w <= 0) { return 0; }
+        win_rounded_rect(x, y, w, 22, 11, bg_argb);
+        win_text(x + 10, y + 4, label_text, fg_argb, 1);
+        return 1;
+    }
+
+    pub fn scroll_area_begin(x : int, y : int, w : int, h : int) -> int {
+        return win_clip_push(x, y, w, h);
+    }
+
+    pub fn scroll_area_end() -> int {
+        return win_clip_pop();
+    }
+
+    pub fn update_scroll(current_scroll : int, content_h : int, view_h : int) -> int {
+        let max_scroll = content_h - view_h;
+        if (max_scroll <= 0) { return 0; }
+        let s = current_scroll - win_scroll_y();
+        if (s < 0) { return 0; }
+        if (s > max_scroll) { return max_scroll; }
+        return s;
+    }
+
+    pub fn modal_dialog(w : int, h : int, title : str, bg_argb : int, border_argb : int, fg_argb : int, clicked_mask : int) -> int {
+        let ww = win_w();
+        let wh = win_h();
+        if (ww <= 0 || wh <= 0 || w <= 0 || h <= 0) { return 0; }
+        win_rect(0, 0, ww, wh, 0x99000000);
+        let mx = (ww - w) / 2;
+        let my = (wh - h) / 2;
+        win_shadow_rect(mx, my, w, h, 12, 16, 0x80000000);
+        card(mx, my, w, h, 12, bg_argb, border_argb);
+        win_text(mx + 18, my + 16, title, fg_argb, 2);
+        return pill_button(mx + w - 42, my + 10, 32, 28, "X", 0xFF334155, 0xFFEF4444, 0xFFFFFFFF, clicked_mask);
+    }
+
+    pub fn tooltip_box(mx : int, my : int, label_text : str, bg_argb : int, border_argb : int, fg_argb : int) -> int {
+        let tw = win_text_width(label_text, 1) + 20;
+        if (tw < 40) { tw = 40; }
+        let x = mx + 12;
+        let y = my + 16;
+        let ww = win_w();
+        if (ww > 0 && x + tw > ww) { x = ww - tw - 8; }
+        win_shadow_rect(x, y, tw, 28, 6, 8, 0x60000000);
+        card(x, y, tw, 28, 6, bg_argb, border_argb);
+        win_text(x + 10, y + 7, label_text, fg_argb, 1);
+        return 1;
+    }
+
+    pub fn virtual_list_first_row(scroll_y : int, row_h : int) -> int {
+        if (scroll_y <= 0 || row_h <= 0) { return 0; }
+        return scroll_y / row_h;
+    }
+
+    pub fn virtual_list_visible_count(view_h : int, row_h : int) -> int {
+        if (view_h <= 0 || row_h <= 0) { return 0; }
+        return ((view_h + row_h - 1) / row_h) + 1;
+    }
+
+    pub fn checkbox(
+        x : int,
+        y : int,
+        size : int,
+        label_text : str,
+        checked : int,
+        box_bg : int,
+        check_argb : int,
+        fg_argb : int,
+        clicked_mask : int
+    ) -> int {
+        let next = checked;
+        if (hit(win_mx(), win_my(), x, y, size + 120, size) != 0 && ((clicked_mask & 1) != 0)) {
+            if (next != 0) { next = 0; } else { next = 1; }
+        }
+        if (size > 0) {
+            win_rounded_rect(x, y, size, size, 4, box_bg);
+            if (next != 0 && size > 6) {
+                win_rounded_rect(x + 3, y + 3, size - 6, size - 6, 2, check_argb);
+            }
+            win_text(x + size + 8, y + (size / 2) - 7, label_text, fg_argb, 1);
+        }
+        return next;
+    }
+
+    pub fn toast_banner(msg : str, bg_argb : int, fg_argb : int) -> int {
+        let ww = win_w();
+        let wh = win_h();
+        if (ww <= 0 || wh <= 0) { return 0; }
+        let tw = win_text_width(msg, 1) + 28;
+        if (tw < 140) { tw = 140; }
+        let x = ww - tw - 20;
+        let y = wh - 56;
+        win_shadow_rect(x, y, tw, 36, 8, 10, 0x60000000);
+        win_rounded_rect(x, y, tw, 36, 8, bg_argb);
+        win_text(x + 14, y + 10, msg, fg_argb, 1);
+        return 1;
+    }
+
+    pub fn split_pane_handle(
+        x : int,
+        y : int,
+        h : int,
+        handle_w : int,
+        current_split : int,
+        min_split : int,
+        max_split : int,
+        bg_argb : int,
+        active_bg_argb : int
+    ) -> int {
+        let s = current_split;
+        let mx = win_mx();
+        let my = win_my();
+        let hov = hit(mx, my, x - 3, y, handle_w + 6, h);
+        let col = bg_argb;
+        if (hov != 0) {
+            col = active_bg_argb;
+            if ((win_mouse_down() & 1) != 0) {
+                s = mx;
+                if (s < min_split) { s = min_split; }
+                if (s > max_split) { s = max_split; }
+            }
+        }
+        win_rect(x, y, handle_w, h, col);
+        return s;
+    }
+}

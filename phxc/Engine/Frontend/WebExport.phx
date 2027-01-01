@@ -1,0 +1,24 @@
+// Moteur WebExport (Engine.WebExport) : pont CSS/DOM, z-index, grilles responsives et canaux CSS.
+module Engine.WebExport {
+    pub fn is_valid_css_px(px : int) -> int {
+        if (px < 0 || px > 16384) { return 0; }
+        return 1;
+    }
+
+    pub fn clamp_z_index(z : int, max_z : int) -> int {
+        if (z < 0) { return 0; }
+        if (max_z > 0 && z > max_z) { return max_z; }
+        return z;
+    }
+
+    pub fn responsive_cols_for_css(width_px : int) -> int {
+        if (width_px < 640) { return 1; }
+        if (width_px < 1024) { return 2; }
+        if (width_px < 1440) { return 3; }
+        return 4;
+    }
+
+    pub fn argb_channel(argb : int, shift : int) -> int {
+        return (argb >> shift) & 0xFF;
+    }
+}

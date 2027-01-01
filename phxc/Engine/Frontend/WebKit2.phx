@@ -1,0 +1,12 @@
+module Engine.WebKit2 {
+    pub fn create() -> int { return phx_desktop_view(); }
+    pub fn loadUri(browser : int, uri : str) -> int { return phx_desktop_loadUri(browser, uri); }
+    pub fn loadHtml(browser : int, html : str, baseUri : str) -> int {
+        return phx_desktop_loadHtml(browser, html, baseUri);
+    }
+    pub fn title(browser : int) -> str { return phx_desktop_title(browser); }
+    pub fn uri(browser : int) -> str { return phx_desktop_uri(browser); }
+    pub fn loading(browser : int) -> int { return phx_desktop_loading(browser); }
+    pub fn stop(browser : int) -> int { return phx_desktop_stop(browser); }
+    pub fn reload(browser : int) -> int { return phx_desktop_reload(browser); }
+}

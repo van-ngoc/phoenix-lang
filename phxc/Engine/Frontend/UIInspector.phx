@@ -1,0 +1,23 @@
+// Inspecteur UI/UX (Engine.UIInspector) : boîtes englobantes, marges et compteur FPS pour le debug frontend.
+module Engine.UIInspector {
+    pub fn fps_from_dt_ms(dt_ms : int) -> int {
+        if (dt_ms <= 0) { return 0; }
+        return 1000 / dt_ms;
+    }
+
+    pub fn draw_bounds(x : int, y : int, w : int, h : int, pad_x : int, pad_y : int, label_text : str) -> int {
+        if (w <= 0 || h <= 0) { return 0; }
+        win_line(x, y, x + w, y, 1, 0xFF38BDF8);
+        win_line(x + w, y, x + w, y + h, 1, 0xFF38BDF8);
+        win_line(x + w, y + h, x, y + h, 1, 0xFF38BDF8);
+        win_line(x, y + h, x, y, 1, 0xFF38BDF8);
+        if (pad_x > 0 && pad_y > 0 && w > pad_x * 2 && h > pad_y * 2) {
+            win_rect(x + pad_x, y + pad_y, w - (pad_x * 2), h - (pad_y * 2), 0x2222C55E);
+        }
+        if (label_text != "") {
+            win_rounded_rect(x, y - 20, win_text_width(label_text, 1) + 12, 18, 4, 0xFF0284C7);
+            win_text(x + 6, y - 18, label_text, 0xFFFFFFFF, 1);
+        }
+        return 1;
+    }
+}
