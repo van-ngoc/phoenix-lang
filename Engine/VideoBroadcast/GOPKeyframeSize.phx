@@ -1,0 +1,7 @@
+module Engine.VideoBroadcast.GOPKeyframeSize {
+    // Total GOP payload size in KB from I, P, and B frame counts and average sizes
+    pub fn gop_size_kb(i_kb: int, p_count: int, p_kb: int, b_count: int, b_kb: int) -> int {
+        if (i_kb < 0 || p_count < 0 || p_kb < 0 || b_count < 0 || b_kb < 0) { return 0; }
+        return i_kb + (p_count * p_kb) + (b_count * b_kb);
+    }
+}

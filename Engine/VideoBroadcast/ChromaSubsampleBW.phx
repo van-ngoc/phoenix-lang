@@ -1,0 +1,11 @@
+module Engine.VideoBroadcast.ChromaSubsampleBW {
+    // Raw 8-bit YUV frame size in bytes for chroma formats 444, 422, or 420
+    pub fn raw_frame_bytes(width: int, height: int, fmt_code: int) -> int {
+        if (width <= 0 || height <= 0) { return 0; }
+        let px: int = width * height;
+        if (fmt_code == 444) { return px * 3; }
+        if (fmt_code == 422) { return px * 2; }
+        if (fmt_code == 420) { return (px * 3) / 2; }
+        return 0;
+    }
+}

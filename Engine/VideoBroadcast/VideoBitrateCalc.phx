@@ -1,0 +1,7 @@
+module Engine.VideoBroadcast.VideoBitrateCalc {
+    // Target video bitrate in kbps from resolution, FPS, and bits-per-pixel (permille)
+    pub fn bitrate_kbps(width: int, height: int, fps: int, bpp_pm: int) -> int {
+        if (width <= 0 || height <= 0 || fps <= 0 || bpp_pm <= 0) { return 0; }
+        return (width * height * fps * bpp_pm) / 1000000;
+    }
+}
