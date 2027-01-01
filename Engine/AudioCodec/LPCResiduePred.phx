@@ -1,0 +1,11 @@
+module Engine.AudioCodec.LPCResiduePred {
+    // FLAC-style fixed order-2 linear predictor: 2*s[n-1] - s[n-2]
+    pub fn predict_order2(s_prev1: int, s_prev2: int) -> int {
+        return (2 * s_prev1) - s_prev2;
+    }
+
+    // Prediction residual for entropy coding
+    pub fn residual_sample(actual: int, predicted: int) -> int {
+        return actual - predicted;
+    }
+}

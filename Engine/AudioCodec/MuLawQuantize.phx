@@ -1,0 +1,9 @@
+module Engine.AudioCodec.MuLawQuantize {
+    // Theoretical quantization SQNR in dB: 6.02 * N + 1.76
+    pub fn sqnr_db_approx(bits: int) -> int {
+        if (bits <= 0) {
+            return 0;
+        }
+        return ((602 * bits) + 176) / 100;
+    }
+}

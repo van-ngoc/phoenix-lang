@@ -1,0 +1,17 @@
+module Engine.AudioCodec.PCMFrameBytes {
+    // Uncompressed PCM buffer size in bytes
+    pub fn frame_bytes(samples: int, channels: int, bit_depth: int) -> int {
+        if (samples <= 0 || channels <= 0 || bit_depth <= 0) {
+            return 0;
+        }
+        return (samples * channels * bit_depth) / 8;
+    }
+
+    // Raw PCM bitrate in kbps
+    pub fn bitrate_kbps(sample_rate: int, channels: int, bit_depth: int) -> int {
+        if (sample_rate <= 0 || channels <= 0 || bit_depth <= 0) {
+            return 0;
+        }
+        return (sample_rate * channels * bit_depth) / 1000;
+    }
+}

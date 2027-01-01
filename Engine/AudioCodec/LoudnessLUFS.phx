@@ -1,0 +1,11 @@
+module Engine.AudioCodec.LoudnessLUFS {
+    // Loudness normalization gain in dB clamped by True-Peak ceiling
+    pub fn normalize_gain_db(measured_lufs: int, target_lufs: int, peak_db: int, max_peak_db: int) -> int {
+        let gain: int = target_lufs - measured_lufs;
+        let max_safe_gain: int = max_peak_db - peak_db;
+        if (gain > max_safe_gain) {
+            return max_safe_gain;
+        }
+        return gain;
+    }
+}
