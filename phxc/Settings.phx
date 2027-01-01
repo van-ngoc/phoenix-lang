@@ -1,0 +1,68 @@
+// Module standard Settings (phxc/Settings.phx) : réglages (préréglages, bornage de paramètres, exposition, température couleur, ombres/hautes lumières et crantage).
+module Settings {
+    pub fn preset_default() -> int { return 0; }
+    pub fn preset_vivid() -> int { return 1; }
+    pub fn preset_muted() -> int { return 2; }
+    pub fn preset_high_contrast() -> int { return 3; }
+    pub fn preset_monochrome() -> int { return 4; }
+
+    pub fn clamp_range(val : int, min_v : int, max_v : int) -> int {
+        if (val < min_v) { return min_v; }
+        if (val > max_v) { return max_v; }
+        return val;
+    }
+
+    pub fn clamp_u8(v : int) -> int { return Settings.clamp_range(v, 0, 255); }
+    pub fn clamp_percent(val : int) -> int { return Settings.clamp_range(val, 0, 100); }
+    pub fn clamp_signed_percent(val : int) -> int { return Settings.clamp_range(val, -100, 100); }
+
+    pub fn preset_saturation_percent(preset : int) -> int {
+        if (preset == Settings.preset_vivid()) { return 135; }
+        if (preset == Settings.preset_muted()) { return 70; }
+        if (preset == Settings.preset_high_contrast()) { return 110; }
+        if (preset == Settings.preset_monochrome()) { return 0; }
+        return 100;
+    }
+
+    pub fn preset_contrast_percent(preset : int) -> int {
+        if (preset == Settings.preset_vivid()) { return 115; }
+        if (preset == Settings.preset_muted()) { return 90; }
+        if (preset == Settings.preset_high_contrast()) { return 145; }
+        if (preset == Settings.preset_monochrome()) { return 120; }
+        return 100;
+    }
+
+    pub fn apply_exposure_u8(val : int, ev_percent : int) -> int {
+        let ev = Settings.clamp_signed_percent(ev_percent);
+        let factor_milli = 1000 + (ev * 5);
+        return Settings.clamp_u8((Settings.clamp_u8(val) * factor_milli) / 1000);
+    }
+
+    pub fn apply_temperature_argb(argb : int, temp_signed : int) -> int {
+        let t = Settings.clamp_signed_percent(temp_signed);
+        let delta = t / 2;
+        let a = (argb >> 24) & 255;
+        let r = Settings.clamp_u8(((argb >> 16) & 255) + delta);
+        let g = (argb >> 8) & 255;
+        let b = Settings.clamp_u8((argb & 255) - delta);
+        return (a << 24) | (r << 16) | (g << 8) | b;
+    }
+
+    pub fn apply_shadows_highlights_u8(val : int, shadows : int, highlights : int) -> int {
+        let v = Settings.clamp_u8(val);
+        let sh = Settings.clamp_signed_percent(shadows);
+        let hi = Settings.clamp_signed_percent(highlights);
+        if (v < 128) {
+            let weight = 128 - v;
+            return Settings.clamp_u8(v + ((sh * weight) / 256));
+        }
+        let weight = v - 128;
+        return Settings.clamp_u8(v + ((hi * weight) / 256));
+    }
+
+    pub fn step_snap(val : int, step : int) -> int {
+        if (step <= 1) { return val; }
+        if (val >= 0) { return ((val + (step / 2)) / step) * step; }
+        return ((val - (step / 2)) / step) * step;
+    }
+}
