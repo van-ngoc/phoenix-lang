@@ -1,0 +1,17 @@
+module Engine.AudioDSP.SampleRateConv {
+    // Resampled frame count
+    pub fn output_samples(in_samples: int, in_rate_hz: int, out_rate_hz: int) -> int {
+        if (in_samples <= 0 || in_rate_hz <= 0 || out_rate_hz <= 0) {
+            return 0;
+        }
+        return (in_samples * out_rate_hz) / in_rate_hz;
+    }
+
+    // Audio buffer latency in microseconds
+    pub fn buffer_latency_us(buffer_frames: int, sample_rate_hz: int) -> int {
+        if (buffer_frames <= 0 || sample_rate_hz <= 0) {
+            return 0;
+        }
+        return (buffer_frames * 1000000) / sample_rate_hz;
+    }
+}

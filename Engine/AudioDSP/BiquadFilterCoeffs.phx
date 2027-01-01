@@ -1,0 +1,17 @@
+module Engine.AudioDSP.BiquadFilterCoeffs {
+    // Nyquist stability check: cutoff < sample_rate / 2
+    pub fn is_nyquist_safe(cutoff_hz: int, sample_rate_hz: int) -> int {
+        if (cutoff_hz > 0 && (cutoff_hz * 2) < sample_rate_hz) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Filter -3 dB bandwidth in Hz from center frequency and Q (milli-units)
+    pub fn bandwidth_hz(center_hz: int, q_milli: int) -> int {
+        if (center_hz <= 0 || q_milli <= 0) {
+            return 0;
+        }
+        return (center_hz * 1000) / q_milli;
+    }
+}

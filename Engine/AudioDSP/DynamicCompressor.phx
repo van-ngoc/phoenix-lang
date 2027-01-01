@@ -1,0 +1,17 @@
+module Engine.AudioDSP.DynamicCompressor {
+    // Static compressor transfer curve in dB
+    pub fn compressed_level_db(input_db: int, thresh_db: int, ratio: int) -> int {
+        if (input_db <= thresh_db || ratio <= 1) {
+            return input_db;
+        }
+        return thresh_db + ((input_db - thresh_db) / ratio);
+    }
+
+    // Gain reduction amount in dB
+    pub fn gain_reduction_db(input_db: int, compressed_db: int) -> int {
+        if (input_db <= compressed_db) {
+            return 0;
+        }
+        return input_db - compressed_db;
+    }
+}

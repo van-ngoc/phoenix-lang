@@ -1,0 +1,16 @@
+module Engine.AudioDSP.ADSREnvelope {
+    // ADSR envelope amplitude in permille [0..1000] during Attack/Decay/Sustain
+    pub fn env_level_pm(t_ms: int, attack_ms: int, decay_ms: int, sustain_pm: int) -> int {
+        if (t_ms <= 0) {
+            return 0;
+        }
+        if (attack_ms > 0 && t_ms < attack_ms) {
+            return (t_ms * 1000) / attack_ms;
+        }
+        let dec_t: int = t_ms - attack_ms;
+        if (decay_ms > 0 && dec_t < decay_ms) {
+            return 1000 - (((1000 - sustain_pm) * dec_t) / decay_ms);
+        }
+        return sustain_pm;
+    }
+}
