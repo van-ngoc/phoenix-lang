@@ -1,0 +1,11 @@
+module Engine.AI.RLHFReward {
+    // KL-penalized reward: raw_reward - beta_pm * kl_div / 1000
+    pub fn penalized_reward(raw_reward: int, kl_div: int, beta_pm: int) -> int {
+        return raw_reward - (beta_pm * kl_div) / 1000;
+    }
+
+    // Preference margin: chosen_reward - rejected_reward
+    pub fn preference_margin(chosen_reward: int, rejected_reward: int) -> int {
+        return chosen_reward - rejected_reward;
+    }
+}

@@ -1,0 +1,12 @@
+module Engine.AI.LoRAAdapter {
+    // LoRA scaling factor in permille = alpha * 1000 / rank
+    pub fn scaling_permille(lora_alpha: int, rank: int) -> int {
+        if (rank <= 0) { return 1000; }
+        return (lora_alpha * 1000) / rank;
+    }
+
+    // Trainable parameters count for a single projection (in_dim + out_dim) * rank
+    pub fn adapter_params(in_dim: int, out_dim: int, rank: int) -> int {
+        return (in_dim + out_dim) * rank;
+    }
+}

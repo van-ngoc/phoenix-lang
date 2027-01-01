@@ -1,0 +1,16 @@
+module Engine.AI.MoERouter {
+    // Select top expert index among 3 router logits
+    pub fn top1_expert3(s0: int, s1: int, s2: int) -> int {
+        if (s0 >= s1 && s0 >= s2) { return 0; }
+        if (s1 >= s0 && s1 >= s2) { return 1; }
+        return 2;
+    }
+
+    // Auxiliary load-balance loss penalty in permille
+    pub fn imbalance_penalty_pm(expert_tokens: int, ideal_tokens: int) -> int {
+        if (ideal_tokens <= 0) { return 0; }
+        let diff: int = expert_tokens - ideal_tokens;
+        if (diff < 0) { diff = -diff; }
+        return (diff * 1000) / ideal_tokens;
+    }
+}

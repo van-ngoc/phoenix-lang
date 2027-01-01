@@ -1,0 +1,6 @@
+module Engine.AI.AgentMemoryGraph {
+    // Combined retrieval score (permille): weighted sum of relevance, recency, importance
+    pub fn recall_score_pm(rel_pm: int, recency_pm: int, importance_pm: int) -> int {
+        return (rel_pm * 500 + recency_pm * 300 + importance_pm * 200) / 1000;
+    }
+}

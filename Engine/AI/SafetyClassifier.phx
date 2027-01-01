@@ -1,0 +1,8 @@
+module Engine.AI.SafetyClassifier {
+    // Verdict: 0=SAFE, 1=FLAG_REVIEW, 2=BLOCK
+    pub fn classify_risk(risk_score_pm: int, flag_thresh_pm: int, block_thresh_pm: int) -> int {
+        if (risk_score_pm >= block_thresh_pm) { return 2; }
+        if (risk_score_pm >= flag_thresh_pm) { return 1; }
+        return 0;
+    }
+}

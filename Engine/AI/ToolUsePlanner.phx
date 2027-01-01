@@ -1,0 +1,7 @@
+module Engine.AI.ToolUsePlanner {
+    // Loop guard: 1 if identical tool_hash repeated >= max_repeats or tool_calls >= max_calls
+    pub fn should_halt_tool_loop(calls_used: int, max_calls: int, repeat_count: int, max_repeats: int) -> int {
+        if (calls_used >= max_calls || repeat_count >= max_repeats) { return 1; }
+        return 0;
+    }
+}

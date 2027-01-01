@@ -1,0 +1,10 @@
+module Engine.AI.CosineSimilarity {
+    pub fn dot2(a0: int, a1: int, b0: int, b1: int) -> int {
+        return a0 * b0 + a1 * b1;
+    }
+
+    pub fn passes_cosine_thresh(sim_pm: int, min_sim_pm: int) -> int {
+        if (sim_pm >= min_sim_pm) { return 1; }
+        return 0;
+    }
+}

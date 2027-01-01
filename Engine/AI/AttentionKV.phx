@@ -1,0 +1,11 @@
+module Engine.AI.AttentionKV {
+    // KV cache bytes per token = 2 * layers * kv_heads * head_dim * bytes_per_elem
+    pub fn kv_bytes_per_token(layers: int, kv_heads: int, head_dim: int, elem_bytes: int) -> int {
+        return 2 * layers * kv_heads * head_dim * elem_bytes;
+    }
+
+    pub fn gqa_group_size(q_heads: int, kv_heads: int) -> int {
+        if (kv_heads <= 0) { return 1; }
+        return q_heads / kv_heads;
+    }
+}

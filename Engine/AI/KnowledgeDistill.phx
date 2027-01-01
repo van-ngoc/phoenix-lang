@@ -1,0 +1,6 @@
+module Engine.AI.KnowledgeDistill {
+    // Combined distillation loss: (alpha_pm * kl_loss + (1000 - alpha_pm) * ce_loss) / 1000
+    pub fn combined_loss(kl_loss: int, ce_loss: int, alpha_pm: int) -> int {
+        return (alpha_pm * kl_loss + (1000 - alpha_pm) * ce_loss) / 1000;
+    }
+}

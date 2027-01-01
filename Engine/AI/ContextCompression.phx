@@ -1,0 +1,7 @@
+module Engine.AI.ContextCompression {
+    // Compression ratio in permille: compressed_tokens * 1000 / raw_tokens
+    pub fn compression_ratio_pm(raw_tokens: int, compressed_tokens: int) -> int {
+        if (raw_tokens <= 0) { return 1000; }
+        return (compressed_tokens * 1000) / raw_tokens;
+    }
+}

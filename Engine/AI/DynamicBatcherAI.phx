@@ -1,0 +1,8 @@
+module Engine.AI.DynamicBatcherAI {
+    // Dispatch batch when queued >= max_batch || wait_elapsed_ms >= max_wait_ms
+    pub fn should_dispatch(queued: int, max_batch: int, wait_ms: int, max_wait_ms: int) -> int {
+        if (queued <= 0) { return 0; }
+        if (queued >= max_batch || wait_ms >= max_wait_ms) { return 1; }
+        return 0;
+    }
+}

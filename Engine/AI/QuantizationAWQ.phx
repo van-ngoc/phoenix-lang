@@ -1,0 +1,14 @@
+module Engine.AI.QuantizationAWQ {
+    // Number of quantization groups for weight_count and group_size (e.g. 128)
+    pub fn group_count(weight_count: int, group_size: int) -> int {
+        if (weight_count <= 0 || group_size <= 0) { return 0; }
+        return (weight_count + group_size - 1) / group_size;
+    }
+
+    // Clamp signed INT4 value [-8..+7]
+    pub fn clamp_int4(val: int) -> int {
+        if (val < -8) { return -8; }
+        if (val > 7) { return 7; }
+        return val;
+    }
+}

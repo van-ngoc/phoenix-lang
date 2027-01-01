@@ -1,0 +1,9 @@
+module Engine.AI.VisionPatchEncoder {
+    // Number of ViT image patches = ceil(w / patch) * ceil(h / patch)
+    pub fn patch_token_count(width: int, height: int, patch_size: int) -> int {
+        if (width <= 0 || height <= 0 || patch_size <= 0) { return 0; }
+        let cols: int = (width + patch_size - 1) / patch_size;
+        let rows: int = (height + patch_size - 1) / patch_size;
+        return cols * rows;
+    }
+}

@@ -1,0 +1,16 @@
+module Engine.AI.TokenSampler {
+    // Apply repetition penalty to positive/negative logit (penalty_pm > 1000)
+    pub fn apply_rep_penalty(logit_milli: int, penalty_pm: int, seen: int) -> int {
+        if (seen == 0 || penalty_pm <= 1000) { return logit_milli; }
+        if (logit_milli > 0) {
+            return (logit_milli * 1000) / penalty_pm;
+        }
+        return (logit_milli * penalty_pm) / 1000;
+    }
+
+    pub fn clamp_top_k(k: int, vocab_size: int) -> int {
+        if (k <= 0) { return 1; }
+        if (k > vocab_size) { return vocab_size; }
+        return k;
+    }
+}

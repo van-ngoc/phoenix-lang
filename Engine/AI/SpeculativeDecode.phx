@@ -1,0 +1,12 @@
+module Engine.AI.SpeculativeDecode {
+    // Speedup in permille: (accepted_tokens + 1) * 1000 / 1
+    pub fn tokens_per_verify_step(accepted_drafts: int) -> int {
+        if (accepted_drafts < 0) { return 1; }
+        return accepted_drafts + 1;
+    }
+
+    pub fn should_increase_draft_len(accept_rate_pm: int, high_thresh_pm: int) -> int {
+        if (accept_rate_pm >= high_thresh_pm) { return 1; }
+        return 0;
+    }
+}
