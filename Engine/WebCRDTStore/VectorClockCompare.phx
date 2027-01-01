@@ -1,0 +1,12 @@
+module Engine.WebCRDTStore.VectorClockCompare {
+    pub fn compare_2d(a1: int, a2: int, b1: int, b2: int) -> int {
+        let a_gt: int = 0;
+        let b_gt: int = 0;
+        if (a1 > b1 || a2 > b2) { a_gt = 1; }
+        if (b1 > a1 || b2 > a2) { b_gt = 1; }
+        if (a_gt != 0 && b_gt != 0) { return 2; }
+        if (a_gt != 0) { return 1; }
+        if (b_gt != 0) { return -1; }
+        return 0;
+    }
+}

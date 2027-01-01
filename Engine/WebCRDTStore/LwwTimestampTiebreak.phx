@@ -1,0 +1,11 @@
+module Engine.WebCRDTStore.LwwTimestampTiebreak {
+    pub fn wins_lww(new_ts: int, new_peer: int, cur_ts: int, cur_peer: int) -> int {
+        if (new_ts > cur_ts) {
+            return 1;
+        }
+        if (new_ts == cur_ts && new_peer > cur_peer) {
+            return 1;
+        }
+        return 0;
+    }
+}

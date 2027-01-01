@@ -1,0 +1,14 @@
+module Engine.WebCRDTStore.DeltaSyncBatchSize {
+    pub fn clamp_batch(pending: int, min_b: int, max_b: int) -> int {
+        if (pending <= 0) {
+            return 0;
+        }
+        if (pending < min_b) {
+            return pending;
+        }
+        if (pending > max_b) {
+            return max_b;
+        }
+        return pending;
+    }
+}

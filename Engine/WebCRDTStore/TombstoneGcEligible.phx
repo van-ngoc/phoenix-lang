@@ -1,0 +1,8 @@
+module Engine.WebCRDTStore.TombstoneGcEligible {
+    pub fn can_purge_tombstone(age_s: int, retention_s: int, all_peers_acked: int) -> int {
+        if (all_peers_acked != 0 && age_s >= retention_s) {
+            return 1;
+        }
+        return 0;
+    }
+}
