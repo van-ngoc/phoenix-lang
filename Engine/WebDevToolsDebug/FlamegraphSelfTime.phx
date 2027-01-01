@@ -1,0 +1,8 @@
+module Engine.WebDevToolsDebug.FlamegraphSelfTime {
+    // CPU Flamegraph frame self-time in microseconds (Total - Children)
+    pub fn self_time_us(total_us: int, children_us: int) -> int {
+        let res: int = total_us - children_us;
+        if (res < 0) { return 0; }
+        return res;
+    }
+}

@@ -1,0 +1,6 @@
+module Engine.WebDevToolsDebug.NetworkWaterfallTTFB {
+    // Computes DevTools Network Waterfall Time-To-First-Byte (TTFB) in ms
+    pub fn ttfb_ms(dns_ms: int, tcp_ms: int, tls_ms: int, wait_ms: int) -> int {
+        return dns_ms + tcp_ms + tls_ms + wait_ms;
+    }
+}

@@ -1,0 +1,7 @@
+module Engine.WebDevToolsDebug.ConsoleLogLevel {
+    // Console log severity filter: 0=debug, 1=info, 2=warn, 3=error
+    pub fn should_emit_log(msg_level: int, min_level: int) -> int {
+        if (msg_level >= min_level) { return 1; }
+        return 0;
+    }
+}

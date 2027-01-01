@@ -1,0 +1,9 @@
+module Engine.WebDevToolsDebug.HeapLeakSlope {
+    // Detects monotonic JS heap growth across 3 post-GC snapshots
+    pub fn is_heap_leaking(snap1_kb: int, snap2_kb: int, snap3_kb: int, min_growth_kb: int) -> int {
+        if (snap2_kb > snap1_kb && snap3_kb > snap2_kb && (snap3_kb - snap1_kb) >= min_growth_kb) {
+            return 1;
+        }
+        return 0;
+    }
+}
