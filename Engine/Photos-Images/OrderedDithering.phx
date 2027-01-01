@@ -1,0 +1,72 @@
+// Module standard OrderedDithering (phxc/OrderedDithering.phx) : tramage ordonné (matrices de Bayer 2x2, 4x4, 8x8, seuillage binaire, multi-niveaux et ARGB).
+module OrderedDithering {
+    pub fn matrix_bayer2x2() -> int { return 1; }
+    pub fn matrix_bayer4x4() -> int { return 2; }
+    pub fn matrix_bayer8x8() -> int { return 3; }
+
+    pub fn clamp_u8(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 255) { return 255; }
+        return v;
+    }
+
+    pub fn bayer2x2_value(x : int, y : int) -> int {
+        let px = x & 1;
+        let py = y & 1;
+        let idx = (py << 1) | px;
+        if (idx == 0) { return 0; }
+        if (idx == 1) { return 2; }
+        if (idx == 2) { return 3; }
+        return 1;
+    }
+
+    pub fn bayer4x4_value(x : int, y : int) -> int {
+        let low = OrderedDithering.bayer2x2_value(x, y);
+        let high = OrderedDithering.bayer2x2_value(x >> 1, y >> 1);
+        return (low << 2) | high;
+    }
+
+    pub fn bayer8x8_value(x : int, y : int) -> int {
+        let low = OrderedDithering.bayer4x4_value(x, y);
+        let high = OrderedDithering.bayer2x2_value(x >> 2, y >> 2);
+        return (low << 2) | high;
+    }
+
+    pub fn threshold_u8(x : int, y : int, matrix_kind : int) -> int {
+        if (matrix_kind == 1) {
+            return (OrderedDithering.bayer2x2_value(x, y) * 64) + 32;
+        }
+        if (matrix_kind == 3) {
+            return (OrderedDithering.bayer8x8_value(x, y) * 4) + 2;
+        }
+        return (OrderedDithering.bayer4x4_value(x, y) * 16) + 8;
+    }
+
+    pub fn dither_binary_u8(v : int, x : int, y : int, matrix_kind : int) -> int {
+        let c = OrderedDithering.clamp_u8(v);
+        let th = OrderedDithering.threshold_u8(x, y, matrix_kind);
+        if (c >= th) { return 255; }
+        return 0;
+    }
+
+    pub fn dither_levels_u8(v : int, levels : int, x : int, y : int, matrix_kind : int) -> int {
+        let lv = levels;
+        if (lv < 2) { lv = 2; }
+        if (lv > 256) { lv = 256; }
+        let n = lv - 1;
+        let th = OrderedDithering.threshold_u8(x, y, matrix_kind);
+        let step = 255 / n;
+        let offset = ((th - 128) * step) / 255;
+        let adj = OrderedDithering.clamp_u8(v + offset);
+        let q = (adj * n + 127) / 255;
+        return OrderedDithering.clamp_u8((q * 255 + (n / 2)) / n);
+    }
+
+    pub fn dither_argb(argb : int, levels : int, x : int, y : int, matrix_kind : int) -> int {
+        let a = (argb >> 24) & 255;
+        let r = OrderedDithering.dither_levels_u8((argb >> 16) & 255, levels, x, y, matrix_kind);
+        let g = OrderedDithering.dither_levels_u8((argb >> 8) & 255, levels, x, y, matrix_kind);
+        let b = OrderedDithering.dither_levels_u8(argb & 255, levels, x, y, matrix_kind);
+        return (a << 24) | (r << 16) | (g << 8) | b;
+    }
+}

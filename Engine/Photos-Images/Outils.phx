@@ -1,0 +1,62 @@
+// Module standard Outils (phxc/Outils.phx) : boîte à outils graphique (sélection, pinceau, gomme, pot de peinture, pipette, recadrage, zoom et navigation).
+module Outils {
+    pub fn tool_select() -> int { return 1; }
+    pub fn tool_move() -> int { return 2; }
+    pub fn tool_brush() -> int { return 3; }
+    pub fn tool_pencil() -> int { return 4; }
+    pub fn tool_eraser() -> int { return 5; }
+    pub fn tool_fill() -> int { return 6; }
+    pub fn tool_eyedropper() -> int { return 7; }
+    pub fn tool_crop() -> int { return 8; }
+    pub fn tool_zoom() -> int { return 9; }
+    pub fn tool_hand() -> int { return 10; }
+
+    pub fn is_valid_tool(tool_id : int) -> int {
+        if (tool_id >= Outils.tool_select() && tool_id <= Outils.tool_hand()) { return 1; }
+        return 0;
+    }
+
+    pub fn is_painting_tool(tool_id : int) -> int {
+        if (tool_id >= Outils.tool_brush() && tool_id <= Outils.tool_fill()) { return 1; }
+        return 0;
+    }
+
+    pub fn clamp_brush_size(size_px : int, min_px : int, max_px : int) -> int {
+        if (size_px < min_px) { return min_px; }
+        if (size_px > max_px) { return max_px; }
+        return size_px;
+    }
+
+    pub fn clamp_opacity_milli(op_milli : int) -> int {
+        if (op_milli < 0) { return 0; }
+        if (op_milli > 1000) { return 1000; }
+        return op_milli;
+    }
+
+    pub fn shortcut_to_tool(ascii_key : int) -> int {
+        if (ascii_key == 86 || ascii_key == 118) { return Outils.tool_move(); }
+        if (ascii_key == 66 || ascii_key == 98) { return Outils.tool_brush(); }
+        if (ascii_key == 69 || ascii_key == 101) { return Outils.tool_eraser(); }
+        if (ascii_key == 71 || ascii_key == 103) { return Outils.tool_fill(); }
+        if (ascii_key == 73 || ascii_key == 105) { return Outils.tool_eyedropper(); }
+        if (ascii_key == 67 || ascii_key == 99) { return Outils.tool_crop(); }
+        if (ascii_key == 90 || ascii_key == 122) { return Outils.tool_zoom(); }
+        if (ascii_key == 72 || ascii_key == 104) { return Outils.tool_hand(); }
+        return 0;
+    }
+
+    pub fn zoom_step_milli(zoom_milli : int, zoom_in : int) -> int {
+        let z = zoom_milli;
+        if (z < 100) { z = 100; }
+        if (zoom_in != 0) { z = (z * 1250) / 1000; }
+        else { z = (z * 800) / 1000; }
+        if (z < 100) { return 100; }
+        if (z > 16000) { return 16000; }
+        return z;
+    }
+
+    pub fn screen_to_canvas_coord(screen_v : int, pan_offset : int, zoom_milli : int) -> int {
+        if (zoom_milli <= 0) { return 0; }
+        return ((screen_v - pan_offset) * 1000) / zoom_milli;
+    }
+}
