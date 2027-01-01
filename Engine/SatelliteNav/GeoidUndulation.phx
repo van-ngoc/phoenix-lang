@@ -1,0 +1,6 @@
+module Engine.SatelliteNav.GeoidUndulation {
+    // Orthometric height (MSL) in cm: H = h_ellipsoidal - N_geoid
+    pub fn orthometric_cm(ellipsoidal_cm: int, geoid_undul_cm: int) -> int {
+        return ellipsoidal_cm - geoid_undul_cm;
+    }
+}

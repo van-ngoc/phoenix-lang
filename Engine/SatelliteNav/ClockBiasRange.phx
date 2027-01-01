@@ -1,0 +1,6 @@
+module Engine.SatelliteNav.ClockBiasRange {
+    // GNSS pseudorange bias in mm from receiver clock offset in nanoseconds (c ~ 299.792 mm/ns)
+    pub fn range_bias_mm(clock_bias_ns: int) -> int {
+        return (clock_bias_ns * 299792) / 1000;
+    }
+}

@@ -1,0 +1,11 @@
+module Engine.SatelliteNav.DeadReckonStep {
+    // 2D dead-reckoning East (dx) step from distance and sin(heading) in permille
+    pub fn step_east(x0: int, dist: int, sin_hdg_pm: int) -> int {
+        return x0 + ((dist * sin_hdg_pm) / 1000);
+    }
+
+    // 2D dead-reckoning North (dy) step from distance and cos(heading) in permille
+    pub fn step_north(y0: int, dist: int, cos_hdg_pm: int) -> int {
+        return y0 + ((dist * cos_hdg_pm) / 1000);
+    }
+}

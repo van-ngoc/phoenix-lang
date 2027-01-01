@@ -1,0 +1,7 @@
+module Engine.SatelliteNav.DOPAccuracyErr {
+    // GNSS position error in centimeters from DOP (permille) and User Equivalent Range Error (cm)
+    pub fn pos_error_cm(dop_pm: int, uere_cm: int) -> int {
+        if (dop_pm <= 0 || uere_cm <= 0) { return 0; }
+        return (dop_pm * uere_cm) / 1000;
+    }
+}
