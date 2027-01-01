@@ -1,0 +1,13 @@
+module Engine.WebTestingE2E.FlakyRetryBudget {
+    // Returns 1 if E2E test attempt is within allowed retry budget
+    pub fn can_retry_test(attempt: int, max_retries: int) -> int {
+        if (attempt >= 0 && attempt < max_retries) { return 1; }
+        return 0;
+    }
+
+    // Suite flakiness rate in bps
+    pub fn flaky_rate_bps(flaky_runs: int, total_runs: int) -> int {
+        if (flaky_runs <= 0 || total_runs <= 0) { return 0; }
+        return (flaky_runs * 10000) / total_runs;
+    }
+}

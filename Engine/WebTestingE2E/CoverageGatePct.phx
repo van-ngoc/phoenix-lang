@@ -1,0 +1,7 @@
+module Engine.WebTestingE2E.CoverageGatePct {
+    // CI code coverage gate: returns 1 if statements, branches, and functions >= min_bps
+    pub fn passes_coverage_gate(stmt_bps: int, branch_bps: int, func_bps: int, min_bps: int) -> int {
+        if (stmt_bps >= min_bps && branch_bps >= min_bps && func_bps >= min_bps) { return 1; }
+        return 0;
+    }
+}

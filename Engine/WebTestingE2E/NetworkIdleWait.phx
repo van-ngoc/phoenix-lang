@@ -1,0 +1,7 @@
+module Engine.WebTestingE2E.NetworkIdleWait {
+    // Playwright/Puppeteer networkidle check: 0 inflight requests for >= idle_window_ms
+    pub fn is_network_idle(inflight_reqs: int, quiet_ms: int, idle_window_ms: int) -> int {
+        if (inflight_reqs <= 0 && quiet_ms >= idle_window_ms) { return 1; }
+        return 0;
+    }
+}

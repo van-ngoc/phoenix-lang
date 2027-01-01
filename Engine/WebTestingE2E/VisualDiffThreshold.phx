@@ -1,0 +1,8 @@
+module Engine.WebTestingE2E.VisualDiffThreshold {
+    // Visual regression snapshot check: returns 1 if changed pixels <= max_diff_bps
+    pub fn is_visual_pass(diff_pixels: int, total_pixels: int, max_diff_bps: int) -> int {
+        if (total_pixels <= 0 || diff_pixels < 0) { return 0; }
+        if (((diff_pixels * 10000) / total_pixels) <= max_diff_bps) { return 1; }
+        return 0;
+    }
+}
