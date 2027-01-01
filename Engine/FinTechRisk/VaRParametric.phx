@@ -1,0 +1,20 @@
+module Engine.FinTechRisk.VaRParametric {
+    fn isqrt(n: int) -> int {
+        if (n <= 0) { return 0; }
+        let x: int = n;
+        let y: int = (x + 1) / 2;
+        while (y < x) {
+            x = y;
+            y = (x + (n / x)) / 2;
+        }
+        return x;
+    }
+
+    // Parametric N-day Value-at-Risk (VaR) from portfolio value, daily vol (bps), z*100, and days
+    pub fn var_nday(port_val: int, daily_vol_bps: int, z_x100: int, days: int) -> int {
+        if (port_val <= 0 || daily_vol_bps <= 0 || z_x100 <= 0 || days <= 0) { return 0; }
+        let daily_var: int = (port_val * daily_vol_bps * z_x100) / 1000000;
+        let sqrt_d100: int = isqrt(days * 10000);
+        return (daily_var * sqrt_d100) / 100;
+    }
+}

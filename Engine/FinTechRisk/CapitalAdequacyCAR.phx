@@ -1,0 +1,13 @@
+module Engine.FinTechRisk.CapitalAdequacyCAR {
+    // Basel III Capital Adequacy Ratio (CAR) in basis points (bps): (Tier1 + Tier2) / RWA
+    pub fn car_bps(tier1: int, tier2: int, rwa: int) -> int {
+        if (rwa <= 0 || (tier1 + tier2) <= 0) { return 0; }
+        return ((tier1 + tier2) * 10000) / rwa;
+    }
+
+    // Basel III minimum CAR compliance check
+    pub fn is_basel_compliant(tier1: int, tier2: int, rwa: int, min_car_bps: int) -> int {
+        if (car_bps(tier1, tier2, rwa) >= min_car_bps) { return 1; }
+        return 0;
+    }
+}
