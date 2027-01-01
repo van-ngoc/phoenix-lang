@@ -1,0 +1,17 @@
+module Engine.RoboticsSensors.BaroAltFusion {
+    // Low-altitude sonar / high-altitude barometer fusion in cm
+    pub fn select_alt_cm(sonar_cm: int, baro_cm: int, sonar_max_cm: int) -> int {
+        if (sonar_cm > 0 && sonar_cm <= sonar_max_cm) {
+            return sonar_cm;
+        }
+        return baro_cm;
+    }
+
+    // Rotorcraft ground-effect altitude check (alt <= 1x rotor diameter)
+    pub fn is_ground_effect(alt_cm: int, rotor_diam_cm: int) -> int {
+        if (alt_cm >= 0 && alt_cm <= rotor_diam_cm) {
+            return 1;
+        }
+        return 0;
+    }
+}

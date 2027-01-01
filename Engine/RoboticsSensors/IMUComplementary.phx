@@ -1,0 +1,7 @@
+module Engine.RoboticsSensors.IMUComplementary {
+    // Complementary IMU attitude filter in milli-degrees (alpha_pm = 980 typical)
+    pub fn fuse_angle_mdeg(angle_mdeg: int, gyro_mdeg_s: int, dt_ms: int, accel_mdeg: int, alpha_pm: int) -> int {
+        let pred: int = angle_mdeg + ((gyro_mdeg_s * dt_ms) / 1000);
+        return ((alpha_pm * pred) + ((1000 - alpha_pm) * accel_mdeg)) / 1000;
+    }
+}

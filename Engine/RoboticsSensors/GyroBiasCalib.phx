@@ -1,0 +1,9 @@
+module Engine.RoboticsSensors.GyroBiasCalib {
+    // Compensate raw gyro reading using stationary calibration average
+    pub fn remove_bias(raw_rate: int, bias_sum: int, sample_count: int) -> int {
+        if (sample_count <= 0) {
+            return raw_rate;
+        }
+        return raw_rate - (bias_sum / sample_count);
+    }
+}

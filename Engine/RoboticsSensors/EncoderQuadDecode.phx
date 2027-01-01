@@ -1,0 +1,12 @@
+module Engine.RoboticsSensors.EncoderQuadDecode {
+    // 2-bit quadrature Gray-code step decoder: +1=CW, -1=CCW, 0=idle/invalid
+    pub fn quad_delta(prev_ab: int, curr_ab: int) -> int {
+        if ((prev_ab == 0 && curr_ab == 1) || (prev_ab == 1 && curr_ab == 3) || (prev_ab == 3 && curr_ab == 2) || (prev_ab == 2 && curr_ab == 0)) {
+            return 1;
+        }
+        if ((prev_ab == 0 && curr_ab == 2) || (prev_ab == 2 && curr_ab == 3) || (prev_ab == 3 && curr_ab == 1) || (prev_ab == 1 && curr_ab == 0)) {
+            return -1;
+        }
+        return 0;
+    }
+}
