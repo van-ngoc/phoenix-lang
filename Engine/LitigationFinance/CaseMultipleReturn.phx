@@ -1,0 +1,12 @@
+module Engine.LitigationFinance.CaseMultipleReturn {
+    // Litigation funder entitlement in cents: min(award, max(invested * multiple, award * share_bps))
+    pub fn funder_entitlement_cents(invested_cents: int, multiple_pm: int, award_cents: int, share_bps: int) -> int {
+        if (award_cents <= 0) { return 0; }
+        let mult_amt: int = (invested_cents * multiple_pm) / 1000;
+        let pct_amt: int = (award_cents * share_bps) / 10000;
+        let ent: int = mult_amt;
+        if (pct_amt > ent) { ent = pct_amt; }
+        if (ent > award_cents) { return award_cents; }
+        return ent;
+    }
+}

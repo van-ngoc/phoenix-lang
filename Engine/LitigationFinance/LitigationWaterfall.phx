@@ -1,0 +1,10 @@
+module Engine.LitigationFinance.LitigationWaterfall {
+    // Claimant net recovery in cents after legal contingency fee and funder priority payout
+    pub fn claimant_net_cents(award_cents: int, funder_payout_cents: int, legal_fee_bps: int) -> int {
+        if (award_cents <= 0) { return 0; }
+        let legal_fee: int = (award_cents * legal_fee_bps) / 10000;
+        let net: int = award_cents - legal_fee - funder_payout_cents;
+        if (net < 0) { return 0; }
+        return net;
+    }
+}

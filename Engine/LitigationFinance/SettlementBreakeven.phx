@@ -1,0 +1,9 @@
+module Engine.LitigationFinance.SettlementBreakeven {
+    // Minimum gross settlement in cents required to cover contingency fees and target funder MOIC
+    pub fn min_settlement_cents(invested_cents: int, target_mult_pm: int, legal_fee_bps: int) -> int {
+        let denom: int = 10000 - legal_fee_bps;
+        if (invested_cents <= 0 || target_mult_pm <= 0 || denom <= 0) { return 0; }
+        let target_net: int = (invested_cents * target_mult_pm) / 1000;
+        return (target_net * 10000) / denom;
+    }
+}

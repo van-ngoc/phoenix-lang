@@ -1,0 +1,7 @@
+module Engine.LitigationFinance.PortfolioLossBuffer {
+    // Expected litigation portfolio MOIC in permille given case win rate (bps) and win multiple (pm)
+    pub fn expected_portfolio_moic_pm(win_rate_bps: int, win_moic_pm: int) -> int {
+        if (win_rate_bps <= 0 || win_moic_pm <= 0) { return 0; }
+        return (win_rate_bps * win_moic_pm) / 10000;
+    }
+}
