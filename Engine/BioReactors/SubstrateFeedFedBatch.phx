@@ -1,0 +1,7 @@
+module Engine.BioReactors.SubstrateFeedFedBatch {
+    // Fed-batch bioreactor substrate feed rate in mg/hr: F = (mu * X) / Y_xs
+    pub fn feed_rate_mg_hr(mu_milli: int, biomass_mg: int, y_xs_pm: int) -> int {
+        if (mu_milli <= 0 || biomass_mg <= 0 || y_xs_pm <= 0) { return 0; }
+        return (mu_milli * biomass_mg) / y_xs_pm;
+    }
+}

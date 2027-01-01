@@ -1,0 +1,7 @@
+module Engine.BioReactors.MonodGrowthRate {
+    // Monod specific microbial growth rate in milli-(1/hr): mu = mu_max * S / (Ks + S)
+    pub fn mu_milli_per_hr(mu_max_milli: int, s_mg_l: int, ks_mg_l: int) -> int {
+        if (mu_max_milli <= 0 || s_mg_l <= 0 || (ks_mg_l + s_mg_l) <= 0) { return 0; }
+        return (mu_max_milli * s_mg_l) / (ks_mg_l + s_mg_l);
+    }
+}

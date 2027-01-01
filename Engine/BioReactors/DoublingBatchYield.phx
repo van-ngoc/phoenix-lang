@@ -1,0 +1,20 @@
+module Engine.BioReactors.DoublingBatchYield {
+    // Number of complete cell doubling generations
+    pub fn generations(elapsed_min: int, doubling_min: int) -> int {
+        if (elapsed_min <= 0 || doubling_min <= 0) { return 0; }
+        return elapsed_min / doubling_min;
+    }
+
+    // Exponential biomass after gens doublings
+    pub fn biomass_after_gen(init_biomass: int, gens: int) -> int {
+        if (init_biomass <= 0) { return 0; }
+        let b: int = init_biomass;
+        let g: int = gens;
+        if (g > 30) { g = 30; }
+        while (g > 0) {
+            b = b * 2;
+            g = g - 1;
+        }
+        return b;
+    }
+}

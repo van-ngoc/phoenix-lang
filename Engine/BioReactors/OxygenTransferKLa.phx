@@ -1,0 +1,7 @@
+module Engine.BioReactors.OxygenTransferKLa {
+    // Bioreactor Oxygen Transfer Rate (mg/L/hr): OTR = kLa * (C* - C)
+    pub fn otr_mg_l_hr(kla_per_hr: int, c_sat_x10: int, c_dissolved_x10: int) -> int {
+        if (kla_per_hr <= 0 || c_sat_x10 <= c_dissolved_x10) { return 0; }
+        return (kla_per_hr * (c_sat_x10 - c_dissolved_x10)) / 10;
+    }
+}
