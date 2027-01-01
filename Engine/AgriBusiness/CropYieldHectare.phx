@@ -1,0 +1,13 @@
+module Engine.AgriBusiness.CropYieldHectare {
+    // Crop yield in kg/ha from total harvest (kg) and plot area in ares (1 ha = 100 ares)
+    pub fn yield_kg_per_ha(harvest_kg: int, area_ares: int) -> int {
+        if (harvest_kg <= 0 || area_ares <= 0) { return 0; }
+        return (harvest_kg * 100) / area_ares;
+    }
+
+    // Gross agricultural margin per hectare
+    pub fn gross_margin_per_ha(rev_total: int, input_cost_total: int, area_ha: int) -> int {
+        if (area_ha <= 0) { return 0; }
+        return (rev_total - input_cost_total) / area_ha;
+    }
+}

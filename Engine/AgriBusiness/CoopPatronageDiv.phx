@@ -1,0 +1,7 @@
+module Engine.AgriBusiness.CoopPatronageDiv {
+    // Agricultural cooperative patronage refund prorated by delivered crop tonnage
+    pub fn member_dividend(total_surplus: int, member_tons: int, total_tons: int) -> int {
+        if (total_surplus <= 0 || member_tons <= 0 || total_tons <= 0) { return 0; }
+        return (total_surplus * member_tons) / total_tons;
+    }
+}

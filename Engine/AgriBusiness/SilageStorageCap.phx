@@ -1,0 +1,7 @@
+module Engine.AgriBusiness.SilageStorageCap {
+    // Cylindrical grain/silage silo mass capacity in kg from radius (dm), height (dm), and bulk density (kg/m3)
+    pub fn silo_capacity_kg(radius_dm: int, height_dm: int, density_kg_m3: int) -> int {
+        if (radius_dm <= 0 || height_dm <= 0 || density_kg_m3 <= 0) { return 0; }
+        return (31416 * radius_dm * radius_dm * height_dm * density_kg_m3) / 10000000;
+    }
+}

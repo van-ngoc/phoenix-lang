@@ -1,0 +1,8 @@
+module Engine.AgriBusiness.GrainMoistureDry {
+    // Commercial grain weight (kg) after drying from wet_moist_pm to target_moist_pm (permille)
+    pub fn dry_weight_kg(wet_kg: int, wet_moist_pm: int, target_moist_pm: int) -> int {
+        if (wet_kg <= 0 || wet_moist_pm < 0 || target_moist_pm < 0 || target_moist_pm >= 1000) { return 0; }
+        if (wet_moist_pm <= target_moist_pm) { return wet_kg; }
+        return (wet_kg * (1000 - wet_moist_pm)) / (1000 - target_moist_pm);
+    }
+}
