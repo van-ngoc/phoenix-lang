@@ -1,0 +1,10 @@
+module Engine.CustomerSupport.AgentCapacityShift {
+    // Minimum support agents needed (ceiling) given hourly ticket volume, AHT (s), and occupancy (bps)
+    pub fn agents_needed(tickets_per_hr: int, aht_sec: int, occ_bps: int) -> int {
+        if (tickets_per_hr <= 0 || aht_sec <= 0 || occ_bps <= 0) { return 0; }
+        let work_sec: int = tickets_per_hr * aht_sec;
+        let eff_cap: int = (3600 * occ_bps) / 10000;
+        if (eff_cap <= 0) { return 0; }
+        return ((work_sec + eff_cap) - 1) / eff_cap;
+    }
+}

@@ -1,0 +1,17 @@
+module Engine.CustomerSupport.NetRevenueRetain {
+    // SaaS/B2B Net Revenue Retention (NRR) in basis points (10000 = 100%)
+    pub fn nrr_bps(start_arr: int, expansion: int, contraction: int, churn: int) -> int {
+        if (start_arr <= 0) { return 0; }
+        let end_arr: int = start_arr + expansion - contraction - churn;
+        if (end_arr < 0) { return 0; }
+        return (end_arr * 10000) / start_arr;
+    }
+
+    // Gross Revenue Retention (GRR) in basis points (capped at 10000 = 100%)
+    pub fn grr_bps(start_arr: int, contraction: int, churn: int) -> int {
+        if (start_arr <= 0) { return 0; }
+        let retained: int = start_arr - contraction - churn;
+        if (retained < 0) { return 0; }
+        return (retained * 10000) / start_arr;
+    }
+}

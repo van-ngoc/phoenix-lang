@@ -1,0 +1,13 @@
+module Engine.CustomerSupport.SLATicketEscalation {
+    // Remaining SLA budget in minutes (negative indicates SLA breach)
+    pub fn remaining_sla_min(sla_limit_min: int, elapsed_min: int) -> int {
+        return sla_limit_min - elapsed_min;
+    }
+
+    // Return 1 if elapsed time reached warn_pct of SLA limit
+    pub fn needs_escalation(sla_limit_min: int, elapsed_min: int, warn_pct: int) -> int {
+        if (sla_limit_min <= 0 || warn_pct <= 0) { return 0; }
+        if ((elapsed_min * 100) >= (sla_limit_min * warn_pct)) { return 1; }
+        return 0;
+    }
+}

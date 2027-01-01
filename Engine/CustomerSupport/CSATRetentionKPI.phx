@@ -1,0 +1,13 @@
+module Engine.CustomerSupport.CSATRetentionKPI {
+    // Customer Satisfaction (CSAT) score in basis points (bps)
+    pub fn csat_bps(positive_resp: int, total_resp: int) -> int {
+        if (positive_resp <= 0 || total_resp <= 0) { return 0; }
+        return (positive_resp * 10000) / total_resp;
+    }
+
+    // First Contact Resolution (FCR) rate in basis points (bps)
+    pub fn fcr_bps(resolved_first: int, total_tickets: int) -> int {
+        if (resolved_first <= 0 || total_tickets <= 0) { return 0; }
+        return (resolved_first * 10000) / total_tickets;
+    }
+}
