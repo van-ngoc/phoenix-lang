@@ -1,0 +1,7 @@
+module Engine.MortgageServicingMSR.EscrowFloatIncome {
+    // Annual interest float income in cents earned on borrower tax & insurance escrow balances
+    pub fn annual_float_cents(avg_escrow_cents: int, short_rate_bps: int) -> int {
+        if (avg_escrow_cents <= 0 || short_rate_bps <= 0) { return 0; }
+        return (avg_escrow_cents * short_rate_bps) / 10000;
+    }
+}

@@ -1,0 +1,8 @@
+module Engine.MortgageServicingMSR.ExcessServicingIO {
+    // Excess Interest-Only (IO) servicing strip in bps net of base servicing cost
+    pub fn net_excess_bps(total_servicing_bps: int, base_cost_bps: int) -> int {
+        let net: int = total_servicing_bps - base_cost_bps;
+        if (net < 0) { return 0; }
+        return net;
+    }
+}

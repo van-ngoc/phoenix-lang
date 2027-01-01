@@ -1,0 +1,7 @@
+module Engine.MortgageServicingMSR.ServicingFeeStrip {
+    // Monthly gross mortgage servicing fee income in cents from Unpaid Principal Balance (UPB)
+    pub fn monthly_servicing_cents(upb_cents: int, servicing_bps: int) -> int {
+        if (upb_cents <= 0 || servicing_bps <= 0) { return 0; }
+        return (upb_cents * servicing_bps) / 120000;
+    }
+}

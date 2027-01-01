@@ -1,0 +1,10 @@
+module Engine.MortgageServicingMSR.MSRAmortizationRunoff {
+    // Remaining Mortgage Servicing Right (MSR) carrying value in cents after scheduled amort & SMM prepay
+    pub fn msr_remaining_cents(msr_val_cents: int, sched_amort_bps: int, smm_prepay_bps: int) -> int {
+        if (msr_val_cents <= 0) { return 0; }
+        let runoff: int = sched_amort_bps + smm_prepay_bps;
+        if (runoff >= 10000) { return 0; }
+        if (runoff <= 0) { return msr_val_cents; }
+        return (msr_val_cents * (10000 - runoff)) / 10000;
+    }
+}
