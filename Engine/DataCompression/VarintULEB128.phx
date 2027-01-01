@@ -1,0 +1,14 @@
+module Engine.DataCompression.VarintULEB128 {
+    // Number of bytes required to encode non-negative integer in ULEB128 / Varint
+    pub fn uleb128_bytes(val: int) -> int {
+        if (val < 0) { return 10; }
+        if (val == 0) { return 1; }
+        let v: int = val;
+        let bytes: int = 0;
+        while (v > 0) {
+            bytes = bytes + 1;
+            v = v / 128;
+        }
+        return bytes;
+    }
+}

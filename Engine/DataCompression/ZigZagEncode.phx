@@ -1,0 +1,14 @@
+module Engine.DataCompression.ZigZagEncode {
+    // Encode signed integer to unsigned ZigZag integer (0->0, -1->1, 1->2, -2->3)
+    pub fn encode_zigzag(n: int) -> int {
+        if (n >= 0) { return n * 2; }
+        return (-2 * n) - 1;
+    }
+
+    // Decode ZigZag integer back to signed integer
+    pub fn decode_zigzag(z: int) -> int {
+        if (z < 0) { return 0; }
+        if ((z % 2) == 0) { return z / 2; }
+        return -((z + 1) / 2);
+    }
+}

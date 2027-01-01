@@ -1,0 +1,15 @@
+module Engine.DataCompression.RunLengthSaving {
+    // RLE compressed-to-raw ratio in permille
+    pub fn rle_ratio_pm(raw_bytes: int, num_runs: int, bytes_per_run: int) -> int {
+        if (raw_bytes <= 0 || num_runs < 0 || bytes_per_run <= 0) { return 0; }
+        return (num_runs * bytes_per_run * 1000) / raw_bytes;
+    }
+
+    // RLE space savings percentage [0..100]
+    pub fn rle_savings_pct(raw_bytes: int, num_runs: int, bytes_per_run: int) -> int {
+        if (raw_bytes <= 0 || num_runs < 0 || bytes_per_run <= 0) { return 0; }
+        let comp: int = num_runs * bytes_per_run;
+        if (comp >= raw_bytes) { return 0; }
+        return ((raw_bytes - comp) * 100) / raw_bytes;
+    }
+}

@@ -1,0 +1,20 @@
+module Engine.DataCompression.BitpackWidth {
+    // Minimum bit-width needed to represent values [0..max_val]
+    pub fn min_bits(max_val: int) -> int {
+        if (max_val <= 1) { return 1; }
+        let v: int = max_val;
+        let b: int = 0;
+        while (v > 0) {
+            b = b + 1;
+            v = v / 2;
+        }
+        return b;
+    }
+
+    // Total packed byte size for count values bounded by max_val
+    pub fn packed_bytes(count: int, max_val: int) -> int {
+        if (count <= 0) { return 0; }
+        let b: int = min_bits(max_val);
+        return ((count * b) + 7) / 8;
+    }
+}
