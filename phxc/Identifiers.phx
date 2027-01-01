@@ -1,0 +1,68 @@
+// Module standard Identifiers (phxc/Identifiers.phx) : identifiants (Snowflake 64-bit, handles générationnels, identifiants typés et hachage déterministe).
+module Identifiers {
+    pub fn invalid_id() -> int { return 0; }
+
+    pub fn is_valid(id : int) -> int {
+        if (id > 0) { return 1; }
+        return 0;
+    }
+
+    pub fn pack_snowflake(timestamp_ms : int, node_id : int, seq : int) -> int {
+        let ts = timestamp_ms & 0x1FFFFFFFFFF;
+        let nd = node_id & 0x3FF;
+        let sq = seq & 0xFFF;
+        return (ts << 22) | (nd << 12) | sq;
+    }
+
+    pub fn snowflake_timestamp(id : int) -> int {
+        return (id >> 22) & 0x1FFFFFFFFFF;
+    }
+
+    pub fn snowflake_node(id : int) -> int {
+        return (id >> 12) & 0x3FF;
+    }
+
+    pub fn snowflake_seq(id : int) -> int {
+        return id & 0xFFF;
+    }
+
+    pub fn pack_handle(index : int, generation : int) -> int {
+        let idx = index & 0xFFFFFFFF;
+        let gen = generation & 0xFFFFFFFF;
+        return (gen << 32) | idx;
+    }
+
+    pub fn handle_index(handle : int) -> int {
+        return handle & 0xFFFFFFFF;
+    }
+
+    pub fn handle_generation(handle : int) -> int {
+        return (handle >> 32) & 0xFFFFFFFF;
+    }
+
+    pub fn bump_handle_generation(handle : int) -> int {
+        let idx = Identifiers.handle_index(handle);
+        let gen = (Identifiers.handle_generation(handle) + 1) & 0xFFFFFFFF;
+        return Identifiers.pack_handle(idx, gen);
+    }
+
+    pub fn pack_typed_id(kind : int, local_id : int) -> int {
+        let k = kind & 0xFFFF;
+        let l = local_id & 0xFFFFFFFFFFFF;
+        return (k << 48) | l;
+    }
+
+    pub fn typed_kind(id : int) -> int {
+        return (id >> 48) & 0xFFFF;
+    }
+
+    pub fn typed_local(id : int) -> int {
+        return id & 0xFFFFFFFFFFFF;
+    }
+
+    pub fn mix_id(seed : int, val : int) -> int {
+        let h = (seed ^ val) * 0x9E3779B1;
+        let x = h ^ (h >> 16);
+        return x & 0x7FFFFFFFFFFFFFFF;
+    }
+}

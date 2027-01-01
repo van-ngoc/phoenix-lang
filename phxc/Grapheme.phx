@@ -1,0 +1,50 @@
+// Module standard Grapheme (phxc/Grapheme.phx) : segmentation UAX #29 (Extend, ZWJ, CR+LF, Regional Indicators).
+module Grapheme {
+    pub fn gcb_other() -> int { return 0; }
+    pub fn gcb_cr() -> int { return 1; }
+    pub fn gcb_lf() -> int { return 2; }
+    pub fn gcb_control() -> int { return 3; }
+    pub fn gcb_extend() -> int { return 4; }
+    pub fn gcb_zwj() -> int { return 5; }
+    pub fn gcb_regional_indicator() -> int { return 6; }
+    pub fn gcb_prepend() -> int { return 7; }
+    pub fn gcb_spacing_mark() -> int { return 8; }
+
+    pub fn classify_cp(cp : int) -> int {
+        if (cp == 0x0D) { return 1; }
+        if (cp == 0x0A) { return 2; }
+        if (cp >= 0 && cp < 0x20) { return 3; }
+        if (cp == 0x200D) { return 5; }
+        if ((cp >= 0x0300 && cp <= 0x036F) || (cp >= 0xFE00 && cp <= 0xFE0F)) { return 4; }
+        if (cp >= 0x1F1E6 && cp <= 0x1F1FF) { return 6; }
+        return 0;
+    }
+
+    pub fn is_break(prev_gcb : int, next_gcb : int, ri_odd_before : int) -> int {
+        if (prev_gcb == 1 && next_gcb == 2) { return 0; }
+        if (prev_gcb == 1 || prev_gcb == 2 || prev_gcb == 3) { return 1; }
+        if (next_gcb == 1 || next_gcb == 2 || next_gcb == 3) { return 1; }
+        if (next_gcb == 4 || next_gcb == 5 || next_gcb == 8) { return 0; }
+        if (prev_gcb == 7 || prev_gcb == 5) { return 0; }
+        if (prev_gcb == 6 && next_gcb == 6) {
+            if (ri_odd_before != 0) { return 0; }
+            return 1;
+        }
+        return 1;
+    }
+
+    pub fn next_grapheme_offset(curr_offset : int, cluster_cp_len : int, total_cps : int) -> int {
+        if (curr_offset < 0) { return 0; }
+        if (cluster_cp_len <= 0) { return curr_offset; }
+        let next = curr_offset + cluster_cp_len;
+        if (total_cps >= 0 && next > total_cps) { return total_cps; }
+        return next;
+    }
+
+    pub fn prev_grapheme_offset(curr_offset : int, prev_cluster_cp_len : int) -> int {
+        if (curr_offset <= 0 || prev_cluster_cp_len <= 0) { return 0; }
+        let prev = curr_offset - prev_cluster_cp_len;
+        if (prev < 0) { return 0; }
+        return prev;
+    }
+}

@@ -1,0 +1,56 @@
+// Module standard Hachures / Hatching (phxc/Hatching.phx) : motifs de hachures (horizontales, verticales, diagonales, croisées et densité par luminance).
+module Hatching {
+    pub fn mode_horizontal() -> int { return 1; }
+    pub fn mode_vertical() -> int { return 2; }
+    pub fn mode_diag_pos() -> int { return 3; }
+    pub fn mode_diag_neg() -> int { return 4; }
+    pub fn mode_cross() -> int { return 5; }
+
+    pub fn mod_pos(v : int, period : int) -> int {
+        if (period <= 0) { return 0; }
+        let m = v % period;
+        if (m < 0) { return m + period; }
+        return m;
+    }
+
+    pub fn is_hatched(x : int, y : int, spacing : int, thickness : int, mode : int) -> int {
+        let sp = spacing;
+        if (sp < 2) { sp = 2; }
+        let th = thickness;
+        if (th < 1) { th = 1; }
+        if (mode == Hatching.mode_horizontal()) {
+            if (Hatching.mod_pos(y, sp) < th) { return 1; }
+            return 0;
+        }
+        if (mode == Hatching.mode_vertical()) {
+            if (Hatching.mod_pos(x, sp) < th) { return 1; }
+            return 0;
+        }
+        if (mode == Hatching.mode_diag_pos()) {
+            if (Hatching.mod_pos(x + y, sp) < th) { return 1; }
+            return 0;
+        }
+        if (mode == Hatching.mode_diag_neg()) {
+            if (Hatching.mod_pos(x - y, sp) < th) { return 1; }
+            return 0;
+        }
+        if (Hatching.mod_pos(x + y, sp) < th || Hatching.mod_pos(x - y, sp) < th) { return 1; }
+        return 0;
+    }
+
+    pub fn tone_hatch_mask(x : int, y : int, luma_u8 : int, spacing : int) -> int {
+        if (luma_u8 >= 200) { return 0; }
+        if (luma_u8 >= 140) { return Hatching.is_hatched(x, y, spacing, 1, Hatching.mode_diag_pos()); }
+        if (luma_u8 >= 80) { return Hatching.is_hatched(x, y, spacing, 1, Hatching.mode_cross()); }
+        if (Hatching.is_hatched(x, y, spacing, 1, Hatching.mode_cross()) == 1) { return 1; }
+        return Hatching.is_hatched(x, y, spacing, 1, Hatching.mode_horizontal());
+    }
+
+    pub fn apply_hatch_argb(paper_argb : int, ink_argb : int, hatched : int) -> int {
+        if (hatched != 0) {
+            let a = (paper_argb >> 24) & 255;
+            return (a << 24) | (ink_argb & 0x00FFFFFF);
+        }
+        return paper_argb;
+    }
+}
