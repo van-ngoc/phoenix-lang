@@ -1,0 +1,8 @@
+module Engine.CorporateLegal.VestingCliffSched {
+    // Vested equity shares under standard cliff + linear monthly vesting schedule
+    pub fn vested_shares(total_grant: int, months_elapsed: int, cliff_months: int, total_months: int) -> int {
+        if (total_grant <= 0 || total_months <= 0 || months_elapsed < cliff_months) { return 0; }
+        if (months_elapsed >= total_months) { return total_grant; }
+        return (total_grant * months_elapsed) / total_months;
+    }
+}

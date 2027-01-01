@@ -1,0 +1,12 @@
+module Engine.CorporateLegal.RoyaltyTieredFee {
+    // Two-tier IP licensing royalty fee calculation
+    pub fn royalty_fee(revenue: int, tier1_cap: int, rate1_bps: int, rate2_bps: int) -> int {
+        if (revenue <= 0) { return 0; }
+        if (revenue <= tier1_cap || tier1_cap <= 0) {
+            return (revenue * rate1_bps) / 10000;
+        }
+        let base_fee: int = (tier1_cap * rate1_bps) / 10000;
+        let over_fee: int = ((revenue - tier1_cap) * rate2_bps) / 10000;
+        return base_fee + over_fee;
+    }
+}

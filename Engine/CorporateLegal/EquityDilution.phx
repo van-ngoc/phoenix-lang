@@ -1,0 +1,19 @@
+module Engine.CorporateLegal.EquityDilution {
+    // Post-money valuation = Pre-money valuation + Investment amount
+    pub fn post_money_val(pre_money: int, invest_amt: int) -> int {
+        if (pre_money < 0 || invest_amt < 0) { return 0; }
+        return pre_money + invest_amt;
+    }
+
+    // Shareholder ownership percentage in basis points (bps)
+    pub fn ownership_bps(shares_held: int, total_shares: int) -> int {
+        if (shares_held <= 0 || total_shares <= 0) { return 0; }
+        return (shares_held * 10000) / total_shares;
+    }
+
+    // Post-round retention factor in permille: Pre-Money / Post-Money
+    pub fn retention_factor_pm(pre_money: int, invest_amt: int) -> int {
+        if (pre_money <= 0 || invest_amt < 0) { return 0; }
+        return (pre_money * 1000) / (pre_money + invest_amt);
+    }
+}

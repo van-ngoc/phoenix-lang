@@ -1,0 +1,8 @@
+module Engine.CorporateLegal.ContractAutoRenew {
+    // Check if contract termination notice is still within allowed cancellation window
+    pub fn can_cancel_renewal(days_until_renewal: int, notice_days: int) -> int {
+        if (notice_days < 0) { return 0; }
+        if (days_until_renewal >= notice_days) { return 1; }
+        return 0;
+    }
+}
