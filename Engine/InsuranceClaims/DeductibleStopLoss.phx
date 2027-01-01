@@ -1,0 +1,11 @@
+module Engine.InsuranceClaims.DeductibleStopLoss {
+    // Net insurance claim payout after deductible and policy limit cap
+    pub fn net_claim_payout(loss_amt: int, deductible: int, policy_limit: int) -> int {
+        if (loss_amt <= deductible || policy_limit <= 0) { return 0; }
+        let d: int = deductible;
+        if (d < 0) { d = 0; }
+        let payable: int = loss_amt - d;
+        if (payable > policy_limit) { return policy_limit; }
+        return payable;
+    }
+}

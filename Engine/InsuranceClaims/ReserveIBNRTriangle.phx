@@ -1,0 +1,8 @@
+module Engine.InsuranceClaims.ReserveIBNRTriangle {
+    // Chain-Ladder IBNR reserve estimate from paid-to-date and Loss Development Factor (permille)
+    pub fn ibnr_reserve(paid_to_date: int, ldf_pm: int) -> int {
+        if (paid_to_date <= 0 || ldf_pm <= 1000) { return 0; }
+        let ultimate: int = (paid_to_date * ldf_pm) / 1000;
+        return ultimate - paid_to_date;
+    }
+}

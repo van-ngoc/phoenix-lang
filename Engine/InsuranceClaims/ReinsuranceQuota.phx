@@ -1,0 +1,15 @@
+module Engine.InsuranceClaims.ReinsuranceQuota {
+    // Reinsurer quota-share portion (cession_bps in basis points)
+    pub fn reinsurer_share(amount: int, cession_bps: int) -> int {
+        if (amount <= 0 || cession_bps <= 0) { return 0; }
+        let c: int = cession_bps;
+        if (c > 10000) { c = 10000; }
+        return (amount * c) / 10000;
+    }
+
+    // Cedent retained portion after quota-share cession
+    pub fn cedent_retained(amount: int, cession_bps: int) -> int {
+        if (amount <= 0) { return 0; }
+        return amount - reinsurer_share(amount, cession_bps);
+    }
+}

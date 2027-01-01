@@ -1,0 +1,13 @@
+module Engine.InsuranceClaims.LossRatioCombined {
+    // Insurance Loss Ratio in basis points (bps): Incurred Claims / Earned Premiums
+    pub fn loss_ratio_bps(incurred_claims: int, earned_premiums: int) -> int {
+        if (incurred_claims <= 0 || earned_premiums <= 0) { return 0; }
+        return (incurred_claims * 10000) / earned_premiums;
+    }
+
+    // Combined Ratio in basis points (bps): (<10000 indicates underwriting profit)
+    pub fn combined_ratio_bps(incurred_claims: int, expenses: int, earned_premiums: int) -> int {
+        if (earned_premiums <= 0) { return 0; }
+        return ((incurred_claims + expenses) * 10000) / earned_premiums;
+    }
+}
