@@ -1,0 +1,7 @@
+module Engine.BankingCredit.SyndicateLoanSplit {
+    // Prorata syndicated loan allocation for a participating lender (share in bps)
+    pub fn lender_share(total_amount: int, share_bps: int) -> int {
+        if (total_amount <= 0 || share_bps <= 0) { return 0; }
+        return (total_amount * share_bps) / 10000;
+    }
+}

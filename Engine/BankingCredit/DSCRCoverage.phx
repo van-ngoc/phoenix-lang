@@ -1,0 +1,13 @@
+module Engine.BankingCredit.DSCRCoverage {
+    // Debt Service Coverage Ratio (DSCR) in permille (1250 = 1.25x)
+    pub fn dscr_pm(ebitda: int, debt_service: int) -> int {
+        if (ebitda <= 0 || debt_service <= 0) { return 0; }
+        return (ebitda * 1000) / debt_service;
+    }
+
+    // Maximum permissible annual debt service for minimum DSCR covenant (permille)
+    pub fn max_debt_service(ebitda: int, min_dscr_pm: int) -> int {
+        if (ebitda <= 0 || min_dscr_pm <= 0) { return 0; }
+        return (ebitda * 1000) / min_dscr_pm;
+    }
+}

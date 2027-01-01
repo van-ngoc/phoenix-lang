@@ -1,0 +1,7 @@
+module Engine.BankingCredit.InterestAccrual360 {
+    // Accrued corporate loan interest under ACT/360 day-count convention
+    pub fn interest_act360(principal: int, rate_bps: int, days: int) -> int {
+        if (principal <= 0 || rate_bps <= 0 || days <= 0) { return 0; }
+        return (principal * rate_bps * days) / 3600000;
+    }
+}

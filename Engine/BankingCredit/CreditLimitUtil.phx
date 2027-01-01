@@ -1,0 +1,14 @@
+module Engine.BankingCredit.CreditLimitUtil {
+    // Revolving credit line utilization in basis points (bps)
+    pub fn util_bps(drawn: int, limit_amt: int) -> int {
+        if (drawn <= 0 || limit_amt <= 0) { return 0; }
+        return (drawn * 10000) / limit_amt;
+    }
+
+    // Commitment fee on undrawn credit capacity (ACT/360)
+    pub fn undrawn_fee_cents(drawn: int, limit_amt: int, fee_bps: int, days: int) -> int {
+        if (limit_amt <= drawn || fee_bps <= 0 || days <= 0) { return 0; }
+        let undrawn: int = limit_amt - drawn;
+        return (undrawn * fee_bps * days) / 3600000;
+    }
+}
