@@ -1,0 +1,17 @@
+module Engine.Videos.CameraShake {
+    // Damped impact shake amplitude at elapsed_frames
+    pub fn damped_amplitude_px(initial_amp_px: int, elapsed_frames: int, decay_frames: int) -> int {
+        if (elapsed_frames < 0 || elapsed_frames >= decay_frames || decay_frames <= 0) {
+            return 0;
+        }
+        return (initial_amp_px * (decay_frames - elapsed_frames)) / decay_frames;
+    }
+
+    // Deterministic pseudo-random shake offset in [-amp, +amp]
+    pub fn shake_offset_px(frame_idx: int, seed: int, amp_px: int) -> int {
+        if (amp_px <= 0) { return 0; }
+        let span: int = amp_px * 2 + 1;
+        let h: int = ((frame_idx * 1103515245 + seed * 12345) & 2147483647) % span;
+        return h - amp_px;
+    }
+}

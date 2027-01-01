@@ -1,0 +1,13 @@
+module Engine.Videos.ChromaSubsampling {
+    // Chroma plane width for 4:2:0 or 4:2:2 (half luma width)
+    pub fn chroma_width(luma_width: int, subsampling: int) -> int {
+        if (subsampling == 444) { return luma_width; }
+        return (luma_width + 1) / 2;
+    }
+
+    // Chroma plane height for 4:2:0 (half luma height), 4:2:2/4:4:4 (full height)
+    pub fn chroma_height(luma_height: int, subsampling: int) -> int {
+        if (subsampling == 420) { return (luma_height + 1) / 2; }
+        return luma_height;
+    }
+}

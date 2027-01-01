@@ -1,0 +1,13 @@
+module Engine.Videos.Chaptering {
+    // Allow new chapter boundary only if elapsed since last chapter >= min_chapter_ms
+    pub fn can_start_chapter(now_ms: int, last_chapter_ms: int, min_chapter_ms: int, is_scene_cut: int) -> int {
+        if (is_scene_cut == 0) { return 0; }
+        if (now_ms - last_chapter_ms >= min_chapter_ms) { return 1; }
+        return 0;
+    }
+
+    pub fn chapter_duration_ms(start_ms: int, end_ms: int) -> int {
+        if (end_ms <= start_ms) { return 0; }
+        return end_ms - start_ms;
+    }
+}

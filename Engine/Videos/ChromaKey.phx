@@ -1,0 +1,16 @@
+module Engine.Videos.ChromaKey {
+    // Alpha matte (0=keyed/transparent, 255=foreground/opaque) based on chroma distance
+    pub fn chroma_alpha(dist_sq: int, min_dist_sq: int, max_dist_sq: int) -> int {
+        if (dist_sq <= min_dist_sq) { return 0; }
+        if (dist_sq >= max_dist_sq || max_dist_sq <= min_dist_sq) { return 255; }
+        return ((dist_sq - min_dist_sq) * 255) / (max_dist_sq - min_dist_sq);
+    }
+
+    // Green spill suppression: clamp green <= max(r, b)
+    pub fn suppress_green_spill(r: int, g: int, b: int) -> int {
+        let max_rb: int = r;
+        if (b > max_rb) { max_rb = b; }
+        if (g > max_rb) { return max_rb; }
+        return g;
+    }
+}

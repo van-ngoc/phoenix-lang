@@ -1,0 +1,13 @@
+module Engine.Videos.CameraRAW {
+    // Bayer RGGB color index at (x, y): 0=R, 1=G1, 2=G2, 3=B
+    pub fn bayer_rggb_channel(x: int, y: int) -> int {
+        let rx: int = x % 2;
+        let ry: int = y % 2;
+        return ry * 2 + rx;
+    }
+
+    // Bilinear 2-neighbor green interpolation
+    pub fn interp_green2(g_left: int, g_right: int) -> int {
+        return (g_left + g_right) / 2;
+    }
+}
