@@ -1,0 +1,7 @@
+module Engine.EnergyPowerPPAs.VirtualPPACfD {
+    // Corporate Virtual PPA Contract-for-Difference (CfD) settlement in cents for offtaker
+    pub fn offtaker_net_pnl_cents(gen_mwh: int, spot_mwh_cents: int, strike_mwh_cents: int) -> int {
+        if (gen_mwh <= 0) { return 0; }
+        return gen_mwh * (spot_mwh_cents - strike_mwh_cents);
+    }
+}

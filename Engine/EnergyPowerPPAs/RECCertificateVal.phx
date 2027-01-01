@@ -1,0 +1,7 @@
+module Engine.EnergyPowerPPAs.RECCertificateVal {
+    // Renewable Energy Certificate (REC) / Guarantee of Origin revenue in cents (1 REC = 1 MWh)
+    pub fn rec_revenue_cents(gen_mwh: int, rec_price_cents: int) -> int {
+        if (gen_mwh <= 0 || rec_price_cents <= 0) { return 0; }
+        return gen_mwh * rec_price_cents;
+    }
+}

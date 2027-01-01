@@ -1,0 +1,7 @@
+module Engine.EnergyPowerPPAs.ShapingProfileCost {
+    // Renewable capture price discount ("shaping cost") vs baseload power price in bps
+    pub fn profile_discount_bps(captured_price_cents: int, baseload_price_cents: int) -> int {
+        if (baseload_price_cents <= 0) { return 0; }
+        return ((baseload_price_cents - captured_price_cents) * 10000) / baseload_price_cents;
+    }
+}

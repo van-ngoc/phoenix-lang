@@ -1,0 +1,7 @@
+module Engine.EnergyPowerPPAs.CurtailmentPayout {
+    // Deemed-generation grid curtailment compensation in cents
+    pub fn curtailment_comp_cents(curtailed_mwh: int, ppa_price_cents: int, comp_pct_bps: int) -> int {
+        if (curtailed_mwh <= 0 || ppa_price_cents <= 0 || comp_pct_bps <= 0) { return 0; }
+        return ((curtailed_mwh * ppa_price_cents) * comp_pct_bps) / 10000;
+    }
+}
