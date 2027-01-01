@@ -1,0 +1,18 @@
+module Engine.PhotoCamera.FlashGuideNumber {
+    fn isqrt(n: int) -> int {
+        if (n <= 0) { return 0; }
+        let x: int = n;
+        let y: int = (x + 1) / 2;
+        while (y < x) {
+            x = y;
+            y = (x + (n / x)) / 2;
+        }
+        return x;
+    }
+
+    // Maximum flash reach in cm from Guide Number (m at ISO 100), f-stop*10, and ISO
+    pub fn max_flash_dist_cm(gn_m_iso100: int, f_stop_x10: int, iso: int) -> int {
+        if (gn_m_iso100 <= 0 || f_stop_x10 <= 0 || iso <= 0) { return 0; }
+        return (100 * gn_m_iso100 * isqrt(iso)) / f_stop_x10;
+    }
+}

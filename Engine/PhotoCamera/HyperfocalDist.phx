@@ -1,0 +1,7 @@
+module Engine.PhotoCamera.HyperfocalDist {
+    // Hyperfocal distance in mm from focal length (mm), f-stop*10, and circle of confusion (um)
+    pub fn hyperfocal_mm(focal_mm: int, f_stop_x10: int, coc_um: int) -> int {
+        if (focal_mm <= 0 || f_stop_x10 <= 0 || coc_um <= 0) { return 0; }
+        return ((10000 * focal_mm * focal_mm) / (f_stop_x10 * coc_um)) + focal_mm;
+    }
+}

@@ -1,0 +1,17 @@
+module Engine.PhotoCamera.DepthOfFieldRange {
+    // Near limit of Depth of Field in mm
+    pub fn dof_near_mm(hyperfocal_mm: int, dist_mm: int, focal_mm: int) -> int {
+        if (hyperfocal_mm <= 0 || dist_mm <= focal_mm || focal_mm <= 0) { return 0; }
+        let denom: int = hyperfocal_mm + (dist_mm - focal_mm);
+        if (denom <= 0) { return 0; }
+        return (hyperfocal_mm * dist_mm) / denom;
+    }
+
+    // Far limit of Depth of Field in mm (-1 indicates infinity)
+    pub fn dof_far_mm(hyperfocal_mm: int, dist_mm: int, focal_mm: int) -> int {
+        if (hyperfocal_mm <= 0 || dist_mm <= focal_mm || focal_mm <= 0) { return 0; }
+        let denom: int = hyperfocal_mm - (dist_mm - focal_mm);
+        if (denom <= 0) { return -1; }
+        return (hyperfocal_mm * dist_mm) / denom;
+    }
+}

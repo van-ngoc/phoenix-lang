@@ -1,0 +1,18 @@
+module Engine.PhotoCamera.ExposureValueEV {
+    // Approximate EV100 rounded to nearest integer from f-stop*10 and 1/shutter_s
+    pub fn ev100_approx(f_stop_x10: int, shutter_inv: int) -> int {
+        if (f_stop_x10 <= 0 || shutter_inv <= 0) { return 0; }
+        let val: int = (f_stop_x10 * f_stop_x10 * shutter_inv) / 100;
+        if (val <= 1) { return 0; }
+        let ev: int = 0;
+        let p2: int = 1;
+        while ((p2 * 2) <= val) {
+            p2 = p2 * 2;
+            ev = ev + 1;
+        }
+        if ((val * 1000) >= (p2 * 1414)) {
+            ev = ev + 1;
+        }
+        return ev;
+    }
+}
