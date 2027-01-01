@@ -1,0 +1,12 @@
+// Moteur Hot-Reload UI (Engine.HotReload) : détection de modification de fichiers pour rechargement à chaud.
+module Engine.HotReload {
+    pub fn file_mtime(path : str) -> int {
+        return phx_file_mtime(path);
+    }
+
+    pub fn needs_reload(prev_mtime : int, curr_mtime : int) -> int {
+        if (curr_mtime <= 0) { return 0; }
+        if (prev_mtime != curr_mtime) { return 1; }
+        return 0;
+    }
+}

@@ -1,0 +1,23 @@
+// Composant JsonViewerUI (Engine.JsonViewerUI) : inspecteur JSON coloré par type de valeur.
+module Engine.JsonViewerUI {
+    pub fn kind_string() -> int { return 1; }
+    pub fn kind_number() -> int { return 2; }
+    pub fn kind_bool() -> int { return 3; }
+    pub fn kind_null() -> int { return 4; }
+
+    pub fn color_for_kind(val_kind : int) -> int {
+        if (val_kind == 1) { return 0xFF4ADE80; }
+        if (val_kind == 2) { return 0xFFFB923C; }
+        if (val_kind == 3) { return 0xFFC084FC; }
+        return 0xFF94A3B8;
+    }
+
+    pub fn draw_kv_node(x : int, y : int, depth : int, key_text : str, val_text : str, val_kind : int) -> int {
+        let ix = x + (depth * 16);
+        win_text(ix, y, key_text, 0xFF38BDF8, 1);
+        let kw = win_text_width(key_text, 1);
+        win_text(ix + kw + 4, y, ":", 0xFF94A3B8, 1);
+        win_text(ix + kw + 14, y, val_text, color_for_kind(val_kind), 1);
+        return 1;
+    }
+}

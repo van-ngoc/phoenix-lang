@@ -1,0 +1,45 @@
+// Composant HeroSection UI/UX (Engine.HeroSection) : section d'accueil avec titre, sous-titre et 2 CTA.
+module Engine.HeroSection {
+    pub fn draw_hero(
+        x : int,
+        y : int,
+        w : int,
+        h : int,
+        title : str,
+        subtitle : str,
+        cta_primary : str,
+        cta_secondary : str,
+        bg_argb : int,
+        accent_argb : int,
+        fg_argb : int,
+        muted_argb : int,
+        clicked_mask : int
+    ) -> int {
+        if (w <= 100 || h <= 120) { return 0; }
+        win_rounded_rect(x, y, w, h, 14, bg_argb);
+        let cx = x + (w / 2);
+        let ty = y + (h / 2) - 54;
+        let tw = win_text_width(title, 3);
+        let sw = win_text_width(subtitle, 1);
+        win_text(cx - (tw / 2), ty, title, fg_argb, 3);
+        win_text(cx - (sw / 2), ty + 40, subtitle, muted_argb, 1);
+
+        let bw = 140;
+        let bh = 38;
+        let by = ty + 76;
+        let bx1 = cx - bw - 8;
+        let bx2 = cx + 8;
+        win_rounded_rect(bx1, by, bw, bh, 8, accent_argb);
+        win_text(bx1 + ((bw - win_text_width(cta_primary, 1)) / 2), by + 12, cta_primary, 0xFFFFFFFF, 1);
+        win_rounded_rect(bx2, by, bw, bh, 8, 0xFF334155);
+        win_text(bx2 + ((bw - win_text_width(cta_secondary, 1)) / 2), by + 12, cta_secondary, fg_argb, 1);
+
+        let mx = win_mx();
+        let my = win_my();
+        if ((clicked_mask & 1) != 0) {
+            if (mx >= bx1 && my >= by && mx < bx1 + bw && my < by + bh) { return 1; }
+            if (mx >= bx2 && my >= by && mx < bx2 + bw && my < by + bh) { return 2; }
+        }
+        return 0;
+    }
+}

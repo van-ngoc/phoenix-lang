@@ -1,0 +1,30 @@
+// Moteur d'internationalisation UI/UX (Engine.I18n) : locales, RTL/LTR et règles de pluralisation.
+module Engine.I18n {
+    pub fn lang_fr() -> int { return 1; }
+    pub fn lang_en() -> int { return 2; }
+    pub fn lang_es() -> int { return 3; }
+    pub fn lang_de() -> int { return 4; }
+    pub fn lang_ar() -> int { return 5; }
+
+    pub fn is_rtl(lang_id : int) -> int {
+        if (lang_id == 5) { return 1; }
+        return 0;
+    }
+
+    pub fn align_x(container_x : int, container_w : int, elem_w : int, rtl : int) -> int {
+        if (rtl != 0 && container_w > elem_w) {
+            return container_x + container_w - elem_w;
+        }
+        return container_x;
+    }
+
+    pub fn plural_index(count : int, lang_id : int) -> int {
+        if (lang_id == 1) {
+            // En français : 0 et 1 au singulier (0), >= 2 au pluriel (1)
+            if (count <= 1) { return 0; }
+            return 1;
+        }
+        if (count == 1) { return 0; }
+        return 1;
+    }
+}
