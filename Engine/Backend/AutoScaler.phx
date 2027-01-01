@@ -1,0 +1,37 @@
+module Engine.Backend.AutoScaler {
+    // Compute desired replicas: ceil(current_replicas * current_metric / target_metric), clamped to [min_r, max_r]
+    pub fn desired_replicas(current_replicas: int, current_metric: int, target_metric: int, min_r: int, max_r: int) -> int {
+        if (target_metric <= 0 || current_replicas <= 0) {
+            return min_r;
+        }
+        let next_r: int = (current_replicas * current_metric + target_metric - 1) / target_metric;
+        if (next_r < min_r) {
+            return min_r;
+        }
+        if (next_r > max_r) {
+            return max_r;
+        }
+        return next_r;
+    }
+
+    // Cooldown check: 1 if allowed to scale
+    pub fn can_scale(last_scale_ts: int, cooldown_sec: int, now: int) -> int {
+        if (now >= last_scale_ts + cooldown_sec) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Hysteresis deadband: 1 if |current - target| * 1000 / target >= deadband_permille
+    pub fn outside_deadband(current_metric: int, target_metric: int, deadband_permille: int) -> int {
+        if (target_metric <= 0) {
+            return 1;
+        }
+        let diff: int = current_metric - target_metric;
+        if (diff < 0) { diff = -diff; }
+        if ((diff * 1000) / target_metric >= deadband_permille) {
+            return 1;
+        }
+        return 0;
+    }
+}
