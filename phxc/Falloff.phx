@@ -1,0 +1,74 @@
+// Module standard Falloff (phxc/Falloff.phx) : courbes d'atténuation (linéaire, smoothstep, quadratique, inverse-carré, rayon interne/externe et ARGB).
+module Falloff {
+    pub fn curve_linear() -> int { return 1; }
+    pub fn curve_smooth() -> int { return 2; }
+    pub fn curve_quadratic() -> int { return 3; }
+    pub fn curve_inverse_square() -> int { return 4; }
+    pub fn curve_step() -> int { return 5; }
+
+    pub fn clamp_milli(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 1000) { return 1000; }
+        return v;
+    }
+
+    pub fn clamp_u8(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 255) { return 255; }
+        return v;
+    }
+
+    pub fn linear_milli(dist : int, radius : int) -> int {
+        if (radius <= 0) { return 0; }
+        if (dist <= 0) { return 1000; }
+        if (dist >= radius) { return 0; }
+        return Falloff.clamp_milli(((radius - dist) * 1000) / radius);
+    }
+
+    pub fn smooth_milli(dist : int, radius : int) -> int {
+        let t = Falloff.linear_milli(dist, radius);
+        let t2 = (t * t) / 1000;
+        let t3 = (t2 * t) / 1000;
+        return Falloff.clamp_milli(3 * t2 - 2 * t3);
+    }
+
+    pub fn quadratic_milli(dist : int, radius : int) -> int {
+        let t = Falloff.linear_milli(dist, radius);
+        return Falloff.clamp_milli((t * t) / 1000);
+    }
+
+    pub fn inverse_square_milli(dist : int, half_radius : int) -> int {
+        if (half_radius <= 0) { return 0; }
+        if (dist <= 0) { return 1000; }
+        let d2 = dist * dist;
+        let h2 = half_radius * half_radius;
+        return Falloff.clamp_milli((1000 * h2) / (h2 + d2));
+    }
+
+    pub fn radial_falloff_milli(dist : int, inner_radius : int, outer_radius : int, curve_kind : int) -> int {
+        if (dist <= inner_radius) { return 1000; }
+        if (dist >= outer_radius || outer_radius <= inner_radius) { return 0; }
+        let d = dist - inner_radius;
+        let span = outer_radius - inner_radius;
+        if (curve_kind == 2) { return Falloff.smooth_milli(d, span); }
+        if (curve_kind == 3) { return Falloff.quadratic_milli(d, span); }
+        if (curve_kind == 4) { return Falloff.inverse_square_milli(d, span / 2); }
+        if (curve_kind == 5) { return 1000; }
+        return Falloff.linear_milli(d, span);
+    }
+
+    pub fn apply_falloff_argb(argb : int, weight_milli : int) -> int {
+        let w = Falloff.clamp_milli(weight_milli);
+        let a = (argb >> 24) & 255;
+        let r = Falloff.clamp_u8((((argb >> 16) & 255) * w + 500) / 1000);
+        let g = Falloff.clamp_u8((((argb >> 8) & 255) * w + 500) / 1000);
+        let b = Falloff.clamp_u8(((argb & 255) * w + 500) / 1000);
+        return (a << 24) | (r << 16) | (g << 8) | b;
+    }
+
+    pub fn apply_alpha_falloff_argb(argb : int, weight_milli : int) -> int {
+        let w = Falloff.clamp_milli(weight_milli);
+        let a = Falloff.clamp_u8((((argb >> 24) & 255) * w + 500) / 1000);
+        return (a << 24) | (argb & 0x00FFFFFF);
+    }
+}

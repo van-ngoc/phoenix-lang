@@ -1,0 +1,71 @@
+// Module standard Fill (phxc/Fill.phx) : remplissage (pot de peinture, tolérance chromatique, tuilage de motif, fusion et scanline).
+module Fill {
+    pub fn mode_solid() -> int { return 1; }
+    pub fn mode_flood() -> int { return 2; }
+    pub fn mode_gradient() -> int { return 3; }
+    pub fn mode_pattern() -> int { return 4; }
+    pub fn mode_content_aware() -> int { return 5; }
+
+    pub fn clamp_u8(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 255) { return 255; }
+        return v;
+    }
+
+    pub fn clamp_milli(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 1000) { return 1000; }
+        return v;
+    }
+
+    pub fn abs_diff(a : int, b : int) -> int {
+        let d = a - b;
+        if (d < 0) { return -d; }
+        return d;
+    }
+
+    pub fn color_distance_manhattan(c1 : int, c2 : int) -> int {
+        let dr = Fill.abs_diff((c1 >> 16) & 255, (c2 >> 16) & 255);
+        let dg = Fill.abs_diff((c1 >> 8) & 255, (c2 >> 8) & 255);
+        let db = Fill.abs_diff(c1 & 255, c2 & 255);
+        return dr + dg + db;
+    }
+
+    pub fn within_tolerance(c1 : int, c2 : int, tolerance : int) -> int {
+        if (tolerance < 0) { return 0; }
+        if (Fill.color_distance_manhattan(c1, c2) <= tolerance) { return 1; }
+        return 0;
+    }
+
+    pub fn blend_fill_argb(dst_argb : int, fill_argb : int, opacity_milli : int) -> int {
+        let op = Fill.clamp_milli(opacity_milli);
+        let a = (dst_argb >> 24) & 255;
+        let dr = (dst_argb >> 16) & 255;
+        let dg = (dst_argb >> 8) & 255;
+        let db = dst_argb & 255;
+        let fr = (fill_argb >> 16) & 255;
+        let fg = (fill_argb >> 8) & 255;
+        let fb = fill_argb & 255;
+        let nr = Fill.clamp_u8(dr + (((fr - dr) * op) / 1000));
+        let ng = Fill.clamp_u8(dg + (((fg - dg) * op) / 1000));
+        let nb = Fill.clamp_u8(db + (((fb - db) * op) / 1000));
+        return (a << 24) | (nr << 16) | (ng << 8) | nb;
+    }
+
+    pub fn pattern_tile_coord(coord : int, tile_size : int) -> int {
+        if (tile_size <= 0) { return 0; }
+        let m = coord % tile_size;
+        if (m < 0) { return m + tile_size; }
+        return m;
+    }
+
+    pub fn scanline_span_len(start_x : int, end_x : int) -> int {
+        if (end_x < start_x) { return 0; }
+        return end_x - start_x + 1;
+    }
+
+    pub fn flood_seed_valid(x : int, y : int, width : int, height : int) -> int {
+        if (x >= 0 && x < width && y >= 0 && y < height) { return 1; }
+        return 0;
+    }
+}

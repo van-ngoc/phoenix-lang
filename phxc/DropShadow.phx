@@ -1,0 +1,74 @@
+// Module standard DropShadow (phxc/DropShadow.phx) : ombres portées, élévation, offset/spread/blur et falloff alpha.
+module DropShadow {
+    pub fn elev_flat() -> int { return 0; }
+    pub fn elev_card() -> int { return 1; }
+    pub fn elev_dropdown() -> int { return 2; }
+    pub fn elev_modal() -> int { return 3; }
+
+    pub fn clamp_u8(v : int) -> int {
+        if (v < 0) { return 0; }
+        if (v > 255) { return 255; }
+        return v;
+    }
+
+    pub fn offset_y_for_elevation(elev : int) -> int {
+        if (elev <= 0) { return 0; }
+        if (elev == 1) { return 2; }
+        if (elev == 2) { return 6; }
+        return 14;
+    }
+
+    pub fn blur_for_elevation(elev : int) -> int {
+        if (elev <= 0) { return 0; }
+        if (elev == 1) { return 6; }
+        if (elev == 2) { return 16; }
+        return 32;
+    }
+
+    pub fn alpha_for_elevation(elev : int) -> int {
+        if (elev <= 0) { return 0; }
+        if (elev == 1) { return 48; }
+        if (elev == 2) { return 72; }
+        return 110;
+    }
+
+    pub fn shadow_box_x(x : int, offset_x : int, spread : int, blur_radius : int) -> int {
+        return x + offset_x - spread - blur_radius;
+    }
+
+    pub fn shadow_box_y(y : int, offset_y : int, spread : int, blur_radius : int) -> int {
+        return y + offset_y - spread - blur_radius;
+    }
+
+    pub fn shadow_box_w(w : int, spread : int, blur_radius : int) -> int {
+        if (w <= 0) { return 0; }
+        return w + (2 * (spread + blur_radius));
+    }
+
+    pub fn shadow_box_h(h : int, spread : int, blur_radius : int) -> int {
+        if (h <= 0) { return 0; }
+        return h + (2 * (spread + blur_radius));
+    }
+
+    pub fn falloff_alpha(base_alpha : int, dist_px : int, blur_radius : int) -> int {
+        let a = DropShadow.clamp_u8(base_alpha);
+        if (blur_radius <= 0) {
+            if (dist_px <= 0) { return a; }
+            return 0;
+        }
+        if (dist_px <= 0) { return a; }
+        if (dist_px >= blur_radius) { return 0; }
+        let rem = blur_radius - dist_px;
+        let ratio_milli = (rem * rem * 1000) / (blur_radius * blur_radius);
+        return (a * ratio_milli) / 1000;
+    }
+
+    pub fn shadow_argb(alpha : int, rgb_hex : int) -> int {
+        let a = DropShadow.clamp_u8(alpha);
+        return (a << 24) | (rgb_hex & 0xFFFFFF);
+    }
+
+    pub fn ambient_plus_key_alpha(ambient_alpha : int, key_alpha : int) -> int {
+        return DropShadow.clamp_u8(ambient_alpha + key_alpha);
+    }
+}
