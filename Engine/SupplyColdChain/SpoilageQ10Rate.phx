@@ -1,0 +1,18 @@
+module Engine.SupplyColdChain.SpoilageQ10Rate {
+    // Q10 thermal spoilage model: remaining shelf hours at temp_c relative to ref_temp_c
+    pub fn adjusted_shelf_hours(ref_hours: int, temp_c: int, ref_temp_c: int, q10_x10: int) -> int {
+        if (ref_hours <= 0 || q10_x10 <= 10) { return ref_hours; }
+        if (temp_c <= ref_temp_c) { return ref_hours; }
+        let h: int = ref_hours;
+        let dt: int = temp_c - ref_temp_c;
+        while (dt >= 10) {
+            h = (h * 10) / q10_x10;
+            dt = dt - 10;
+        }
+        if (dt > 0) {
+            let dec_pct: int = 100 - (1000 / q10_x10);
+            h = (h * (100 - ((dec_pct * dt) / 10))) / 100;
+        }
+        return h;
+    }
+}

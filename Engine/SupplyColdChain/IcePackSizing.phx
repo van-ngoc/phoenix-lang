@@ -1,0 +1,8 @@
+module Engine.SupplyColdChain.IcePackSizing {
+    // Eutectic gel-pack mass in grams for insulated cold-chain transit
+    pub fn gel_pack_grams(heat_leak_mw_c: int, delta_t_c: int, transit_hr: int, latent_j_g: int) -> int {
+        if (heat_leak_mw_c <= 0 || delta_t_c <= 0 || transit_hr <= 0 || latent_j_g <= 0) { return 0; }
+        let total_j: int = (heat_leak_mw_c * delta_t_c * transit_hr * 36) / 10;
+        return total_j / latent_j_g;
+    }
+}

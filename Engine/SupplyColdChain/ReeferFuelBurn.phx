@@ -1,0 +1,13 @@
+module Engine.SupplyColdChain.ReeferFuelBurn {
+    // Refrigerated container (reefer) electrical energy consumption in kWh
+    pub fn reefer_kwh(base_w: int, ua_w_c: int, ambient_c: int, setpoint_c: int, hours: int, cop_x10: int) -> int {
+        if (hours <= 0 || cop_x10 <= 0) { return 0; }
+        let heat_w: int = 0;
+        if (ambient_c > setpoint_c && ua_w_c > 0) {
+            heat_w = ua_w_c * (ambient_c - setpoint_c);
+        }
+        let elec_w: int = base_w + ((heat_w * 10) / cop_x10);
+        if (elec_w <= 0) { return 0; }
+        return (elec_w * hours) / 1000;
+    }
+}

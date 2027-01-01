@@ -1,0 +1,14 @@
+module Engine.SupplyColdChain.FEFOStockPick {
+    // FEFO (First-Expired, First-Out) lot selection: returns 1, 2, or 0 if both below min_days
+    pub fn pick_lot_fefo(days_lot1: int, days_lot2: int, min_days: int) -> int {
+        let v1: int = 0;
+        if (days_lot1 >= min_days) { v1 = 1; }
+        let v2: int = 0;
+        if (days_lot2 >= min_days) { v2 = 1; }
+        if (v1 == 0 && v2 == 0) { return 0; }
+        if (v1 == 1 && v2 == 0) { return 1; }
+        if (v1 == 0 && v2 == 1) { return 2; }
+        if (days_lot1 <= days_lot2) { return 1; }
+        return 2;
+    }
+}
