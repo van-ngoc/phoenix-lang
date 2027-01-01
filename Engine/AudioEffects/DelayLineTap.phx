@@ -1,0 +1,12 @@
+module Engine.AudioEffects.DelayLineTap {
+    // Delay buffer tap length in samples
+    pub fn delay_samples(delay_ms: int, sr_hz: int) -> int {
+        if (delay_ms <= 0 || sr_hz <= 0) { return 0; }
+        return (delay_ms * sr_hz) / 1000;
+    }
+
+    // Feedback delay line summation (fb_pm in permille)
+    pub fn feedback_mix(dry: int, delayed: int, fb_pm: int) -> int {
+        return dry + ((delayed * fb_pm) / 1000);
+    }
+}

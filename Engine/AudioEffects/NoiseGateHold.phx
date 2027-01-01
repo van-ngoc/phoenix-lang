@@ -1,0 +1,8 @@
+module Engine.AudioEffects.NoiseGateHold {
+    // Hysteresis noise gate state (1=open, 0=closed)
+    pub fn gate_open(level_db: int, is_open: int, open_thresh_db: int, close_thresh_db: int) -> int {
+        if (level_db >= open_thresh_db) { return 1; }
+        if (level_db <= close_thresh_db) { return 0; }
+        return is_open;
+    }
+}

@@ -1,0 +1,11 @@
+module Engine.AudioEffects.StereoWidthMS {
+    // Mid channel: (L + R) / 2
+    pub fn mid_channel(left: int, right: int) -> int {
+        return (left + right) / 2;
+    }
+
+    // Side channel: (L - R) / 2
+    pub fn side_channel(left: int, right: int) -> int {
+        return (left - right) / 2;
+    }
+}

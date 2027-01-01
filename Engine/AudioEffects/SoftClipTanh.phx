@@ -1,0 +1,12 @@
+module Engine.AudioEffects.SoftClipTanh {
+    // Fast rational Padé approximation of tanh(x) in permille (1000 = 1.0)
+    pub fn rational_tanh_pm(x_pm: int) -> int {
+        if (x_pm > 3000) { return 1000; }
+        if (x_pm < -3000) { return -1000; }
+        let x2: int = (x_pm * x_pm) / 1000000;
+        let y: int = (x_pm * (27 + x2)) / (27 + (9 * x2));
+        if (y > 1000) { return 1000; }
+        if (y < -1000) { return -1000; }
+        return y;
+    }
+}
