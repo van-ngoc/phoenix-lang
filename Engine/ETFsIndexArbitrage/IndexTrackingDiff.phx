@@ -1,0 +1,6 @@
+module Engine.ETFsIndexArbitrage.IndexTrackingDiff {
+    // Annualized ETF Tracking Difference vs benchmark index in bps
+    pub fn tracking_diff_bps(fund_ret_bps: int, index_ret_bps: int) -> int {
+        return fund_ret_bps - index_ret_bps;
+    }
+}

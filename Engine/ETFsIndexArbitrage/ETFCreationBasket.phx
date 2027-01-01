@@ -1,0 +1,9 @@
+module Engine.ETFsIndexArbitrage.ETFCreationBasket {
+    // Total Authorized Participant (AP) ETF Creation Unit cost in cents
+    pub fn creation_cost_cents(unit_shares: int, nav_cents: int, ap_fee_cents: int, basket_spread_bps: int) -> int {
+        if (unit_shares <= 0 || nav_cents <= 0) { return 0; }
+        let notional: int = unit_shares * nav_cents;
+        let slippage: int = (notional * basket_spread_bps) / 10000;
+        return notional + ap_fee_cents + slippage;
+    }
+}

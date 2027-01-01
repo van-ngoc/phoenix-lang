@@ -1,0 +1,7 @@
+module Engine.ETFsIndexArbitrage.ETFPremiumDiscount {
+    // ETF market price premium (+) or discount (-) vs Indicative NAV (iNAV) in bps
+    pub fn prem_disc_bps(etf_mkt_px_cents: int, inav_cents: int) -> int {
+        if (inav_cents <= 0) { return 0; }
+        return ((etf_mkt_px_cents - inav_cents) * 10000) / inav_cents;
+    }
+}

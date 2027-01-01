@@ -1,0 +1,8 @@
+module Engine.ETFsIndexArbitrage.RebalanceTurnover {
+    // Index rebalance transaction cost in cents from two-way turnover (2 * one_way_turnover)
+    pub fn rebalance_cost_cents(aum_cents: int, one_way_turnover_bps: int, exec_cost_bps: int) -> int {
+        if (aum_cents <= 0 || one_way_turnover_bps <= 0 || exec_cost_bps <= 0) { return 0; }
+        let traded_cents: int = (aum_cents * 2 * one_way_turnover_bps) / 10000;
+        return (traded_cents * exec_cost_bps) / 10000;
+    }
+}
