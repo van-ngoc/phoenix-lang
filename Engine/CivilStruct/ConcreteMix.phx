@@ -1,0 +1,17 @@
+module Engine.CivilStruct.ConcreteMix {
+    // Water-to-cement ratio in permille (e.g. 450 = 0.45)
+    pub fn water_cement_permille(water_kg: int, cement_kg: int) -> int {
+        if (cement_kg <= 0 || water_kg <= 0) {
+            return 0;
+        }
+        return (water_kg * 1000) / cement_kg;
+    }
+
+    // Durability exposure check for w/c ratio
+    pub fn is_wc_durable(wc_pm: int, max_wc_pm: int) -> int {
+        if (wc_pm > 0 && wc_pm <= max_wc_pm) {
+            return 1;
+        }
+        return 0;
+    }
+}

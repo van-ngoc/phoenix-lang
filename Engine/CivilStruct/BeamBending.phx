@@ -1,0 +1,17 @@
+module Engine.CivilStruct.BeamBending {
+    // Simply supported beam maximum bending moment: w * L^2 / 8 (N*m)
+    pub fn max_moment_nm(load_n_m: int, span_m: int) -> int {
+        if (load_n_m <= 0 || span_m <= 0) {
+            return 0;
+        }
+        return (load_n_m * span_m * span_m) / 8;
+    }
+
+    // Serviceability deflection limit check (e.g. L/300 -> ratio_denom = 300)
+    pub fn is_deflection_ok(deflection_mm: int, span_mm: int, ratio_denom: int) -> int {
+        if (deflection_mm * ratio_denom <= span_mm) {
+            return 1;
+        }
+        return 0;
+    }
+}

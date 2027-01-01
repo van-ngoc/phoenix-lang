@@ -1,0 +1,17 @@
+module Engine.CivilStruct.ColumnBuckling {
+    // Euler critical buckling load in kN from E(MPa), I(cm^4), L_eff(cm)
+    pub fn euler_critical_kn(e_mpa: int, i_cm4: int, eff_len_cm: int) -> int {
+        if (e_mpa <= 0 || i_cm4 <= 0 || eff_len_cm <= 0) {
+            return 0;
+        }
+        return (987 * e_mpa * i_cm4) / (eff_len_cm * eff_len_cm * 1000);
+    }
+
+    // Buckling safety factor check (sf_permille e.g. 2000 = SF 2.0)
+    pub fn is_buckling_safe(applied_kn: int, crit_kn: int, sf_permille: int) -> int {
+        if (applied_kn * sf_permille <= crit_kn * 1000) {
+            return 1;
+        }
+        return 0;
+    }
+}

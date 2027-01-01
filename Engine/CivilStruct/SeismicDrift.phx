@@ -1,0 +1,17 @@
+module Engine.CivilStruct.SeismicDrift {
+    // Inter-story drift ratio in permille (e.g. 10 = 1.0%)
+    pub fn drift_ratio_permille(disp_mm: int, story_height_mm: int) -> int {
+        if (story_height_mm <= 0 || disp_mm <= 0) {
+            return 0;
+        }
+        return (disp_mm * 1000) / story_height_mm;
+    }
+
+    // Seismic code drift compliance check
+    pub fn is_drift_compliant(drift_pm: int, max_drift_pm: int) -> int {
+        if (drift_pm <= max_drift_pm) {
+            return 1;
+        }
+        return 0;
+    }
+}
