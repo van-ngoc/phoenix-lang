@@ -1,0 +1,13 @@
+module Engine.WaterTreatment.FilterBackwashRate {
+    // Sand filter upflow backwash velocity in mm/s (1 L/s per m2 = 1 mm/s)
+    pub fn backwash_vel_mm_s(flow_l_s: int, area_m2: int) -> int {
+        if (flow_l_s <= 0 || area_m2 <= 0) { return 0; }
+        return flow_l_s / area_m2;
+    }
+
+    // Sand filter upflow backwash velocity in m/h
+    pub fn backwash_vel_m_h(flow_l_s: int, area_m2: int) -> int {
+        if (flow_l_s <= 0 || area_m2 <= 0) { return 0; }
+        return (flow_l_s * 36) / (area_m2 * 10);
+    }
+}

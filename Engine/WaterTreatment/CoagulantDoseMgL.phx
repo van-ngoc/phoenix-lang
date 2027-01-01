@@ -1,0 +1,7 @@
+module Engine.WaterTreatment.CoagulantDoseMgL {
+    // Daily coagulant mass in kg/day from plant flow (m3/day) and dose (mg/L = g/m3)
+    pub fn daily_kg(flow_m3_day: int, dose_mg_l: int) -> int {
+        if (flow_m3_day <= 0 || dose_mg_l <= 0) { return 0; }
+        return (flow_m3_day * dose_mg_l) / 1000;
+    }
+}

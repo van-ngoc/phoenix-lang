@@ -1,0 +1,13 @@
+module Engine.WaterTreatment.ChlorineCTValue {
+    // Disinfection CT value (x100 mg*min/L) from free chlorine residual (x100 mg/L) and time (min)
+    pub fn ct_x100(conc_x100: int, contact_min: int) -> int {
+        if (conc_x100 <= 0 || contact_min <= 0) { return 0; }
+        return conc_x100 * contact_min;
+    }
+
+    // Minimum contact time in minutes (ceiling) to achieve target CT (x100)
+    pub fn required_contact_min(target_ct_x100: int, conc_x100: int) -> int {
+        if (target_ct_x100 <= 0 || conc_x100 <= 0) { return 0; }
+        return ((target_ct_x100 + conc_x100) - 1) / conc_x100;
+    }
+}

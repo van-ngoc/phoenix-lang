@@ -1,0 +1,7 @@
+module Engine.WaterTreatment.SludgeVolumeIndex {
+    // Mohlman Sludge Volume Index (mL/g) from 30-min settled volume (mL/L) and MLSS (mg/L)
+    pub fn svi_ml_g(sv30_ml_l: int, mlss_mg_l: int) -> int {
+        if (sv30_ml_l <= 0 || mlss_mg_l <= 0) { return 0; }
+        return (sv30_ml_l * 1000) / mlss_mg_l;
+    }
+}
