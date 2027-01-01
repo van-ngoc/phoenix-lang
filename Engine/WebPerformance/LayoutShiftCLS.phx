@@ -1,0 +1,7 @@
+module Engine.WebPerformance.LayoutShiftCLS {
+    // Cumulative Layout Shift (CLS) score scaled by 10,000 (1000 = 0.1000 Good threshold)
+    pub fn cls_score_10k(impact_fraction_pm: int, distance_fraction_pm: int) -> int {
+        if (impact_fraction_pm <= 0 || distance_fraction_pm <= 0) { return 0; }
+        return (impact_fraction_pm * distance_fraction_pm) / 100;
+    }
+}

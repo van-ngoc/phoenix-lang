@@ -1,0 +1,8 @@
+module Engine.WebPerformance.ResourceCacheTTL {
+    // HTTP Cache-Control freshness: 0=FRESH, 1=STALE_WHILE_REVALIDATE, 2=EXPIRED
+    pub fn cache_status(age_sec: int, max_age_sec: int, swr_sec: int) -> int {
+        if (age_sec < max_age_sec) { return 0; }
+        if (age_sec < max_age_sec + swr_sec) { return 1; }
+        return 2;
+    }
+}

@@ -1,0 +1,15 @@
+module Engine.WebPerformance.CoreWebVitalsLCP {
+    // Largest Contentful Paint (LCP) Core Web Vital rating: 0=Good, 1=NeedsImprovement, 2=Poor
+    pub fn lcp_grade(lcp_ms: int) -> int {
+        if (lcp_ms <= 2500) { return 0; }
+        if (lcp_ms <= 4000) { return 1; }
+        return 2;
+    }
+
+    // Interaction to Next Paint (INP) rating: 0=Good(<=200ms), 1=NeedsImprovement(<=500ms), 2=Poor
+    pub fn inp_grade(inp_ms: int) -> int {
+        if (inp_ms <= 200) { return 0; }
+        if (inp_ms <= 500) { return 1; }
+        return 2;
+    }
+}

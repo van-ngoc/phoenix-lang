@@ -1,0 +1,7 @@
+module Engine.WebPerformance.ImageSrcsetSelect {
+    // Optimal responsive image srcset width in px given CSS layout width and Device Pixel Ratio (pm)
+    pub fn target_image_width_px(css_w_px: int, dpr_pm: int) -> int {
+        if (css_w_px <= 0 || dpr_pm <= 0) { return 0; }
+        return (css_w_px * dpr_pm) / 1000;
+    }
+}
