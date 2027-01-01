@@ -1,0 +1,28 @@
+module Engine.Automotive.EVRegenBrake {
+    // Available regenerative braking torque in Nm
+    pub fn regen_torque_nm(req_torque_nm: int, max_regen_nm: int, soc_pm: int, max_regen_soc_pm: int) -> int {
+        if (req_torque_nm <= 0 || soc_pm >= max_regen_soc_pm) {
+            return 0;
+        }
+        if (req_torque_nm < max_regen_nm) {
+            return req_torque_nm;
+        }
+        return max_regen_nm;
+    }
+
+    // Remaining friction/hydraulic brake torque needed in Nm
+    pub fn hydraulic_blend_nm(req_torque_nm: int, regen_nm: int) -> int {
+        if (req_torque_nm <= regen_nm) {
+            return 0;
+        }
+        return req_torque_nm - regen_nm;
+    }
+
+    // Recovered energy in Wh
+    pub fn recovered_energy_wh(power_w: int, duration_s: int, eff_permille: int) -> int {
+        if (power_w <= 0 || duration_s <= 0 || eff_permille <= 0) {
+            return 0;
+        }
+        return (power_w * duration_s * eff_permille) / 3600000;
+    }
+}

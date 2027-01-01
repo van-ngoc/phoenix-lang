@@ -1,0 +1,23 @@
+module Engine.Automotive.ABSTraction {
+    // Braking wheel slip ratio in permille [0, 1000]
+    pub fn slip_ratio_permille(vehicle_speed_kph: int, wheel_speed_kph: int) -> int {
+        if (vehicle_speed_kph <= 0 || wheel_speed_kph >= vehicle_speed_kph) {
+            return 0;
+        }
+        if (wheel_speed_kph <= 0) {
+            return 1000;
+        }
+        return ((vehicle_speed_kph - wheel_speed_kph) * 1000) / vehicle_speed_kph;
+    }
+
+    // ABS valve command: -1 = release, 0 = hold, 1 = apply
+    pub fn abs_pressure_action(slip_pm: int, low_pm: int, high_pm: int) -> int {
+        if (slip_pm > high_pm) {
+            return -1;
+        }
+        if (slip_pm >= low_pm) {
+            return 0;
+        }
+        return 1;
+    }
+}
