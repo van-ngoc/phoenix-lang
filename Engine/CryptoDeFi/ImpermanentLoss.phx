@@ -1,0 +1,22 @@
+module Engine.CryptoDeFi.ImpermanentLoss {
+    fn isqrt(n: int) -> int {
+        if (n <= 0) { return 0; }
+        let x: int = n;
+        let y: int = (x + 1) / 2;
+        while (y < x) {
+            x = y;
+            y = (x + (n / x)) / 2;
+        }
+        return x;
+    }
+
+    // Impermanent loss magnitude in bps for a price ratio in permille (4000 = 4x -> 2000 bps = 20%)
+    pub fn il_bps(price_ratio_pm: int) -> int {
+        if (price_ratio_pm <= 0) { return 10000; }
+        let sqrt_r_pm: int = isqrt(price_ratio_pm * 1000);
+        let hodl_val: int = 1000 + price_ratio_pm;
+        let lp_val: int = 2 * sqrt_r_pm;
+        if (lp_val >= hodl_val) { return 0; }
+        return ((hodl_val - lp_val) * 10000) / hodl_val;
+    }
+}

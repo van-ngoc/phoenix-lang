@@ -1,0 +1,17 @@
+module Engine.CryptoDeFi.PerpFundingRate {
+    // Periodic perpetual futures funding payment in cents (positive = long pays short)
+    pub fn funding_payment_cents(position_notional_cents: int, funding_rate_bps: int) -> int {
+        return (position_notional_cents * funding_rate_bps) / 10000;
+    }
+
+    // Approximate long liquidation price in cents given leverage and maintenance margin (bps)
+    pub fn long_liq_price_cents(entry_cents: int, leverage: int, maint_margin_bps: int) -> int {
+        if (entry_cents <= 0 || leverage <= 0) { return 0; }
+        let init_margin_bps: int = 10000 / leverage;
+        let drop_bps: int = init_margin_bps - maint_margin_bps;
+        if (drop_bps <= 0) { return entry_cents; }
+        let liq: int = (entry_cents * (10000 - drop_bps)) / 10000;
+        if (liq < 0) { return 0; }
+        return liq;
+    }
+}

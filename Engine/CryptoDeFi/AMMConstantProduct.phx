@@ -1,0 +1,14 @@
+module Engine.CryptoDeFi.AMMConstantProduct {
+    // Constant-product x*y=k AMM swap output with fee in bps (e.g. 30 = 0.30%)
+    pub fn swap_out(reserve_in: int, reserve_out: int, amount_in: int, fee_bps: int) -> int {
+        if (reserve_in <= 0 || reserve_out <= 0 || amount_in <= 0 || fee_bps >= 10000) { return 0; }
+        let eff_in: int = (amount_in * (10000 - fee_bps)) / 10000;
+        return (reserve_out * eff_in) / (reserve_in + eff_in);
+    }
+
+    // Trade price impact (slippage) in bps
+    pub fn price_impact_bps(reserve_in: int, amount_in: int) -> int {
+        if (reserve_in <= 0 || amount_in <= 0) { return 0; }
+        return (amount_in * 10000) / (reserve_in + amount_in);
+    }
+}

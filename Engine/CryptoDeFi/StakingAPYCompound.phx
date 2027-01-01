@@ -1,0 +1,15 @@
+module Engine.CryptoDeFi.StakingAPYCompound {
+    // Annual Percentage Yield (APY) in bps from APR (bps) and compounding frequency
+    pub fn apy_bps(apr_bps: int, periods_per_year: int) -> int {
+        if (apr_bps <= 0) { return 0; }
+        if (periods_per_year <= 1) { return apr_bps; }
+        let val: int = 1000000;
+        let denom: int = 10000 * periods_per_year;
+        let i: int = 0;
+        while (i < periods_per_year) {
+            val = val + ((val * apr_bps) / denom);
+            i = i + 1;
+        }
+        return (val - 1000000) / 100;
+    }
+}
