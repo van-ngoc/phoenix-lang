@@ -1,0 +1,15 @@
+module Engine.Videos.ACESColorPipeline {
+    // Color spaces: 0=ACES2065_1, 1=ACEScg, 2=ACEScct
+    // ODT targets: 1=Rec709_100nit, 2=P3_D65_48nit, 3=Rec2020_PQ_1000nit
+    pub fn is_valid_working_space(space_id: int) -> int {
+        if (space_id >= 0 && space_id <= 2) { return 1; }
+        return 0;
+    }
+
+    pub fn odt_peak_nits(odt_id: int) -> int {
+        if (odt_id == 1) { return 100; }
+        if (odt_id == 2) { return 48; }
+        if (odt_id == 3) { return 1000; }
+        return 100;
+    }
+}
