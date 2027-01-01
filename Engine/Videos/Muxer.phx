@@ -1,0 +1,25 @@
+module Engine.Videos.Muxer {
+    // Convert PTS from src_tb_den to dst_tb_den (e.g. 90000 -> 1000 ms)
+    pub fn rescale_pts(pts: int, src_den: int, dst_den: int) -> int {
+        if (src_den <= 0 || dst_den <= 0) {
+            return 0;
+        }
+        return (pts * dst_den) / src_den;
+    }
+
+    // DTS must be <= PTS
+    pub fn is_valid_dts_pts(dts: int, pts: int) -> int {
+        if (dts <= pts) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // fMP4 fragment count for total_frames and frames_per_frag
+    pub fn fragment_count(total_frames: int, frames_per_frag: int) -> int {
+        if (total_frames <= 0 || frames_per_frag <= 0) {
+            return 0;
+        }
+        return (total_frames + frames_per_frag - 1) / frames_per_frag;
+    }
+}

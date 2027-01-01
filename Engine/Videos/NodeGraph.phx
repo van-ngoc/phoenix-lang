@@ -1,0 +1,17 @@
+module Engine.Videos.NodeGraph {
+    // Cache validity: 1 if node_version == cached_version and upstream_dirty == 0
+    pub fn is_node_cache_valid(node_ver: int, cached_ver: int, upstream_dirty: int) -> int {
+        if (upstream_dirty == 0 && node_ver == cached_ver) { return 1; }
+        return 0;
+    }
+
+    // Region of Interest (RoI) clamped to canvas bounds
+    pub fn clamp_roi_extent(pos: int, size: int, canvas_max: int) -> int {
+        if (pos < 0) { return 0; }
+        if (pos + size > canvas_max) {
+            if (canvas_max <= pos) { return 0; }
+            return canvas_max - pos;
+        }
+        return size;
+    }
+}

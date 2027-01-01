@@ -1,0 +1,13 @@
+module Engine.Videos.MotionTracker {
+    // Tracking confidence check: 1 if patch_err <= max_err
+    pub fn is_track_valid(patch_err: int, max_err: int) -> int {
+        if (patch_err >= 0 && patch_err <= max_err) {
+            return 1;
+        }
+        return 0;
+    }
+
+    pub fn predict_next_pos(pos: int, velocity: int) -> int {
+        return pos + velocity;
+    }
+}

@@ -1,0 +1,13 @@
+module Engine.Videos.OpticalVignette {
+    // Edge light falloff permille: 1000 - falloff_strength_pm * r2_norm_pm / 1000
+    pub fn illumination_permille(r2_norm_pm: int, falloff_strength_pm: int) -> int {
+        let loss: int = (r2_norm_pm * falloff_strength_pm) / 1000;
+        if (loss >= 1000) { return 0; }
+        return 1000 - loss;
+    }
+
+    // Lateral chromatic aberration shift in px
+    pub fn chroma_radial_shift_px(radius_px: int, ca_permille: int) -> int {
+        return (radius_px * ca_permille) / 1000;
+    }
+}

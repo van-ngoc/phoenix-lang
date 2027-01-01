@@ -1,0 +1,13 @@
+module Engine.Videos.MultiViewGrid {
+    // Cell width in a cols x rows multiviewer mosaic
+    pub fn cell_width(canvas_w: int, cols: int, gap_px: int) -> int {
+        if (cols <= 0) { return 0; }
+        let usable: int = canvas_w - gap_px * (cols - 1);
+        if (usable <= 0) { return 0; }
+        return usable / cols;
+    }
+
+    pub fn cell_x(col_idx: int, cell_w: int, gap_px: int) -> int {
+        return col_idx * (cell_w + gap_px);
+    }
+}

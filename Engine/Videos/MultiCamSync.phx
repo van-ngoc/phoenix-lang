@@ -1,0 +1,13 @@
+module Engine.Videos.MultiCamSync {
+    // Compute frame offset between cam_tc_frames and master_tc_frames
+    pub fn cam_offset_frames(cam_tc_frames: int, master_tc_frames: int) -> int {
+        return master_tc_frames - cam_tc_frames;
+    }
+
+    pub fn select_active_angle(requested_angle: int, num_angles: int, current_angle: int) -> int {
+        if (requested_angle >= 0 && requested_angle < num_angles) {
+            return requested_angle;
+        }
+        return current_angle;
+    }
+}

@@ -1,0 +1,53 @@
+// Décodeur MP4 : validation de conteneur (ftyp/moov), codecs vidéo, calcul PTS/FPS, tampons et backend ffmpeg.
+module Engine.Mp4Decoder {
+    pub fn codec_unknown() -> int { return 0; }
+    pub fn codec_h264() -> int { return 1; }
+    pub fn codec_h265() -> int { return 2; }
+    pub fn codec_av1() -> int { return 3; }
+    pub fn codec_vp9() -> int { return 4; }
+
+    pub fn is_supported_codec(codec : int) -> int {
+        if (codec >= 1 && codec <= 4) { return 1; }
+        return 0;
+    }
+
+    pub fn is_valid_mp4_stream(has_ftyp : int, has_moov : int, width : int, height : int) -> int {
+        if (has_ftyp == 0 || has_moov == 0) { return 0; }
+        if (width <= 0 || height <= 0 || width > 7680 || height > 4320) { return 0; }
+        return 1;
+    }
+
+    pub fn frame_interval_us(fps_num : int, fps_den : int) -> int {
+        if (fps_num <= 0 || fps_den <= 0) { return 0; }
+        return (fps_den * 1000000) / fps_num;
+    }
+
+    pub fn frame_buffer_bytes(width : int, height : int, bpp : int) -> int {
+        if (width <= 0 || height <= 0 || bpp <= 0) { return 0; }
+        return width * height * bpp;
+    }
+
+    pub fn can_decode_frame(
+        width : int,
+        height : int,
+        max_width : int,
+        max_height : int,
+        free_mem_mb : int,
+        min_mem_mb : int
+    ) -> int {
+        if (width <= 0 || height <= 0 || max_width <= 0 || max_height <= 0) { return 0; }
+        if (width > max_width || height > max_height) { return 0; }
+        if (free_mem_mb < min_mem_mb) { return 0; }
+        return 1;
+    }
+
+    pub fn pts_to_ms(pts : int, timescale : int) -> int {
+        if (pts < 0 || timescale <= 0) { return 0; }
+        return (pts * 1000) / timescale;
+    }
+
+    pub fn backend_available() -> int {
+        if (system("command -v ffmpeg >/dev/null 2>&1") == 0) { return 1; }
+        return 0;
+    }
+}
