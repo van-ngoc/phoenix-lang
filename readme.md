@@ -14,9 +14,9 @@
 
 * Download du compilateur:
 
-*         le compilateur version 1 est passe la qualification ( voir readme_qualification.md )
+        * le compilateur version 1 a passe la qualification ( voir readme_qualification.md )
 
-*         le compilateur actuel est la version 2
+        * le compilateur actuel est la version 2
 
         curl -fsSL https://raw.githubusercontent.com/van-ngoc/phoenix-lang/main/install.sh | sh
 
